@@ -186,7 +186,7 @@ function problemView(p) {
 function proposalView(p) {
   const chosen = () => p.parts.filter(x => !off.has(x.index));
   const title = el('h2'), rest = el('p');
-  const apply = button('', () => { apply.disabled = true; send('apply', { id: p.id, parts: chosen().map(x => x.index) }); }, 'go');
+  const apply = button('', () => { apply.disabled = true; send('apply', { id: p.id, parts: chosen().map(x => x.index) }); setTimeout(update, 600); }, 'go');
   const update = () => {
     const n = chosen().length;
     title.textContent = `Verwijder ${n} van ${count(p.total)} uit ${p.object}`;

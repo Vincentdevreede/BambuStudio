@@ -7,6 +7,7 @@
 #include "GUI_ObjectList.hpp"
 #include "PartPlate.hpp"
 #include "Selection.hpp"
+#include "slic3r/Utils/UndoRedo.hpp"
 #include "WebViewSecurity.hpp"
 #include "Widgets/WebView.hpp"
 #include "libslic3r/AppConfig.hpp"
@@ -27,7 +28,7 @@ class AssistantPanel final : public wxPanel
     using Json = nlohmann::json;
 
     // What the user sees of each object: which parts, in which filament, at which place on the plate.
-    struct PartLook { std::string name; bool solid; int slot; size_t facets; Vec3d center; };
+    struct PartLook { std::string name; bool solid; int slot; size_t facets; std::vector<bool> painted; Vec3d center; };
     using ObjectLook = std::pair<size_t, std::vector<PartLook>>; // object id and its parts
 
     // What is known about one provider. The probe runs next to a possible question.
@@ -67,7 +68,7 @@ class AssistantPanel final : public wxPanel
     // Project state before the last applied change, to verify the undo.
     Json                   m_before;
     std::vector<ObjectLook> m_before_look;
-    size_t                 m_applied_at = 0;
+    size_t                 m_undo_step  = 0; // the step that Undo has to take back
     int                    m_undo_id    = 0; // 0: nothing to undo
 
     static wxString utf(const std::string &text) { return wxString::FromUTF8(text.c_str()); }
@@ -163,7 +164,7 @@ class AssistantPanel final : public wxPanel
             for (size_t j = 0; j < object->volumes.size(); ++j) {
                 const auto  v     = object->volumes[j];
                 const Vec3d local = v->get_matrix() * v->mesh().bounding_box().center();
-                objects.back().second.push_back({v->name, v->is_model_part(), state[i]["parts"][j]["slot"].get<int>(), v->mesh().facets_count(),
+                objects.back().second.push_back({v->name, v->is_model_part(), state[i]["parts"][j]["slot"].get<int>(), v->mesh().facets_count(), v->mmu_segmentation_facets.get_data().second,
                                                  object->instances.empty() ? local : Vec3d(object->instances.front()->get_matrix() * local)});
             }
         }
@@ -175,7 +176,7 @@ class AssistantPanel final : public wxPanel
     static bool same_look(const std::vector<ObjectLook> &a, const std::vector<ObjectLook> &b)
     {
         auto same_part = [](const PartLook &x, const PartLook &y) {
-            return x.name == y.name && x.solid == y.solid && x.slot == y.slot && x.facets == y.facets &&
+            return x.name == y.name && x.solid == y.solid && x.slot == y.slot && x.facets == y.facets && x.painted == y.painted &&
                    std::abs(x.center.x() - y.center.x()) < 0.01 && std::abs(x.center.y() - y.center.y()) < 0.01;
         };
         return std::equal(a.begin(), a.end(), b.begin(), b.end(), [&](const ObjectLook &x, const ObjectLook &y) {
@@ -185,6 +186,17 @@ class AssistantPanel final : public wxPanel
 
     // Undo and part deletion only work on the main undo stack of the prepare view. An open tool can
     // have its own temporary stack, which would swallow our undo step.
+    // The step Plater::undo() would take back. Like there, a changed selection does not count as a step.
+    static size_t next_undo(Plater *p)
+    {
+        const auto &stack = p->undo_redo_stack_main();
+        const auto &steps = stack.snapshots();
+        auto        step  = std::lower_bound(steps.begin(), steps.end(), UndoRedo::Snapshot(stack.active_snapshot_time()));
+        while (step != steps.begin())
+            if (--step != steps.begin() && UndoRedo::snapshot_modifies_project(*step)) return step->timestamp;
+        return 0;
+    }
+
     static bool can_edit(Plater *p)
     {
         if (!p || p->is_loading_project() || !p->is_view3D_shown() || p->is_background_process_slicing() || p->is_assemble_undo_stack_active())
@@ -208,7 +220,11 @@ class AssistantPanel final : public wxPanel
     // ---- Conversation -------------------------------------------------------------------------
     bool idle() const { return m_provider->poll() == AssistantProvider::State::Idle; }
 
-    void say(const wxString &text) { m_messages.push_back({{"kind", "note"}, {"text", utf(text)}}); }
+    void say(const wxString &text)
+    {
+        const Json note = {{"kind", "note"}, {"text", utf(text)}};
+        if (m_messages.empty() || m_messages.back() != note) m_messages.push_back(note);
+    }
 
     void reset_conversation()
     {
@@ -462,8 +478,8 @@ class AssistantPanel final : public wxPanel
     // Rebuilds the targets from the live model, never from the text of the assistant. Returns why not.
     wxString validate(Plater *p, std::vector<ItemForDelete> &items, wxString &names) const
     {
-        if (!can_edit(p) || !wxGetApp().obj_list()) return "Ga naar Voorbereiden, sluit een geopend gereedschap en wacht tot het slicen klaar is.";
-        if (!m_proposal.is_object() || p->get_active_snapshot_time() != m_requested_at || m_original != capture(p))
+        // Slicing or another setting does not matter here, only the objects and what is selected.
+        if (!p || !wxGetApp().obj_list() || !m_proposal.is_object() || p->get_active_snapshot_time() != m_requested_at || m_original["objects"] != capture(p)["objects"])
             return "Het project of de selectie is veranderd. Vraag een nieuw voorstel.";
         const auto &objects = p->model().objects;
         const int   index   = m_proposal["object_index"].get<int>();
@@ -488,6 +504,8 @@ class AssistantPanel final : public wxPanel
     void commit(const std::set<int> &chosen)
     {
         auto p = wxGetApp().plater();
+        // The proposal stays, so it can be confirmed later.
+        if (!can_edit(p)) return say("Dat kan nu niet. Ga naar Voorbereiden, sluit een geopend gereedschap en wacht tot het slicen klaar is. Bevestig daarna opnieuw.");
         std::vector<int> parts;
         for (int part : m_proposal["remove_parts"].get<std::vector<int>>())
             if (chosen.count(part)) parts.push_back(part);
@@ -509,7 +527,7 @@ class AssistantPanel final : public wxPanel
             wxGetApp().obj_list()->delete_from_model_and_list(items);
             p->update();
         }
-        m_applied_at = p->get_active_snapshot_time();
+        m_undo_step  = next_undo(p);
         m_undo_id    = ++m_last_id;
         const bool ok = same_look(look(p), expected);
         add_turn("app", (ok ? "De gebruiker heeft het voorstel bevestigd. Verwijderd: " : "Het verwijderen gaf een ander resultaat dan voorgesteld. Gevraagd was: ") + utf(names));
@@ -522,7 +540,7 @@ class AssistantPanel final : public wxPanel
     {
         auto p = wxGetApp().plater();
         if (!m_undo_id || !idle()) return;
-        if (!can_edit(p) || !p->can_undo() || m_applied_at != p->get_active_snapshot_time())
+        if (!can_edit(p) || !p->can_undo() || m_undo_step != next_undo(p))
             return say("Herstellen kan nu niet. Ga naar Voorbereiden, sluit een geopend gereedschap of gebruik Ctrl+Z in de 3D-weergave.");
         m_undo_id  = 0;
         m_proposal = nullptr;
@@ -576,7 +594,7 @@ class AssistantPanel final : public wxPanel
 
         const auto &selection = p->get_selection();
         const int   index     = selection.get_object_idx();
-        const int   count     = int(selection.get_volume_idxs().size());
+        const int   count     = selection.is_wipe_tower() ? 0 : int(selection.get_volume_idxs().size());
         state["selection"] = count ? utf(parts_text(count)) + " geselecteerd" : "Niets geselecteerd";
         state["object"]    = count && index >= 0 && size_t(index) < p->model().objects.size() ? utf(clean(p->model().objects[index]->name)) : "";
 
@@ -705,7 +723,7 @@ class AssistantPanel final : public wxPanel
         follow_project();
         poll_providers();
         remember_width();
-        if (m_undo_id && m_applied_at != p->get_active_snapshot_time()) m_undo_id = 0;
+        if (m_undo_id && m_undo_step != next_undo(p)) m_undo_id = 0;
         if (m_proposal.is_object() && (p->get_active_snapshot_time() != m_requested_at || p->get_selection().get_volume_idxs() != m_requested_selection)) {
             m_proposal = nullptr;
             say("Voorstel verlopen: het project of de selectie is veranderd.");

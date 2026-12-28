@@ -83,6 +83,7 @@ In de app, met een kopie van een project en een aparte `--datadir`:
 1. Stel in beide providers een vraag over de selectie.
 2. Vraag om twee van drie onderdelen te verwijderen. Annuleer eerst. Vraag het opnieuw, wijzig de selectie
    en controleer dat het voorstel vervalt. Vraag het nogmaals, vink een onderdeel uit, bevestig en klik op Herstel.
+   Doe dit met een meerkleurig, beschilderd model en klik voor Herstel eerst in de 3D-weergave.
 3. Vraag om alle onderdelen te verwijderen. Dit hoort te worden geweigerd.
 4. Noem een codewoord, wissel van provider en vraag ernaar. Wissel weer terug.
 5. Wissel van provider en open een ander project tijdens een lopende vraag.
@@ -94,4 +95,6 @@ In de app, met een kopie van een project en een aparte `--datadir`:
   slicen zitten er niet in.
 - Objecten met snijverbindingen of meerdere kopieen worden geweigerd, net als bewerkingen tijdens het slicen
   of met een geopend gereedschap dat een eigen herstelgeschiedenis heeft.
+- Een voorstel blijft tijdens het slicen of in Voorbeeld staan. Bevestigen kan daarna in Voorbereiden.
+- Herstel is beschikbaar tot de volgende wijziging van het project. Selecteren en opslaan tellen niet als wijziging.
 - `Ctrl+W` (vensterindeling herstellen) sluit het paneel. `Ctrl+Alt+K` opent het weer.
