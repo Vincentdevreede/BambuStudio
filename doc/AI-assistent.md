@@ -21,10 +21,17 @@ provider wordt niets verstuurd. Vragen tellen mee voor de limieten van je abonne
 
 ## Provider, model en effort
 
-Bij het openen van het paneel controleert de app beide CLI's en toont per provider of die gereed is, niet
-is geïnstalleerd of niet is aangemeld. Daarbij gaat geen vraag of projectinformatie mee. Klik op een provider
-die niet gereed is om de reden te zien en opnieuw te controleren. Is er nog nooit een provider gekozen, dan
-begint de app met een provider die werkt. Daarna wisselt de app nooit zelf.
+De knop links onder in het invoerveld toont wie antwoordt, en opent de keuze voor provider, model en effort.
+Er antwoordt altijd één provider tegelijk.
+
+Bij het openen van het paneel controleert de app beide CLI's, zonder vraag of projectinformatie mee te sturen.
+Is de gekozen provider niet geïnstalleerd of niet aangemeld, dan toont een kaart de reden, met knoppen om opnieuw
+te controleren of verder te gaan met de andere provider. Is er nog nooit een provider gekozen, dan begint de app
+met een provider die werkt. Daarna wisselt de app nooit zelf.
+
+Het is één gesprek. Na het wisselen krijgt de andere provider bij je volgende vraag het gesprek tot dan toe mee,
+inclusief antwoorden van de vorige provider en uitgevoerde of herstelde wijzigingen. Bij lange gesprekken vallen
+de oudste berichten weg. **Nieuw** begint een leeg gesprek.
 
 - **Model**: bij Codex komt de lijst uit de CLI (`codex debug models`), bij Claude zijn het vaste namen die de
   nieuwste versie volgen. *Standaard* laat de keuze aan de CLI.
@@ -38,7 +45,8 @@ De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 
 Alleen na Verstuur of Enter, en alleen met de gekozen provider: je vraag, het lopende gesprek en
 modelgegevens (namen, maten, posities, selectie, printer- en procesprofiel, slicestatistieken). Geen
-meshbestanden. Wisselen van provider of project stopt een lopende vraag en wist gesprek en voorstel.
+meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
+vraag. Een ander project wist gesprek en voorstel.
 
 ## Veiligheid
 
@@ -56,7 +64,6 @@ meshbestanden. Wisselen van provider of project stopt een lopende vraag en wist 
 | `AssistantProvider.hpp` | interface, JSON-contract en normalisatie |
 | `AssistantCli.hpp` | proces, omgeving, time-out en tijdelijke bestanden |
 | `AssistantProviders.hpp` | adapters voor Claude en Codex, en de lijst met providers |
-| `AssistantCard.hpp` | de kaart met naam en status van een provider |
 | `AssistantPanel.hpp` | het paneel, de modelgegevens, de controle van voorstellen en het herstel |
 
 Een nieuwe provider vraagt een adapter (met `models()`) en een regel in `assistant_providers()`.
@@ -70,10 +77,11 @@ In de app, met een kopie van een project en een aparte `--datadir`:
 
 1. Stel in beide providers een vraag over de selectie.
 2. Vraag om twee van drie onderdelen te verwijderen. Annuleer eerst. Vraag het opnieuw, wijzig de selectie
-   en controleer dat het voorstel vervalt. Vraag het nogmaals, bevestig en klik op Herstel.
+   en controleer dat het voorstel vervalt. Vraag het nogmaals, vink een onderdeel uit, bevestig en klik op Herstel.
 3. Vraag om alle onderdelen te verwijderen. Dit hoort te worden geweigerd.
-4. Wissel van provider en open een ander project tijdens een lopende vraag.
-5. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
+4. Noem een codewoord, wissel van provider en vraag ernaar. Wissel weer terug.
+5. Wissel van provider en open een ander project tijdens een lopende vraag.
+6. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
 
 ## Grenzen
 
