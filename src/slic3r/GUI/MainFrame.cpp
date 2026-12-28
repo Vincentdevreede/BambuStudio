@@ -88,6 +88,9 @@
 #include <slic3r/GUI/CreatePresetsDialog.hpp>
 #include "libslic3r/Log.hpp"
 #include "libslic3r/Utils.hpp"
+#ifdef _WIN32
+#include "CodexAssistant.hpp"
+#endif
 
 
 namespace Slic3r {
@@ -873,6 +876,10 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
 
     wxGetApp().persist_window_geometry(this, true);
     wxGetApp().persist_window_geometry(&m_settings_dialog, true);
+#ifdef _WIN32
+    if (wxFileExists(wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath() + "\\codex-path.txt"))
+        CallAfter([this] { show_codex_assistant(this); });
+#endif
 }
 
 #ifdef __WIN32__
@@ -3026,6 +3033,10 @@ static const wxString sep_space = "";
 static wxMenu* generate_help_menu()
 {
     wxMenu* helpMenu = new wxMenu();
+#ifdef _WIN32
+    append_menu_item(helpMenu, wxID_ANY, "Codex Assistant\tCtrl+Alt+K", "Codex Assistant",
+        [](wxCommandEvent &) { show_codex_assistant(wxGetApp().mainframe); });
+#endif
 #ifdef __WINDOWS__
     // shortcut key
     auto alt = GUI::shortkey_alt_prefix();
