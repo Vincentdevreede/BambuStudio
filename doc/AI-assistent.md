@@ -13,6 +13,8 @@ Installeer minstens een van de twee CLI's en meld je aan met je eigen abonnement
 | Claude (Claude Code) | `claude auth login` | `%USERPROFILE%\.local\bin`, daarna `PATH` |
 | Codex | `codex login` met ChatGPT | de Store-app van Codex, daarna `PATH` |
 
+Het paneel gebruikt Microsoft Edge WebView2, net als de andere webschermen van Bambu Studio.
+
 Staat de CLI ergens anders, zet dan het volledige pad in `BambuStudio.conf` onder `assistant`, als
 `claude_path` of `codex_path`. Het oude bestand `codex-path.txt` naast het programma werkt ook nog.
 
@@ -31,12 +33,12 @@ met een provider die werkt. Daarna wisselt de app nooit zelf.
 
 Het is één gesprek. Na het wisselen krijgt de andere provider bij je volgende vraag het gesprek tot dan toe mee,
 inclusief antwoorden van de vorige provider en uitgevoerde of herstelde wijzigingen. Bij lange gesprekken vallen
-de oudste berichten weg. **Nieuw** begint een leeg gesprek.
+de oudste berichten weg. Het potlood bovenin begint een leeg gesprek.
 
 - **Model**: bij Codex komt de lijst uit de CLI (`codex debug models`), bij Claude zijn het vaste namen die de
   nieuwste versie volgen. *Standaard* laat de keuze aan de CLI.
 - **Effort**: van laag (snel) tot maximaal (traag, telt zwaarder mee in je limiet).
-- Beide keuzes worden per provider onthouden. Onder elk antwoord staan het gebruikte model en de duur.
+- Beide keuzes worden per provider onthouden. Houd de muis op een antwoord om het gebruikte model en de duur te zien.
 - Fable kan buiten je abonnement worden afgerekend. De app vraagt daarom eerst om bevestiging.
 
 De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
@@ -55,6 +57,8 @@ vraag. Een ander project wist gesprek en voorstel.
   browser, subagents en zoeken op internet uitgeschakeld; de sandbox blijft alleen-lezen.
 - Het proces krijgt een vaste lijst omgevingsvariabelen, dus geen API-keys of tokens van andere programma's.
   Proxy-instellingen gaan wel mee, omdat de CLI die nodig heeft.
+- Het paneel is een lokale pagina die alleen toont en klikken doorgeeft. Namen en antwoorden komen er als tekst in,
+  nooit als HTML. De app controleert elke klik opnieuw voordat er iets wordt verwijderd.
 - Tijdelijke bestanden staan in een eigen map die na elk antwoord, elke fout en elke annulering verdwijnt.
 
 ## Code
@@ -64,6 +68,7 @@ vraag. Een ander project wist gesprek en voorstel.
 | `AssistantProvider.hpp` | interface, JSON-contract en normalisatie |
 | `AssistantCli.hpp` | proces, omgeving, time-out en tijdelijke bestanden |
 | `AssistantProviders.hpp` | adapters voor Claude en Codex, en de lijst met providers |
+| `../../../resources/web/assistant/index.html` | de weergave van het paneel (WebView2), zonder netwerktoegang |
 | `AssistantPanel.hpp` | het paneel, de modelgegevens, de controle van voorstellen en het herstel |
 
 Een nieuwe provider vraagt een adapter (met `models()`) en een regel in `assistant_providers()`.
