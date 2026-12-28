@@ -89,7 +89,7 @@
 #include "libslic3r/Log.hpp"
 #include "libslic3r/Utils.hpp"
 #ifdef _WIN32
-#include "CodexAssistant.hpp"
+#include "AssistantPanel.hpp"
 #endif
 
 
@@ -742,6 +742,10 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
             }
             return;}
 #endif
+#ifdef _WIN32
+        // The topbar menus are popups, so their accelerators never fire by themselves.
+        if (evt.ControlDown() && evt.AltDown() && !evt.ShiftDown() && key_code == 'K') { AssistantPanel::toggle(this); return; }
+#endif
         // on_action_slice_plate already switches to the Preview tab via select_view_3D("Preview").
         // Do NOT also SetSelection(tpPreview) here: that posts a second preview-enter event whose
         // do_reslice would run the version-policy guard a second time (double dialog on a blocked version).
@@ -877,8 +881,7 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
     wxGetApp().persist_window_geometry(this, true);
     wxGetApp().persist_window_geometry(&m_settings_dialog, true);
 #ifdef _WIN32
-    if (wxFileExists(wxFileName(wxStandardPaths::Get().GetExecutablePath()).GetPath() + "\\codex-path.txt"))
-        CallAfter([this] { show_codex_assistant(this); });
+    CallAfter([] { AssistantPanel::restore(); });
 #endif
 }
 
@@ -3034,8 +3037,8 @@ static wxMenu* generate_help_menu()
 {
     wxMenu* helpMenu = new wxMenu();
 #ifdef _WIN32
-    append_menu_item(helpMenu, wxID_ANY, "Codex Assistant\tCtrl+Alt+K", "Codex Assistant",
-        [](wxCommandEvent &) { show_codex_assistant(wxGetApp().mainframe); });
+    append_menu_item(helpMenu, wxID_ANY, "AI-assistent\tCtrl+Alt+K", "Toon of verberg de AI-assistent (Claude of Codex)",
+        [](wxCommandEvent &) { AssistantPanel::toggle(wxGetApp().mainframe); });
 #endif
 #ifdef __WINDOWS__
     // shortcut key

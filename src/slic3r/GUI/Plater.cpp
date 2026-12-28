@@ -227,6 +227,7 @@
 #include "ImageMessageDialog.hpp"
 
 #include "HelioReleaseNote.hpp"
+#include "AssistantSession.hpp"
 #include "libslic3r/Log.hpp"
 
 using boost::optional;
@@ -14971,6 +14972,7 @@ bool Plater::priv::delete_object_from_model(size_t obj_idx, bool refresh_immedia
 void Plater::priv::delete_all_objects_from_model()
 {
     Plater::TakeSnapshot snapshot(q, "Delete All Objects");
+    ++assistant_project_epoch;
 
     if (view3D->is_layers_editing_enabled())
         view3D->enable_layers_editing(false);
@@ -15004,6 +15006,7 @@ void Plater::priv::delete_all_objects_from_model()
 void Plater::priv::reset(bool apply_presets_change)
 {
     Plater::TakeSnapshot snapshot(q, "Reset Project", UndoRedo::SnapshotType::ProjectSeparator);
+    ++assistant_project_epoch;
 
     clear_warnings();
     q->reset_flags_when_new_or_close_project();

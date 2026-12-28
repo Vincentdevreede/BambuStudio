@@ -194,6 +194,9 @@ void KBShortcutsDialog::fill_shortcuts()
                 { ctrl + ",", L("Preferences") },
             #else
                 { ctrl + "P", L("Preferences") },
+                #ifdef _WIN32
+                { ctrl + alt + "K", L("Show or hide the AI assistant") },
+                #endif
             #endif
             //3Dconnexion control
 #ifndef __APPLE__

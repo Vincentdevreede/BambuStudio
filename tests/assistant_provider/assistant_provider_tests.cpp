@@ -1,0 +1,323 @@
+#define CATCH_CONFIG_RUNNER
+#include <catch2/catch.hpp>
+#include "slic3r/GUI/AssistantProviders.hpp"
+
+using namespace Slic3r::GUI;
+using Json = nlohmann::json;
+namespace fs = std::filesystem;
+
+// ---------------------------------------------------------------------------------------------
+// Fake command line tool: a copy of this program named claude.exe or codex.exe. It behaves as
+// described in scenario.json next to it and records every call in calls.json.
+// ---------------------------------------------------------------------------------------------
+static std::string utf8(const std::wstring &wide)
+{
+    std::string text(WideCharToMultiByte(CP_UTF8, 0, wide.data(), int(wide.size()), nullptr, 0, nullptr, nullptr), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, wide.data(), int(wide.size()), &text[0], int(text.size()), nullptr, nullptr);
+    return text;
+}
+
+static Json load(const fs::path &path)
+{
+    std::ifstream stream(path);
+    return Json::parse(stream, nullptr, false);
+}
+
+static void store(const fs::path &path, const Json &json) { std::ofstream(path) << json.dump(); }
+
+static int fake_cli(const fs::path &self, int argc, wchar_t **argv)
+{
+    const fs::path folder   = self.parent_path();
+    const Json     scenario = load(folder / "scenario.json");
+    Json           call     = {{"args", Json::array()}, {"env", Json::array()}, {"cwd", utf8(fs::current_path().wstring())}};
+    for (int i = 1; i < argc; ++i) call["args"].push_back(utf8(argv[i]));
+    wchar_t *block = GetEnvironmentStringsW();
+    for (wchar_t *entry = block; *entry; entry += wcslen(entry) + 1) {
+        const std::wstring text(entry);
+        if (text[0] != L'=') call["env"].push_back(utf8(text.substr(0, text.find(L'='))));
+    }
+    const std::string first = argc > 1 ? utf8(argv[1]) : "";
+    const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : "ask";
+    if (step == "ask") call["stdin"] = std::string(std::istreambuf_iterator<char>(std::cin), {});
+    Json calls = load(folder / "calls.json");
+    if (!calls.is_array()) calls = Json::array();
+    calls.push_back(call);
+    store(folder / "calls.json", calls);
+
+    const Json act = scenario.value(step, Json::object());
+    if (act.value("spawn_child", false)) {
+        STARTUPINFOW        startup{sizeof(startup)};
+        PROCESS_INFORMATION process{};
+        std::wstring        command = L"ping.exe -n 60 127.0.0.1";
+        CreateProcessW(nullptr, &command[0], nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+        store(folder / "child.json", process.dwProcessId);
+    }
+    Sleep(act.value("sleep", 0));
+    std::cout << act.value("out", "");
+    std::cerr << act.value("err", "");
+    for (int i = 1; i + 1 < argc; ++i)
+        if (std::wstring(argv[i]) == L"-o" && act.contains("reply")) std::ofstream(fs::path(argv[i + 1])) << act["reply"].get<std::string>();
+    return act.value("code", 0);
+}
+
+// ---------------------------------------------------------------------------------------------
+static fs::path self_path()
+{
+    wchar_t path[MAX_PATH];
+    GetModuleFileNameW(nullptr, path, MAX_PATH);
+    return path;
+}
+
+static size_t workspaces()
+{
+    const std::wstring prefix = L"bambu-assistant-" + std::to_wstring(GetCurrentProcessId()) + L"-";
+    size_t             count  = 0;
+    for (const auto &entry : fs::directory_iterator(fs::temp_directory_path()))
+        if (entry.path().filename().wstring().rfind(prefix, 0) == 0) ++count;
+    return count;
+}
+
+struct FakeTool
+{
+    fs::path folder, exe;
+    FakeTool(const wchar_t *name, const Json &scenario)
+    {
+        static int number = 0;
+        folder = fs::temp_directory_path() / (L"assistant tests " + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(number++));
+        exe    = folder / name;
+        fs::create_directories(folder);
+        fs::copy_file(self_path(), exe);
+        store(folder / "scenario.json", scenario);
+    }
+    ~FakeTool()
+    {
+        std::error_code ignored;
+        fs::remove_all(folder, ignored);
+    }
+    Json calls() const { return load(folder / "calls.json"); }
+};
+
+static AssistantReply wait(AssistantProvider &provider)
+{
+    const ULONGLONG begin = GetTickCount64();
+    while (provider.poll() == AssistantProvider::State::Running && GetTickCount64() - begin < 20000) Sleep(5);
+    REQUIRE(provider.poll() == AssistantProvider::State::Finished);
+    return provider.take();
+}
+
+template<class Provider> static AssistantReply ask(const FakeTool &tool, const std::string &data = "{}")
+{
+    Provider          provider(tool.exe.wstring());
+    const std::string error = provider.start("Instructies", data);
+    REQUIRE(error == "");
+    AssistantReply reply = wait(provider);
+    CHECK(provider.poll() == AssistantProvider::State::Idle);
+    CHECK(workspaces() == 0);
+    return reply;
+}
+
+static const std::string good_reply = R"({"answer":"Prima","object_index":0,"remove_parts":[2,1]})";
+static const Json        claude_login = {{"out", R"({"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"})"}};
+static const Json        codex_login  = {{"err", "Logged in using ChatGPT\n"}};
+static const Json        codex_features = {{"out", "apps                 stable             true\nshell_tool           stable             true\nnew_thing            stable             true\n"}};
+
+static Json claude(const Json &ask) { return {{"login", claude_login}, {"ask", ask}}; }
+static Json codex(const Json &ask) { return {{"login", codex_login}, {"features", codex_features}, {"ask", ask}}; }
+static Json claude_ok() { return claude({{"out", R"({"type":"result","subtype":"success","is_error":false,"structured_output":)" + good_reply + "}"}}); }
+
+static bool contains(const Json &list, const std::string &value) { return std::find(list.begin(), list.end(), value) != list.end(); }
+
+TEST_CASE("Replies are normalized or refused", "[assistant]")
+{
+    auto reply = normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[2,1,2],"extra":1})"));
+    CHECK(reply.error.empty());
+    CHECK(reply.content == Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[1,2]})"));
+    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[]})")).content["object_index"] == -1);
+    for (const char *bad : {R"(null)", R"([])", R"({"answer":"x"})", R"({"answer":"","object_index":-1,"remove_parts":[]})",
+                            R"({"answer":1,"object_index":-1,"remove_parts":[]})", R"({"answer":"x","object_index":"0","remove_parts":[]})",
+                            R"({"answer":"x","object_index":-1,"remove_parts":[1]})", R"({"answer":"x","object_index":0,"remove_parts":[-1]})",
+                            R"({"answer":"x","object_index":0,"remove_parts":[1.5]})", R"({"answer":"x","object_index":0,"remove_parts":["1"]})",
+                            R"({"answer":"x","object_index":0,"remove_parts":[18446744073709551615]})"}) {
+        INFO(bad);
+        CHECK_FALSE(normalize_assistant_reply(Json::parse(bad)).error.empty());
+    }
+}
+
+TEST_CASE("Only our own crash leftovers qualify for cleanup", "[assistant]")
+{
+    CHECK(CliAssistantProvider::is_workspace_name(L"bambu-assistant-12-345-0"));
+    for (auto name : {L"bambu-assistant-backup", L"bambu-assistant-12-345", L"bambu-assistant-12-345-0-x", L"mijn bambu-assistant-1-2-3"})
+        CHECK_FALSE(CliAssistantProvider::is_workspace_name(name));
+}
+
+TEST_CASE("Claude answers through the structured output", "[assistant]")
+{
+    FakeTool          tool(L"claude.exe", claude_ok());
+    const std::string data  = "{\"naam\":\"\\\" & del /q * | \xC3\xA9 %PATH%\"}";
+    const auto        reply = ask<ClaudeCliProvider>(tool, data);
+    CHECK(reply.error == "");
+    CHECK(reply.content == Json::parse(R"({"answer":"Prima","object_index":0,"remove_parts":[1,2]})"));
+
+    const Json calls = tool.calls();
+    REQUIRE(calls.size() == 2);
+    CHECK(calls[0]["args"] == Json({"auth", "status"}));
+    CHECK(calls[1]["stdin"] == data);
+    const Json args = calls[1]["args"];
+    // Quoting survives: the schema and the empty tool list arrive as single arguments.
+    CHECK(contains(args, AssistantProvider::contract));
+    const auto tools = std::find(args.begin(), args.end(), "--tools");
+    REQUIRE(tools != args.end());
+    CHECK(*(tools + 1) == "");
+    for (const char *flag : {"-p", "--restricted", "--safe-mode", "--strict-mcp-config", "--no-session-persistence"}) CHECK(contains(args, flag));
+    CHECK_FALSE(contains(args, data));
+}
+
+TEST_CASE("Codex answers through its reply file with every known tool disabled", "[assistant]")
+{
+    FakeTool   tool(L"codex.exe", codex({{"reply", good_reply}, {"out", "log"}}));
+    const auto reply = ask<CodexCliProvider>(tool, "{\"a\":1}");
+    CHECK(reply.error == "");
+    CHECK(reply.content["remove_parts"] == Json({1, 2}));
+    const Json calls = tool.calls();
+    REQUIRE(calls.size() == 3);
+    CHECK(calls[2]["stdin"] == "Instructies\n{\"a\":1}");
+    CHECK(contains(calls[2]["args"], "shell_tool"));
+    CHECK(contains(calls[2]["args"], "apps"));
+    CHECK_FALSE(contains(calls[2]["args"], "plugins")); // not in this version, Codex would refuse it
+    CHECK_FALSE(contains(calls[2]["args"], "new_thing"));
+}
+
+TEST_CASE("Secrets in the environment stay out of the tools", "[assistant]")
+{
+    const std::vector<const wchar_t *> secrets = {L"ANTHROPIC_API_KEY", L"ANTHROPIC_AUTH_TOKEN", L"CLAUDE_CODE_OAUTH_TOKEN", L"OPENAI_API_KEY",
+                                                  L"CODEX_API_KEY", L"BAMBU_STUDIO_MCP_TOKEN", L"GITHUB_TOKEN"};
+    for (auto key : secrets) SetEnvironmentVariableW(key, L"geheim");
+    FakeTool claude_tool(L"claude.exe", claude_ok()), codex_tool(L"codex.exe", codex({{"reply", good_reply}}));
+    ask<ClaudeCliProvider>(claude_tool);
+    ask<CodexCliProvider>(codex_tool);
+    for (auto key : secrets) SetEnvironmentVariableW(key, nullptr);
+    for (const Json &calls : {claude_tool.calls(), codex_tool.calls()})
+        for (const Json &call : calls) {
+            for (auto key : secrets) CHECK_FALSE(contains(call["env"], utf8(key)));
+            CHECK(contains(call["env"], "USERPROFILE"));
+            CHECK(call["cwd"].get<std::string>().find("bambu-assistant-") != std::string::npos);
+        }
+}
+
+TEST_CASE("Nothing is sent without a subscription login", "[assistant]")
+{
+    auto claude_refuses = [](const char *status, const char *expected) {
+        Json scenario = claude_ok();
+        scenario["login"] = {{"out", status}, {"code", 1}};
+        FakeTool tool(L"claude.exe", scenario);
+        CHECK_THAT(ask<ClaudeCliProvider>(tool).error, Catch::Contains(expected));
+        CHECK(tool.calls().size() == 1);
+    };
+    claude_refuses(R"({"loggedIn":false,"authMethod":"none","apiProvider":"firstParty"})", "Niet aangemeld");
+    claude_refuses(R"({"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty"})", "API-key");
+    claude_refuses(R"({"loggedIn":true,"authMethod":"claude.ai","apiProvider":"bedrock"})", "externe provider");
+    claude_refuses("kapot", "niet ondersteund");
+
+    auto codex_refuses = [](const Json &login, const Json &features, const char *expected, size_t calls) {
+        Json scenario = codex({{"reply", good_reply}});
+        scenario["login"] = login;
+        scenario["features"] = features;
+        FakeTool tool(L"codex.exe", scenario);
+        CHECK_THAT(ask<CodexCliProvider>(tool).error, Catch::Contains(expected));
+        CHECK(tool.calls().size() == calls);
+    };
+    codex_refuses({{"err", "Not logged in\n"}, {"code", 1}}, codex_features, "Niet aangemeld", 1);
+    codex_refuses({{"err", "Logged in using an API key - sk-geheim\n"}}, codex_features, "API-key", 1);
+    codex_refuses(codex_login, {{"out", "onbekend formaat\n"}}, "niet ondersteund", 2);
+}
+
+TEST_CASE("Failures become readable messages", "[assistant]")
+{
+    auto claude_error = [](const Json &act) { return ask<ClaudeCliProvider>(FakeTool(L"claude.exe", claude(act))).error; };
+    CHECK_THAT(claude_error({{"out", "geen json"}}), Catch::Contains("Geen geldig antwoord"));
+    CHECK_THAT(claude_error({{"out", R"({"is_error":false,"result":"tekst"})"}}), Catch::Contains("Geen geldig antwoord"));
+    CHECK_THAT(claude_error({{"out", R"({"is_error":true,"subtype":"success","result":"You've hit your session limit"})"}, {"code", 1}}), Catch::Contains("gebruikslimiet"));
+    CHECK_THAT(claude_error({{"out", R"({"is_error":true,"api_error":"no_credential","result":"Not logged in"})"}, {"code", 1}}), Catch::Contains("Niet aangemeld"));
+    CHECK_THAT(claude_error({{"err", "error: unknown option '--restricted'"}, {"code", 1}}), Catch::Contains("Werk de CLI bij"));
+
+    auto codex_error = [](const Json &act) { return ask<CodexCliProvider>(FakeTool(L"codex.exe", codex(act))).error; };
+    CHECK_THAT(codex_error({{"reply", "geen json"}}), Catch::Contains("Geen geldig antwoord"));
+    CHECK_THAT(codex_error(Json::object()), Catch::Contains("Geen geldig antwoord"));
+    CHECK_THAT(codex_error({{"err", "ERROR: stream disconnected before completion"}, {"code", 1}}), Catch::Contains("Geen verbinding"));
+    // Echoed request data does not decide the message, and raw output is never shown.
+    CHECK(codex_error({{"err", "user: usage limit 401 geheim"}, {"code", 7}}) == "Codex kon de vraag niet beantwoorden (code 7).");
+}
+
+TEST_CASE("A missing tool is reported", "[assistant]")
+{
+    const std::wstring path = CliAssistantProvider::environment(L"PATH"), profile = CliAssistantProvider::environment(L"USERPROFILE");
+    SetEnvironmentVariableW(L"PATH", L".;relatief");
+    SetEnvironmentVariableW(L"USERPROFILE", L"C:\\bestaat-niet");
+    FakeTool          wrong(L"other.exe", claude_ok());
+    ClaudeCliProvider provider(wrong.exe.wstring()); // exists, but is not claude.exe
+    const std::string error = provider.start("i", "{}");
+    SetEnvironmentVariableW(L"PATH", path.c_str());
+    SetEnvironmentVariableW(L"USERPROFILE", profile.c_str());
+    CHECK_THAT(error, Catch::Contains("Claude CLI niet gevonden"));
+    CHECK(provider.poll() == AssistantProvider::State::Idle);
+    CHECK(workspaces() == 0);
+}
+
+static void check_child_is_gone(const FakeTool &tool)
+{
+    const Json pid = load(tool.folder / "child.json");
+    REQUIRE(pid.is_number());
+    HANDLE child = OpenProcess(SYNCHRONIZE, FALSE, pid.get<DWORD>());
+    if (!child) return;
+    CHECK(WaitForSingleObject(child, 2000) == WAIT_OBJECT_0);
+    CloseHandle(child);
+}
+
+TEST_CASE("Cancel and time-out stop the whole process tree", "[assistant]")
+{
+    FakeTool          tool(L"claude.exe", claude({{"sleep", 30000}, {"spawn_child", true}}));
+    ClaudeCliProvider provider(tool.exe.wstring());
+    REQUIRE(provider.start("i", "{}") == "");
+    auto wait_for_child = [&] {
+        for (int i = 0; i < 1000 && !load(tool.folder / "child.json").is_number(); ++i) {
+            CHECK(provider.poll() == AssistantProvider::State::Running);
+            Sleep(5);
+        }
+    };
+    wait_for_child();
+    CHECK(workspaces() == 1);
+    provider.cancel();
+    CHECK(provider.poll() == AssistantProvider::State::Idle);
+    CHECK(workspaces() == 0);
+    check_child_is_gone(tool);
+
+    fs::remove(tool.folder / "child.json");
+    REQUIRE(provider.start("i", "{}") == "");
+    wait_for_child();
+    provider.set_timeout(1);
+    CHECK_THAT(wait(provider).error, Catch::Contains("Time-out"));
+    CHECK(workspaces() == 0);
+    check_child_is_gone(tool);
+}
+
+// Uses the real tools and your own subscription. Run it on request: assistant_provider_tests [live]
+TEST_CASE("Live question", "[.][live]")
+{
+    for (const auto &entry : assistant_providers()) {
+        INFO(entry.name);
+        auto provider = entry.create({});
+        REQUIRE(provider->start("Antwoord kort in het Nederlands.", R"({"question":"Stel voor om deel 1 van object 0 te verwijderen."})") == "");
+        while (provider->poll() == AssistantProvider::State::Running) Sleep(50);
+        const auto reply = provider->take();
+        std::cout << entry.name << ": " << reply.error << reply.content.dump() << "\n";
+        CHECK(reply.error == "");
+        CHECK(reply.content["remove_parts"] == Json({1}));
+    }
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    const fs::path self = self_path();
+    if (self.filename() == L"claude.exe" || self.filename() == L"codex.exe") return fake_cli(self, argc, argv);
+    return Catch::Session().run(argc, argv);
+}
