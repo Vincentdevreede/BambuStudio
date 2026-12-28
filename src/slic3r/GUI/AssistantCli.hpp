@@ -27,33 +27,26 @@ public:
 
     void set_timeout(ULONGLONG milliseconds) { m_timeout = milliseconds; }
 
-    std::string start(const std::string &instructions, const std::string &data) override
+    void start(const std::string &instructions, const std::string &data, const AssistantOptions &options) override
     {
-        cancel();
-        m_exe = locate();
-        if (m_exe.empty())
-            return std::string(name()) + " CLI niet gevonden. " + install_hint();
-        if (!make_workspace() || !write(file(L"request.txt"), request(instructions, data)) || !write(file(L"schema.json"), contract)) {
-            cancel();
-            return "Kan geen tijdelijke bestanden schrijven.";
-        }
+        for (const auto &option : {options.model, options.effort})
+            if (!option.empty() && !is_assistant_option(option)) return finish(AssistantReply::failure("Ongeldige modelkeuze."));
         m_instructions = instructions;
-        m_step         = 0;
-        m_started      = GetTickCount64();
-        if (!launch()) {
-            cancel();
-            return launch_error();
-        }
-        return {};
+        m_options      = options;
+        // Thinking harder takes longer.
+        const ULONGLONG factor = options.effort == "xhigh" || options.effort == "max" ? 4 : options.effort == "high" ? 2 : 1;
+        begin(false, m_timeout * factor, request(instructions, data));
     }
+
+    void probe() override { begin(true, std::min<ULONGLONG>(m_timeout, 20000), {}); }
 
     State poll() override
     {
         if (m_finished) return State::Finished;
         if (!m_child) return State::Idle;
         if (WaitForSingleObject(m_child, 0) == WAIT_TIMEOUT) {
-            if (GetTickCount64() - m_started > m_timeout)
-                finish({nullptr, "Time-out: geen antwoord ontvangen van " + std::string(name()) + "."});
+            if (GetTickCount64() - m_started > m_limit)
+                finish(AssistantReply::failure("Time-out: geen antwoord ontvangen van " + std::string(name()) + "."));
             return m_finished ? State::Finished : State::Running;
         }
         Output result;
@@ -61,17 +54,15 @@ public:
         stop();
         result.out = read(file(L"stdout.txt"));
         result.err = read(file(L"stderr.txt"));
-        if (m_step == checks()) {
+        if (asking())
             finish(answer(result));
-            return State::Finished;
-        }
-        std::string error = check(m_step++, result);
-        if (error.empty() && !launch()) error = launch_error();
-        if (!error.empty()) {
-            finish({nullptr, error});
-            return State::Finished;
-        }
-        return State::Running;
+        else if (auto failure = check(m_step++, result); !failure.error.empty())
+            finish(failure);
+        else if (m_probing && m_step == probe_checks())
+            finish({}); // ready for use
+        else if (!launch())
+            finish(launch_failure());
+        return m_finished ? State::Finished : State::Running;
     }
 
     AssistantReply take() override
@@ -129,14 +120,26 @@ protected:
     virtual std::string    install_hint() const = 0;
     // Short calls that must succeed before the request itself is sent, such as a login check.
     virtual size_t         checks() const = 0;
+    virtual size_t         probe_checks() const { return checks(); } // may add calls that only a probe needs
     virtual Args           check_args(size_t index) const = 0;
-    virtual std::string    check(size_t index, const Output &result) = 0;
+    virtual AssistantReply check(size_t index, const Output &result) = 0; // no error means success
     virtual Args           ask_args() const = 0;
     virtual AssistantReply answer(const Output &result) const = 0;
     virtual std::string    request(const std::string &instructions, const std::string &data) const = 0;
 
     std::wstring       file(const wchar_t *leaf) const { return (m_workspace / leaf).wstring(); }
     const std::string &instructions() const { return m_instructions; }
+
+    const AssistantOptions &options() const { return m_options; }
+
+    AssistantReply not_signed_in() const
+    {
+        return AssistantReply::failure("Niet aangemeld bij " + std::string(name()) + ". " + install_hint(), AssistantProblem::NotSignedIn);
+    }
+    AssistantReply unsupported() const
+    {
+        return AssistantReply::failure("Deze versie van de " + std::string(name()) + " CLI wordt niet ondersteund. Werk de CLI bij.");
+    }
 
     static std::wstring widen(const std::string &utf8)
     {
@@ -147,10 +150,13 @@ protected:
 
     static std::string read(const std::wstring &path)
     {
-        constexpr std::streamsize limit = 1 << 20;
+        constexpr uintmax_t limit = 8 << 20; // the model catalog of Codex is close to 1 MB
+        std::error_code error;
+        const uintmax_t size = std::filesystem::file_size(path, error);
+        if (error) return {};
         std::ifstream stream(std::filesystem::path(path), std::ios::binary);
-        std::string   text(size_t(limit), '\0');
-        stream.read(&text[0], limit);
+        std::string   text(size_t(std::min(size, limit)), '\0');
+        stream.read(&text[0], std::streamsize(text.size()));
         text.resize(size_t(stream.gcount()));
         return text;
     }
@@ -158,7 +164,7 @@ protected:
     static nlohmann::json parse(const std::string &text) { return nlohmann::json::parse(text, nullptr, false); }
 
     // The raw text may hold account details, so it only selects one of our own messages.
-    std::string describe_failure(const Output &result) const
+    AssistantReply describe_failure(const Output &result) const
     {
         // Only short error lines count: tools may echo the request, and model names are untrusted.
         std::string        text, line;
@@ -172,14 +178,15 @@ protected:
         };
         const std::string tool = name();
         if (mentions({"unknown option", "unexpected argument", "unknown feature", "unknown configuration"}))
-            return "Deze versie van de " + tool + " CLI wordt niet ondersteund. Werk de CLI bij.";
-        if (mentions({"not logged in", "unauthorized", "401", "authentication"}))
-            return "Niet aangemeld bij " + tool + ". " + install_hint();
+            return unsupported();
+        if (mentions({"selected model", "model is not supported", "model_not_found"}))
+            return AssistantReply::failure("Het gekozen model is niet beschikbaar voor je account. Kies een ander model.");
+        if (mentions({"not logged in", "unauthorized", "401", "authentication"})) return not_signed_in();
         if (mentions({"usage limit", "session limit", "weekly limit", "rate limit", "rate_limit", "429"}))
-            return "De gebruikslimiet van je " + tool + "-abonnement is bereikt. Probeer het later opnieuw.";
+            return AssistantReply::failure("De gebruikslimiet van je " + tool + "-abonnement is bereikt. Probeer het later opnieuw.");
         if (mentions({"network", "connection", "resolve", "offline", "enotfound", "stream disconnected"}))
-            return "Geen verbinding met " + tool + ". Controleer je internetverbinding.";
-        return tool + " kon de vraag niet beantwoorden (code " + std::to_string(result.code) + ").";
+            return AssistantReply::failure("Geen verbinding met " + tool + ". Controleer je internetverbinding.");
+        return AssistantReply::failure(tool + " kon de vraag niet beantwoorden (code " + std::to_string(result.code) + ").");
     }
 
 private:
@@ -188,11 +195,33 @@ private:
     std::string           m_instructions;
     HANDLE                m_child = nullptr, m_job = nullptr;
     size_t                m_step = 0;
-    ULONGLONG             m_started = 0, m_timeout = 180000;
-    bool                  m_finished = false;
+    ULONGLONG             m_started = 0, m_timeout = 180000, m_limit = 0;
+    bool                  m_finished = false, m_probing = false;
     AssistantReply        m_reply;
+    AssistantOptions      m_options;
 
-    std::string launch_error() const { return "Kan de " + std::string(name()) + " CLI niet starten. " + install_hint(); }
+    bool asking() const { return !m_probing && m_step == checks(); }
+
+    AssistantReply launch_failure() const
+    {
+        return AssistantReply::failure("Kan de " + std::string(name()) + " CLI niet starten. " + install_hint(), AssistantProblem::NotInstalled);
+    }
+
+    void begin(bool probing, ULONGLONG limit, const std::string &input)
+    {
+        cancel();
+        m_probing = probing;
+        m_limit   = limit;
+        m_step    = 0;
+        m_started = GetTickCount64();
+        m_exe     = locate();
+        if (m_exe.empty())
+            finish(AssistantReply::failure(std::string(name()) + " CLI niet gevonden. " + install_hint(), AssistantProblem::NotInstalled));
+        else if (!make_workspace() || !write(file(L"request.txt"), input) || !write(file(L"schema.json"), contract))
+            finish(AssistantReply::failure("Kan geen tijdelijke bestanden schrijven."));
+        else if (!launch())
+            finish(launch_failure());
+    }
 
     // Only an absolute path to the expected program is ever started: no .cmd shims, no relative PATH entries.
     std::wstring locate() const
@@ -286,12 +315,11 @@ private:
 
     bool launch()
     {
-        const bool   asking = m_step == checks();
         std::wstring command = quote(m_exe);
-        for (const auto &arg : asking ? ask_args() : check_args(m_step)) command += L" " + quote(arg);
+        for (const auto &arg : asking() ? ask_args() : check_args(m_step)) command += L" " + quote(arg);
 
         SECURITY_ATTRIBUTES inherit{sizeof(inherit), nullptr, TRUE};
-        const std::wstring  out = file(L"stdout.txt"), err = file(L"stderr.txt"), in = asking ? file(L"request.txt") : L"NUL";
+        const std::wstring  out = file(L"stdout.txt"), err = file(L"stderr.txt"), in = asking() ? file(L"request.txt") : L"NUL";
         // Only these three handles are inherited, never unrelated handles owned by the slicer.
         HANDLE handles[] = {CreateFileW(in.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING, 0, nullptr),
                             CreateFileW(out.c_str(), GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, 0, nullptr),

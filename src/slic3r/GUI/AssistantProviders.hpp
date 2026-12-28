@@ -12,6 +12,7 @@ class CodexCliProvider final : public CliAssistantProvider
 public:
     using CliAssistantProvider::CliAssistantProvider;
     const char *name() const override { return "Codex"; }
+    std::vector<AssistantModel> models() const override { return m_models; }
 
 protected:
     std::wstring executable() const override { return L"codex.exe"; }
@@ -42,16 +43,29 @@ protected:
     }
 
     size_t checks() const override { return 2; }
-    Args   check_args(size_t index) const override { return index == 0 ? Args{L"login", L"status"} : Args{L"features", L"list"}; }
+    size_t probe_checks() const override { return 3; }
+    Args   check_args(size_t index) const override
+    {
+        return index == 0 ? Args{L"login", L"status"} : index == 1 ? Args{L"features", L"list"} : Args{L"debug", L"models"};
+    }
 
-    std::string check(size_t index, const Output &result) override
+    AssistantReply check(size_t index, const Output &result) override
     {
         if (index == 0) {
             const std::string text = result.err + result.out;
             if (result.code == 0 && text.find("ChatGPT") != std::string::npos) return {};
             if (result.code == 0 && text.find("Logged in") != std::string::npos)
-                return "Codex is aangemeld met een API-key. De assistent gebruikt alleen je abonnement. Voer 'codex login' uit met ChatGPT.";
-            return "Niet aangemeld bij Codex. " + install_hint();
+                return AssistantReply::failure("Codex is aangemeld met een API-key. De assistent gebruikt alleen je abonnement. "
+                                               "Voer 'codex login' uit met ChatGPT.", AssistantProblem::NotSignedIn);
+            return not_signed_in();
+        }
+        if (index == 2) {
+            // Without a readable catalog only the default model and the one in use are offered.
+            m_models.clear();
+            const auto catalog = parse(result.out);
+            if (result.code == 0 && catalog.is_object() && catalog.contains("models") && catalog["models"].is_array())
+                for (const auto &entry : catalog["models"]) add_model(entry);
+            return {};
         }
         // Codex refuses names it does not know, so only switch off what this version has.
         static const std::vector<std::string> unwanted = {
@@ -66,7 +80,7 @@ protected:
         }
         // Fail closed: without this list the tools would stay available to the model.
         if (result.code != 0 || std::find(m_disable.begin(), m_disable.end(), L"shell_tool") == m_disable.end())
-            return "Deze versie van de Codex CLI wordt niet ondersteund. Werk de CLI bij.";
+            return unsupported();
         return {};
     }
 
@@ -78,6 +92,8 @@ protected:
             args.push_back(L"--disable");
             args.push_back(feature);
         }
+        if (!options().model.empty()) args.insert(args.end(), {L"--model", widen(options().model)});
+        if (!options().effort.empty()) args.insert(args.end(), {L"--effort", widen(options().effort)});
         args.push_back(L"-");
         return args;
     }
@@ -86,12 +102,38 @@ protected:
 
     AssistantReply answer(const Output &result) const override
     {
-        if (result.code != 0) return {nullptr, describe_failure(result)};
-        return normalize_assistant_reply(parse(read(file(L"reply.json"))));
+        if (result.code != 0) return describe_failure(result);
+        AssistantReply reply = normalize_assistant_reply(parse(read(file(L"reply.json"))));
+        // The header of the log names the model, before any text of the request.
+        std::istringstream lines(result.err);
+        for (std::string line; reply.model.empty() && std::getline(lines, line);) {
+            if (line.rfind("user", 0) == 0) break; // the request starts here
+            if (line.rfind("model: ", 0) != 0) continue;
+            line = line.substr(7, line.find_last_not_of("\r ") - 6);
+            if (!is_assistant_option(line)) break;
+            reply.model = line;
+        }
+        return reply;
     }
 
 private:
-    Args m_disable;
+    Args                        m_disable;
+    std::vector<AssistantModel> m_models;
+
+    void add_model(const nlohmann::json &entry)
+    {
+        auto text = [](const nlohmann::json &object, const char *key) {
+            return object.is_object() && object.contains(key) && object[key].is_string() ? object[key].get<std::string>() : std::string();
+        };
+        AssistantModel model{text(entry, "slug"), text(entry, "display_name"), {}, {}};
+        if (text(entry, "visibility") != "list" || !is_assistant_option(model.id)) return;
+        if (model.label.empty() || model.label.size() > 40) model.label = model.id;
+        if (entry.contains("supported_reasoning_levels") && entry["supported_reasoning_levels"].is_array())
+            for (const auto &known : assistant_efforts())
+                for (const auto &level : entry["supported_reasoning_levels"])
+                    if (text(level, "effort") == known) model.efforts.push_back(known);
+        m_models.push_back(model);
+    }
 };
 
 class ClaudeCliProvider final : public CliAssistantProvider
@@ -99,6 +141,17 @@ class ClaudeCliProvider final : public CliAssistantProvider
 public:
     using CliAssistantProvider::CliAssistantProvider;
     const char *name() const override { return "Claude"; }
+
+    // Aliases, so they follow the newest version of each model.
+    std::vector<AssistantModel> models() const override
+    {
+        return {{"opus", "Opus", assistant_efforts(), {}},
+                {"sonnet", "Sonnet", assistant_efforts(), {}},
+                {"haiku", "Haiku (snelst)", assistant_efforts(), {}},
+                {"fable", "Fable (extra kosten mogelijk)", assistant_efforts(),
+                 "Fable kan, afhankelijk van je abonnement, op extra betaald gebruik worden afgerekend in plaats van op je "
+                 "abonnementslimiet. Claude Code vraagt daar bij de assistent niet apart om toestemming voor."}};
+    }
 
 protected:
     std::wstring executable() const override { return L"claude.exe"; }
@@ -112,16 +165,16 @@ protected:
     size_t checks() const override { return 1; }
     Args   check_args(size_t) const override { return {L"auth", L"status"}; }
 
-    std::string check(size_t, const Output &result) override
+    AssistantReply check(size_t, const Output &result) override
     {
         const auto status = parse(result.out);
         if (!status.is_object() || !status.contains("loggedIn"))
-            return "Deze versie van de Claude CLI wordt niet ondersteund. Werk de CLI bij.";
-        if (status["loggedIn"] != true) return "Niet aangemeld bij Claude. " + install_hint();
+            return unsupported();
+        if (status["loggedIn"] != true) return not_signed_in();
         auto is = [&status](const char *key, const char *value) { return status.contains(key) && status[key] == value; };
         if (!is("authMethod", "claude.ai") || !is("apiProvider", "firstParty"))
-            return "Claude is aangemeld met een API-key of externe provider. De assistent gebruikt alleen je abonnement. "
-                   "Voer 'claude auth login' uit en kies je Claude-abonnement.";
+            return AssistantReply::failure("Claude is aangemeld met een API-key of externe provider. De assistent gebruikt alleen je abonnement. "
+                                           "Voer 'claude auth login' uit en kies je Claude-abonnement.", AssistantProblem::NotSignedIn);
         return {};
     }
 
@@ -129,8 +182,11 @@ protected:
     // --bare is not an option: it ignores the subscription login.
     Args ask_args() const override
     {
-        return {L"-p", L"--output-format", L"json", L"--json-schema", widen(contract), L"--tools", L"", L"--restricted", L"--safe-mode",
+        Args args{L"-p", L"--output-format", L"json", L"--json-schema", widen(contract), L"--tools", L"", L"--restricted", L"--safe-mode",
                 L"--strict-mcp-config", L"--disable-slash-commands", L"--no-session-persistence", L"--system-prompt", widen(instructions())};
+        if (!options().model.empty()) args.insert(args.end(), {L"--model", widen(options().model)});
+        if (!options().effort.empty()) args.insert(args.end(), {L"--effort", widen(options().effort)});
+        return args;
     }
 
     std::string request(const std::string &, const std::string &data) const override { return data; }
@@ -139,17 +195,20 @@ protected:
     {
         const auto envelope = parse(result.out);
         if (!envelope.is_object()) {
-            if (result.code != 0) return {nullptr, describe_failure(result)};
-            return normalize_assistant_reply(nullptr);
+            return result.code != 0 ? describe_failure(result) : normalize_assistant_reply(nullptr);
         }
         // An API error still has subtype "success"; is_error is the field to trust.
         if (result.code != 0 || !envelope.contains("is_error") || envelope["is_error"] != false) {
             Output failure{result.code, {}, {}};
             for (const char *key : {"api_error", "api_error_status", "result"})
                 if (envelope.contains(key)) failure.err += "error: " + envelope[key].dump() + "\n";
-            return {nullptr, describe_failure(failure)};
+            return describe_failure(failure);
         }
-        return normalize_assistant_reply(envelope.contains("structured_output") ? envelope["structured_output"] : nlohmann::json());
+        AssistantReply reply = normalize_assistant_reply(envelope.contains("structured_output") ? envelope["structured_output"] : nlohmann::json());
+        if (envelope.contains("modelUsage") && envelope["modelUsage"].is_object() && envelope["modelUsage"].size() == 1 &&
+            is_assistant_option(envelope["modelUsage"].begin().key()))
+            reply.model = envelope["modelUsage"].begin().key();
+        return reply;
     }
 };
 

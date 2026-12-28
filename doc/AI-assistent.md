@@ -19,6 +19,21 @@ Staat de CLI ergens anders, zet dan het volledige pad in `BambuStudio.conf` onde
 Voor elke vraag controleert de assistent de aanmelding. Bij een login met een API-key of een externe
 provider wordt niets verstuurd. Vragen tellen mee voor de limieten van je abonnement.
 
+## Provider, model en effort
+
+Bij het openen van het paneel controleert de app beide CLI's en toont per provider of die gereed is, niet
+is geïnstalleerd of niet is aangemeld. Daarbij gaat geen vraag of projectinformatie mee. Klik op een provider
+die niet gereed is om de reden te zien en opnieuw te controleren. Is er nog nooit een provider gekozen, dan
+begint de app met een provider die werkt. Daarna wisselt de app nooit zelf.
+
+- **Model**: bij Codex komt de lijst uit de CLI (`codex debug models`), bij Claude zijn het vaste namen die de
+  nieuwste versie volgen. *Standaard* laat de keuze aan de CLI.
+- **Effort**: van laag (snel) tot maximaal (traag, telt zwaarder mee in je limiet).
+- Beide keuzes worden per provider onthouden. Onder elk antwoord staan het gebruikte model en de duur.
+- Fable kan buiten je abonnement worden afgerekend. De app vraagt daarom eerst om bevestiging.
+
+De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
+
 ## Wat er wordt gedeeld
 
 Alleen na Verstuur of Enter, en alleen met de gekozen provider: je vraag, het lopende gesprek en
@@ -41,9 +56,10 @@ meshbestanden. Wisselen van provider of project stopt een lopende vraag en wist 
 | `AssistantProvider.hpp` | interface, JSON-contract en normalisatie |
 | `AssistantCli.hpp` | proces, omgeving, time-out en tijdelijke bestanden |
 | `AssistantProviders.hpp` | adapters voor Claude en Codex, en de lijst met providers |
+| `AssistantCard.hpp` | de kaart met naam en status van een provider |
 | `AssistantPanel.hpp` | het paneel, de modelgegevens, de controle van voorstellen en het herstel |
 
-Een nieuwe provider vraagt een adapter en een regel in `assistant_providers()`.
+Een nieuwe provider vraagt een adapter (met `models()`) en een regel in `assistant_providers()`.
 
 ## Testen
 
@@ -57,6 +73,7 @@ In de app, met een kopie van een project en een aparte `--datadir`:
    en controleer dat het voorstel vervalt. Vraag het nogmaals, bevestig en klik op Herstel.
 3. Vraag om alle onderdelen te verwijderen. Dit hoort te worden geweigerd.
 4. Wissel van provider en open een ander project tijdens een lopende vraag.
+5. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
 
 ## Grenzen
 

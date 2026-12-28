@@ -37,7 +37,7 @@ static int fake_cli(const fs::path &self, int argc, wchar_t **argv)
         if (text[0] != L'=') call["env"].push_back(utf8(text.substr(0, text.find(L'='))));
     }
     const std::string first = argc > 1 ? utf8(argv[1]) : "";
-    const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : "ask";
+    const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : first == "debug" ? "models" : "ask";
     if (step == "ask") call["stdin"] = std::string(std::istreambuf_iterator<char>(std::cin), {});
     Json calls = load(folder / "calls.json");
     if (!calls.is_array()) calls = Json::array();
@@ -105,11 +105,10 @@ static AssistantReply wait(AssistantProvider &provider)
     return provider.take();
 }
 
-template<class Provider> static AssistantReply ask(const FakeTool &tool, const std::string &data = "{}")
+template<class Provider> static AssistantReply ask(const FakeTool &tool, const std::string &data = "{}", const AssistantOptions &options = {})
 {
-    Provider          provider(tool.exe.wstring());
-    const std::string error = provider.start("Instructies", data);
-    REQUIRE(error == "");
+    Provider provider(tool.exe.wstring());
+    provider.start("Instructies", data, options);
     AssistantReply reply = wait(provider);
     CHECK(provider.poll() == AssistantProvider::State::Idle);
     CHECK(workspaces() == 0);
@@ -231,6 +230,69 @@ TEST_CASE("Nothing is sent without a subscription login", "[assistant]")
     codex_refuses(codex_login, {{"out", "onbekend formaat\n"}}, "niet ondersteund", 2);
 }
 
+TEST_CASE("Model and effort reach the tool, and only plain names do", "[assistant]")
+{
+    auto value_of = [](const Json &args, const char *flag) {
+        const auto it = std::find(args.begin(), args.end(), flag);
+        return it == args.end() ? std::string("-") : (it + 1)->get<std::string>();
+    };
+    const AssistantOptions options{"gpt-6-luna", "high"};
+    FakeTool claude_tool(L"claude.exe", claude_ok()), codex_tool(L"codex.exe", codex({{"reply", good_reply}, {"err", "Codex v1\nmodel: gpt-6-luna\r\nuser\nmodel: nep\n"}}));
+    CHECK(ask<ClaudeCliProvider>(claude_tool, "{}", options).error == "");
+    CHECK(ask<CodexCliProvider>(codex_tool, "{}", options).model == "gpt-6-luna");
+    for (const Json &args : {claude_tool.calls()[1]["args"], codex_tool.calls()[2]["args"]}) {
+        CHECK(value_of(args, "--model") == "gpt-6-luna");
+        CHECK(value_of(args, "--effort") == "high");
+    }
+    FakeTool plain(L"claude.exe", claude({{"out", R"({"is_error":false,"modelUsage":{"claude-opus-5-6":{}},"structured_output":)" + good_reply + "}"}}));
+    CHECK(ask<ClaudeCliProvider>(plain).model == "claude-opus-5-6");
+    CHECK(value_of(plain.calls()[1]["args"], "--model") == "-");
+    FakeTool headless(L"codex.exe", codex({{"reply", good_reply}, {"err", "user\nmodel: nep\n"}}));
+    CHECK(ask<CodexCliProvider>(headless).model == "");
+    CHECK_FALSE(is_assistant_option(std::string("a\0b", 3)));
+    for (const char *bad : {"--dangerously-skip-permissions", "-m", "a b", "a\"b", "\xC3\xA9"}) {
+        FakeTool tool(L"claude.exe", claude_ok());
+        CHECK(ask<ClaudeCliProvider>(tool, "{}", {bad, ""}).error == "Ongeldige modelkeuze.");
+        CHECK(ask<ClaudeCliProvider>(tool, "{}", {"", bad}).error == "Ongeldige modelkeuze.");
+        CHECK_FALSE(tool.calls().is_array());
+    }
+}
+
+template<class Provider> static AssistantReply probe(const FakeTool &tool, std::vector<AssistantModel> &models)
+{
+    Provider provider(tool.exe.wstring());
+    provider.probe();
+    AssistantReply reply = wait(provider);
+    models = provider.models();
+    CHECK(workspaces() == 0);
+    for (const Json &call : tool.calls()) CHECK_FALSE(call.contains("stdin")); // never asks anything
+    return reply;
+}
+
+TEST_CASE("A probe reports readiness and models without asking anything", "[assistant]")
+{
+    std::vector<AssistantModel> models;
+    CHECK(probe<ClaudeCliProvider>(FakeTool(L"claude.exe", claude_ok()), models).error == "");
+    CHECK(std::count_if(models.begin(), models.end(), [](const AssistantModel &m) { return !m.warning.empty(); }) == 1);
+
+    Json scenario = codex({});
+    scenario["models"] = {{"out", R"({"models":[
+        {"slug":"a-1","display_name":"A 1","visibility":"list","supported_reasoning_levels":[{"effort":"ultra"},{"effort":"high"},{"effort":"low"}]},
+        {"slug":"geheim","display_name":"X","visibility":"hide"},{"slug":"--fout","visibility":"list"},{"slug":7,"visibility":"list"},"kapot",
+        {"slug":"b","visibility":"list","supported_reasoning_levels":"kapot"}]})"}};
+    CHECK(probe<CodexCliProvider>(FakeTool(L"codex.exe", scenario), models).error == "");
+    REQUIRE(models.size() == 2);
+    CHECK(models[0].label == "A 1");
+    CHECK(models[0].efforts == std::vector<std::string>{"low", "high"});
+    CHECK(models[1].label == "b");
+
+    scenario["models"] = {{"out", "geen json"}, {"code", 1}};
+    CHECK(probe<CodexCliProvider>(FakeTool(L"codex.exe", scenario), models).error == "");
+    CHECK(models.empty());
+    scenario["login"] = {{"err", "Not logged in"}, {"code", 1}};
+    CHECK(probe<CodexCliProvider>(FakeTool(L"codex.exe", scenario), models).problem == AssistantProblem::NotSignedIn);
+}
+
 TEST_CASE("Failures become readable messages", "[assistant]")
 {
     auto claude_error = [](const Json &act) { return ask<ClaudeCliProvider>(FakeTool(L"claude.exe", claude(act))).error; };
@@ -241,6 +303,7 @@ TEST_CASE("Failures become readable messages", "[assistant]")
     CHECK_THAT(claude_error({{"err", "error: unknown option '--restricted'"}, {"code", 1}}), Catch::Contains("Werk de CLI bij"));
 
     auto codex_error = [](const Json &act) { return ask<CodexCliProvider>(FakeTool(L"codex.exe", codex(act))).error; };
+    CHECK_THAT(codex_error({{"err", "ERROR: The 'x' model is not supported when using Codex"}, {"code", 1}}), Catch::Contains("Kies een ander model"));
     CHECK_THAT(codex_error({{"reply", "geen json"}}), Catch::Contains("Geen geldig antwoord"));
     CHECK_THAT(codex_error(Json::object()), Catch::Contains("Geen geldig antwoord"));
     CHECK_THAT(codex_error({{"err", "ERROR: stream disconnected before completion"}, {"code", 1}}), Catch::Contains("Geen verbinding"));
@@ -255,10 +318,12 @@ TEST_CASE("A missing tool is reported", "[assistant]")
     SetEnvironmentVariableW(L"USERPROFILE", L"C:\\bestaat-niet");
     FakeTool          wrong(L"other.exe", claude_ok());
     ClaudeCliProvider provider(wrong.exe.wstring()); // exists, but is not claude.exe
-    const std::string error = provider.start("i", "{}");
+    provider.start("i", "{}", {});
+    const AssistantReply reply = provider.take();
     SetEnvironmentVariableW(L"PATH", path.c_str());
     SetEnvironmentVariableW(L"USERPROFILE", profile.c_str());
-    CHECK_THAT(error, Catch::Contains("Claude CLI niet gevonden"));
+    CHECK_THAT(reply.error, Catch::Contains("Claude CLI niet gevonden"));
+    CHECK(reply.problem == AssistantProblem::NotInstalled);
     CHECK(provider.poll() == AssistantProvider::State::Idle);
     CHECK(workspaces() == 0);
 }
@@ -277,7 +342,7 @@ TEST_CASE("Cancel and time-out stop the whole process tree", "[assistant]")
 {
     FakeTool          tool(L"claude.exe", claude({{"sleep", 30000}, {"spawn_child", true}}));
     ClaudeCliProvider provider(tool.exe.wstring());
-    REQUIRE(provider.start("i", "{}") == "");
+    provider.start("i", "{}", {});
     auto wait_for_child = [&] {
         for (int i = 0; i < 1000 && !load(tool.folder / "child.json").is_number(); ++i) {
             CHECK(provider.poll() == AssistantProvider::State::Running);
@@ -292,9 +357,9 @@ TEST_CASE("Cancel and time-out stop the whole process tree", "[assistant]")
     check_child_is_gone(tool);
 
     fs::remove(tool.folder / "child.json");
-    REQUIRE(provider.start("i", "{}") == "");
+    provider.set_timeout(1500);
+    provider.start("i", "{}", {});
     wait_for_child();
-    provider.set_timeout(1);
     CHECK_THAT(wait(provider).error, Catch::Contains("Time-out"));
     CHECK(workspaces() == 0);
     check_child_is_gone(tool);
@@ -306,10 +371,17 @@ TEST_CASE("Live question", "[.][live]")
     for (const auto &entry : assistant_providers()) {
         INFO(entry.name);
         auto provider = entry.create({});
-        REQUIRE(provider->start("Antwoord kort in het Nederlands.", R"({"question":"Stel voor om deel 1 van object 0 te verwijderen."})") == "");
+        provider->probe();
+        while (provider->poll() == AssistantProvider::State::Running) Sleep(20);
+        const auto status = provider->take();
+        CHECK(status.error == "");
+        std::cout << entry.name << " modellen:";
+        for (const auto &model : provider->models()) std::cout << " " << model.id << "(" << model.efforts.size() << ")";
+        std::cout << "\n";
+        provider->start("Antwoord kort in het Nederlands.", R"({"question":"Stel voor om deel 1 van object 0 te verwijderen."})", {{}, "low"});
         while (provider->poll() == AssistantProvider::State::Running) Sleep(50);
         const auto reply = provider->take();
-        std::cout << entry.name << ": " << reply.error << reply.content.dump() << "\n";
+        std::cout << entry.name << ": " << reply.model << " " << reply.error << reply.content.dump() << "\n";
         CHECK(reply.error == "");
         CHECK(reply.content["remove_parts"] == Json({1}));
     }

@@ -3,16 +3,48 @@
 // provider layer can be tested on its own (tests/assistant_provider).
 #include <nlohmann/json.hpp>
 #include <algorithm>
+#include <cctype>
+#include <cstring>
 #include <string>
 #include <vector>
 
 namespace Slic3r { namespace GUI {
 
+enum class AssistantProblem { None, NotInstalled, NotSignedIn, Other };
+
 struct AssistantReply
 {
-    nlohmann::json content; // normalized, see normalize_assistant_reply()
-    std::string    error;   // user-facing text, empty on success
+    nlohmann::json   content; // normalized, see normalize_assistant_reply()
+    std::string      error;   // user-facing text, empty on success
+    AssistantProblem problem = AssistantProblem::None;
+    std::string      model;   // the model that answered, when the provider reports it
+
+    static AssistantReply failure(const std::string &error, AssistantProblem problem = AssistantProblem::Other) { return {nullptr, error, problem, {}}; }
 };
+
+// Empty means: whatever the provider uses by default.
+struct AssistantOptions { std::string model, effort; };
+
+struct AssistantModel
+{
+    std::string              id, label;
+    std::vector<std::string> efforts;
+    std::string              warning; // must be confirmed before the model is used
+};
+
+// Model and effort names end up on a command line, so only plain names pass.
+inline bool is_assistant_option(const std::string &name)
+{
+    return !name.empty() && name.size() <= 64 && isalnum((unsigned char) name[0]) &&
+           std::all_of(name.begin(), name.end(), [](unsigned char c) { return c != 0 && c < 128 && (isalnum(c) || strchr("._-[]", c)); });
+}
+
+// From fast to thorough. Other levels a provider may have are not meant for one short answer.
+inline const std::vector<std::string> &assistant_efforts()
+{
+    static const std::vector<std::string> efforts = {"low", "medium", "high", "xhigh", "max"};
+    return efforts;
+}
 
 // The whole lifecycle runs on the GUI thread and never blocks on the provider. A provider only
 // returns text and part indices; it has no access to the model and cannot change anything.
@@ -23,8 +55,11 @@ public:
 
     virtual ~AssistantProvider() = default;
     virtual const char *name() const = 0;
-    // Returns a user-facing error, or an empty string when the request is on its way.
-    virtual std::string    start(const std::string &instructions, const std::string &data) = 0;
+    // Both report their outcome, including every failure, through poll() and take().
+    virtual void start(const std::string &instructions, const std::string &data, const AssistantOptions &options) = 0;
+    // Checks installation and login and collects models(). Sends no question and no project data.
+    virtual void probe() = 0;
+    virtual std::vector<AssistantModel> models() const = 0;
     virtual State          poll()   = 0;
     virtual AssistantReply take()   = 0; // valid once poll() returned Finished
     virtual void           cancel() = 0; // also removes everything the request left on disk
@@ -37,7 +72,7 @@ public:
 // Every provider goes through here. Whether the indices make sense for the model is checked by the panel.
 inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
 {
-    const AssistantReply invalid{nullptr, "Geen geldig antwoord ontvangen. Stel de vraag opnieuw."};
+    const AssistantReply invalid = AssistantReply::failure("Geen geldig antwoord ontvangen. Stel de vraag opnieuw.");
     if (!raw.is_object()) return invalid;
     const auto answer = raw.find("answer"), object = raw.find("object_index"), parts = raw.find("remove_parts");
     if (answer == raw.end() || object == raw.end() || parts == raw.end()) return invalid;
@@ -58,7 +93,9 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
 
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
-    return {{{"answer", text}, {"object_index", indices.empty() ? -1 : object->get<int>()}, {"remove_parts", indices}}, {}};
+    AssistantReply reply;
+    reply.content = {{"answer", text}, {"object_index", indices.empty() ? -1 : object->get<int>()}, {"remove_parts", indices}};
+    return reply;
 }
 
 }} // namespace Slic3r::GUI
