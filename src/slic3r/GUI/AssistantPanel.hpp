@@ -118,6 +118,7 @@ class AssistantPanel final : public wxPanel
                                   {"total_mm3", sum(stats.total_volumes_per_extruder)}};
             }
         }
+        state["filaments"] = capture_filaments(p);
         state["objects"] = capture_objects(p);
         for (auto &object : state["objects"])
             for (auto &part : object["parts"])
@@ -126,6 +127,17 @@ class AssistantPanel final : public wxPanel
     }
 
     // Everything a deletion followed by an undo has to bring back.
+    // Name and colour of each filament. Parts refer to these by slot.
+    static Json capture_filaments(Plater *p)
+    {
+        Json       filaments = Json::array();
+        const auto bundle    = wxGetApp().preset_bundle;
+        const auto colors    = p->get_extruder_colors_from_plater_config();
+        for (size_t i = 0; bundle && i < bundle->filament_presets.size(); ++i)
+            filaments.push_back({{"slot", i + 1}, {"name", bundle->filament_presets[i]}, {"color", i < colors.size() ? colors[i] : std::string()}});
+        return filaments;
+    }
+
     static Json capture_objects(Plater *p)
     {
         Json objects = Json::array();
@@ -145,8 +157,9 @@ class AssistantPanel final : public wxPanel
                 if (v->is_model_part()) total.merge(box);
                 const auto offset = v->get_offset();
                 const int  slot = v->config.has("extruder") ? v->config.opt_int("extruder") : object->config.has("extruder") ? object->config.opt_int("extruder") : 0;
+                const auto used = v->get_extruders(GlobalFeatureFilaments{}); // includes painted colours
                 row["parts"].push_back({{"index", j++}, {"id", v->id().id}, {"name", v->name}, {"solid", v->is_model_part()},
-                                        {"size_mm", rounded(box.size())}, {"offset", {offset.x(), offset.y(), offset.z()}}, {"slot", slot}});
+                                        {"size_mm", rounded(box.size())}, {"offset", {offset.x(), offset.y(), offset.z()}}, {"slot", slot}, {"slots", std::set<int>(used.begin(), used.end())}});
             }
             if (total.defined) row["size_mm"] = rounded(total.size());
             objects.push_back(row);
@@ -288,6 +301,8 @@ class AssistantPanel final : public wxPanel
             "history is het gesprek tot nu toe; eerdere antwoorden kunnen van een andere assistent zijn. Ga daar gewoon op verder. "
             "Indices en maten in history kunnen verouderd zijn: gebruik daarvoor alleen project. "
             "Noem onderdelen in answer bij hun naam, nooit bij hun index. "
+            "filaments geeft per slot de naam en de kleur als hexcode. Bij een onderdeel is slot het eigen filament; slots zijn alle "
+            "filamenten die het gebruikt, dus ook van beschildering. Noem kleuren bij hun gewone naam, niet als hexcode. "
             "Alleen bij een expliciet verzoek in question tot verwijderen van specifieke onderdelen van 1 object: stel hun "
             "zero-based indices voor in remove_parts en object_index. Behoud altijd minstens 1 solide onderdeel. "
             "Bij twijfel vraag verduidelijking. Anders remove_parts=[] en object_index=-1. Er is nog niets uitgevoerd: "
@@ -478,8 +493,9 @@ class AssistantPanel final : public wxPanel
     // Rebuilds the targets from the live model, never from the text of the assistant. Returns why not.
     wxString validate(Plater *p, std::vector<ItemForDelete> &items, wxString &names) const
     {
-        // Slicing or another setting does not matter here, only the objects and what is selected.
-        if (!p || !wxGetApp().obj_list() || !m_proposal.is_object() || p->get_active_snapshot_time() != m_requested_at || m_original["objects"] != capture(p)["objects"])
+        // Slicing or another setting does not matter here, only the objects, their colours and what is selected.
+        if (!p || !wxGetApp().obj_list() || !m_proposal.is_object() || p->get_active_snapshot_time() != m_requested_at ||
+            m_original["objects"] != capture(p)["objects"] || m_original["filaments"] != capture_filaments(p))
             return "Het project of de selectie is veranderd. Vraag een nieuw voorstel.";
         const auto &objects = p->model().objects;
         const int   index   = m_proposal["object_index"].get<int>();
@@ -604,7 +620,10 @@ class AssistantPanel final : public wxPanel
             for (int part : m_proposal["remove_parts"].get<std::vector<int>>()) {
                 const auto &row  = object["parts"][part];
                 const auto &size = row["size_mm"];
-                card["parts"].push_back({{"index", part}, {"name", utf(clean(row["name"].get<std::string>()))},
+                Json        filaments = Json::array();
+                for (const auto &filament : m_original["filaments"])
+                    if (std::find(row["slots"].begin(), row["slots"].end(), filament["slot"]) != row["slots"].end()) filaments.push_back(filament);
+                card["parts"].push_back({{"index", part}, {"name", utf(clean(row["name"].get<std::string>()))}, {"filaments", filaments},
                                          {"size", utf(wxString::Format(L"%.1f \x00D7 %.1f \x00D7 %.1f mm", size[0].get<double>(), size[1].get<double>(), size[2].get<double>()))}});
             }
             state["proposal"] = card;

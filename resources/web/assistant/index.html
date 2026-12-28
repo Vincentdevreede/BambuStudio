@@ -28,6 +28,9 @@ button.link{height:auto;padding:0;border:0;background:none;text-decoration:under
 :focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .small{font-size:12px;font-weight:400;color:var(--muted)}
+.dots{flex:none;display:flex}
+.dots i{width:14px;height:14px;border:1px solid var(--edge);border-radius:50%}
+.dots i+i{margin-left:-5px}
 .size{font-size:13px;color:var(--muted);white-space:nowrap}
 .cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ::-webkit-scrollbar{width:6px}
@@ -183,6 +186,16 @@ function problemView(p) {
     p.other ? button('Verder met ' + p.other, () => send('other')) : null);
 }
 
+// The colours of a part, its painted ones included. Only real colour codes reach the style.
+function dots(filaments) {
+  const shown = filaments.filter(f => /^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(f.color));
+  return el('span', { className: 'dots', title: shown.map(f => `Filament ${f.slot}: ${f.name}`).join('\n') }, ...shown.map(f => {
+    const dot = el('i');
+    dot.style.background = f.color;
+    return dot;
+  }));
+}
+
 function proposalView(p) {
   const chosen = () => p.parts.filter(x => !off.has(x.index));
   const title = el('h2'), rest = el('p');
@@ -196,7 +209,7 @@ function proposalView(p) {
   };
   const rows = p.parts.map(x => el('label', {},
     el('input', { type: 'checkbox', checked: !off.has(x.index), onchange: e => { e.target.checked ? off.delete(x.index) : off.add(x.index); store('off' + p.id, [...off]); update(); } }),
-    el('b', { className: 'cut', title: x.name }, x.name), el('span', { className: 'size' }, x.size)));
+    dots(x.filaments), el('b', { className: 'cut', title: x.name }, x.name), el('span', { className: 'size' }, x.size)));
   update();
   return el('div', { className: 'card' }, title, el('div', { className: 'rows' }, ...rows), rest,
     el('div', { className: 'pair' }, button('Annuleren', () => send('cancel', { id: p.id })), apply));
@@ -234,7 +247,7 @@ function openMenu(open) { menu = open; asking = null; drawMenu(); }
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? `Pas bij versturen krijgt ${s.name}: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, profielen en slicestatistieken. Geen meshbestanden.`
+    ? `Pas bij versturen krijgt ${s.name}: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met kleur, profielen en slicestatistieken. Geen meshbestanden.`
     : `Versturen deelt je vraag, dit gesprek en modelgegevens met ${s.name}.`;
   $('more').textContent = more ? 'Minder' : 'Wat precies?';
   $('more').setAttribute('aria-expanded', more);

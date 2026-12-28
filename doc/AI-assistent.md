@@ -46,8 +46,8 @@ De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 ## Wat er wordt gedeeld
 
 Alleen na Verstuur of Enter, en alleen met de gekozen provider: je vraag, het lopende gesprek en
-modelgegevens (namen, maten, posities, selectie, printer- en procesprofiel, slicestatistieken). Geen
-meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
+modelgegevens (namen, maten, posities, selectie, filamenten met naam en kleur, printer- en procesprofiel,
+slicestatistieken). Geen meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
 vraag. Een ander project wist gesprek en voorstel.
 
 ## Veiligheid
@@ -85,6 +85,7 @@ In de app, met een kopie van een project en een aparte `--datadir`:
    en controleer dat het voorstel vervalt. Vraag het nogmaals, vink een onderdeel uit, bevestig en klik op Herstel.
    Doe dit met een meerkleurig, beschilderd model en klik voor Herstel eerst in de 3D-weergave.
 3. Vraag om alle onderdelen te verwijderen. Dit hoort te worden geweigerd.
+   Vraag bij een meerkleurig model ook om een onderdeel op kleur te verwijderen en controleer de kleurstippen.
 4. Noem een codewoord, wissel van provider en vraag ernaar. Wissel weer terug.
 5. Wissel van provider en open een ander project tijdens een lopende vraag.
 6. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
