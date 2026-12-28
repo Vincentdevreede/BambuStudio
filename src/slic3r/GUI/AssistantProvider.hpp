@@ -65,10 +65,27 @@ public:
     virtual void           cancel() = 0; // also removes everything the request left on disk
 
     static constexpr const char *contract =
-        R"({"type":"object","properties":{"answer":{"type":"string"},"object_index":{"type":"integer"},"remove_parts":{"type":"array","items":{"type":"integer"}}},"required":["answer","object_index","remove_parts"],"additionalProperties":false})";
+        R"({"type":"object","properties":{"answer":{"type":"string"},"object_index":{"type":"integer"},"remove_parts":{"type":"array","items":{"type":"integer"}},"direct":{"type":"boolean"}},"required":["answer","object_index","remove_parts","direct"],"additionalProperties":false})";
 };
 
-// Reduces whatever a provider returned to {"answer":string,"object_index":int,"remove_parts":[int]}.
+// Whether the user asks for a removal in so many words. Parts are only removed without a confirmation if
+// this holds as well, so a name in a project cannot talk a provider into it.
+inline bool asks_to_remove(const std::string &question)
+{
+    std::string word;
+    for (char c : question + " ") {
+        if (isalpha((unsigned char) c)) { word += char(tolower((unsigned char) c)); continue; }
+        for (const char *start : {"verwijder", "schrap", "delete", "remove"})
+            if (word.rfind(start, 0) == 0) return true;
+        for (const char *whole : {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"})
+            if (word == whole) return true;
+        word.clear();
+    }
+    return false;
+}
+
+// Reduces whatever a provider returned to {"answer":string,"object_index":int,"remove_parts":[int],"direct":bool}.
+// "direct" means that the provider had no doubt about what to remove.
 // Every provider goes through here. Whether the indices make sense for the model is checked by the panel.
 inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
 {
@@ -94,7 +111,8 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
     AssistantReply reply;
-    reply.content = {{"answer", text}, {"object_index", indices.empty() ? -1 : object->get<int>()}, {"remove_parts", indices}};
+    reply.content = {{"answer", text}, {"object_index", indices.empty() ? -1 : object->get<int>()}, {"remove_parts", indices},
+                     {"direct", !indices.empty() && raw.value("direct", nlohmann::json()) == true}};
     return reply;
 }
 

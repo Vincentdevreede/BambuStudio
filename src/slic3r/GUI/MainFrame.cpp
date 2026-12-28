@@ -2183,6 +2183,10 @@ wxBoxSizer* MainFrame::create_side_tools()
     expand_program_holder = new ExpandButtonHolder(this);
     expand_program_holder->addExpandButton(expand_helio_id, "helio_icon_topbar");
     expand_program_holder->addExpandButton(expand_program_id, "expand_program");
+#ifdef _WIN32
+    expand_program_holder->addExpandButton(AssistantPanel::button_id(), "topbar_assistant");
+    expand_program_holder->SetExpandButtonTooltip(AssistantPanel::button_id(), "AI-assistent (Ctrl+Alt+K)");
+#endif
     expand_program_holder->Bind(wxEXPAND_LEFT_DOWN, [=](const wxCommandEvent& e) {
 
         if (e.GetInt() == expand_helio_id) {
@@ -2197,6 +2201,9 @@ wxBoxSizer* MainFrame::create_side_tools()
             ExpandCenterDialog dlg;
             dlg.ShowModal();
         }
+#ifdef _WIN32
+        if (e.GetInt() == AssistantPanel::button_id()) AssistantPanel::toggle(this);
+#endif
         });
 
     if (wxGetApp().app_config->get("helio_enable") == "true") {
@@ -2930,6 +2937,9 @@ void MainFrame::on_dpi_changed(const wxRect& suggested_rect)
     m_slice_option_btn->Rescale();
     m_print_option_btn->Rescale();
     expand_program_holder->msw_rescale();
+#ifdef _WIN32
+    AssistantPanel::show_state();
+#endif
 
     // update Plater
     wxGetApp().plater()->msw_rescale();

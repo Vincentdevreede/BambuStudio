@@ -177,7 +177,7 @@ function message(m) {
 
 function startView() {
   return el('div', { className: 'start' }, el('h2', {}, 'Wat wil je weten of aanpassen?'),
-    ...['Welke onderdelen heeft mijn selectie?', 'Verwijder de twee kleinste onderdelen', 'Hoe lang duurt deze print?'].map(q => button(q, () => ask(q))));
+    ...['Welke onderdelen heeft mijn selectie?', 'Verwijder de twee kleinste onderdelen', 'Hoe lang duurt deze print?'].map(q => button(q, () => ask(q, true))));
 }
 
 function problemView(p) {
@@ -298,11 +298,12 @@ function show(next) {
 }
 function focusInput() { $('input').focus(); }
 
-function ask(text) {
+// An example is always confirmed: a click on it is not yet an order to remove something.
+function ask(text, example = false) {
   text = text.trim();
   if (!text || !state || state.running) return false;
   openMenu(false);
-  send('ask', { text });
+  send('ask', { text, example });
   return true;
 }
 function submit() {

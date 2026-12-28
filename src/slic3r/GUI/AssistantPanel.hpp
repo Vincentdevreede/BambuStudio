@@ -9,6 +9,7 @@
 #include "Selection.hpp"
 #include "slic3r/Utils/UndoRedo.hpp"
 #include "WebViewSecurity.hpp"
+#include "Widgets/SwitchButton.hpp"
 #include "Widgets/WebView.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include "libslic3r/GCode/GCodeProcessor.hpp"
@@ -56,9 +57,11 @@ class AssistantPanel final : public wxPanel
     Json                  m_messages     = Json::array(); // what the page shows
     Json                  m_conversation = Json::array(); // what a provider gets: one chat, whichever provider answers
     std::string           m_question;
+    bool                  m_example = false; // the question came from an example button
     Json                  m_draft = {{"id", 0}, {"text", ""}}; // question to put back in the input box
     unsigned              m_epoch = assistant_project_epoch;
     bool                  m_restore = false; // open as soon as the tab is visible
+    bool                  m_button_on = false; // the button in the top bar shows an open panel
 
     // Project state a question was asked about, and the proposal that came back.
     Json                   m_original, m_proposal;
@@ -279,7 +282,7 @@ class AssistantPanel final : public wxPanel
         say("Gestopt.");
     }
 
-    void ask(const std::string &question)
+    void ask(const std::string &question, bool example)
     {
         auto p = wxGetApp().plater();
         if (question.empty() || question.size() > 8000) return;
@@ -305,12 +308,17 @@ class AssistantPanel final : public wxPanel
             "filamenten die het gebruikt, dus ook van beschildering. Noem kleuren bij hun gewone naam, niet als hexcode. "
             "Alleen bij een expliciet verzoek in question tot verwijderen van specifieke onderdelen van 1 object: stel hun "
             "zero-based indices voor in remove_parts en object_index. Behoud altijd minstens 1 solide onderdeel. "
-            "Bij twijfel vraag verduidelijking. Anders remove_parts=[] en object_index=-1. Er is nog niets uitgevoerd: "
-            "de gebruiker bevestigt een voorstel zelf. Zeg nooit dat je iets hebt uitgevoerd. "
+            "Anders remove_parts=[] en object_index=-1. "
+            "direct=true als question zelf een opdracht tot verwijderen is en duidelijk is om welke onderdelen het gaat, bijvoorbeeld "
+            "door naam, kleur, maat of selectie. De app voert het dan meteen uit. direct=false als question een vraag is of als je "
+            "tussen onderdelen moest kiezen; dan bevestigt de gebruiker eerst. Is echt onduidelijk wat wordt bedoeld, vraag dan verduidelijking. "
+            "Noem bij verwijderen in answer alleen kort welke onderdelen het zijn. De app meldt zelf of ze zijn verwijderd of dat "
+            "bevestiging nodig is, dus schrijf daar niets over. Zeg nooit dat je iets hebt uitgevoerd. "
             "Ontbreken slicestatistieken, zeg dat dan en maak geen schatting.", data, m_options);
         settle_choice();
         m_asked_at = GetTickCount64();
         m_question = question;
+        m_example  = example;
         m_messages.push_back({{"kind", "user"}, {"text", question}});
         add_turn("user", question);
     }
@@ -336,11 +344,16 @@ class AssistantPanel final : public wxPanel
         std::vector<ItemForDelete> items;
         wxString                   names;
         const wxString             refusal = validate(p, items, names);
-        if (refusal.empty())
-            m_proposal["id"] = ++m_last_id;
-        else {
+        if (!refusal.empty()) {
             m_proposal = nullptr;
-            say("Voorstel geblokkeerd. " + refusal);
+            return say("Voorstel geblokkeerd. " + refusal);
+        }
+        m_proposal["id"] = ++m_last_id;
+        // A clear order is carried out at once, unless the user is in the middle of something else.
+        if (m_proposal["direct"] == true && !m_example && asks_to_remove(m_question) && can_edit(p) &&
+            wxGetApp().mainframe->IsEnabled() && !wxGetMouseState().LeftIsDown()) {
+            const auto parts = m_proposal["remove_parts"].get<std::vector<int>>();
+            commit({parts.begin(), parts.end()});
         }
     }
 
@@ -516,7 +529,7 @@ class AssistantPanel final : public wxPanel
         return {};
     }
 
-    // The user confirmed the proposal, possibly without some of its parts.
+    // Removes the parts of the proposal that are in chosen. The user can take out parts before confirming.
     void commit(const std::set<int> &chosen)
     {
         auto p = wxGetApp().plater();
@@ -546,7 +559,7 @@ class AssistantPanel final : public wxPanel
         m_undo_step  = next_undo(p);
         m_undo_id    = ++m_last_id;
         const bool ok = same_look(look(p), expected);
-        add_turn("app", (ok ? "De gebruiker heeft het voorstel bevestigd. Verwijderd: " : "Het verwijderen gaf een ander resultaat dan voorgesteld. Gevraagd was: ") + utf(names));
+        add_turn("app", (ok ? "Uitgevoerd in opdracht van de gebruiker. Verwijderd: " : "Het verwijderen gaf een ander resultaat dan voorgesteld. Gevraagd was: ") + utf(names));
         m_messages.push_back({{"kind", "done"}, {"id", m_undo_id}, {"ok", ok},
                               {"title", ok ? utf(parts_text(int(items.size()))) + " verwijderd" : "Het resultaat wijkt af van het voorstel"},
                               {"detail", ok ? utf(names) + ". Posities en filamenten kloppen." : "Klik op Herstel."}});
@@ -655,7 +668,7 @@ class AssistantPanel final : public wxPanel
         } else if (action == "close")
             return open(false);
         else if (action == "ask")
-            ask(utf(utf(text("text")).Trim().Trim(false)));
+            ask(utf(utf(text("text")).Trim().Trim(false)), flag("example"));
         else if (action == "stop")
             interrupt();
         else if (action == "new")
@@ -742,6 +755,7 @@ class AssistantPanel final : public wxPanel
         follow_project();
         poll_providers();
         remember_width();
+        if (m_button_on != IsShown()) show_state(); // resetting the window layout also closes the panel
         if (m_undo_id && m_undo_step != next_undo(p)) m_undo_id = 0;
         if (m_proposal.is_object() && (p->get_active_snapshot_time() != m_requested_at || p->get_selection().get_volume_idxs() != m_requested_selection)) {
             m_proposal = nullptr;
@@ -799,6 +813,7 @@ class AssistantPanel final : public wxPanel
         }
         aui->GetPane(this).Show(show);
         aui->Update();
+        show_state();
         remember("open", show ? "1" : "0");
         if (!show) return;
         const wxWeakRef<AssistantPanel> alive(this);
@@ -813,6 +828,7 @@ class AssistantPanel final : public wxPanel
         auto aui    = plater ? manager() : nullptr;
         if (!panel && create && aui) {
             panel     = new AssistantPanel(plater);
+            panel->Hide(); // a new window counts as shown, and then the first toggle would close it
             int width = atoi(config().get("assistant", "width").c_str());
             if (width < panel->FromDIP(260) || width > panel->FromDIP(900)) width = panel->FromDIP(340);
             aui->AddPane(panel.get(), wxAuiPaneInfo().Name("assistant").Right().Layer(1).CaptionVisible(false).CloseButton(false).Floatable(false)
@@ -828,7 +844,23 @@ public:
         m_timer.Stop();
     }
 
-    // Ctrl+Alt+K and the Help menu. The panel lives in the Prepare and Preview tabs.
+    static wxWindowID button_id()
+    {
+        static const wxWindowID id = wxNewId();
+        return id;
+    }
+
+    // Shows in the top bar whether the panel is open.
+    static void show_state()
+    {
+        auto panel = instance(false);
+        auto bar   = wxGetApp().mainframe ? wxGetApp().mainframe->expand_program_holder : nullptr;
+        if (!panel || !bar) return;
+        panel->m_button_on = panel->IsShown();
+        bar->updateExpandButtonBitmap(button_id(), panel->m_button_on ? "topbar_assistant_on" : "topbar_assistant");
+    }
+
+    // The button in the top bar, Ctrl+Alt+K and the Help menu. The panel lives in the Prepare and Preview tabs.
     static void toggle(MainFrame *frame)
     {
         const int  tab     = frame->m_tabpanel->GetSelection();

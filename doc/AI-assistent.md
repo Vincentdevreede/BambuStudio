@@ -1,7 +1,8 @@
 # AI-assistent in Bambu Studio (Windows)
 
 De assistent is een paneel rechts naast de 3D-weergave in **Voorbereiden** en **Voorbeeld**. Openen en
-sluiten gaat met `Ctrl+Alt+K` of via **Help > AI-assistent**. De breedte, de gekozen provider en of het
+sluiten gaat met de knop met sterretjes naast **Slice printbed** (groen als het paneel openstaat), met `Ctrl+Alt+K`
+of via **Help > AI-assistent**. De breedte, de gekozen provider en of het
 paneel open stond, worden onthouden.
 
 ## Vereisten
@@ -52,7 +53,9 @@ vraag. Een ander project wist gesprek en voorstel.
 
 ## Veiligheid
 
-- De provider levert alleen tekst en indices. Verwijderen doet Bambu Studio zelf, na controle en bevestiging.
+- De provider levert alleen tekst en indices. Verwijderen doet Bambu Studio zelf, na controle.
+- Een duidelijke opdracht, zoals "verwijder het blauwe onderdeel", wordt meteen uitgevoerd; **Herstel** draait het terug.
+  Bij twijfel, bij een voorbeeldvraag of als je vraag zelf geen verwijderopdracht bevat, moet je eerst bevestigen.
 - Claude krijgt geen tools, MCP-servers of gebruikersinstellingen. Bij Codex worden shell, apps, plugins,
   browser, subagents en zoeken op internet uitgeschakeld; de sandbox blijft alleen-lezen.
 - Het proces krijgt een vaste lijst omgevingsvariabelen, dus geen API-keys of tokens van andere programma's.
@@ -81,7 +84,8 @@ CLI, zonder account of netwerk. `assistant_provider_tests [live]` stelt een echt
 In de app, met een kopie van een project en een aparte `--datadir`:
 
 1. Stel in beide providers een vraag over de selectie.
-2. Vraag om twee van drie onderdelen te verwijderen. Annuleer eerst. Vraag het opnieuw, wijzig de selectie
+2. Geef opdracht om een onderdeel op naam te verwijderen. Dit gebeurt meteen; klik op Herstel.
+   Klik op de voorbeeldvraag over de twee kleinste onderdelen. Annuleer eerst. Vraag het opnieuw, wijzig de selectie
    en controleer dat het voorstel vervalt. Vraag het nogmaals, vink een onderdeel uit, bevestig en klik op Herstel.
    Doe dit met een meerkleurig, beschilderd model en klik voor Herstel eerst in de 3D-weergave.
 3. Vraag om alle onderdelen te verwijderen. Dit hoort te worden geweigerd.

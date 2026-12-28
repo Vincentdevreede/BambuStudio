@@ -126,11 +126,27 @@ static Json claude_ok() { return claude({{"out", R"({"type":"result","subtype":"
 
 static bool contains(const Json &list, const std::string &value) { return std::find(list.begin(), list.end(), value) != list.end(); }
 
+TEST_CASE("Only a question that asks for it can remove parts at once", "[assistant]")
+{
+    for (const char *order : {"Verwijder het blauwe onderdeel", "kun je Hart VERWIJDEREN?", "Haal de bloem weg.", "Het hart mag eraf", "delete the red part", "Remove Hart"}) {
+        INFO(order);
+        CHECK(asks_to_remove(order));
+    }
+    for (const char *other : {"", "Welke kleur heeft elk onderdeel?", "Hoeveel wegen de onderdelen?", "Beweegt het hart?", "Hoe lang duurt deze print?"}) {
+        INFO(other);
+        CHECK_FALSE(asks_to_remove(other));
+    }
+}
+
 TEST_CASE("Replies are normalized or refused", "[assistant]")
 {
     auto reply = normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[2,1,2],"extra":1})"));
     CHECK(reply.error.empty());
-    CHECK(reply.content == Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[1,2]})"));
+    CHECK(reply.content == Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[1,2],"direct":false})"));
+    // Only a real true counts, and only together with parts.
+    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":0,"remove_parts":[1],"direct":true})")).content["direct"] == true);
+    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":0,"remove_parts":[1],"direct":"true"})")).content["direct"] == false);
+    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":-1,"remove_parts":[],"direct":true})")).content["direct"] == false);
     CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[]})")).content["object_index"] == -1);
     for (const char *bad : {R"(null)", R"([])", R"({"answer":"x"})", R"({"answer":"","object_index":-1,"remove_parts":[]})",
                             R"({"answer":1,"object_index":-1,"remove_parts":[]})", R"({"answer":"x","object_index":"0","remove_parts":[]})",
@@ -155,7 +171,7 @@ TEST_CASE("Claude answers through the structured output", "[assistant]")
     const std::string data  = "{\"naam\":\"\\\" & del /q * | \xC3\xA9 %PATH%\"}";
     const auto        reply = ask<ClaudeCliProvider>(tool, data);
     CHECK(reply.error == "");
-    CHECK(reply.content == Json::parse(R"({"answer":"Prima","object_index":0,"remove_parts":[1,2]})"));
+    CHECK(reply.content == Json::parse(R"({"answer":"Prima","object_index":0,"remove_parts":[1,2],"direct":false})"));
 
     const Json calls = tool.calls();
     REQUIRE(calls.size() == 2);
