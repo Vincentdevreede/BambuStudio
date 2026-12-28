@@ -44,24 +44,43 @@ de oudste berichten weg. Het potlood bovenin begint een leeg gesprek.
 
 De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 
+## Wat de assistent kan
+
+| Actie | Bijzonderheden |
+| - | - |
+| Printinstellingen wijzigen | een vaste lijst van ongeveer 50 instellingen, voor het project of per object |
+| Filament toewijzen | aan een object of onderdeel; beschilderde vlakken houden hun kleur |
+| Draaien, schalen, verplaatsen, kopiëren | hele objecten; tot 50 kopieën tegelijk |
+| Verwijderen | objecten, of solide onderdelen van een object |
+| Automatisch oriënteren en schikken | met de functies van Bambu Studio; schikken geldt voor het huidige printbed |
+| Slicen | toont tijd en filament, en vergelijkt met de vorige keer |
+
+Een opdracht kan meer acties bevatten. De volgorde ligt vast: verwijderen, wijzigen, kopiëren, oriënteren, schikken,
+slicen. In een voorstel kun je elke stap uitvinken. Stelt Bambu Studio zelf een vraag, bijvoorbeeld bij spiraalvaas,
+dan wacht de assistent op je antwoord en meldt daarna wat Bambu Studio nog meer heeft aangepast.
+
+Bewust niet mogelijk: een print starten, de printer bedienen, scripts of G-code wijzigen en bestanden openen.
+
 ## Wat er wordt gedeeld
 
 Alleen na Verstuur of Enter, en alleen met de gekozen provider: je vraag, het lopende gesprek en
 modelgegevens (namen, maten, posities, selectie, filamenten met naam en kleur, printer- en procesprofiel,
-slicestatistieken). Geen meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
+printinstellingen, slicestatistieken). Geen meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
 vraag. Een ander project wist gesprek en voorstel.
 
 ## Veiligheid
 
-- De provider levert alleen tekst en indices. Verwijderen doet Bambu Studio zelf, na controle.
-- Een duidelijke opdracht, zoals "verwijder het blauwe onderdeel", wordt meteen uitgevoerd; **Herstel** draait het terug.
-  Bij twijfel, bij een voorbeeldvraag of als je vraag zelf geen verwijderopdracht bevat, moet je eerst bevestigen.
+- De provider levert alleen tekst en voorgestelde acties. De app controleert die tegen het open project en laat
+  Bambu Studio ze uitvoeren. Onbekende acties, instellingen, waarden, objecten en filamenten worden geweigerd.
+- Een duidelijke opdracht, zoals "verwijder het blauwe onderdeel", wordt meteen uitgevoerd; **Herstel** draait het terug,
+  ook de printinstellingen. Bij twijfel, bij een voorbeeldvraag of als je vraag zelf niet om die actie vraagt, moet je
+  eerst bevestigen.
 - Claude krijgt geen tools, MCP-servers of gebruikersinstellingen. Bij Codex worden shell, apps, plugins,
   browser, subagents en zoeken op internet uitgeschakeld; de sandbox blijft alleen-lezen.
 - Het proces krijgt een vaste lijst omgevingsvariabelen, dus geen API-keys of tokens van andere programma's.
   Proxy-instellingen gaan wel mee, omdat de CLI die nodig heeft.
 - Het paneel is een lokale pagina die alleen toont en klikken doorgeeft. Namen en antwoorden komen er als tekst in,
-  nooit als HTML. De app controleert elke klik opnieuw voordat er iets wordt verwijderd.
+  nooit als HTML. De app controleert elke klik opnieuw voordat er iets wordt gewijzigd.
 - Tijdelijke bestanden staan in een eigen map die na elk antwoord, elke fout en elke annulering verdwijnt.
 
 ## Code
@@ -72,7 +91,8 @@ vraag. Een ander project wist gesprek en voorstel.
 | `AssistantCli.hpp` | proces, omgeving, time-out en tijdelijke bestanden |
 | `AssistantProviders.hpp` | adapters voor Claude en Codex, en de lijst met providers |
 | `../../../resources/web/assistant/index.html` | de weergave van het paneel (WebView2), zonder netwerktoegang |
-| `AssistantPanel.hpp` | het paneel, de modelgegevens, de controle van voorstellen en het herstel |
+| `AssistantProject.hpp` | de projectgegevens, de controle van voorstellen en het uitvoeren van wijzigingen |
+| `AssistantPanel.hpp` | het paneel, het gesprek, de wachtrij (oriënteren, schikken, slicen) en het herstel |
 
 Een nieuwe provider vraagt een adapter (met `models()`) en een regel in `assistant_providers()`.
 
@@ -92,14 +112,19 @@ In de app, met een kopie van een project en een aparte `--datadir`:
    Vraag bij een meerkleurig model ook om een onderdeel op kleur te verwijderen en controleer de kleurstippen.
 4. Noem een codewoord, wissel van provider en vraag ernaar. Wissel weer terug.
 5. Wissel van provider en open een ander project tijdens een lopende vraag.
-6. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
+6. Geef opdracht om in één keer een instelling te wijzigen, het object te draaien, te kopiëren, te schikken en te slicen.
+   Klik in Voorbeeld op Herstel en controleer model en instellingen. Vraag daarna "Hoe maak ik deze print sterker?",
+   vink een stap uit en voer de rest uit.
+7. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
 
 ## Grenzen
 
-- De assistent kan adviseren en onderdelen van een object verwijderen. Verplaatsen, schalen en automatisch
-  slicen zitten er niet in.
-- Objecten met snijverbindingen of meerdere kopieen worden geweigerd, net als bewerkingen tijdens het slicen
-  of met een geopend gereedschap dat een eigen herstelgeschiedenis heeft.
-- Een voorstel blijft tijdens het slicen of in Voorbeeld staan. Bevestigen kan daarna in Voorbereiden.
-- Herstel is beschikbaar tot de volgende wijziging van het project. Selecteren en opslaan tellen niet als wijziging.
+- Objecten met snijverbindingen kunnen alleen worden gedraaid, verplaatst en ingesteld. Van een object met meerdere
+  kopieën (instanties) kunnen geen losse onderdelen worden verwijderd.
+- Een gedraaid object kan soms alleen in alle richtingen evenveel worden geschaald.
+- Tijdens het slicen, of met een geopend gereedschap dat een eigen herstelgeschiedenis heeft, kan er niets worden
+  gewijzigd. Een voorstel blijft dan staan. Vanuit Voorbeeld schakelt de app zelf naar Voorbereiden als dat nodig is.
+- Herstel geldt voor de laatste opdracht, tot de volgende wijziging van het project. Selecteren, opslaan en slicen
+  tellen niet als wijziging. Een instelling die je daarna zelf anders zet, blijft staan.
+- Stop breekt af wat nog moest beginnen. Wat Bambu Studio al had gestart, maakt het nog af.
 - `Ctrl+W` (vensterindeling herstellen) sluit het paneel. `Ctrl+Alt+K` opent het weer.

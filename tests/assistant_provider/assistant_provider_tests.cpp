@@ -115,7 +115,8 @@ template<class Provider> static AssistantReply ask(const FakeTool &tool, const s
     return reply;
 }
 
-static const std::string good_reply = R"({"answer":"Prima","object_index":0,"remove_parts":[2,1]})";
+static const std::string good_reply = R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[2,1],"setting":"","value":"","x":0,"y":0,"z":0}]})";
+static const Json        good_content = Json::parse(R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[1,2],"setting":"","value":"","x":0.0,"y":0.0,"z":0.0}]})");
 static const Json        claude_login = {{"out", R"({"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"})"}};
 static const Json        codex_login  = {{"err", "Logged in using ChatGPT\n"}};
 static const Json        codex_features = {{"out", "apps                 stable             true\nshell_tool           stable             true\nnew_thing            stable             true\n"}};
@@ -126,36 +127,87 @@ static Json claude_ok() { return claude({{"out", R"({"type":"result","subtype":"
 
 static bool contains(const Json &list, const std::string &value) { return std::find(list.begin(), list.end(), value) != list.end(); }
 
-TEST_CASE("Only a question that asks for it can remove parts at once", "[assistant]")
+TEST_CASE("Only a question that orders an action can have it carried out at once", "[assistant]")
 {
+    // Bambu Studio runs in the locale of the user, not in the "C" locale of a test.
+    struct Locale { std::string old = setlocale(LC_CTYPE, nullptr); Locale() { setlocale(LC_CTYPE, ".1252"); } ~Locale() { setlocale(LC_CTYPE, old.c_str()); } } locale;
     for (const char *order : {"Verwijder het blauwe onderdeel", "kun je Hart VERWIJDEREN?", "Haal de bloem weg.", "Het hart mag eraf", "delete the red part", "Remove Hart"}) {
         INFO(order);
-        CHECK(asks_to_remove(order));
+        CHECK(asks_for("remove", order));
     }
-    for (const char *other : {"", "Welke kleur heeft elk onderdeel?", "Hoeveel wegen de onderdelen?", "Beweegt het hart?", "Hoe lang duurt deze print?"}) {
+    for (const char *order : {"Zet de infill op 30%", "Draai de bloem een kwartslag", "kun je alles schikken?", "Ori\xC3\xABnteer de bloem", "Slice dit", "make it 20% bigger"}) {
+        INFO(order);
+        CHECK(asks_for("set", order));
+        CHECK_FALSE(asks_for("remove", order)); // changing something is no permission to remove
+    }
+    for (const char *other : {"", "Welke kleur heeft elk onderdeel?", "Hoeveel wegen de onderdelen?", "Beweegt het hart?", "Hoe lang duurt deze print?", "Wat maakt deze print sterker?"}) {
         INFO(other);
-        CHECK_FALSE(asks_to_remove(other));
+        CHECK_FALSE(asks_for("remove", other));
+        CHECK_FALSE(asks_for("set", other));
+    }
+}
+
+TEST_CASE("Only complete numbers are read", "[assistant]")
+{
+    double value   = 0;
+    bool   percent = false;
+    CHECK((parse_assistant_number("0.2", value, percent) && value == Approx(0.2) && !percent));
+    CHECK((parse_assistant_number(" 0,28 ", value, percent) && value == Approx(0.28)));
+    CHECK((parse_assistant_number("15 %", value, percent) && value == Approx(15) && percent));
+    CHECK((parse_assistant_number("-5", value, percent) && value == Approx(-5)));
+    for (const char *bad : {"", " ", "%", "4abc", "0.2 mm", "1,2,3", "nan", "inf", "0x10", "1e5", "--1"}) {
+        INFO(bad);
+        CHECK_FALSE(parse_assistant_number(bad, value, percent));
     }
 }
 
 TEST_CASE("Replies are normalized or refused", "[assistant]")
 {
-    auto reply = normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[2,1,2],"extra":1})"));
+    Json raw     = Json::parse(good_reply);
+    raw["extra"] = raw["actions"][0]["extra"] = 1;
+    raw["actions"][0]["parts"] = {2, 1, 2};
+    auto reply = normalize_assistant_reply(raw);
     CHECK(reply.error.empty());
-    CHECK(reply.content == Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[1,2],"direct":false})"));
-    // Only a real true counts, and only together with parts.
-    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":0,"remove_parts":[1],"direct":true})")).content["direct"] == true);
-    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":0,"remove_parts":[1],"direct":"true"})")).content["direct"] == false);
-    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":-1,"remove_parts":[],"direct":true})")).content["direct"] == false);
-    CHECK(normalize_assistant_reply(Json::parse(R"({"answer":"x","object_index":3,"remove_parts":[]})")).content["object_index"] == -1);
-    for (const char *bad : {R"(null)", R"([])", R"({"answer":"x"})", R"({"answer":"","object_index":-1,"remove_parts":[]})",
-                            R"({"answer":1,"object_index":-1,"remove_parts":[]})", R"({"answer":"x","object_index":"0","remove_parts":[]})",
-                            R"({"answer":"x","object_index":-1,"remove_parts":[1]})", R"({"answer":"x","object_index":0,"remove_parts":[-1]})",
-                            R"({"answer":"x","object_index":0,"remove_parts":[1.5]})", R"({"answer":"x","object_index":0,"remove_parts":["1"]})",
-                            R"({"answer":"x","object_index":0,"remove_parts":[18446744073709551615]})"}) {
-        INFO(bad);
-        CHECK_FALSE(normalize_assistant_reply(Json::parse(bad)).error.empty());
+    CHECK(reply.content == good_content);
+
+    // Only a real true counts, and only together with an action.
+    raw["direct"] = "true";
+    CHECK(normalize_assistant_reply(raw).content["direct"] == false);
+    raw.erase("direct");
+    CHECK(normalize_assistant_reply(raw).content["direct"] == false);
+    CHECK(normalize_assistant_reply({{"answer", "x"}, {"direct", true}, {"actions", Json::array()}}).content["direct"] == false);
+
+    auto refused = [](const char *path, const Json &value) {
+        Json changed = Json::parse(good_reply);
+        changed[Json::json_pointer(path)] = value;
+        INFO(changed.dump());
+        CHECK_FALSE(normalize_assistant_reply(changed).error.empty());
+    };
+    refused("/answer", "");
+    refused("/answer", 1);
+    refused("/actions", nullptr);
+    refused("/actions/0", 1);
+    refused("/actions/0/type", "print");
+    refused("/actions/0/type", 1);
+    refused("/actions/0/objects", "0");
+    refused("/actions/0/parts", {-1});
+    refused("/actions/0/parts", {1.5});
+    refused("/actions/0/parts", {"1"});
+    refused("/actions/0/parts", {18446744073709551615ull});
+    refused("/actions/0/x", "1");
+    refused("/actions/0/x", 1e9);
+    refused("/actions/0/value", 1);
+    refused("/actions/0/value", std::string(200, 'x'));
+    Json many = Json::parse(good_reply);
+    for (int i = 0; i < 40; ++i) many["actions"].push_back(many["actions"][0]);
+    CHECK_FALSE(normalize_assistant_reply(many).error.empty());
+    for (const char *key : {"type", "objects", "parts", "setting", "value", "x", "y", "z"}) {
+        INFO(key);
+        Json missing = Json::parse(good_reply);
+        missing["actions"][0].erase(key);
+        CHECK_FALSE(normalize_assistant_reply(missing).error.empty());
     }
+    for (const char *bad : {"null", "[]", R"({"answer":"x"})"}) CHECK_FALSE(normalize_assistant_reply(Json::parse(bad)).error.empty());
 }
 
 TEST_CASE("Only our own crash leftovers qualify for cleanup", "[assistant]")
@@ -171,7 +223,7 @@ TEST_CASE("Claude answers through the structured output", "[assistant]")
     const std::string data  = "{\"naam\":\"\\\" & del /q * | \xC3\xA9 %PATH%\"}";
     const auto        reply = ask<ClaudeCliProvider>(tool, data);
     CHECK(reply.error == "");
-    CHECK(reply.content == Json::parse(R"({"answer":"Prima","object_index":0,"remove_parts":[1,2],"direct":false})"));
+    CHECK(reply.content == good_content);
 
     const Json calls = tool.calls();
     REQUIRE(calls.size() == 2);
@@ -192,7 +244,7 @@ TEST_CASE("Codex answers through its reply file with every known tool disabled",
     FakeTool   tool(L"codex.exe", codex({{"reply", good_reply}, {"out", "log"}}));
     const auto reply = ask<CodexCliProvider>(tool, "{\"a\":1}");
     CHECK(reply.error == "");
-    CHECK(reply.content["remove_parts"] == Json({1, 2}));
+    CHECK(reply.content == good_content);
     const Json calls = tool.calls();
     REQUIRE(calls.size() == 3);
     CHECK(calls[2]["stdin"] == "Instructies\n{\"a\":1}");
@@ -399,7 +451,7 @@ TEST_CASE("Live question", "[.][live]")
         const auto reply = provider->take();
         std::cout << entry.name << ": " << reply.model << " " << reply.error << reply.content.dump() << "\n";
         CHECK(reply.error == "");
-        CHECK(reply.content["remove_parts"] == Json({1}));
+        CHECK(reply.content["actions"][0]["parts"] == Json({1}));
     }
 }
 

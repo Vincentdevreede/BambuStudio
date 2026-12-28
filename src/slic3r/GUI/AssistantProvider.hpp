@@ -4,7 +4,10 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstring>
+#include <locale>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -47,7 +50,7 @@ inline const std::vector<std::string> &assistant_efforts()
 }
 
 // The whole lifecycle runs on the GUI thread and never blocks on the provider. A provider only
-// returns text and part indices; it has no access to the model and cannot change anything.
+// returns text and proposed actions; it has no access to the model and cannot change anything.
 class AssistantProvider
 {
 public:
@@ -65,54 +68,108 @@ public:
     virtual void           cancel() = 0; // also removes everything the request left on disk
 
     static constexpr const char *contract =
-        R"({"type":"object","properties":{"answer":{"type":"string"},"object_index":{"type":"integer"},"remove_parts":{"type":"array","items":{"type":"integer"}},"direct":{"type":"boolean"}},"required":["answer","object_index","remove_parts","direct"],"additionalProperties":false})";
+        R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice"]},)"
+        R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
+        R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"}},)"
+        R"("required":["type","objects","parts","setting","value","x","y","z"],"additionalProperties":false}}},)"
+        R"("required":["answer","direct","actions"],"additionalProperties":false})";
 };
 
-// Whether the user asks for a removal in so many words. Parts are only removed without a confirmation if
-// this holds as well, so a name in a project cannot talk a provider into it.
-inline bool asks_to_remove(const std::string &question)
+// Whether the question itself orders an action of this type. Actions are only carried out without a
+// confirmation if this holds, so a name in a project cannot talk a provider into it.
+inline bool asks_for(const std::string &type, const std::string &question)
 {
+    static const std::vector<std::string> remove_starts = {"verwijder", "schrap", "delete", "remove"};
+    static const std::vector<std::string> remove_words  = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"};
+    static const std::vector<std::string> change_words  = {
+        "zet", "zetten", "stel", "instellen", "maak", "maken", "verander", "veranderen", "wijzig", "wijzigen", "pas", "aanpassen", "verhoog", "verhogen",
+        "verlaag", "verlagen", "gebruik", "geef", "schakel", "activeer", "doe", "draai", "draaien", "roteer", "roteren", "kantel", "kantelen", "schaal",
+        "schalen", "vergroot", "vergroten", "verklein", "verkleinen", "verplaats", "verplaatsen", "schuif", "schuiven", "leg", "leggen", "kopieer",
+        "kopi\xC3\xABren", "kopieren", "dupliceer", "dupliceren", "orienteer", "ori\xC3\xABnteer", "orienteren", "ori\xC3\xABnteren", "rangschik", "rangschikken",
+        "schik", "schikken", "orden", "ordenen", "verdeel", "slice", "slicen",
+        "set", "make", "change", "increase", "decrease", "lower", "raise", "reduce", "use", "turn", "enable", "disable", "rotate", "scale", "resize",
+        "move", "copy", "duplicate", "orient", "arrange"};
     std::string word;
     for (char c : question + " ") {
-        if (isalpha((unsigned char) c)) { word += char(tolower((unsigned char) c)); continue; }
-        for (const char *start : {"verwijder", "schrap", "delete", "remove"})
-            if (word.rfind(start, 0) == 0) return true;
-        for (const char *whole : {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"})
-            if (word == whole) return true;
+        // Not tolower(): in some locales that damages the bytes of UTF-8.
+        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+        if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
+        if (type == "remove") {
+            for (const auto &start : remove_starts)
+                if (word.rfind(start, 0) == 0) return true;
+            if (std::find(remove_words.begin(), remove_words.end(), word) != remove_words.end()) return true;
+        } else if (std::find(change_words.begin(), change_words.end(), word) != change_words.end())
+            return true;
         word.clear();
     }
     return false;
 }
 
-// Reduces whatever a provider returned to {"answer":string,"object_index":int,"remove_parts":[int],"direct":bool}.
-// "direct" means that the provider had no doubt about what to remove.
-// Every provider goes through here. Whether the indices make sense for the model is checked by the panel.
+// Reads a complete number such as "0.2", "0,2" or "15%". Anything else is refused: the settings of the
+// slicer would silently read "4abc" as 4.
+inline bool parse_assistant_number(std::string text, double &value, bool &percent)
+{
+    const auto from = text.find_first_not_of(' '), to = text.find_last_not_of(' ');
+    if (from == std::string::npos) return false;
+    text    = text.substr(from, to - from + 1);
+    percent = text.back() == '%';
+    if (percent) text.pop_back();
+    while (!text.empty() && text.back() == ' ') text.pop_back();
+    std::replace(text.begin(), text.end(), ',', '.');
+    if (text.empty() || text.find_first_not_of("+-.0123456789") != std::string::npos) return false;
+    std::istringstream stream(text);
+    stream.imbue(std::locale::classic());
+    return bool(stream >> value) && stream.peek() == std::istringstream::traits_type::eof() && std::isfinite(value);
+}
+
+// Reduces whatever a provider returned to {"answer":string,"direct":bool,"actions":[...]}, in which every
+// action has exactly the fields of the contract. "direct" means that the provider had no doubt about it.
+// Every provider goes through here. Whether an action makes sense for the project is checked by the app.
 inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
 {
+    using Json = nlohmann::json;
     const AssistantReply invalid = AssistantReply::failure("Geen geldig antwoord ontvangen. Stel de vraag opnieuw.");
     if (!raw.is_object()) return invalid;
-    const auto answer = raw.find("answer"), object = raw.find("object_index"), parts = raw.find("remove_parts");
-    if (answer == raw.end() || object == raw.end() || parts == raw.end()) return invalid;
-    if (!answer->is_string() || !object->is_number_integer() || !parts->is_array()) return invalid;
-
-    static constexpr long long max_index = 1000000;
-    auto valid_index = [](const nlohmann::json &v) {
-        return v.is_number_integer() && v.get<long long>() >= 0 && v.get<long long>() <= max_index;
-    };
-    std::vector<int> indices;
-    for (const auto &part : *parts) {
-        if (!valid_index(part)) return invalid;
-        indices.push_back(part.get<int>());
-    }
-    std::sort(indices.begin(), indices.end());
-    indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
-    if (!indices.empty() && !valid_index(*object)) return invalid;
-
+    const auto answer = raw.find("answer"), actions = raw.find("actions");
+    if (answer == raw.end() || actions == raw.end() || !answer->is_string() || !actions->is_array() || actions->size() > 40) return invalid;
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
+
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice"};
+    Json clean = Json::array();
+    for (const auto &action : *actions) {
+        if (!action.is_object()) return invalid;
+        Json row;
+        for (const char *key : {"type", "setting", "value"}) {
+            const auto field = action.find(key);
+            if (field == action.end() || !field->is_string() || field->get_ref<const std::string &>().size() > 80) return invalid;
+            row[key] = *field;
+        }
+        if (std::find(types.begin(), types.end(), row["type"].get<std::string>()) == types.end()) return invalid;
+        for (const char *key : {"x", "y", "z"}) {
+            const auto field = action.find(key);
+            if (field == action.end() || !field->is_number()) return invalid;
+            const double number = field->get<double>();
+            if (!std::isfinite(number) || std::abs(number) > 100000) return invalid;
+            row[key] = number;
+        }
+        for (const char *key : {"objects", "parts"}) {
+            const auto field = action.find(key);
+            if (field == action.end() || !field->is_array() || field->size() > 1000) return invalid;
+            std::vector<int> indices;
+            for (const auto &index : *field) {
+                if (!index.is_number_integer() || index.get<long long>() < 0 || index.get<long long>() > 1000000) return invalid;
+                indices.push_back(index.get<int>());
+            }
+            std::sort(indices.begin(), indices.end());
+            indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+            row[key] = indices;
+        }
+        clean.push_back(row);
+    }
     AssistantReply reply;
-    reply.content = {{"answer", text}, {"object_index", indices.empty() ? -1 : object->get<int>()}, {"remove_parts", indices},
-                     {"direct", !indices.empty() && raw.value("direct", nlohmann::json()) == true}};
+    reply.content = {{"answer", text}, {"direct", !clean.empty() && raw.value("direct", Json()) == true}, {"actions", clean}};
     return reply;
 }
 
