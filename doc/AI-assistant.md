@@ -1,0 +1,208 @@
+# AI assistant in Bambu Studio (Windows and Linux)
+
+The assistant is a panel to the right of the 3D view in **Prepare** and **Preview**. Open and close it with the
+button with stars next to **Slice plate** (green while the panel is open), with `Ctrl+Alt+K`, or with
+**Help > AI assistant**. The app remembers the width, the chosen provider and whether the panel was open.
+
+## Requirements
+
+Install at least one of the two CLIs and sign in with your own subscription:
+
+| Provider | Sign in | Where the app looks on Windows | On Linux |
+| - | - | - | - |
+| Claude (Claude Code) | `claude auth login` | `%USERPROFILE%\.local\bin`, then `PATH` | `PATH`, then the usual folders |
+| Codex | `codex login` with ChatGPT | the Codex app from the Store, then `PATH` | `PATH`, then the usual folders |
+
+The usual folders on Linux include `~/.local/bin`, `/usr/local/bin`, `/usr/bin`, and the folders of npm, nvm and
+Homebrew. An app that you start from the desktop does not always get the `PATH` of your terminal.
+
+The panel uses Microsoft Edge WebView2 on Windows and WebKitGTK on Linux, like the other web pages in Bambu Studio.
+The macOS version does not have the panel; the rest of the program works there as usual.
+
+If the CLI is somewhere else, put its full path in `BambuStudio.conf` under `assistant`, as `claude_path` or
+`codex_path`. The old file `codex-path.txt` next to the program still works too.
+
+The assistant checks the sign-in before every question. With an API key or an external provider, nothing is sent.
+Questions count towards the limits of your subscription.
+
+## Provider, model and effort
+
+The button at the bottom left of the input box shows who answers, and opens the choice of provider, model and effort.
+Only one provider answers at a time.
+
+When the panel opens, the app checks both CLIs without sending a question or project information. If the chosen
+provider is not installed or not signed in, a card shows the reason, with buttons to check again or to continue with
+the other provider. If no provider was ever chosen, the app starts with one that works. After that it never switches
+by itself.
+
+There is one conversation. After you switch, the other provider gets the conversation so far with your next question,
+including answers of the previous provider and changes that were made or restored. In long conversations the oldest
+messages are left out. The pencil at the top starts an empty conversation.
+
+- **Model**: for Codex the list comes from the CLI (`codex debug models`). For Claude these are fixed names that follow
+  the newest version. *Default* leaves the choice to the CLI.
+- **Effort**: from low (fast) to maximum (slow, and counts more towards your limit).
+- Both choices are remembered per provider. Point at an answer to see the model that was used and how long it took.
+- Fable can be charged outside your subscription, so the app asks for confirmation first.
+
+The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
+
+## What the assistant can do
+
+| Action | Details |
+| - | - |
+| Change print settings | a fixed list of about 50 settings, for the project or per object |
+| Assign filament | to an object or part; painted surfaces keep their colour |
+| Rotate, scale, move, copy | whole objects; up to 50 copies at a time |
+| Remove | objects, or solid parts of an object |
+| Orient and arrange automatically | with the functions of Bambu Studio; arranging applies to the current plate |
+| Slice | shows time, filament and warnings, and compares with the previous time |
+| Compare variants | slices the current settings and up to 4 variants, and then puts everything back; **Use this** chooses a variant |
+| Switch profiles | the process profile, and filament profiles that fit the printer |
+| Plates | move objects to another or a new plate, give every copy its own plate, add or open a plate |
+| Build plate | choose a type that fits the printer |
+| Cut | cut an object horizontally, from left to right or from front to back, also into more than two pieces; with or without connectors, or keep only one side |
+| Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
+| Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
+
+When you ask whether something can be printed well, the provider gets a quick measurement per object: the contact with
+the plate, surfaces that stick out too far, and parts that start in mid-air. For this the app cuts the model into at most
+150 slices; models of 600,000 triangles or more are skipped. The measurement is kept, and takes about a second at most per
+question; what has not been measured by then follows with the next question. Supports are not included. After slicing, the
+warnings of Bambu Studio are sent along too.
+
+The places for support come from the same measurement: at most 12 overhangs per object, with their height, position, size
+and what is below them (the plate or the model itself, as in a hole). From these the assistant chooses what you mean by
+"the hole" or "the arm". There the app makes a normal support blocker or enforcer of Bambu Studio, in the shape of the
+overhang. You see it in the object list and can change it yourself. For "only support under the arm" the app sets the
+support type of that object to manual.
+
+**Failed print.** Describe what went wrong, or add a photo with the camera button, by pasting it or by dragging it into the
+input box. The assistant names the likely cause, proposes a few changes at most, and says what to do at the printer or with
+the filament, such as drying it or cleaning the plate. You always confirm such changes yourself. A photo is only an aid: the
+assistant can be wrong about what it sees.
+
+One instruction can contain several actions. The order is fixed: remove, choose a profile, change, copy, orient, arrange,
+slice. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
+If Bambu Studio asks a question itself, for example about spiral vase, the assistant waits for your answer and then tells
+you what else Bambu Studio has changed.
+
+Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, and opening files.
+
+## What is shared
+
+Only after Send or Enter, and only with the chosen provider: your question, the current conversation and model data (names,
+sizes, positions, selection, filaments with name and colour, printer and process profile, print settings, names of
+available profiles, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings). No mesh files.
+
+A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
+into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention
+that there was a photo.
+
+The conversation can contain answers of the other provider. Switching provider stops a running question. Opening another
+project clears the conversation and the proposal.
+
+## Safety
+
+- The provider only delivers text and proposed actions. The app checks these against the open project and lets Bambu Studio
+  carry them out. Unknown actions, settings, values, objects and filaments are refused.
+- A clear instruction, such as "remove the blue part", is carried out at once. **Restore** undoes it, including print
+  settings, profiles and pauses. Comparing changes nothing, so it also starts without confirmation.
+- You have to confirm first in case of doubt, with an example question, when your question does not ask for that action
+  itself, or when another window of Bambu Studio is open. For this the app looks in every sentence for a verb that fits the
+  action, or for a general verb such as "set" together with the subject. So "Set the infill to 30%" gives no permission to
+  change the walls, and "Should I increase the infill?" is not an instruction. This works in all languages of Bambu Studio.
+  If the app does not recognise an instruction, you simply confirm it.
+- Claude gets no tools, MCP servers or user settings. For Codex the shell, apps, plugins, browser, subagents and web search
+  are switched off, and the sandbox stays read-only.
+- The process gets a fixed list of environment variables, so no API keys or tokens of other programs. Proxy settings are
+  passed on, because the CLI needs them.
+- The panel is a local page that only shows things and passes on clicks. Names and answers are inserted as text, never as
+  HTML. The app checks every click again before anything is changed.
+- Temporary files are in a folder of their own, which is removed after every answer, error and cancellation.
+
+## Languages
+
+The panel follows the language of Bambu Studio and is translated into all languages that Bambu Studio offers. The provider
+answers in the language of your question. Like the other texts of Bambu Studio, the texts are in the code in English, and
+per language in `bbl/i18n/<language>/BambuStudio_<language>.po` and `resources/i18n/<language>/BambuStudio.mo`.
+
+For a new or changed text:
+
+1. In C++ use `_L("English text")`, and in the code without wxWidgets `assistant_text("English text")`. A text of the web
+   page is also in `page_texts()` in `AssistantPanel.hpp`; only then does the page get the translation.
+2. Add the text to `BambuStudio.pot` and to the `.po` files, and make the `.mo` files again. Keep places such as `%s` and
+   `%d` in the same order. Without a translation the panel shows the English text.
+
+The app uses words per language to check whether a question is an instruction: Dutch and English in `asks_for()`, the other
+languages in `AssistantWords.hpp`. The test measures this with the sentences in `tests/assistant_provider/sentences.json`:
+at least 90% of the instructions per language, and not a single question or remark. If something goes wrong, add a sentence
+first and only then change the words.
+
+The translations, words and sentences in languages other than Dutch and English have not been checked by native speakers yet.
+
+## Code
+
+| File in `src/slic3r/GUI` | Contents |
+| - | - |
+| `AssistantProvider.hpp` | interface, JSON contract and normalisation |
+| `AssistantWords.hpp` | the words by which the app recognises an instruction, per language |
+| `AssistantProcess.hpp` | starting a program and stopping it together with everything it started, on Windows and Linux |
+| `AssistantCli.hpp` | call, environment, time-out and temporary files |
+| `AssistantProviders.hpp` | adapters for Claude and Codex, and the list of providers |
+| `../../../resources/web/assistant/index.html` | what the panel shows (WebView2 or WebKitGTK), without network access |
+| `AssistantProject.hpp` | the project data, checking proposals and carrying out changes |
+| `AssistantPanel.hpp` | the panel, the conversation, the queue (orient, arrange, slice) and restoring |
+
+A new provider needs an adapter (with `models()`) and a line in `assistant_providers()`.
+
+## Testing
+
+Build the target `assistant_provider_tests` with `SLIC3R_BUILD_TESTS=ON`. The tests use a fake CLI, without an account or
+network. `assistant_provider_tests [live]` asks both providers a real question.
+
+In the app, with a copy of a project and a separate `--datadir`:
+
+1. Ask both providers a question about the selection.
+2. Give an instruction to remove a part by name. This happens at once; click Restore.
+   Ask "Which two parts can I best remove? Propose them." Cancel first. Ask again, change the selection and check that the
+   proposal expires. Ask once more, untick a part, confirm and click Restore.
+   Do this with a painted model in several colours, and click in the 3D view before you click Restore.
+3. Ask to remove all parts. This must be refused.
+   With a model in several colours, also ask to remove a part by colour, and check the colour dots.
+4. Mention a code word, switch provider and ask for it. Switch back again.
+5. Switch provider and open another project while a question is running.
+6. Give one instruction to change a setting and to rotate, copy, arrange and slice the object.
+   Click Restore in Preview and check the model and the settings. Then ask "How do I make this print stronger?", untick a
+   step and carry out the rest.
+7. Ask "Which is faster: layer height 0.16 or 0.24?". Check that the settings are put back afterwards, choose a variant with
+   **Use this** and click Restore. With a large model, press Stop halfway.
+8. Switch the filament and process profile while you have a changed setting of your own, and click Restore. Add a pause at a
+   height, slice and check the layer slider in Preview.
+9. Open a model with a hole and a part that sticks out, switch support on and ask "No support in the hole". Slice and check
+   that there is no support there, but that there is elsewhere. Click Restore. Then ask "Only support under the arm".
+10. Add a photo of a failed print and ask both providers what went wrong. Cancel the proposal and ask a follow-up question:
+    the photo is not sent again. Also press Stop once and check that the question and the photo come back.
+11. Choose another model and effort for each provider, restart and check that the choice is remembered.
+
+## Limits
+
+- Objects with cut connectors can only be rotated, moved and given settings. Parts cannot be removed from an object with
+  several copies (instances).
+- Cuts are always straight, along one of the three axes, and only for objects with a single copy. The pieces lie next to each
+  other afterwards. Connectors are possible with one cut at a time, and only where there is room; the app chooses their place
+  and thickness. Cutting uses the cut tool of Bambu Studio. If the model is painted, the app asks for confirmation first.
+- Support in one place cannot be combined with rotating, scaling or orienting the same object in one instruction. The app only
+  knows the overhangs it has measured; it does not see or change painted support.
+- A rotated object can sometimes only be scaled by the same amount in all directions.
+- Nothing can be changed during slicing, or while a tool with its own undo history is open. A proposal then stays as it is.
+  From Preview the app switches to Prepare by itself when needed.
+- Restore applies to the last instruction, until the project changes again. Selecting, saving and slicing do not count as a
+  change. A setting that you change yourself afterwards stays as it is.
+- If you change something during a comparison, open another plate or close the panel, the comparison stops. Your change stays.
+- Slicing, arranging and comparing apply to the current plate, even if the button is set to **Slice all**.
+- If a plate has its own build plate type, the assistant changes that one. A plate's own print sequence or spiral vase is
+  yours to change.
+- One layer has room for one pause or filament change. Opening another plate and adding a pause there takes two questions.
+- Stop cancels what had not started yet. Bambu Studio still finishes what it had already started.
+- `Ctrl+W` (reset window layout) closes the panel. `Ctrl+Alt+K` opens it again.
