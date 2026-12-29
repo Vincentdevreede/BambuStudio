@@ -14,17 +14,19 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 
 ## What the assistant can do
 
-- **Change print settings**, for the whole project or for one object.
-- **Edit the plate:** move, rotate, scale, copy, remove, orient and arrange objects, and assign filaments.
-- **Compare:** slice several variants and show the difference in time and filament.
-- **Cut** an object into pieces, with or without connectors.
+- **Check a project before you print it**, and propose fixes for real problems.
+- **Change print settings**, for the whole project, for one object, or only between two heights.
+- **Change filament settings** such as the temperature, within the limits of the filament.
+- **Edit the plate:** move, rotate, scale, mirror, copy, rename, remove, orient and arrange objects, and assign filaments.
+- **Compare:** slice several variants and show the difference in time and filament, for example to print faster, stronger or nicer.
+- **Cut** an object into pieces, with or without connectors, **split** it into its loose parts, or **merge** objects.
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
 - **Add a pause or a filament change** at a layer or height.
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 
-The assistant cannot start a print, control the printer, change G-code or open files. It can make mistakes, so check the result before you print.
+The assistant cannot start a print, control the printer, change G-code, or open and save files. It can make mistakes, so check the result before you print.
 
 ## Status
 
