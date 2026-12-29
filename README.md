@@ -47,7 +47,7 @@ Questions count towards the limits of your subscription. The assistant does not 
 
 Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
 
-The full list is in the [documentation of the assistant](doc/AI-assistent.md) (in Dutch).
+The full list is in the [documentation of the assistant](doc/AI-assistant.md).
 
 ## Build
 
