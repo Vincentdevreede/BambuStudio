@@ -69,7 +69,7 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"}},)"
         R"("required":["type","objects","parts","setting","value","x","y","z","variant"],"additionalProperties":false}}},)"
@@ -84,7 +84,7 @@ inline bool asks_for(const std::string &type, const std::string &question)
     static const std::vector<std::string> remove_words  = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"};
     static const std::vector<std::string> compare_starts = {"vergelijk", "compar", "sneller", "snelst", "zuinig", "verschil", "faster", "difference"};
     static const std::vector<std::string> change_words  = {
-        "pauzeer", "pauzeren", "wissel", "wisselen", "kies", "voeg", "toevoegen", "pause", "switch", "select", "add",
+        "open", "ga", "pauzeer", "pauzeren", "wissel", "wisselen", "kies", "voeg", "toevoegen", "pause", "switch", "select", "add",
         "zet", "zetten", "stel", "instellen", "maak", "maken", "verander", "veranderen", "wijzig", "wijzigen", "pas", "aanpassen", "verhoog", "verhogen",
         "verlaag", "verlagen", "gebruik", "geef", "schakel", "activeer", "doe", "draai", "draaien", "roteer", "roteren", "kantel", "kantelen", "schaal",
         "schalen", "vergroot", "vergroten", "verklein", "verkleinen", "verplaats", "verplaatsen", "schuif", "schuiven", "leg", "leggen", "kopieer",
@@ -139,7 +139,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed"};
     Json clean = Json::array();
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;

@@ -56,6 +56,8 @@ De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 | Slicen | toont tijd, filament en waarschuwingen, en vergelijkt met de vorige keer |
 | Varianten vergelijken | slicet de huidige instellingen en maximaal 4 varianten, en zet daarna alles terug; **Gebruik** kiest een variant |
 | Profielen wisselen | procesprofiel en filamentprofielen die bij de printer passen |
+| Printbedden | objecten naar een ander of nieuw printbed verplaatsen, elke kopie een eigen printbed geven, een printbed toevoegen of openen |
+| Printplaat | het type kiezen dat bij de printer past |
 | Pauze of filamentwissel op een laag | op laagnummer of hoogte, en weer weghalen; een wissel kan alleen als het printbed verder één filament gebruikt |
 
 Bij de vraag of iets goed te printen is, krijgt de provider een snelle meting per object: het raakvlak met het printbed,
@@ -139,6 +141,7 @@ In de app, met een kopie van een project en een aparte `--datadir`:
   gewijzigd. Een voorstel blijft dan staan. Vanuit Voorbeeld schakelt de app zelf naar Voorbereiden als dat nodig is.
 - Herstel geldt voor de laatste opdracht, tot de volgende wijziging van het project. Selecteren, opslaan en slicen
   tellen niet als wijziging. Een instelling die je daarna zelf anders zet, blijft staan.
-- Sluit je Bambu Studio tijdens een vergelijking, dan staan de instellingen van een variant nog in het open project.
+- Wijzig je tijdens een vergelijking zelf iets, dan stopt die. Jouw wijziging blijft staan.
+- Slicen, schikken en vergelijken gelden voor het huidige printbed.
 - Stop breekt af wat nog moest beginnen. Wat Bambu Studio al had gestart, maakt het nog af.
 - `Ctrl+W` (vensterindeling herstellen) sluit het paneel. `Ctrl+Alt+K` opent het weer.

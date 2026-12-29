@@ -266,7 +266,7 @@ function openMenu(open) { menu = open; asking = null; drawMenu(); }
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? `Pas bij versturen krijgt ${s.name}: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met kleur, printinstellingen, profielnamen en slicestatistieken. Geen meshbestanden.`
+    ? `Pas bij versturen krijgt ${s.name}: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met kleur, printinstellingen, profielnamen, printbedden, pauzes, een meting van overhang en bedcontact, en slicestatistieken met waarschuwingen. Geen meshbestanden.`
     : `Versturen deelt je vraag, dit gesprek en modelgegevens met ${s.name}.`;
   $('more').textContent = more ? 'Minder' : 'Wat precies?';
   $('more').setAttribute('aria-expanded', more);

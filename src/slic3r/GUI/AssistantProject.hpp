@@ -79,6 +79,7 @@ protected:
             }
         }
         state["layer_changes"] = capture_layer_changes(p);
+        state["plate_type"]    = {{"value", bed_type(p)}, {"options", bed_types(p)}};
         state["settings"]  = capture_settings();
         state["filaments"] = capture_filaments(p);
         state["objects"] = capture_objects(p);
@@ -142,6 +143,19 @@ protected:
         return names;
     }
 
+    static std::string bed_key(BedType type)
+    {
+        const auto &keys = print_config_def.get("curr_bed_type")->enum_values;
+        return size_t(type) >= 1 && size_t(type) <= keys.size() ? keys[size_t(type) - 1] : std::string();
+    }
+    static std::string bed_type(Plater *p) { return p->sidebar().get_cur_combox_bed_types().empty() ? std::string() : bed_key(p->sidebar().get_cur_select_bed_type()); }
+    static std::vector<std::string> bed_types(Plater *p)
+    {
+        std::vector<std::string> keys;
+        for (const auto type : p->sidebar().get_cur_combox_bed_types()) keys.push_back(bed_key(type));
+        return keys;
+    }
+
     // A quick measurement of what is hard to print, without looking at supports: cuts through each object, and
     // compares every cut with the one below it. Parts of an object are taken together.
     static Json capture_checks(Plater *p)
@@ -201,10 +215,19 @@ protected:
     }
 
     // ---- Pauses and filament changes at a layer ------------------------------------------------
+    // Undo puts the current plate back in the list of plates, but not the number that the model keeps for its layer changes.
+    static int sync_plate(Plater *p) { return p->model().curr_plate_index = p->get_partplate_list().get_curr_plate_index(); }
+    static CustomGCode::Info layer_changes(Plater *p)
+    {
+        const auto &plates = p->model().plates_custom_gcodes;
+        const auto  found  = plates.find(p->get_partplate_list().get_curr_plate_index());
+        return found == plates.end() ? CustomGCode::Info() : found->second;
+    }
+
     static Json capture_layer_changes(Plater *p)
     {
         Json       changes = Json::array();
-        const auto items   = p->model().get_curr_plate_custom_gcodes().gcodes;
+        const auto items   = layer_changes(p).gcodes;
         const auto tops    = items.empty() ? std::vector<double>() : layer_tops(p);
         for (const auto &item : items) {
             Json row = {{"type", item.type == CustomGCode::PausePrint ? "pause" : item.type == CustomGCode::ToolChange ? "swap" : "other"}};
@@ -436,7 +459,7 @@ protected:
         bool runs_later() const { return type == "orient" || type == "arrange" || type == "slice"; }
         bool changes_layers() const { return type == "pause" || type == "swap"; }
         // Outside the undo history of Bambu Studio.
-        bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || changes_layers(); }
+        bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "bed" || changes_layers(); }
         bool changes_model() const { return type != "slice" && type != "compare" && !changes_settings(); }
     };
 
@@ -464,6 +487,8 @@ protected:
         std::map<int, std::set<int>> removed; // object -> parts, no parts: the whole object
         std::map<int, Step>          variants;
         const auto plate      = p->get_partplate_list().get_curr_plate();
+        int        last_plate = p->get_partplate_list().get_plate_count(); // including the new ones of this proposal
+        int        new_plate  = last_plate + 1; // the one that "a new plate" means
         const bool comparing  = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["variant"] != 0; });
         const bool new_process = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "profile" && action["setting"] == "process"; });
         const bool new_layers  = new_process || std::any_of(actions.begin(), actions.end(), [](const Json &action) {
@@ -483,9 +508,9 @@ protected:
                     if (size_t(part) >= objects[chosen[0]]->volumes.size()) return "Een onderdeel bestaat niet.";
             }
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return "Vergelijken kan alleen met printinstellingen voor het hele project, en niet samen met andere wijzigingen.";
-            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap"};
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed"};
             if (chosen.empty() && !without_object.count(type)) return "Het is niet duidelijk om welk object het gaat.";
-            if (type != "set" && type != "slice" && type != "profile" && objects.empty()) return "Er staat geen object op het printbed.";
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && objects.empty()) return "Er staat geen object op het printbed.";
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -590,10 +615,40 @@ protected:
                 step.title  = process ? wxString("Procesprofiel") : wxString::Format("Filament %d", slot);
                 step.detail = clean(before) + L" \x2192 " + clean(name);
                 if (!process) step.filaments = Json::array({filaments[slot - 1]});
+            } else if (type == "bed") {
+                const std::string name = action["value"], before = bed_type(p);
+                const auto        names = bed_types(p);
+                if (std::find(names.begin(), names.end(), name) == names.end()) return "De printplaat " + clean(name) + " past niet bij deze printer.";
+                if (before == name) continue;
+                Step &step = add(-1, -1);
+                step.value  = name;
+                step.title  = "Printplaat";
+                step.detail = shown_value("curr_bed_type", before) + L" \x2192 " + shown_value("curr_bed_type", name);
+            } else if (type == "plate") {
+                const int  count  = p->get_partplate_list().get_plate_count();
+                const int  target = amount.x() == 0 ? new_plate : int(amount.x()); // more than there are: a new one
+                if (amount.x() != std::floor(amount.x()) || target < 1 || target > last_plate + 1) return wxString::Format("Dat printbed bestaat niet. Er zijn er %d.", count);
+                if (target > int(PartPlateList::MAX_PLATES_COUNT)) return "Er kunnen niet meer printbedden bij.";
+                last_plate = std::max(last_plate, target);
+                if (target <= count && p->get_partplate_list().is_locked(target - 1)) return "Dat printbed is vergrendeld.";
+                const wxString place = wxString::Format(target > count ? "nieuw printbed %d" : "printbed %d", target);
+                if (chosen.empty()) {
+                    if (target <= count && target == plate->get_index() + 1) continue;
+                    Step &step = add(-1, -1);
+                    step.slot   = target;
+                    step.title  = target > count ? "Printbed toevoegen" : "Naar printbed";
+                    step.detail = place;
+                }
+                for (int index : chosen) {
+                    if (objects[index]->instances.empty() || p->get_partplate_list().find_instance_belongs(index, 0) == target - 1) continue;
+                    Step &step = add(index, -1);
+                    step.slot   = target;
+                    step.detail = "naar " + place;
+                }
             } else if (type == "pause" || type == "swap") {
                 const bool pause = type == "pause";
                 if (new_layers) return "Wijzig eerst de laaghoogte of het profiel, en vraag daarna pas om een pauze of filamentwissel.";
-                const auto                present = p->model().get_curr_plate_custom_gcodes().gcodes;
+                const auto                present = layer_changes(p).gcodes;
                 const std::vector<double> tops    = layer_tops(p);
                 // y is the number of a layer, z a height that has to be finished first.
                 size_t layer = 0;
@@ -666,7 +721,14 @@ protected:
                 if (copies != amount.x() || copies < 1 || copies * chosen.size() > 50) return L"Er kunnen 1 tot 50 kopie\x00EBn tegelijk bij.";
                 for (int index : chosen) {
                     if (objects[index]->is_cut()) return "Objecten met snijverbindingen worden niet ondersteund.";
-                    add(index, -1).detail = wxString::Format(copies == 1 ? L"%d kopie erbij" : L"%d kopie\x00EBn erbij", copies);
+                    Step &step  = add(index, -1);
+                    step.detail = wxString::Format(copies == 1 ? L"%d kopie erbij" : L"%d kopie\x00EBn erbij", copies);
+                    if (action["value"] != "plates") continue;
+                    step.slot   = last_plate + 1;
+                    last_plate += copies;
+                    new_plate   = last_plate + 1;
+                    if (last_plate > int(PartPlateList::MAX_PLATES_COUNT)) return "Er kunnen niet zoveel printbedden bij.";
+                    step.detail += copies == 1 ? wxString::Format(", op nieuw printbed %d", step.slot) : wxString::Format(", elk op een eigen printbed (%d tot en met %d)", step.slot, last_plate);
                 }
             } else {
                 Step &step = add(-1, -1);
@@ -711,7 +773,7 @@ protected:
             }
         }
         // The app has a fixed order: remove, change, copy, orient, arrange, slice.
-        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "rotate", "scale", "move", "pause", "swap", "copy", "orient", "arrange", "slice"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "rotate", "scale", "move", "pause", "swap", "bed", "copy", "plate", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
             return position >= 2 && position <= 6 ? 2 : position; // changes keep the order in which they were proposed
@@ -738,7 +800,7 @@ protected:
             if (step.type == "remove")
                 items.emplace_back(step.part >= 0 ? itVolume : itObject, step.object, step.part);
             else
-                targets.push_back({&step, objects[step.object], step.part >= 0 ? objects[step.object]->volumes[step.part] : nullptr});
+                targets.push_back({&step, step.object >= 0 ? objects[step.object] : nullptr, step.part >= 0 ? objects[step.object]->volumes[step.part] : nullptr});
         }
         if (items.empty() && targets.empty()) return;
 
@@ -752,7 +814,7 @@ protected:
         std::set<ModelObject *> changed;
         bool                    colours = false;
         for (const auto &[step, object, part] : targets) {
-            if (step->type == "copy") continue;
+            if (step->type == "copy" || step->type == "plate") continue;
             changed.insert(object);
             if (step->type == "set") {
                 std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
@@ -789,12 +851,50 @@ protected:
             list->update_plate_values_for_items();
         }
 
+        auto &plates   = p->get_partplate_list();
+        int   shown    = -1;
+        auto  to_plate = [&](ModelObject *object, ModelObject *origin, int plate) {
+            const int index = int(index_of(object)), source = int(index_of(origin));
+            for (size_t i = 0; i < object->instances.size(); ++i) {
+                // The same place on the other plate, or its center when the object was on none.
+                const int from  = plates.find_instance_belongs(source, int(i));
+                Vec3d     shift = from >= 0 && from < plates.get_plate_count() ? Vec3d(plates.get_plate(plate)->get_origin() - plates.get_plate(from)->get_origin()) :
+                                                                              Vec3d(plates.get_plate(plate)->get_build_volume().center() - object->instance_bounding_box(i).center());
+                shift.z() = 0;
+                object->instances[i]->set_offset(object->instances[i]->get_offset() + shift);
+            }
+            object->invalidate_bounding_box();
+            list->notify_instance_updated(index);
+            p->changed_objects({size_t(index)});
+        };
         for (const auto &target : targets) {
             if (target.step->type != "copy") continue;
+            const size_t first = objects.size();
             auto &selection = p->get_view3D_canvas3D()->get_selection();
             selection.clear();
             selection.add_object(unsigned(index_of(target.object)));
             selection.clone(int(target.step->amount.x()));
+            if (!target.step->slot) continue;
+            // Each copy goes to the place of the original, on a plate of its own.
+            const int plates_needed = target.step->slot - 1 + int(objects.size() - first);
+            while (plates.get_plate_count() < plates_needed) plates.add_plate();
+            for (size_t i = first; i < objects.size(); ++i) {
+                for (size_t k = 0; k < std::min(objects[i]->instances.size(), target.object->instances.size()); ++k)
+                    objects[i]->instances[k]->set_offset(target.object->instances[k]->get_offset());
+                to_plate(objects[i], target.object, target.step->slot - 1 + int(i - first));
+            }
+            shown = plates_needed - 1;
+        }
+
+        for (const auto &target : targets) {
+            if (target.step->type != "plate") continue;
+            shown = target.step->slot - 1;
+            while (shown >= plates.get_plate_count()) plates.add_plate(); // can move all others, so before looking at positions
+            if (target.object) to_plate(target.object, target.object, shown);
+        }
+        if (shown >= 0) {
+            list->reload_all_plates();
+            p->select_plate(shown);
         }
         p->update();
     }
@@ -806,6 +906,7 @@ protected:
         DynamicPrintConfig       before, after;  // only what changed, including what Bambu Studio changed along
         DynamicPrintConfig       edits, full;    // what the user had changed in the earlier profile, and all settings after the change
         std::vector<std::string> filaments_before, filaments;
+        std::string              bed_before, bed;
         int                      plate = -1;     // with other layer changes
         CustomGCode::Info        layers_before, layers;
     };
@@ -868,9 +969,13 @@ protected:
             if (step.type == "profile" && step.slot && size_t(step.slot) <= bundle.filament_presets.size()) set_filament_profile(p, step.slot - 1, step.value);
         change.filaments = bundle.filament_presets;
 
+        change.bed_before = change.bed = bed_type(p);
+        for (const auto &step : steps)
+            if (step.type == "bed" && p->sidebar().set_bed_type(step.value)) change.bed = bed_type(p);
+
         if (std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_layers(); })) {
-            change.plate         = p->model().curr_plate_index;
-            change.layers_before = p->model().get_curr_plate_custom_gcodes();
+            change.plate         = sync_plate(p);
+            change.layers_before = layer_changes(p);
             change.layers        = change.layers_before;
             auto      &items     = change.layers.gcodes;
             const auto colors    = p->get_extruder_colors_from_plater_config();
@@ -924,6 +1029,10 @@ protected:
             }
         } else if (change.filaments != change.filaments_before)
             complete = false;
+        if (change.bed != change.bed_before) {
+            if (bed_type(p) == change.bed) p->sidebar().set_bed_type(change.bed_before);
+            if (bed_type(p) != change.bed_before) complete = false;
+        }
         if (change.plate >= 0) {
             const auto now = p->model().plates_custom_gcodes.find(change.plate);
             if (now != p->model().plates_custom_gcodes.end() && now->second == change.layers) set_layer_changes(p, change.plate, change.layers_before);
@@ -989,6 +1098,11 @@ protected:
             for (int step = 0; step < int(posCount); ++step)
                 for (const auto &warning : object->step_state_with_warnings(PrintObjectStep(step)).warnings)
                     if (warning.current) add(utf(warning.message));
+        if (plate->get_slice_result() && plate->get_slice_result()->conflict_result) {
+            const auto &conflict = *plate->get_slice_result()->conflict_result;
+            auto name = [](const std::string &object) { return object == "WipeTower" ? wxString("de spoeltoren") : clean(object); };
+            add(wxString::Format("Printpaden botsen op %.2f mm hoogte: ", conflict._height) + name(conflict._objName1) + " en " + name(conflict._objName2) + ". Zet ze verder uit elkaar.");
+        }
         if (plate->get_slice_result())
             for (auto warning : plate->get_slice_result()->warnings) add(p->get_slice_warning_string(warning));
         return warnings;

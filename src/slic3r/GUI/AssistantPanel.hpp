@@ -79,6 +79,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     // A comparison slices the plate with each variant of the settings and then puts the settings back.
     SettingsChange          m_trial;         // what is being tried now
     Json                    m_trial_results = Json::array();
+    DynamicPrintConfig      m_trial_config;  // the settings and the project as they have to stay while slicing
+    size_t                  m_trial_step = 0;
     std::vector<Step>       m_trials;        // of the last comparison
     int                     m_compare_id = 0;
 
@@ -169,7 +171,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_original["filament_profiles"] = profiles(Preset::TYPE_FILAMENT);
         if (m_original.contains("slice")) m_last_slice = m_original["slice"];
         m_requested_at        = p->get_active_snapshot_time();
-        m_requested_layers    = p->model().get_curr_plate_custom_gcodes();
+        m_requested_layers    = layer_changes(p);
         m_requested_selection = p->get_selection().get_volume_idxs();
         // Names in a project can hold invalid UTF-8; replace it instead of failing.
         const std::string data = Json{{"history", m_conversation}, {"project", m_original}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace);
@@ -196,11 +198,14 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "objects=[] voor het hele project, of alleen voor die objecten als per_object true is. "
             "filament: print hele objecten, of parts van 1 object, voortaan met een ander bestaand slot; x is dat slot. Dit verandert de kleur van het onderdeel, niet het materiaal van een slot. "
             "rotate: x, y, z in graden om de assen van het printbed. scale: x, y, z in procenten van de huidige maat (100 blijft gelijk). "
-            "move: x (naar rechts) en y (naar achteren) in mm, relatief. copy: x is het aantal extra kopieen. "
+            "move: x (naar rechts) en y (naar achteren) in mm, relatief. copy: x is het aantal extra kopieen; met value=plates krijgt elke kopie een eigen nieuw printbed. Kopieen hebben nog geen nummer, dus een andere actie in dezelfde opdracht kan ze niet aanwijzen. "
             "orient: automatisch de beste ligging, objects=[] is alles. arrange: schik het huidige printbed. slice: slice het printbed. "
             "profile met setting=process: kies een procesprofiel, value is een exacte naam uit process_profiles. "
             "profile met setting=filament: geef slot x een ander materiaal, value is een exacte naam uit filament_profiles. Gebruik dit als question een materiaal noemt, zoals PLA Matte of PETG; "
             "noemt question daarbij een kleur, dan is x het slot met die kleur. Onderdelen blijven dan op hun slot, dus voeg geen filament toe. "
+            "plate: verplaats objects naar printbed x, met x=0 naar een nieuw printbed; objects=[] opent alleen dat printbed of voegt een leeg toe. Het gekozen printbed is daarna het huidige, dus ook voor arrange en slice in dezelfde opdracht. plate.number is het huidige printbed en bij elk object staat plate. "
+            "Bij meer nieuwe printbedden tegelijk nummer je door na plate.count. "
+            "bed: het type printplaat, value is een van plate_type.options. "
             "pause: de printer pauzeert, bijvoorbeeld om iets in te leggen; swap: vanaf daar verder met filament x (alleen als het printbed een filament gebruikt). Voor beide: y is het laagnummer waarvoor het gebeurt, of z de hoogte in mm die eerst af moet zijn. "
             "Met value=remove haal je ze weg, met y en z 0 allemaal. Bestaande staan in layer_changes. "
             "variant is 0, behalve om te vergelijken: gebruik dan alleen set met objects=[] en geef de instellingen die bij elkaar horen hetzelfde nummer (1 tot en met 4). "
@@ -414,7 +419,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     {
         if (model && (p->get_active_snapshot_time() != m_requested_at || m_original["objects"] != capture(p)["objects"] || m_original["filaments"] != capture_filaments(p))) return true;
         return settings && (m_original["settings"] != capture_settings() || m_original["process"] != wxGetApp().preset_bundle->prints.get_edited_preset().name ||
-                            m_requested_layers != p->model().get_curr_plate_custom_gcodes() || m_original["filaments"] != capture_filaments(p));
+                            m_requested_layers != layer_changes(p) || m_original["filaments"] != capture_filaments(p) ||
+                            m_original["plate_type"]["value"] != bed_type(p));
     }
     static bool changes_model(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_model(); }); }
     static bool changes_settings(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_settings() || step.type == "set" || step.type == "compare"; }); }
@@ -470,6 +476,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_trial_results = Json::array();
             m_queue         = steps;
             m_queue.insert(m_queue.begin(), now);
+            m_trial_config  = print_config();
+            m_trial_step    = next_undo(p);
             return;
         }
         // Slicing changes nothing, so an earlier change can still be undone.
@@ -541,7 +549,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const unsigned epoch = m_epoch;
         const wxWeakRef<AssistantPanel> alive(this);
         m_applying = true;
-        const bool restored = restore_settings(p, m_trial);
+        const bool untouched = print_config().diff(m_trial_config).empty() && next_undo(p) == m_trial_step;
+        const bool restored  = restore_settings(p, m_trial) && untouched;
         if (!alive) return false;
         m_trial = {};
         if (restored && !variant.empty()) {
@@ -549,7 +558,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             if (!alive) return false;
             m_trial = trial;
         }
-        m_applying = false;
+        m_trial_config = print_config();
+        m_applying     = false;
         if (epoch != assistant_project_epoch) {
             follow_project();
             return false;
@@ -557,7 +567,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (!restored) {
             m_queue.clear();
             m_started = false;
-            say("De vergelijking is gestopt, omdat een instelling ondertussen is gewijzigd. Controleer de printinstellingen.");
+            say("De vergelijking is gestopt, omdat je ondertussen iets hebt gewijzigd. Die wijziging is gebleven; de geprobeerde instellingen zijn teruggezet.");
         }
         return restored;
     }
@@ -602,7 +612,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (steps.empty()) return say("Alles staat al zo ingesteld.");
         m_original     = capture(p);
         m_requested_at = p->get_active_snapshot_time();
-        m_requested_layers = p->model().get_curr_plate_custom_gcodes();
+        m_requested_layers = layer_changes(p);
         m_steps        = steps;
         std::set<int> all;
         for (size_t i = 0; i < steps.size(); ++i) all.insert(int(i));
@@ -616,8 +626,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const bool comparing = m_queue.front().type == "compare";
         m_queue.clear();
         m_started = false;
-        if (comparing) finish_compare(p);
-        else report(p);
+        if (comparing) {
+            const auto before = m_messages.size();
+            finish_compare(p);
+            if (m_messages.size() > before && m_messages.back()["kind"] == "note") return; // already told why
+        } else
+            report(p);
         say(comparing ? "Gestopt. Je eigen instellingen staan weer terug." : "Gestopt. Wat Bambu Studio al had gestart, maakt het nog af.");
     }
 
@@ -657,8 +671,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_started_at = GetTickCount64();
             return;
         }
-        if (++m_quiet < 2) return;
         const Step step = m_queue.front();
+        if (++m_quiet < 2) return;
         if (step.type != "slice" && step.type != "compare") {
             if (!m_started) {
                 m_started = true;
@@ -682,6 +696,13 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_started = false;
             m_quiet   = 0;
             if (m_queue.empty() || m_queue.front().type == "slice") report(p);
+            return;
+        }
+        // The result would no longer belong to this variant.
+        if (step.type == "compare" && m_started && (!print_config().diff(m_trial_config).empty() || next_undo(p) != m_trial_step)) {
+            m_queue.clear();
+            m_started = false;
+            try_variant(p, {});
             return;
         }
         if (p->is_background_process_slicing()) {
@@ -719,6 +740,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_applying = true;
         const wxWeakRef<AssistantPanel> alive(this);
         for (int i = 0; i < 6 && next_undo(p) != m_undo_base && p->can_undo(); ++i) p->undo();
+        sync_plate(p);
         const bool settings = restore_settings(p, m_undo_settings);
         if (!alive) return;
         m_applying = false;
@@ -952,6 +974,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             if (wanted == assistant_providers()[i].id) choice = i;
         choose(choice);
 
+        // Closing during a comparison would leave the settings of a variant in the project.
+        const wxWeakRef<AssistantPanel> alive(this);
+        wxGetApp().mainframe->Bind(wxEVT_CLOSE_WINDOW, [alive](wxCloseEvent &event) {
+            if (alive && alive->working() && !alive->m_applying) alive->stop_work(wxGetApp().plater());
+            event.Skip();
+        });
         Bind(wxEVT_TIMER, [this](wxTimerEvent &) { poll(); }, m_timer.GetId());
         m_timer.Start(250);
     }

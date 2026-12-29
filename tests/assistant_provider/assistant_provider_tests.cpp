@@ -226,6 +226,8 @@ TEST_CASE("Layer changes and comparisons need their own kind of order", "[assist
     CHECK(asks_for("compare", "Vergelijk 10% en 20% vulling"));
     CHECK_FALSE(asks_for("compare", "Zet de vulling op 20%"));
     CHECK(asks_for("profile", "Kies het profiel 0.16mm"));
+    CHECK(asks_for("plate", "Open printbed 2"));
+    CHECK_FALSE(asks_for("plate", "Wat staat er op printbed 2?"));
     CHECK_FALSE(asks_for("profile", "Haal de pauze weg"));
 }
 
