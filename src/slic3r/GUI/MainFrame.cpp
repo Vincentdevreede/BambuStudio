@@ -88,6 +88,7 @@
 #include <slic3r/GUI/CreatePresetsDialog.hpp>
 #include "libslic3r/Log.hpp"
 #include "libslic3r/Utils.hpp"
+#include "AssistantSession.hpp" // on every system, unlike the panel itself
 #ifdef _WIN32
 #include "AssistantPanel.hpp"
 #endif
