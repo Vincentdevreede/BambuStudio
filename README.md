@@ -4,6 +4,9 @@
 
 Moso Studio AI is a modified version of [Bambu Studio](https://github.com/bambulab/BambuStudio) with an AI assistant next to the 3D view. Ask a question about your project or tell the assistant what to change. It uses your own Claude or Codex command line tool.
 
+> [!WARNING]
+> **Alpha version.** Things can still go wrong, so keep a copy of your projects.
+
 > [!IMPORTANT]
 > This is an independent project. It is not made, supported or endorsed by Bambu Lab, Anthropic or OpenAI.
 
@@ -25,11 +28,15 @@ The assistant cannot start a print, control the printer, change G-code or open f
 
 ## Status
 
+Moso Studio AI is in **alpha**.
+
 | System | State |
 | - | - |
-| Windows | Works |
-| Linux | The code is there, but it has not been tested yet |
-| macOS | The assistant is not included |
+| Windows | Alpha, tested |
+| Linux | Alpha, not tested yet |
+| macOS | Alpha, not tested yet. We do not know if it works |
+
+Do you use Linux or macOS? Then it helps a lot if you try it and tell us what works and what does not.
 
 There are no ready-made downloads yet, so you have to [build the app yourself](#build).
 
@@ -38,7 +45,7 @@ There are no ready-made downloads yet, so you have to [build the app yourself](#
 1. Install at least one of the two tools and sign in with your own account:
    - Claude Code: `claude auth login`
    - Codex: `codex login`, with ChatGPT
-2. Open the panel with the button with stars at the top of the window, with `Ctrl+Alt+K`, or with **Help > AI assistant**.
+2. Open the panel with the button with stars at the top of the window, with `Ctrl+Alt+K` (`Cmd+Option+K` on macOS), or with **Help > AI assistant**.
 3. Choose Claude or Codex at the bottom of the panel, and ask your question.
 
 Questions count towards the limits of your subscription. The assistant does not use API keys. The terms of Anthropic and OpenAI apply to your use of their tools.
@@ -61,7 +68,7 @@ Then follow the guide of Bambu Studio for your system:
 
 - [Windows](https://github.com/bambulab/BambuStudio/wiki/Windows-Compile-Guide)
 - [Linux](https://github.com/bambulab/BambuStudio/wiki/Linux-Compile-Guide), or use `BuildLinux.sh` (`./BuildLinux.sh -h` explains the options)
-- [macOS](https://github.com/bambulab/BambuStudio/wiki/Mac-Compile-Guide), without the assistant
+- [macOS](https://github.com/bambulab/BambuStudio/wiki/Mac-Compile-Guide), not tested with this version yet
 
 ## Differences from Bambu Studio
 

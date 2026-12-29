@@ -294,7 +294,7 @@ AboutDialog::AboutDialog()
         wxString versionText    = BBL_INTERNAL_TESTING == 1 ? _L("Internal Version") : _L("Beta Version");
         auto     version_string = versionText + " " + std::string(version_text);
 #else
-        auto version_string = _L("Version") + " " + std::string(version_text);
+        auto version_string = _L("Version") + " " + std::string(version_text) + " (Alpha)";
 #endif
         wxStaticText* version = new wxStaticText(this, wxID_ANY, version_string.c_str(), wxDefaultPosition, wxDefaultSize);
         wxFont version_font = GetFont();
