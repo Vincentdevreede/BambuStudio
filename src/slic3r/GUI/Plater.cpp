@@ -6546,7 +6546,7 @@ void Sidebar::save_bed_type_to_config(const std::string &bed_type_name)
 
 BedType Sidebar::get_cur_select_bed_type() {
     int selection = p->combo_printer_bed->GetSelection();
-    if (selection < 0 && selection >= m_cur_combox_bed_types.size()) {
+    if (selection < 0 || selection >= int(m_cur_combox_bed_types.size())) {
         p->combo_printer_bed->SetSelection(0);
         selection = 0;
     }
@@ -7465,9 +7465,10 @@ bool Sidebar::is_new_project_in_gcode3mf()
 
 void Sidebar::on_bed_type_change(BedType bed_type)
 {
-    // btDefault option is not included in global bed type setting
-    int sel_idx = (int)bed_type - 1;
-    if (p->combo_printer_bed != nullptr) p->combo_printer_bed->SetSelection(sel_idx);
+    // The list only holds the bed types that this printer supports, so the value of a type is not its position.
+    const auto found = std::find(m_cur_combox_bed_types.begin(), m_cur_combox_bed_types.end(), bed_type);
+    if (p->combo_printer_bed != nullptr && found != m_cur_combox_bed_types.end())
+        p->combo_printer_bed->SetSelection(int(found - m_cur_combox_bed_types.begin()));
 }
 
 std::map<int, DynamicPrintConfig> Sidebar::build_filament_ams_list(MachineObject* obj)
