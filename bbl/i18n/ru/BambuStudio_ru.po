@@ -22457,6 +22457,10 @@ msgstr "Сначала размер фото уменьшается, затем 
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s — это изменённая версия Bambu Studio от Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Объекты с собственным значением сохраняют его: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

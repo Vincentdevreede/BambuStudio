@@ -22217,6 +22217,10 @@ msgstr "Η φωτογραφία πρώτα μικραίνει και αποστ�
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "Το %s είναι μια τροποποιημένη έκδοση του Bambu Studio της Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Τα αντικείμενα με δική τους τιμή τη διατηρούν: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

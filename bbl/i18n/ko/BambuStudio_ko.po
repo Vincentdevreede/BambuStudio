@@ -22200,6 +22200,10 @@ msgstr "사진은 먼저 크기가 축소된 후 위치 정보 및 기타 세부
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s는 Bambu Lab의 Bambu Studio를 수정한 버전입니다."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "자체 값이 있는 개체는 그 값을 유지합니다: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

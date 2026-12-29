@@ -22209,6 +22209,10 @@ msgstr "Das Foto wird zuerst verkleinert und nur mit dieser Frage ohne Standortd
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s ist eine veränderte Version von Bambu Studio von Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Objekte mit eigenem Wert behalten ihn: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

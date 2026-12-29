@@ -22141,6 +22141,10 @@ msgstr "照片會先縮小，再移除位置資訊和其他詳細資訊，僅隨
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s 是 Bambu Lab 的 Bambu Studio 的修改版本。"
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "有自己數值的物件保持不變：%s"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

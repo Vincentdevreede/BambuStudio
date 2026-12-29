@@ -22200,6 +22200,10 @@ msgstr "Ảnh được thu nhỏ trước, sau đó chỉ được gửi kèm c�
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s là phiên bản sửa đổi của Bambu Studio do Bambu Lab phát triển."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Các đối tượng có giá trị riêng sẽ giữ nguyên giá trị đó: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

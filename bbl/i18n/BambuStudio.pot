@@ -21539,3 +21539,7 @@ msgstr ""
 #, c-format
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr ""
+
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr ""

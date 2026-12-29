@@ -22203,6 +22203,10 @@ msgstr "Fotoğraf önce küçültülür, ardından konum bilgileri ve diğer ayr
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s, Bambu Lab tarafından geliştirilen Bambu Studio’nun değiştirilmiş bir sürümüdür."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Kendi değeri olan nesneler bu değeri korur: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

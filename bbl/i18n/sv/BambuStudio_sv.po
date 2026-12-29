@@ -22191,6 +22191,10 @@ msgstr "Fotot förminskas först och skickas sedan utan platsinformation och and
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s är en modifierad version av Bambu Studio från Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Objekt med ett eget värde behåller det: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

@@ -22197,6 +22197,10 @@ msgstr "รูปภาพจะถูกย่อขนาดก่อน แ�
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s เป็นเวอร์ชันดัดแปลงของ Bambu Studio จาก Bambu Lab"
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "วัตถุที่มีค่าของตัวเองจะคงค่านั้นไว้: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

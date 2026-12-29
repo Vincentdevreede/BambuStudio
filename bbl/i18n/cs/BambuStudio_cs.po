@@ -22281,6 +22281,10 @@ msgstr "Fotografie se nejprve zmenší a odešle se bez údajů o poloze a dalš
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s je upravená verze Bambu Studio od společnosti Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Objekty s vlastní hodnotou si ji ponechají: %s"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

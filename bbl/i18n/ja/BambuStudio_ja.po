@@ -22157,6 +22157,10 @@ msgstr "写真はあらかじめ縮小され、位置情報などの詳細情報
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s は、Bambu Lab の Bambu Studio を改変したバージョンです。"
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "独自の値を持つオブジェクトはその値のままです：%s"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

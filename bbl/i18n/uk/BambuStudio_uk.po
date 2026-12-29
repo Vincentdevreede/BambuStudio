@@ -21933,6 +21933,10 @@ msgstr "Спочатку розмір фото зменшується, а пот
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s — це змінена версія Bambu Studio від Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Об'єкти з власним значенням зберігають його: %s"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

@@ -22211,6 +22211,10 @@ msgstr "Primero se reduce el tamaño de la foto y se envía sin datos de ubicaci
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s es una versión modificada de Bambu Studio de Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Los objetos con un valor propio lo conservan: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Error desconocido"
 

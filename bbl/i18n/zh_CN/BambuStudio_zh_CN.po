@@ -22147,6 +22147,10 @@ msgstr "照片会先缩小，再移除位置信息和其他详细信息，仅随
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s 是 Bambu Lab 的 Bambu Studio 的修改版本。"
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "有自己数值的对象保持不变：%s"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

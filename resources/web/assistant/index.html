@@ -338,7 +338,7 @@ function show(next) {
   if (next.draft.id !== restored) {
     restored = next.draft.id;
     // Text and photo belong together, so neither joins what is there already.
-    if (!first && !$('input').value && !photo && !afterReading) {
+    if (!first && !$('input').value && !photo && !reading) {
       $('input').value = next.draft.text;
       keep();
       if (next.draft.photo && sent && sent.id === next.draft.photo) setPhoto(sent);
@@ -422,7 +422,7 @@ $('input').addEventListener('keydown', e => {
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');
-$('new').onclick = () => { openMenu(false); keepSent(null); failed = false; if (state) placeholder(); send('new'); focusInput(); };
+$('new').onclick = () => { openMenu(false); afterReading = null; keepSent(null); failed = false; if (state) placeholder(); send('new'); focusInput(); };
 $('close').onclick = () => send('close');
 $('choice').onclick = () => openMenu(!menu);
 $('more').onclick = () => { more = !more; drawShared(); };
@@ -439,9 +439,10 @@ $('preview').lastChild.onclick = () => { setPhoto(null); focusInput(); };
 const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('image/')) : null;
 document.addEventListener('paste', e => { const f = imageIn(e.clipboardData); if (f && !e.clipboardData.types.includes('text/plain')) { e.preventDefault(); addPhoto(f); } }); // Excel adds a picture to text
 const over = on => document.querySelector('.box').classList.toggle('drop', on);
-document.addEventListener('dragover', e => { e.preventDefault(); over(e.dataTransfer.types.includes('Files')); });
+const files = e => e.dataTransfer.types.includes('Files'); // text goes into the input by itself
+document.addEventListener('dragover', e => { if (files(e)) e.preventDefault(); over(files(e)); });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); });
-document.addEventListener('drop', e => { e.preventDefault(); over(false); if (e.dataTransfer.files.length) imageIn(e.dataTransfer) ? addPhoto(imageIn(e.dataTransfer)) : send('bad-photo'); });
+document.addEventListener('drop', e => { over(false); if (files(e)) e.preventDefault(); if (e.dataTransfer.files.length) imageIn(e.dataTransfer) ? addPhoto(imageIn(e.dataTransfer)) : send('bad-photo'); });
 $('input').value = recall('draft')[0] || '';
 sent = recall('sent')[0] || null;
 setPhoto(recall('waiting')[0] || null);

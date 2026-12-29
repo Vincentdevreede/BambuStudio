@@ -22202,6 +22202,10 @@ msgstr "A fénykép mérete először csökken, majd a helyadatok és egyéb ré
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "A(z) %s a Bambu Lab Bambu Studio programjának módosított változata."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "A saját értékkel rendelkező objektumok megtartják azt: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

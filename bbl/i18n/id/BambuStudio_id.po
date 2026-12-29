@@ -22196,6 +22196,10 @@ msgstr "Ukuran foto diperkecil terlebih dahulu, lalu foto dikirim tanpa data lok
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s adalah versi modifikasi dari Bambu Studio buatan Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Objek dengan nilainya sendiri tetap memakainya: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

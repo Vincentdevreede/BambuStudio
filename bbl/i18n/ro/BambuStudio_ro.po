@@ -22234,6 +22234,10 @@ msgstr "Fotografia este mai întâi micșorată, apoi trimisă fără date despr
 msgid "%s is a modified version of Bambu Studio by Bambu Lab."
 msgstr "%s este o versiune modificată a Bambu Studio de la Bambu Lab."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Obiectele cu valoare proprie o păstrează: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 
