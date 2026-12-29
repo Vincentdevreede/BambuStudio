@@ -667,9 +667,14 @@ TEST_CASE("A tool is found without the PATH of a terminal", "[assistant]")
 
 TEST_CASE("The system folders do not depend on text in the program", "[assistant]")
 {
-    // The AppImage replaces "/usr" in the program, so these come from the C library, which glibc gives as /bin:/usr/bin.
-    const std::vector<std::string> expected = {"/usr/local/bin", "/usr/bin", "/bin"};
-    CHECK(CliAssistantProvider::system_folders() == expected);
+    // The AppImage replaces "/usr" in the program, so these come from the C library: /bin:/usr/bin in glibc, more on macOS.
+    const auto folders = CliAssistantProvider::system_folders();
+    REQUIRE_FALSE(folders.empty());
+    CHECK(folders.front() == "/usr/local/bin");
+    for (const char *folder : {"/usr/bin", "/bin"}) CHECK(std::find(folders.begin(), folders.end(), folder) != folders.end());
+#ifdef __linux__
+    CHECK(folders == std::vector<std::string>{"/usr/local/bin", "/usr/bin", "/bin"});
+#endif
 }
 #endif
 

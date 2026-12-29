@@ -27,6 +27,9 @@ Bambu Studio.
 If the CLI is somewhere else, put its full path in `BambuStudio.conf` under `assistant`, as `claude_path` or
 `codex_path`. The old file `codex-path.txt` next to the program still works too.
 
+Keep the CLIs up to date, for example with `codex update`. An older Codex does not know every option the app passes and is
+then refused with the message that this version is not supported. Codex 0.173 was too old, 0.180 works.
+
 The assistant checks the sign-in before every question. With an API key or an external provider, nothing is sent.
 Questions count towards the limits of your subscription.
 
