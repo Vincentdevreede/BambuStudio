@@ -5,6 +5,7 @@
 #include "AssistantProviders.hpp"
 #include "AssistantSession.hpp"
 #include "AssistantProject.hpp"
+#include "GLCanvas3D.hpp"
 #include "WebViewSecurity.hpp"
 #include "Widgets/SwitchButton.hpp"
 #include "Widgets/WebView.hpp"
@@ -1223,6 +1224,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             else
                 m_providers[i].probe.reset();
         }
+#ifndef _WIN32
+        // GTK leaves the window without focus when the focused page disappears, and then Ctrl+Alt+K no longer arrives.
+        if (wxWindow *focused = wxWindow::FindFocus(); !show && focused && IsDescendant(focused))
+            if (GLCanvas3D *canvas = wxGetApp().plater()->get_current_canvas3D()) canvas->get_wxglcanvas()->SetFocus();
+#endif
         aui->GetPane(this).Show(show);
         aui->Update();
         show_state();
