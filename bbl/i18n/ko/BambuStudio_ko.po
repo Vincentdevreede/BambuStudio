@@ -21358,6 +21358,709 @@ msgstr ""
 "첫 시도 성공 신뢰성\n"
 "관리 부담 감소, 예측 가능한 생산량 증가. 예: PETG 부품을 생산하는 소규모 농장은 '6시간 후 실패'와 같은 예상치 못한 문제 발생을 방지하고 생산 일정을 준수할 수 있습니다."
 
+#, c-format
+msgid "%d part"
+msgstr "부품 %d개"
+
+#, c-format
+msgid "%d parts"
+msgstr "부품 %d개"
+
+msgid "on"
+msgstr "켜짐"
+
+msgid "off"
+msgstr "꺼짐"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "어시스턴트는 %s 설정을 변경할 수 없습니다."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s은(는) %s에 사용할 수 없는 값입니다."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "사본 %d개 추가"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "사본 %d개 추가"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "사본 1개 추가, 새 플레이트 %d에 배치"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "사본 %d개 추가, 각각 별도의 플레이트에 배치(%d~%d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "새 플레이트 %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "플레이트 %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "새 플레이트 %d(으)로"
+
+#, c-format
+msgid "to plate %d"
+msgstr "플레이트 %d(으)로"
+
+msgid "An object does not exist."
+msgstr "존재하지 않는 객체가 있습니다."
+
+msgid "Parts have to belong to one object."
+msgstr "부품은 모두 하나의 객체에 속해야 합니다."
+
+msgid "A part does not exist."
+msgstr "존재하지 않는 부품이 있습니다."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "프로젝트 전체에 적용되는 출력 설정만 비교할 수 있으며, 다른 변경 사항과 함께 비교할 수는 없습니다."
+
+msgid "It is not clear which object this is about."
+msgstr "어떤 객체를 말하는지 명확하지 않습니다."
+
+msgid "There is no object on the plate."
+msgstr "플레이트에 객체가 없습니다."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "자르기 커넥터가 있는 객체는 지원되지 않습니다."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "사본이 여러 개인 객체의 부품은 지원되지 않습니다."
+
+msgid "Only solid parts can be removed."
+msgstr "솔리드 부품만 제거할 수 있습니다."
+
+msgid "That filament is not in the project."
+msgstr "해당 필라멘트는 프로젝트에 없습니다."
+
+msgid "This part has no filament."
+msgstr "이 부품에는 필라멘트가 없습니다."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "모두 필라멘트 %d(으)로"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "프로세스 프로필과 필라멘트 프로필만 전환할 수 있습니다."
+
+msgid "Process profile"
+msgstr "프로세스 프로필"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "해당 플레이트가 없습니다. 현재 플레이트는 %d개입니다."
+
+msgid "No more plates can be added."
+msgstr "플레이트를 더 추가할 수 없습니다."
+
+msgid "That plate is locked."
+msgstr "해당 플레이트는 잠겨 있습니다."
+
+msgid "Add a plate"
+msgstr "플레이트 추가"
+
+msgid "Go to plate"
+msgstr "플레이트로 이동"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "먼저 레이어 높이나 프로필을 변경한 다음 일시정지 또는 필라멘트 교체를 요청하세요."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "먼저 플레이트를 연 다음 일시정지 또는 필라멘트 교체를 요청하세요."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "레이어는 슬라이싱 후에만 알 수 있습니다. 먼저 슬라이스한 다음 다시 요청하세요."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "레이어 2부터 레이어 %d까지 가능합니다."
+
+msgid "There is no pause there."
+msgstr "그 위치에는 일시정지가 없습니다."
+
+msgid "There is no filament change there."
+msgstr "그 위치에는 필라멘트 교체가 없습니다."
+
+msgid "Remove pause"
+msgstr "일시정지 제거"
+
+msgid "Remove filament change"
+msgstr "필라멘트 교체 제거"
+
+msgid "the only one on this plate"
+msgstr "이 플레이트에 있는 유일한 항목"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "이 플레이트의 %d개 모두"
+
+msgid "It is not clear at which layer or height."
+msgstr "어느 레이어 또는 높이인지 명확하지 않습니다."
+
+msgid "This is not possible when printing by object."
+msgstr "객체별 출력에서는 사용할 수 없습니다."
+
+msgid "This is not possible with spiral vase."
+msgstr "나선형 꽃병 모드에서는 사용할 수 없습니다."
+
+msgid "That layer already has custom G-code."
+msgstr "해당 레이어에는 이미 커스텀 G 코드가 있습니다."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "해당 레이어에는 이미 필라멘트 교체가 있습니다. 다른 레이어를 선택하거나 기존 항목을 먼저 제거하세요."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "해당 레이어에는 이미 일시정지가 있습니다. 다른 레이어를 선택하거나 기존 항목을 먼저 제거하세요."
+
+msgid "This printer has no pause."
+msgstr "이 프린터는 일시정지를 지원하지 않습니다."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "특정 레이어에서의 필라멘트 교체는 플레이트의 나머지 부분을 필라멘트 하나로 출력할 때만 가능합니다."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "필라멘트 %d(으)로 교체"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", 필라멘트 %d 대신"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "자르기 커넥터가 있는 객체는 스케일을 조정할 수 없습니다."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "스케일은 1퍼센트에서 10000퍼센트까지 조정할 수 있습니다."
+
+msgid "No rotation was given."
+msgstr "회전 값이 지정되지 않았습니다."
+
+msgid "No movement was given."
+msgstr "이동 값이 지정되지 않았습니다."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "회전은 360도까지 가능합니다."
+
+msgid "That is too far to move."
+msgstr "이동 거리가 너무 멉니다."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "사본은 한 번에 1~50개까지 추가할 수 있습니다."
+
+msgid "That many plates cannot be added."
+msgstr "플레이트를 그렇게 많이 추가할 수 없습니다."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "출력 안 함으로 설정된 항목은 자동 회전할 수 없습니다."
+
+msgid "all objects"
+msgstr "모든 객체"
+
+#, c-format
+msgid "%d objects"
+msgstr "객체 %d개"
+
+msgid "current plate"
+msgstr "현재 플레이트"
+
+msgid "Slice"
+msgstr "슬라이스"
+
+msgid "These are too many changes at once."
+msgstr "한 번에 변경하는 항목이 너무 많습니다."
+
+msgid "At least one solid part has to remain."
+msgstr "솔리드 부품이 하나 이상 남아 있어야 합니다."
+
+msgid "The proposal changes something that is also removed."
+msgstr "제안에 변경과 제거가 동시에 지정된 항목이 있습니다."
+
+msgid "The proposal contains a step twice."
+msgstr "제안에 중복된 단계가 있습니다."
+
+#, c-format
+msgid "Variant %d"
+msgstr "변형 %d"
+
+msgid "whole object"
+msgstr "객체 전체"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s은(는) 항상 프로젝트 전체에 적용됩니다."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "이 플레이트에는 %s에 대한 별도 설정이 있습니다. 플레이트 설정에서 변경하세요."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "이 프린터에는 %s 프로필이 없습니다."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "플레이트 타입 %s은(는) 이 프린터에 맞지 않습니다."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "플레이트 %d의 플레이트 타입"
+
+msgid "Plate type"
+msgstr "플레이트 타입"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "레이어 %d 이전, 높이 %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "%s은(는) 회전되어 있어 모든 방향으로 동일하게만 스케일을 조정할 수 있습니다."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "스케일을 %s%%로 조정"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "스케일을 X %s%%, Y %s%%, Z %s%%로 조정"
+
+#, c-format
+msgid "rotate %s"
+msgstr "%s 회전"
+
+#, c-format
+msgid "move %s"
+msgstr "%s 이동"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "%s이(가) 추가되지 않았습니다. 해당 레이어에 이미 다른 항목이 있습니다."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio가 %s을(를) 유지했습니다."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio가 %s을(를) %s(으)로 설정했습니다."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio가 함께 변경한 항목: %s."
+
+msgid "the prime tower"
+msgstr "프라임 타워"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "높이 %.2f mm에서 출력 경로가 충돌합니다: %s, %s. 서로 더 멀리 떨어뜨리세요."
+
+#, c-format
+msgid "%d min"
+msgstr "%d분"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d시간 %d분"
+
+#, c-format
+msgid "%d h"
+msgstr "%d시간"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, 필라멘트 %s g"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "프로젝트가 교체되었거나 비워졌습니다. 이전 대화는 삭제되었습니다."
+
+msgid "Stopped."
+msgstr "중지되었습니다."
+
+msgid "This project is too large for the assistant."
+msgstr "이 프로젝트는 어시스턴트가 처리하기에 너무 큽니다."
+
+msgid "Everything is already set that way."
+msgstr "이미 모두 그렇게 설정되어 있습니다."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "지금은 실행할 수 없습니다. 열려 있는 도구를 닫고 슬라이싱이 끝날 때까지 기다린 후 다시 승인하세요."
+
+msgid "Now"
+msgstr "현재"
+
+msgid "current settings"
+msgstr "현재 설정"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "비교하는 동안 변경된 내용이 있어 비교가 중지되었습니다. 변경한 내용은 유지되었으며, 시험한 설정은 원래대로 되돌렸습니다."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "슬라이싱에 실패했습니다. 원인은 Bambu Studio의 3D 보기에 표시됩니다."
+
+msgid "Stopped. Your own settings are back."
+msgstr "중지되었습니다. 원래 설정으로 되돌렸습니다."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "중지되었습니다. Bambu Studio가 이미 시작한 작업은 끝까지 진행됩니다."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "다른 플레이트를 열었기 때문에 여기에 출력 시간이 표시되지 않습니다."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "다른 플레이트를 열어 비교가 중지되었습니다. 원래 설정으로 되돌렸습니다."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "지금은 복원할 수 없습니다. 열려 있는 도구를 닫고 슬라이싱이 끝날 때까지 기다리거나 3D 보기에서 Ctrl+Z를 사용하세요."
+
+msgid "Restored. Everything is back as it was."
+msgstr "복원되었습니다. 모두 이전 상태로 돌아왔습니다."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "모델은 복원되었지만 그동안 설정이 변경되었습니다. 출력 설정을 확인하세요."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "실행 취소했지만 프로젝트가 이전 상태와 다릅니다. 모델을 확인하세요."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "취소되었습니다. 변경된 내용이 없습니다."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "제안 만료됨: 프로젝트 또는 선택 항목이 변경되었습니다."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "어시스턴트를 사용하려면 Microsoft Edge WebView2가 필요합니다.\n설치한 후 Bambu Studio를 다시 시작하세요."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "어시스턴트 페이지를 불러올 수 없습니다.\nBambu Studio를 다시 시작하거나 다시 설치하세요."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "그동안 프로젝트 또는 선택 항목이 변경되었습니다. 다시 요청하세요."
+
+msgid "Nothing was changed."
+msgstr "변경된 내용이 없습니다."
+
+msgid "Very high"
+msgstr "매우 높음"
+
+msgid "Maximum"
+msgstr "최대"
+
+msgid "removed"
+msgstr "제거됨"
+
+#, c-format
+msgid "and %d more"
+msgstr "외 %d개"
+
+msgid "The result differs from the proposal"
+msgstr "결과가 제안과 다릅니다"
+
+#, c-format
+msgid "%d part removed"
+msgstr "부품 %d개 제거됨"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "부품 %d개 제거됨"
+
+msgid "Click Restore."
+msgstr "'복원'을 클릭하세요."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. 위치와 필라멘트는 올바릅니다."
+
+msgid "Object removed."
+msgstr "객체가 제거되었습니다."
+
+#, c-format
+msgid "%d changes made"
+msgstr "%d개 변경 완료"
+
+msgid "failed"
+msgstr "실패"
+
+#, c-format
+msgid "Before: %s."
+msgstr "이전: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "주의: %s"
+
+msgid "The plate has been sliced."
+msgstr "플레이트가 슬라이스되었습니다."
+
+msgid "Checking..."
+msgstr "확인 중..."
+
+msgid "Ready"
+msgstr "준비됨"
+
+msgid "Not signed in"
+msgstr "로그인되지 않음"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s을(를) 찾을 수 없음"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s에 로그인되지 않음"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s을(를) 사용할 수 없음"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "%s에서 선택"
+
+#, c-format
+msgid "%d part selected"
+msgstr "부품 %d개 선택됨"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "부품 %d개 선택됨"
+
+msgid "Making changes"
+msgstr "변경 중"
+
+msgid "Slicing the plate"
+msgstr "플레이트 슬라이싱 중"
+
+msgid "Arranging the plate"
+msgstr "플레이트 정렬 중"
+
+msgid "Orienting objects"
+msgstr "객체 자동 회전 중"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "비교 중, %d/%d"
+
+msgid "AI assistant"
+msgstr "AI 어시스턴트"
+
+msgid "New conversation"
+msgstr "새 대화"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "닫기 (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "패널 닫기"
+
+msgid "Provider, model and effort"
+msgstr "제공업체, 모델 및 추론 강도"
+
+msgid "Your question"
+msgstr "질문"
+
+msgid "Choose provider, model and effort"
+msgstr "제공업체, 모델 및 추론 강도 선택"
+
+msgid "Send (Enter)"
+msgstr "보내기 (Enter)"
+
+msgid "Send the question"
+msgstr "질문 보내기"
+
+#, c-format
+msgid "%s part"
+msgstr "부품 %s개"
+
+#, c-format
+msgid "%s parts"
+msgstr "부품 %s개"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "%s(으)로 계속 진행합니다"
+
+msgid "Comparison"
+msgstr "비교"
+
+msgid "Fastest"
+msgstr "가장 빠름"
+
+msgid "Least filament"
+msgstr "필라멘트 최소"
+
+msgid "Use this"
+msgstr "사용"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "굵은 글씨는 가장 빠르거나 가장 절약되는 값입니다. 설정은 변경되지 않았습니다."
+
+msgid "What do you want to know or change?"
+msgstr "무엇을 알고 싶거나 변경하고 싶으신가요?"
+
+msgid "Can this be printed well?"
+msgstr "이 모델은 출력하기에 적합한가요?"
+
+msgid "How do I make this print stronger?"
+msgstr "이 출력물을 더 튼튼하게 만들려면 어떻게 해야 하나요?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "레이어 높이 0.16mm와 0.24mm 비교"
+
+msgid "Check again"
+msgstr "다시 확인"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "%s(으)로 계속"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "%s개 제거 (전체 %s 중, 객체: %s)"
+
+#, c-format
+msgid "%s remains"
+msgstr "%s 남음"
+
+#, c-format
+msgid "%s remain"
+msgstr "%s 남음"
+
+msgid "Remove objects"
+msgstr "객체 제거"
+
+msgid "Proposal"
+msgstr "제안"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "제안, 변경 %s개"
+
+msgid "Carry out"
+msgstr "실행"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "제거: %s"
+
+msgid "Don't use"
+msgstr "사용 안 함"
+
+msgid "Use anyway"
+msgstr "그래도 사용"
+
+msgid "The conversation carries over when you switch."
+msgstr "전환해도 대화는 그대로 이어집니다."
+
+msgid "Effort"
+msgstr "추론 강도"
+
+msgid "higher is more thorough and slower"
+msgstr "높을수록 더 꼼꼼하지만 느립니다"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "메시지를 보낼 때만 %s에 다음 정보가 전달됩니다: 질문, 이 대화(다른 에이전트와의 대화 포함), 이름, 크기, 위치, 선택 항목, 필라멘트와 색상, 출력 설정, 프로필 이름, 플레이트, 일시정지, 오버행 및 베드 접촉 측정값, 경고를 포함한 슬라이싱 통계. 메시 파일은 전달되지 않습니다."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "보내면 질문, 이 대화 및 모델 데이터가 %s에 공유됩니다."
+
+msgid "Show less"
+msgstr "접기"
+
+msgid "What exactly?"
+msgstr "어떤 정보인가요?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s이(가) 생각 중"
+
+#, c-format
+msgid "Ask %s"
+msgstr "%s에게 질문하기"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "올바른 답변을 받지 못했습니다. 다시 질문하세요."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Codex를 설치하고 터미널에서 'codex login'을 실행하여 ChatGPT 구독으로 로그인하세요."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex가 API 키로 로그인되어 있습니다. 어시스턴트는 구독만 사용합니다. 'codex login'을 실행하여 ChatGPT로 로그인하세요."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (가장 빠름)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (추가 비용이 발생할 수 있음)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "구독에 따라 Fable 사용량은 구독 한도에서 차감되지 않고 추가 유료 사용량으로 청구될 수 있습니다. Claude Code는 어시스턴트에서 이에 대한 동의를 별도로 요청하지 않습니다."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Claude Code를 설치하고 터미널에서 'claude auth login'을 실행하여 Claude 구독으로 로그인하세요."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude가 API 키 또는 외부 제공업체로 로그인되어 있습니다. 어시스턴트는 구독만 사용합니다. 'claude auth login'을 실행하고 Claude 구독을 선택하세요."
+
+msgid "Invalid model choice."
+msgstr "모델 선택이 잘못되었습니다."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "시간 초과: %s에서 응답을 받지 못했습니다."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "%s에 로그인되어 있지 않습니다. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "이 버전의 %s CLI는 지원되지 않습니다. CLI를 업데이트하세요."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "선택한 모델은 현재 계정에서 사용할 수 없습니다. 다른 모델을 선택하세요."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "%s 구독의 사용 한도에 도달했습니다. 나중에 다시 시도하세요."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "%s에 연결할 수 없습니다. 인터넷 연결을 확인하세요."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s이(가) 질문에 답변하지 못했습니다(코드 %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "%s CLI를 시작할 수 없습니다. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI를 찾을 수 없습니다. %s"
+
+msgid "Cannot write temporary files."
+msgstr "임시 파일을 쓸 수 없습니다."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "AI 어시스턴트(Claude 또는 Codex) 표시 또는 숨기기"
+
+msgid "Show or hide the AI assistant"
+msgstr "AI 어시스턴트 표시 또는 숨기기"
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

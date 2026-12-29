@@ -84,11 +84,12 @@ vraag. Een ander project wist gesprek en voorstel.
 
 - De provider levert alleen tekst en voorgestelde acties. De app controleert die tegen het open project en laat
   Bambu Studio ze uitvoeren. Onbekende acties, instellingen, waarden, objecten en filamenten worden geweigerd.
-- Een duidelijke opdracht, zoals "verwijder het blauwe onderdeel", wordt meteen uitgevoerd; **Herstel** draait het terug,
+- Een duidelijke opdracht, zoals "verwijder het blauwe onderdeel", wordt meteen uitgevoerd; **Herstellen** draait het terug,
   ook printinstellingen, profielen en pauzes. Vergelijken wijzigt niets en start daarom ook zonder bevestiging. Bij twijfel, bij een voorbeeldvraag of als je vraag zelf niet om die actie vraagt, moet je
   eerst bevestigen. De app kijkt daarvoor per zin naar een werkwoord dat bij de actie past, of naar een algemeen werkwoord
   zoals "zet" met het onderwerp erbij. "Zet de infill op 30%" geeft dus geen toestemming om de wanden te wijzigen, en
-  "Moet ik de infill verhogen?" is geen opdracht. Dit werkt in het Nederlands en Engels; in andere talen bevestig je altijd.
+  "Moet ik de infill verhogen?" is geen opdracht. Dit werkt in het Nederlands en Engels; in andere talen bevestig je altijd (behalve vergelijken).
+  Staat er een ander venster van Bambu Studio open, dan moet je ook eerst bevestigen.
 - Claude krijgt geen tools, MCP-servers of gebruikersinstellingen. Bij Codex worden shell, apps, plugins,
   browser, subagents en zoeken op internet uitgeschakeld; de sandbox blijft alleen-lezen.
 - Het proces krijgt een vaste lijst omgevingsvariabelen, dus geen API-keys of tokens van andere programma's.
@@ -96,6 +97,21 @@ vraag. Een ander project wist gesprek en voorstel.
 - Het paneel is een lokale pagina die alleen toont en klikken doorgeeft. Namen en antwoorden komen er als tekst in,
   nooit als HTML. De app controleert elke klik opnieuw voordat er iets wordt gewijzigd.
 - Tijdelijke bestanden staan in een eigen map die na elk antwoord, elke fout en elke annulering verdwijnt.
+
+## Talen
+
+Het paneel volgt de taal van Bambu Studio en is vertaald in alle talen die Bambu Studio aanbiedt. De provider antwoordt
+in de taal van je vraag. De teksten staan, net als de andere teksten van Bambu Studio, in de code in het Engels en per
+taal in `bbl/i18n/<taal>/BambuStudio_<taal>.po` en `resources/i18n/<taal>/BambuStudio.mo`.
+
+Bij een nieuwe of gewijzigde tekst:
+
+1. Gebruik in C++ `_L("English text")`, in de code zonder wxWidgets `assistant_text("English text")`. Een tekst van de
+   webpagina staat ook in `page_texts()` in `AssistantPanel.hpp`; alleen dan krijgt de pagina de vertaling.
+2. Voeg de tekst toe aan `BambuStudio.pot` en aan de `.po`-bestanden, en maak de `.mo`-bestanden opnieuw. Houd de
+   plaatsen zoals `%s` en `%d` in dezelfde volgorde. Zonder vertaling toont het paneel de Engelse tekst.
+
+De vertalingen buiten het Nederlands en Engels zijn nog niet door moedertaalsprekers nagelezen.
 
 ## Code
 
@@ -118,20 +134,20 @@ CLI, zonder account of netwerk. `assistant_provider_tests [live]` stelt een echt
 In de app, met een kopie van een project en een aparte `--datadir`:
 
 1. Stel in beide providers een vraag over de selectie.
-2. Geef opdracht om een onderdeel op naam te verwijderen. Dit gebeurt meteen; klik op Herstel.
-   Klik op de voorbeeldvraag over de twee kleinste onderdelen. Annuleer eerst. Vraag het opnieuw, wijzig de selectie
-   en controleer dat het voorstel vervalt. Vraag het nogmaals, vink een onderdeel uit, bevestig en klik op Herstel.
-   Doe dit met een meerkleurig, beschilderd model en klik voor Herstel eerst in de 3D-weergave.
+2. Geef opdracht om een onderdeel op naam te verwijderen. Dit gebeurt meteen; klik op Herstellen.
+   Vraag "Welke twee onderdelen kan ik het beste verwijderen? Stel ze voor." Annuleer eerst. Vraag het opnieuw, wijzig de selectie
+   en controleer dat het voorstel vervalt. Vraag het nogmaals, vink een onderdeel uit, bevestig en klik op Herstellen.
+   Doe dit met een meerkleurig, beschilderd model en klik voor Herstellen eerst in de 3D-weergave.
 3. Vraag om alle onderdelen te verwijderen. Dit hoort te worden geweigerd.
    Vraag bij een meerkleurig model ook om een onderdeel op kleur te verwijderen en controleer de kleurstippen.
 4. Noem een codewoord, wissel van provider en vraag ernaar. Wissel weer terug.
 5. Wissel van provider en open een ander project tijdens een lopende vraag.
 6. Geef opdracht om in één keer een instelling te wijzigen, het object te draaien, te kopiëren, te schikken en te slicen.
-   Klik in Voorbeeld op Herstel en controleer model en instellingen. Vraag daarna "Hoe maak ik deze print sterker?",
+   Klik in Voorbeeld op Herstellen en controleer model en instellingen. Vraag daarna "Hoe maak ik deze print sterker?",
    vink een stap uit en voer de rest uit.
 7. Vraag "Wat is sneller: laaghoogte 0,16 of 0,24?". Controleer dat de instellingen daarna zijn teruggezet, kies een
-   variant met **Gebruik** en klik op Herstel. Druk bij een groot model halverwege op Stop.
-8. Wissel van filament- en procesprofiel, met een eigen gewijzigde instelling, en klik op Herstel. Zet een pauze op een
+   variant met **Gebruik** en klik op Herstellen. Druk bij een groot model halverwege op Stop.
+8. Wissel van filament- en procesprofiel, met een eigen gewijzigde instelling, en klik op Herstellen. Zet een pauze op een
    hoogte, slice en controleer de laagschuif in Voorbeeld.
 9. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
 
@@ -142,7 +158,7 @@ In de app, met een kopie van een project en een aparte `--datadir`:
 - Een gedraaid object kan soms alleen in alle richtingen evenveel worden geschaald.
 - Tijdens het slicen, of met een geopend gereedschap dat een eigen herstelgeschiedenis heeft, kan er niets worden
   gewijzigd. Een voorstel blijft dan staan. Vanuit Voorbeeld schakelt de app zelf naar Voorbereiden als dat nodig is.
-- Herstel geldt voor de laatste opdracht, tot de volgende wijziging van het project. Selecteren, opslaan en slicen
+- Herstellen geldt voor de laatste opdracht, tot de volgende wijziging van het project. Selecteren, opslaan en slicen
   tellen niet als wijziging. Een instelling die je daarna zelf anders zet, blijft staan.
 - Wijzig je tijdens een vergelijking zelf iets, open je een ander printbed of sluit je het paneel, dan stopt die. Jouw
   wijziging blijft staan.

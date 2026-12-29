@@ -15658,7 +15658,7 @@ msgid "/%d Selected"
 msgstr "/%d Valda"
 
 msgid "Nothing selected"
-msgstr ""
+msgstr "Inget valt"
 
 msgid "Over 64 objects in single plate"
 msgstr ""
@@ -21348,6 +21348,709 @@ msgid ""
 msgstr ""
 "Tillförlitlighet vid första försöket\n"
 "Mindre barnpassning, mer förutsägbar produktion. Exempel: en liten farm som kör PETG delar undviker överraskningar med \"fel vid timme 6\" och håller batcherna enligt schemat."
+
+#, c-format
+msgid "%d part"
+msgstr "%d del"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d delar"
+
+msgid "on"
+msgstr "på"
+
+msgid "off"
+msgstr "av"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Assistenten kan inte ändra inställningen %s."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s är inte ett giltigt värde för %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d extra kopia"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "%d extra kopior"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 extra kopia, på ny platta %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "%d extra kopior, var och en på en egen platta (%d till %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "ny platta %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "platta %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "till ny platta %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "till platta %d"
+
+msgid "An object does not exist."
+msgstr "Ett objekt finns inte."
+
+msgid "Parts have to belong to one object."
+msgstr "Delarna måste tillhöra ett och samma objekt."
+
+msgid "A part does not exist."
+msgstr "En del finns inte."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Endast utskriftsinställningar för hela projektet kan jämföras, och inte tillsammans med andra ändringar."
+
+msgid "It is not clear which object this is about."
+msgstr "Det är oklart vilket objekt det gäller."
+
+msgid "There is no object on the plate."
+msgstr "Det finns inget objekt på plattan."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Beskurna objekt med kontaktdon stöds inte."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Delar av ett objekt med flera kopior stöds inte."
+
+msgid "Only solid parts can be removed."
+msgstr "Endast solida delar kan tas bort."
+
+msgid "That filament is not in the project."
+msgstr "Det filamentet finns inte i projektet."
+
+msgid "This part has no filament."
+msgstr "Den här delen har inget filament."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "allt till filament %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Endast processprofilen och filamentprofiler kan bytas."
+
+msgid "Process profile"
+msgstr "Processprofil"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Den plattan finns inte. Antal plattor: %d."
+
+msgid "No more plates can be added."
+msgstr "Det går inte att lägga till fler plattor."
+
+msgid "That plate is locked."
+msgstr "Den plattan är låst."
+
+msgid "Add a plate"
+msgstr "Lägg till platta"
+
+msgid "Go to plate"
+msgstr "Gå till platta"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Ändra lagerhöjden eller profilen först och be om en paus eller ett filamentbyte efter det."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Öppna plattan först och be om en paus eller ett filamentbyte efter det."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Lagren är kända först efter beredningen. Bered först och fråga sedan igen."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Det är möjligt från lager 2 till och med lager %d."
+
+msgid "There is no pause there."
+msgstr "Det finns ingen paus där."
+
+msgid "There is no filament change there."
+msgstr "Det finns inget filamentbyte där."
+
+msgid "Remove pause"
+msgstr "Ta bort paus"
+
+msgid "Remove filament change"
+msgstr "Ta bort filamentbyte"
+
+msgid "the only one on this plate"
+msgstr "enda förekomsten på den här plattan"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "alla %d på den här plattan"
+
+msgid "It is not clear at which layer or height."
+msgstr "Det är oklart vid vilket lager eller vilken höjd."
+
+msgid "This is not possible when printing by object."
+msgstr "Det går inte vid utskrift per objekt."
+
+msgid "This is not possible with spiral vase."
+msgstr "Det går inte med spiralvas."
+
+msgid "That layer already has custom G-code."
+msgstr "Det lagret har redan anpassad G-kod."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Det lagret har redan ett filamentbyte. Välj ett annat lager eller ta bort det först."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Det lagret har redan en paus. Välj ett annat lager eller ta bort den först."
+
+msgid "This printer has no pause."
+msgstr "Den här printern stöder inte paus."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Ett filamentbyte vid ett lager är bara möjligt om resten av plattan skrivs ut med ett enda filament."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Byt till filament %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", i stället för filament %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Beskurna objekt med kontaktdon kan inte skalas."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Det går att skala från 1% till 10000%."
+
+msgid "No rotation was given."
+msgstr "Ingen rotation har angetts."
+
+msgid "No movement was given."
+msgstr "Ingen förflyttning har angetts."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Det går att rotera upp till 360 grader."
+
+msgid "That is too far to move."
+msgstr "Det är för långt att flytta."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "1 till 50 kopior kan läggas till på en gång."
+
+msgid "That many plates cannot be added."
+msgstr "Det går inte att lägga till så många plattor."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Det som är inställt som ej utskrivbart kan inte orienteras automatiskt."
+
+msgid "all objects"
+msgstr "alla objekt"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d objekt"
+
+msgid "current plate"
+msgstr "aktuell platta"
+
+msgid "Slice"
+msgstr "Bered"
+
+msgid "These are too many changes at once."
+msgstr "Det är för många ändringar på en gång."
+
+msgid "At least one solid part has to remain."
+msgstr "Minst en solid del måste vara kvar."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Förslaget ändrar något som också tas bort."
+
+msgid "The proposal contains a step twice."
+msgstr "Förslaget innehåller samma steg två gånger."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Variant %d"
+
+msgid "whole object"
+msgstr "hela objektet"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s gäller alltid för hela projektet."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Den här plattan har en egen inställning för %s. Ändra den i plattans inställningar."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Det finns ingen profil %s för den här printern."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Byggplattan %s passar inte den här printern."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Typ av byggplatta för platta %d"
+
+msgid "Plate type"
+msgstr "Typ av byggplatta"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "före lager %d, vid %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "%s är roterat och kan bara skalas lika mycket i alla riktningar."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "skala till %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "skala X till %s%%, Y till %s%%, Z till %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "rotera %s"
+
+#, c-format
+msgid "move %s"
+msgstr "flytta %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "%s lades inte till: det lagret har redan något annat."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio behöll %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio ställde in %s på %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Ändrades också av Bambu Studio: %s."
+
+msgid "the prime tower"
+msgstr "prime-tornet"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Utskriftsbanor krockar på höjden %.2f mm: %s och %s. Flytta dem längre isär."
+
+#, c-format
+msgid "%d min"
+msgstr "%d min"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+#, c-format
+msgid "%d h"
+msgstr "%d h"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g filament"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Projektet har ersatts eller rensats. Den tidigare konversationen har raderats."
+
+msgid "Stopped."
+msgstr "Stoppat."
+
+msgid "This project is too large for the assistant."
+msgstr "Det här projektet är för stort för assistenten."
+
+msgid "Everything is already set that way."
+msgstr "Allt är redan inställt så."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Det går inte just nu. Stäng eventuella öppna verktyg och vänta tills beredningen är klar. Bekräfta sedan igen."
+
+msgid "Now"
+msgstr "Nu"
+
+msgid "current settings"
+msgstr "nuvarande inställningar"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Jämförelsen stoppades eftersom du ändrade något under tiden. Den ändringen har behållits; inställningarna som provades har återställts."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Beredningen misslyckades. Bambu Studio visar orsaken i 3D-vyn."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Stoppat. Dina egna inställningar är tillbaka."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Stoppat. Bambu Studio slutför ändå det som redan hade startats."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "En annan platta öppnades, så utskriftstiden visas inte här."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Jämförelsen stoppades eftersom en annan platta öppnades. Dina egna inställningar är tillbaka."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Det går inte att återställa just nu. Stäng eventuella öppna verktyg och vänta tills beredningen är klar, eller använd Ctrl+Z i 3D-vyn."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Återställt. Allt är som det var."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Modellen har återställts, men en inställning ändrades under tiden. Kontrollera utskriftsinställningarna."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Ångrat, men projektet skiljer sig från hur det var tidigare. Kontrollera modellen."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Avbrutet. Inget har ändrats."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Förslaget gäller inte längre: projektet eller urvalet har ändrats."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Assistenten behöver Microsoft Edge WebView2.\nInstallera det och starta om Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Assistentens sida kan inte läsas in.\nStarta om Bambu Studio eller installera det igen."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Projektet eller urvalet har ändrats under tiden. Fråga igen."
+
+msgid "Nothing was changed."
+msgstr "Inget har ändrats."
+
+msgid "Very high"
+msgstr "Mycket hög"
+
+msgid "Maximum"
+msgstr "Max"
+
+msgid "removed"
+msgstr "har tagits bort"
+
+#, c-format
+msgid "and %d more"
+msgstr "och %d till"
+
+msgid "The result differs from the proposal"
+msgstr "Resultatet skiljer sig från förslaget"
+
+#, c-format
+msgid "%d part removed"
+msgstr "%d del borttagen"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "%d delar borttagna"
+
+msgid "Click Restore."
+msgstr "Klicka på Återställ."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Positioner och filament stämmer."
+
+msgid "Object removed."
+msgstr "Objektet har tagits bort."
+
+#, c-format
+msgid "%d changes made"
+msgstr "%d ändringar gjorda"
+
+msgid "failed"
+msgstr "misslyckades"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Tidigare: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Obs: %s"
+
+msgid "The plate has been sliced."
+msgstr "Plattan har beretts."
+
+msgid "Checking..."
+msgstr "Kontrollerar..."
+
+msgid "Ready"
+msgstr "Klar"
+
+msgid "Not signed in"
+msgstr "Inte inloggad"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s hittades inte"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s är inte inloggad"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s är inte tillgänglig"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "väljs av %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "%d del vald"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "%d delar valda"
+
+msgid "Making changes"
+msgstr "Gör ändringar"
+
+msgid "Slicing the plate"
+msgstr "Bereder plattan"
+
+msgid "Arranging the plate"
+msgstr "Arrangerar plattan"
+
+msgid "Orienting objects"
+msgstr "Orienterar objekt"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Jämför, %d av %d"
+
+msgid "AI assistant"
+msgstr "AI-assistent"
+
+msgid "New conversation"
+msgstr "Ny konversation"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Stäng (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Stäng panelen"
+
+msgid "Provider, model and effort"
+msgstr "Leverantör, modell och effort"
+
+msgid "Your question"
+msgstr "Din fråga"
+
+msgid "Choose provider, model and effort"
+msgstr "Välj leverantör, modell och effort"
+
+msgid "Send (Enter)"
+msgstr "Skicka (Enter)"
+
+msgid "Send the question"
+msgstr "Skicka frågan"
+
+#, c-format
+msgid "%s part"
+msgstr "%s del"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s delar"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Fortsätter med %s"
+
+msgid "Comparison"
+msgstr "Jämförelse"
+
+msgid "Fastest"
+msgstr "Snabbast"
+
+msgid "Least filament"
+msgstr "Minst filament"
+
+msgid "Use this"
+msgstr "Använd"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Fetstil är snabbast eller mest ekonomiskt. Dina inställningar har inte ändrats."
+
+msgid "What do you want to know or change?"
+msgstr "Vad vill du veta eller ändra?"
+
+msgid "Can this be printed well?"
+msgstr "Går det här bra att skriva ut?"
+
+msgid "How do I make this print stronger?"
+msgstr "Hur gör jag den här utskriften starkare?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Jämför lagerhöjderna 0,16 och 0,24 mm"
+
+msgid "Check again"
+msgstr "Kontrollera igen"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Fortsätt med %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Ta bort %s av %s från %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "%s blir kvar"
+
+#, c-format
+msgid "%s remain"
+msgstr "%s blir kvar"
+
+msgid "Remove objects"
+msgstr "Ta bort objekt"
+
+msgid "Proposal"
+msgstr "Förslag"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Förslag, %s ändringar"
+
+msgid "Carry out"
+msgstr "Utför"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Ta bort: %s"
+
+msgid "Don't use"
+msgstr "Använd inte"
+
+msgid "Use anyway"
+msgstr "Använd ändå"
+
+msgid "The conversation carries over when you switch."
+msgstr "Konversationen följer med när du byter."
+
+msgid "Effort"
+msgstr "Effort"
+
+msgid "higher is more thorough and slower"
+msgstr "högre är grundligare och långsammare"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Först när du skickar får %s: din fråga, den här konversationen (även med den andra agenten), namn, mått, positioner, urval, filament med färger, utskriftsinställningar, profilnamn, plattor, pauser, en mätning av överhäng och kontakt med byggplattan samt beredningsstatistik med varningar. Inga mesh-filer."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "När du skickar delas din fråga, den här konversationen och modelldata med %s."
+
+msgid "Show less"
+msgstr "Mindre"
+
+msgid "What exactly?"
+msgstr "Vad exakt?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s tänker"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Fråga %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Inget giltigt svar togs emot. Fråga igen."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Installera Codex och kör 'codex login' i en terminal med ditt ChatGPT-abonnemang."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex är inloggad med en API-nyckel. Assistenten använder endast ditt abonnemang. Kör 'codex login' med ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (snabbast)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (kan kosta extra)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Beroende på ditt abonnemang kan Fable debiteras som extra betald användning i stället för att räknas av mot abonnemangets gräns. Claude Code ber inte om separat tillåtelse för det i assistenten."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Installera Claude Code och kör 'claude auth login' i en terminal med ditt Claude-abonnemang."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude är inloggad med en API-nyckel eller via en extern leverantör. Assistenten använder endast ditt abonnemang. Kör 'claude auth login' och välj ditt Claude-abonnemang."
+
+msgid "Invalid model choice."
+msgstr "Ogiltigt modellval."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Tidsgränsen överskreds: inget svar från %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Inte inloggad på %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Den här versionen av %s CLI stöds inte. Uppdatera CLI."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Den valda modellen är inte tillgänglig för ditt konto. Välj en annan modell."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Användningsgränsen för ditt %s-abonnemang har nåtts. Försök igen senare."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Ingen anslutning till %s. Kontrollera din internetanslutning."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s kunde inte besvara frågan (kod %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Det går inte att starta %s CLI. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI hittades inte. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Det går inte att skriva temporära filer."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Visa eller dölj AI-assistenten (Claude eller Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Visa eller dölj AI-assistenten"
 
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"

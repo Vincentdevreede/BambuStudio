@@ -21355,6 +21355,709 @@ msgstr ""
 "ความน่าเชื่อถือแบบสำเร็จตั้งแต่ครั้งแรก\n"
 "ไม่ต้องคอยเฝ้า ได้ผลลัพธ์ที่คาดเดาได้มากขึ้น ตัวอย่าง: ฟาร์มพิมพ์ขนาดเล็กที่ผลิตชิ้นส่วน PETG สามารถหลีกเลี่ยงปัญหา 'งานเสียในชั่วโมงที่ 6' และส่งมอบงานได้ตรงตามกำหนด"
 
+#, c-format
+msgid "%d part"
+msgstr "%d ชิ้นส่วน"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d ชิ้นส่วน"
+
+msgid "on"
+msgstr "เปิด"
+
+msgid "off"
+msgstr "ปิด"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "ผู้ช่วยไม่สามารถเปลี่ยนการตั้งค่า %s ได้"
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s ไม่ใช่ค่าที่ใช้ได้สำหรับ %s"
+
+#, c-format
+msgid "%d extra copy"
+msgstr "เพิ่ม %d สำเนา"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "เพิ่ม %d สำเนา"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "เพิ่ม 1 สำเนา บนแผ่นฐานใหม่ %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "เพิ่ม %d สำเนา แยกแผ่นฐานละหนึ่งสำเนา (%d ถึง %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "แผ่นฐานใหม่ %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "แผ่นฐาน %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "ไปยังแผ่นฐานใหม่ %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "ไปยังแผ่นฐาน %d"
+
+msgid "An object does not exist."
+msgstr "ไม่มีวัตถุที่ระบุ"
+
+msgid "Parts have to belong to one object."
+msgstr "ชิ้นส่วนต้องอยู่ในวัตถุเดียวกัน"
+
+msgid "A part does not exist."
+msgstr "ไม่มีชิ้นส่วนที่ระบุ"
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "เปรียบเทียบได้เฉพาะการตั้งค่าการพิมพ์ของทั้งโปรเจกต์เท่านั้น และไม่สามารถทำร่วมกับการเปลี่ยนแปลงอื่นได้"
+
+msgid "It is not clear which object this is about."
+msgstr "ไม่ชัดเจนว่าหมายถึงวัตถุใด"
+
+msgid "There is no object on the plate."
+msgstr "ไม่มีวัตถุบนแผ่นฐาน"
+
+msgid "Objects with cut connectors are not supported."
+msgstr "ไม่รองรับวัตถุที่มีตัวเชื่อมต่อจากการตัด"
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "ไม่รองรับชิ้นส่วนของวัตถุที่มีหลายสำเนา"
+
+msgid "Only solid parts can be removed."
+msgstr "นำออกได้เฉพาะชิ้นส่วนเนื้อทึบเท่านั้น"
+
+msgid "That filament is not in the project."
+msgstr "ไม่มีเส้นวัสดุนั้นในโปรเจกต์"
+
+msgid "This part has no filament."
+msgstr "ชิ้นส่วนนี้ไม่มีเส้นวัสดุ"
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "ทั้งหมดเป็นเส้นวัสดุ %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "สลับได้เฉพาะโปรไฟล์กระบวนการและโปรไฟล์เส้นวัสดุเท่านั้น"
+
+msgid "Process profile"
+msgstr "โปรไฟล์กระบวนการ"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "ไม่มีแผ่นฐานนั้น จำนวนแผ่นฐานที่มีคือ %d"
+
+msgid "No more plates can be added."
+msgstr "ไม่สามารถเพิ่มแผ่นฐานได้อีก"
+
+msgid "That plate is locked."
+msgstr "แผ่นฐานนั้นถูกล็อกอยู่"
+
+msgid "Add a plate"
+msgstr "เพิ่มแผ่นฐาน"
+
+msgid "Go to plate"
+msgstr "ไปที่แผ่นฐาน"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "เปลี่ยนความหนาต่อชั้นหรือโปรไฟล์ก่อน แล้วจึงขอให้หยุดชั่วคราวหรือเปลี่ยนเส้นวัสดุ"
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "เปิดแผ่นฐานก่อน แล้วจึงขอให้หยุดชั่วคราวหรือเปลี่ยนเส้นวัสดุ"
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "จะทราบข้อมูลชั้นได้หลังการตัดแบ่งเท่านั้น โปรดตัดแบ่งก่อนแล้วถามอีกครั้ง"
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "ทำได้ตั้งแต่ชั้นที่ 2 ถึงชั้นที่ %d"
+
+msgid "There is no pause there."
+msgstr "ไม่มีการหยุดชั่วคราวที่ตำแหน่งนั้น"
+
+msgid "There is no filament change there."
+msgstr "ไม่มีการเปลี่ยนเส้นวัสดุที่ตำแหน่งนั้น"
+
+msgid "Remove pause"
+msgstr "นำการหยุดชั่วคราวออก"
+
+msgid "Remove filament change"
+msgstr "นำการเปลี่ยนเส้นวัสดุออก"
+
+msgid "the only one on this plate"
+msgstr "รายการเดียวบนแผ่นฐานนี้"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "ทั้งหมด %d รายการบนแผ่นฐานนี้"
+
+msgid "It is not clear at which layer or height."
+msgstr "ไม่ชัดเจนว่าอยู่ที่ชั้นหรือความสูงใด"
+
+msgid "This is not possible when printing by object."
+msgstr "ทำไม่ได้เมื่อพิมพ์ตามวัตถุ"
+
+msgid "This is not possible with spiral vase."
+msgstr "ทำไม่ได้เมื่อใช้โหมดแจกันเกลียว"
+
+msgid "That layer already has custom G-code."
+msgstr "ชั้นนั้นมี G-code ที่กำหนดเองอยู่แล้ว"
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "ชั้นนั้นมีการเปลี่ยนเส้นวัสดุอยู่แล้ว โปรดเลือกชั้นอื่น หรือนำรายการเดิมออกก่อน"
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "ชั้นนั้นมีการหยุดชั่วคราวอยู่แล้ว โปรดเลือกชั้นอื่น หรือนำรายการเดิมออกก่อน"
+
+msgid "This printer has no pause."
+msgstr "เครื่องพิมพ์นี้ไม่รองรับการหยุดชั่วคราว"
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "การเปลี่ยนเส้นวัสดุที่ชั้นใดชั้นหนึ่งทำได้เฉพาะเมื่อส่วนที่เหลือของแผ่นฐานพิมพ์ด้วยเส้นวัสดุเดียวเท่านั้น"
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "เปลี่ยนเป็นเส้นวัสดุ %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", แทนเส้นวัสดุ %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "ไม่สามารถปรับขนาดวัตถุที่มีตัวเชื่อมต่อจากการตัดได้"
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "ปรับขนาดได้ตั้งแต่ 1 ถึง 10000 เปอร์เซ็นต์"
+
+msgid "No rotation was given."
+msgstr "ไม่ได้ระบุการหมุน"
+
+msgid "No movement was given."
+msgstr "ไม่ได้ระบุการย้าย"
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "หมุนได้ไม่เกิน 360 องศา"
+
+msgid "That is too far to move."
+msgstr "ระยะที่จะย้ายไกลเกินไป"
+
+msgid "1 to 50 copies can be added at once."
+msgstr "เพิ่มได้ครั้งละ 1 ถึง 50 สำเนา"
+
+msgid "That many plates cannot be added."
+msgstr "ไม่สามารถเพิ่มแผ่นฐานจำนวนมากขนาดนั้นได้"
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "รายการที่ตั้งเป็นไม่พิมพ์จะวางแนวอัตโนมัติไม่ได้"
+
+msgid "all objects"
+msgstr "วัตถุทั้งหมด"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d วัตถุ"
+
+msgid "current plate"
+msgstr "แผ่นฐานปัจจุบัน"
+
+msgid "Slice"
+msgstr "ตัดแบ่ง"
+
+msgid "These are too many changes at once."
+msgstr "มีการเปลี่ยนแปลงในครั้งเดียวมากเกินไป"
+
+msgid "At least one solid part has to remain."
+msgstr "ต้องเหลือชิ้นส่วนเนื้อทึบอย่างน้อยหนึ่งชิ้น"
+
+msgid "The proposal changes something that is also removed."
+msgstr "ข้อเสนอนี้เปลี่ยนแปลงสิ่งที่จะถูกนำออกด้วย"
+
+msgid "The proposal contains a step twice."
+msgstr "ข้อเสนอนี้มีขั้นตอนซ้ำกัน"
+
+#, c-format
+msgid "Variant %d"
+msgstr "แบบที่ %d"
+
+msgid "whole object"
+msgstr "ทั้งวัตถุ"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s มีผลกับทั้งโปรเจกต์เสมอ"
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "แผ่นฐานนี้มีการตั้งค่าของตัวเองสำหรับ %s โปรดเปลี่ยนในการตั้งค่าของแผ่นฐาน"
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "ไม่มีโปรไฟล์ %s สำหรับเครื่องพิมพ์นี้"
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "ประเภทฐานพิมพ์ %s ไม่เหมาะกับเครื่องพิมพ์นี้"
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "ประเภทฐานพิมพ์ของแผ่นฐาน %d"
+
+msgid "Plate type"
+msgstr "ประเภทฐานพิมพ์"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "ก่อนชั้นที่ %d ที่ความสูง %s มม."
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "%s ถูกหมุนอยู่ จึงปรับขนาดได้เฉพาะแบบเท่ากันทุกทิศทางเท่านั้น"
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "ปรับขนาดเป็น %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "ปรับขนาด X เป็น %s%%, Y เป็น %s%%, Z เป็น %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "หมุน %s"
+
+#, c-format
+msgid "move %s"
+msgstr "ย้าย %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "ไม่ได้เพิ่ม %s เนื่องจากชั้นนั้นมีรายการอื่นอยู่แล้ว"
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio คงค่า %s ไว้"
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio ตั้งค่า %s เป็น %s"
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio ยังได้เปลี่ยนรายการต่อไปนี้ด้วย: %s"
+
+msgid "the prime tower"
+msgstr "ทาวเวอร์สลับสี"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "เส้นทางการพิมพ์ชนกันที่ความสูง %.2f มม.: %s และ %s โปรดย้ายให้ห่างกันมากขึ้น"
+
+#, c-format
+msgid "%d min"
+msgstr "%d นาที"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d ชม. %d นาที"
+
+#, c-format
+msgid "%d h"
+msgstr "%d ชม."
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, เส้นวัสดุ %s ก."
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "โปรเจกต์ถูกแทนที่หรือถูกล้างแล้ว การสนทนาก่อนหน้าถูกลบแล้ว"
+
+msgid "Stopped."
+msgstr "หยุดแล้ว"
+
+msgid "This project is too large for the assistant."
+msgstr "โปรเจกต์นี้ใหญ่เกินไปสำหรับผู้ช่วย"
+
+msgid "Everything is already set that way."
+msgstr "ทุกอย่างตั้งค่าไว้แบบนั้นอยู่แล้ว"
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "ขณะนี้ยังทำไม่ได้ โปรดปิดเครื่องมือที่เปิดอยู่และรอจนกว่าการตัดแบ่งจะเสร็จ แล้วยืนยันอีกครั้ง"
+
+msgid "Now"
+msgstr "ปัจจุบัน"
+
+msgid "current settings"
+msgstr "การตั้งค่าปัจจุบัน"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "การเปรียบเทียบหยุดลงเนื่องจากคุณได้เปลี่ยนแปลงบางอย่างในระหว่างนั้น การเปลี่ยนแปลงของคุณยังคงอยู่ ส่วนการตั้งค่าที่ทดลองถูกเปลี่ยนกลับแล้ว"
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "การตัดแบ่งล้มเหลว Bambu Studio จะแสดงสาเหตุในมุมมอง 3 มิติ"
+
+msgid "Stopped. Your own settings are back."
+msgstr "หยุดแล้ว การตั้งค่าของคุณกลับมาเป็นเหมือนเดิม"
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "หยุดแล้ว แต่ Bambu Studio จะทำสิ่งที่เริ่มไปแล้วให้เสร็จ"
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "มีการเปิดแผ่นฐานอื่น จึงไม่แสดงเวลาพิมพ์ที่นี่"
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "การเปรียบเทียบหยุดลงเนื่องจากมีการเปิดแผ่นฐานอื่น การตั้งค่าของคุณกลับมาเป็นเหมือนเดิมแล้ว"
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "ขณะนี้ยังคืนค่าไม่ได้ โปรดปิดเครื่องมือที่เปิดอยู่และรอจนกว่าการตัดแบ่งจะเสร็จ หรือกด Ctrl+Z ในมุมมอง 3 มิติ"
+
+msgid "Restored. Everything is back as it was."
+msgstr "คืนค่าแล้ว ทุกอย่างกลับเป็นเหมือนเดิม"
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "คืนค่าโมเดลแล้ว แต่มีการเปลี่ยนการตั้งค่าในระหว่างนั้น โปรดตรวจสอบการตั้งค่าการพิมพ์"
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "เลิกทำแล้ว แต่โปรเจกต์ต่างไปจากสถานะก่อนหน้า โปรดตรวจสอบโมเดล"
+
+msgid "Cancelled. Nothing was changed."
+msgstr "ยกเลิกแล้ว ไม่มีการเปลี่ยนแปลงใดๆ"
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "ข้อเสนอหมดอายุ: โปรเจกต์หรือรายการที่เลือกมีการเปลี่ยนแปลง"
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "ผู้ช่วยต้องใช้ Microsoft Edge WebView2\nโปรดติดตั้งแล้วเริ่ม Bambu Studio ใหม่"
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "ไม่สามารถโหลดหน้าของผู้ช่วยได้\nโปรดเริ่ม Bambu Studio ใหม่ หรือติดตั้งใหม่อีกครั้ง"
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "โปรเจกต์หรือรายการที่เลือกมีการเปลี่ยนแปลงในระหว่างนั้น โปรดถามอีกครั้ง"
+
+msgid "Nothing was changed."
+msgstr "ไม่มีการเปลี่ยนแปลงใดๆ"
+
+msgid "Very high"
+msgstr "สูงมาก"
+
+msgid "Maximum"
+msgstr "สูงสุด"
+
+msgid "removed"
+msgstr "นำออกแล้ว"
+
+#, c-format
+msgid "and %d more"
+msgstr "และอีก %d รายการ"
+
+msgid "The result differs from the proposal"
+msgstr "ผลลัพธ์ต่างจากข้อเสนอ"
+
+#, c-format
+msgid "%d part removed"
+msgstr "นำออกแล้ว %d ชิ้นส่วน"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "นำออกแล้ว %d ชิ้นส่วน"
+
+msgid "Click Restore."
+msgstr "คลิก \"คืนค่า\""
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. ตำแหน่งและเส้นวัสดุถูกต้อง"
+
+msgid "Object removed."
+msgstr "นำวัตถุออกแล้ว"
+
+#, c-format
+msgid "%d changes made"
+msgstr "เปลี่ยนแปลงแล้ว %d รายการ"
+
+msgid "failed"
+msgstr "ล้มเหลว"
+
+#, c-format
+msgid "Before: %s."
+msgstr "ก่อนหน้านี้: %s"
+
+#, c-format
+msgid "Please note: %s"
+msgstr "โปรดทราบ: %s"
+
+msgid "The plate has been sliced."
+msgstr "ตัดแบ่งแผ่นฐานแล้ว"
+
+msgid "Checking..."
+msgstr "กำลังตรวจสอบ..."
+
+msgid "Ready"
+msgstr "พร้อม"
+
+msgid "Not signed in"
+msgstr "ยังไม่ได้เข้าสู่ระบบ"
+
+#, c-format
+msgid "%s was not found"
+msgstr "ไม่พบ %s"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "ยังไม่ได้เข้าสู่ระบบ %s"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s ไม่พร้อมใช้งาน"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "เลือกโดย %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "เลือกแล้ว %d ชิ้นส่วน"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "เลือกแล้ว %d ชิ้นส่วน"
+
+msgid "Making changes"
+msgstr "กำลังเปลี่ยนแปลง"
+
+msgid "Slicing the plate"
+msgstr "กำลังตัดแบ่งแผ่นฐาน"
+
+msgid "Arranging the plate"
+msgstr "กำลังจัดเรียงแผ่นฐาน"
+
+msgid "Orienting objects"
+msgstr "กำลังวางแนววัตถุ"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "กำลังเปรียบเทียบ %d จาก %d"
+
+msgid "AI assistant"
+msgstr "ผู้ช่วย AI"
+
+msgid "New conversation"
+msgstr "การสนทนาใหม่"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "ปิด (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "ปิดแผง"
+
+msgid "Provider, model and effort"
+msgstr "ผู้ให้บริการ โมเดล และระดับการคิด"
+
+msgid "Your question"
+msgstr "คำถามของคุณ"
+
+msgid "Choose provider, model and effort"
+msgstr "เลือกผู้ให้บริการ โมเดล และระดับการคิด"
+
+msgid "Send (Enter)"
+msgstr "ส่ง (Enter)"
+
+msgid "Send the question"
+msgstr "ส่งคำถาม"
+
+#, c-format
+msgid "%s part"
+msgstr "%s ชิ้นส่วน"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s ชิ้นส่วน"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "ดำเนินการต่อด้วย %s"
+
+msgid "Comparison"
+msgstr "การเปรียบเทียบ"
+
+msgid "Fastest"
+msgstr "เร็วที่สุด"
+
+msgid "Least filament"
+msgstr "ใช้เส้นวัสดุน้อยที่สุด"
+
+msgid "Use this"
+msgstr "ใช้แบบนี้"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "ตัวหนาคือค่าที่เร็วที่สุดหรือประหยัดที่สุด การตั้งค่าของคุณไม่ได้ถูกเปลี่ยนแปลง"
+
+msgid "What do you want to know or change?"
+msgstr "คุณต้องการทราบหรือเปลี่ยนแปลงอะไร"
+
+msgid "Can this be printed well?"
+msgstr "ชิ้นงานนี้พิมพ์ออกมาได้ดีไหม"
+
+msgid "How do I make this print stronger?"
+msgstr "ทำอย่างไรให้งานพิมพ์นี้แข็งแรงขึ้น"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "เปรียบเทียบความหนาต่อชั้น 0.16 และ 0.24 มม."
+
+msgid "Check again"
+msgstr "ตรวจสอบอีกครั้ง"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "ดำเนินการต่อด้วย %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "นำออก %s จาก %s ของ %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "เหลือ %s"
+
+#, c-format
+msgid "%s remain"
+msgstr "เหลือ %s"
+
+msgid "Remove objects"
+msgstr "นำวัตถุออก"
+
+msgid "Proposal"
+msgstr "ข้อเสนอ"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "ข้อเสนอ เปลี่ยนแปลง %s รายการ"
+
+msgid "Carry out"
+msgstr "ดำเนินการ"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "นำออก: %s"
+
+msgid "Don't use"
+msgstr "ไม่ใช้"
+
+msgid "Use anyway"
+msgstr "ยืนยันใช้งาน"
+
+msgid "The conversation carries over when you switch."
+msgstr "การสนทนาจะตามไปด้วยเมื่อคุณสลับ"
+
+msgid "Effort"
+msgstr "ระดับการคิด"
+
+msgid "higher is more thorough and slower"
+msgstr "ยิ่งสูงยิ่งละเอียดแต่ช้าลง"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "เฉพาะเมื่อคุณกดส่งเท่านั้น %s จะได้รับ: คำถามของคุณ การสนทนานี้ (รวมถึงกับเอเจนต์อีกตัว) ชื่อ ขนาด ตำแหน่ง รายการที่เลือก เส้นวัสดุพร้อมสี การตั้งค่าการพิมพ์ ชื่อโปรไฟล์ แผ่นฐาน การหยุดชั่วคราว ผลการวัดส่วนยื่นและพื้นที่สัมผัสฐานพิมพ์ และสถิติการตัดแบ่งพร้อมคำเตือน โดยไม่มีการส่งไฟล์เมช"
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "เมื่อส่ง คำถามของคุณ การสนทนานี้ และข้อมูลโมเดลจะถูกแชร์กับ %s"
+
+msgid "Show less"
+msgstr "ย่อ"
+
+msgid "What exactly?"
+msgstr "มีอะไรบ้าง"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s กำลังคิด"
+
+#, c-format
+msgid "Ask %s"
+msgstr "ถาม %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "ไม่ได้รับคำตอบที่ถูกต้อง โปรดถามอีกครั้ง"
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "ติดตั้ง Codex แล้วเรียกใช้ 'codex login' ในเทอร์มินัลด้วยการสมัครสมาชิก ChatGPT ของคุณ"
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex เข้าสู่ระบบด้วยคีย์ API แต่ผู้ช่วยใช้เฉพาะการสมัครสมาชิกของคุณเท่านั้น โปรดเรียกใช้ 'codex login' ด้วย ChatGPT"
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (เร็วที่สุด)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (อาจมีค่าใช้จ่ายเพิ่มเติม)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Fable อาจถูกคิดเงินเป็นการใช้งานแบบชำระเงินเพิ่มเติมแทนการนับรวมในขีดจำกัดของการสมัครสมาชิก ทั้งนี้ขึ้นอยู่กับการสมัครสมาชิกของคุณ Claude Code จะไม่ขออนุญาตแยกต่างหากสำหรับเรื่องนี้ในผู้ช่วย"
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "ติดตั้ง Claude Code แล้วเรียกใช้ 'claude auth login' ในเทอร์มินัลด้วยการสมัครสมาชิก Claude ของคุณ"
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude เข้าสู่ระบบด้วยคีย์ API หรือผู้ให้บริการภายนอก แต่ผู้ช่วยใช้เฉพาะการสมัครสมาชิกของคุณเท่านั้น โปรดเรียกใช้ 'claude auth login' แล้วเลือกการสมัครสมาชิก Claude ของคุณ"
+
+msgid "Invalid model choice."
+msgstr "ตัวเลือกโมเดลไม่ถูกต้อง"
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "หมดเวลา: ไม่ได้รับคำตอบจาก %s"
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "ยังไม่ได้เข้าสู่ระบบ %s %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "ไม่รองรับ %s CLI เวอร์ชันนี้ โปรดอัปเดต CLI"
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "โมเดลที่เลือกไม่พร้อมใช้งานสำหรับบัญชีของคุณ โปรดเลือกโมเดลอื่น"
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "การสมัครสมาชิก %s ของคุณถึงขีดจำกัดการใช้งานแล้ว โปรดลองอีกครั้งในภายหลัง"
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "ไม่สามารถเชื่อมต่อกับ %s ได้ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคุณ"
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s ไม่สามารถตอบคำถามได้ (รหัส %s)"
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "ไม่สามารถเริ่ม %s CLI ได้ %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "ไม่พบ %s CLI %s"
+
+msgid "Cannot write temporary files."
+msgstr "ไม่สามารถเขียนไฟล์ชั่วคราวได้"
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "แสดงหรือซ่อนผู้ช่วย AI (Claude หรือ Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "แสดงหรือซ่อนผู้ช่วย AI"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

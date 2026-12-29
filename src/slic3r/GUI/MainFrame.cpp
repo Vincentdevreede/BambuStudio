@@ -2190,7 +2190,7 @@ wxBoxSizer* MainFrame::create_side_tools()
     expand_program_holder->addExpandButton(expand_program_id, "expand_program");
 #ifdef _WIN32
     expand_program_holder->addExpandButton(AssistantPanel::button_id(), "topbar_assistant");
-    expand_program_holder->SetExpandButtonTooltip(AssistantPanel::button_id(), "AI-assistent (Ctrl+Alt+K)");
+    expand_program_holder->SetExpandButtonTooltip(AssistantPanel::button_id(), _L("AI assistant") + " (Ctrl+Alt+K)");
 #endif
     expand_program_holder->Bind(wxEXPAND_LEFT_DOWN, [=](const wxCommandEvent& e) {
 
@@ -3052,7 +3052,7 @@ static wxMenu* generate_help_menu()
 {
     wxMenu* helpMenu = new wxMenu();
 #ifdef _WIN32
-    append_menu_item(helpMenu, wxID_ANY, "AI-assistent\tCtrl+Alt+K", "Toon of verberg de AI-assistent (Claude of Codex)",
+    append_menu_item(helpMenu, wxID_ANY, _L("AI assistant") + "\tCtrl+Alt+K", _L("Show or hide the AI assistant (Claude or Codex)"),
         [](wxCommandEvent &) { AssistantPanel::toggle(wxGetApp().mainframe); });
 #endif
 #ifdef __WINDOWS__

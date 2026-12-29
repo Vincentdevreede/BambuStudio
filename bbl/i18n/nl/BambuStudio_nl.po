@@ -15665,7 +15665,7 @@ msgid "/%d Selected"
 msgstr "/%d Geselecteerd"
 
 msgid "Nothing selected"
-msgstr ""
+msgstr "Niets geselecteerd"
 
 msgid "Over 64 objects in single plate"
 msgstr ""
@@ -21364,6 +21364,709 @@ msgid ""
 msgstr ""
 "Betrouwbaarheid in één keer goed\n"
 "Minder toezicht, voorspelbaardere output. Voorbeeld: een kleine boerderij die PETG-onderdelen produceert, voorkomt verrassingen zoals 'falen na 6 uur' en houdt batches op schema."
+
+#, c-format
+msgid "%d part"
+msgstr "%d onderdeel"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d onderdelen"
+
+msgid "on"
+msgstr "aan"
+
+msgid "off"
+msgstr "uit"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "De assistent kan de instelling %s niet wijzigen."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s is geen geldige waarde voor %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d kopie erbij"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "%d kopieën erbij"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 kopie erbij, op nieuw printbed %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "%d kopieën erbij, elk op een eigen printbed (%d tot en met %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "nieuw printbed %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "printbed %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "naar nieuw printbed %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "naar printbed %d"
+
+msgid "An object does not exist."
+msgstr "Een object bestaat niet."
+
+msgid "Parts have to belong to one object."
+msgstr "Onderdelen moeten bij een object horen."
+
+msgid "A part does not exist."
+msgstr "Een onderdeel bestaat niet."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Vergelijken kan alleen met printinstellingen voor het hele project, en niet samen met andere wijzigingen."
+
+msgid "It is not clear which object this is about."
+msgstr "Het is niet duidelijk om welk object het gaat."
+
+msgid "There is no object on the plate."
+msgstr "Er staat geen object op het printbed."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Objecten met snijverbindingen worden niet ondersteund."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Onderdelen van een object met meerdere kopieën worden niet ondersteund."
+
+msgid "Only solid parts can be removed."
+msgstr "Alleen solide onderdelen kunnen worden verwijderd."
+
+msgid "That filament is not in the project."
+msgstr "Dat filament zit niet in het project."
+
+msgid "This part has no filament."
+msgstr "Dit onderdeel heeft geen filament."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "alles naar filament %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Alleen het procesprofiel en filamentprofielen kunnen worden gewisseld."
+
+msgid "Process profile"
+msgstr "Procesprofiel"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Dat printbed bestaat niet. Er zijn er %d."
+
+msgid "No more plates can be added."
+msgstr "Er kunnen niet meer printbedden bij."
+
+msgid "That plate is locked."
+msgstr "Dat printbed is vergrendeld."
+
+msgid "Add a plate"
+msgstr "Printbed toevoegen"
+
+msgid "Go to plate"
+msgstr "Naar printbed"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Wijzig eerst de laaghoogte of het profiel, en vraag daarna pas om een pauze of filamentwissel."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Open eerst het printbed, en vraag daarna pas om een pauze of filamentwissel."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "De lagen zijn pas bekend na het slicen. Slice eerst en vraag het daarna opnieuw."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Dat kan vanaf laag 2 tot en met laag %d."
+
+msgid "There is no pause there."
+msgstr "Daar staat geen pauze."
+
+msgid "There is no filament change there."
+msgstr "Daar staat geen filamentwissel."
+
+msgid "Remove pause"
+msgstr "Pauze verwijderen"
+
+msgid "Remove filament change"
+msgstr "Filamentwissel verwijderen"
+
+msgid "the only one on this plate"
+msgstr "de enige op dit printbed"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "alle %d op dit printbed"
+
+msgid "It is not clear at which layer or height."
+msgstr "Het is niet duidelijk op welke laag of hoogte."
+
+msgid "This is not possible when printing by object."
+msgstr "Bij printen per object kan dit niet."
+
+msgid "This is not possible with spiral vase."
+msgstr "Bij spiraalvaas kan dit niet."
+
+msgid "That layer already has custom G-code."
+msgstr "Op die laag staat al eigen G-code."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Op die laag staat al een filamentwissel. Kies een andere laag, of haal die eerst weg."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Op die laag staat al een pauze. Kies een andere laag, of haal die eerst weg."
+
+msgid "This printer has no pause."
+msgstr "Deze printer heeft geen pauze."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Een filamentwissel op een laag kan alleen als de rest van het printbed met één filament wordt geprint."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Wissel naar filament %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", in plaats van filament %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Objecten met snijverbindingen kunnen niet worden geschaald."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Schalen kan van 1% tot 10000%."
+
+msgid "No rotation was given."
+msgstr "Er is geen draaiing opgegeven."
+
+msgid "No movement was given."
+msgstr "Er is geen verplaatsing opgegeven."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Draaien kan tot 360 graden."
+
+msgid "That is too far to move."
+msgstr "Dat is te ver om te verplaatsen."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Er kunnen 1 tot 50 kopieën tegelijk bij."
+
+msgid "That many plates cannot be added."
+msgstr "Er kunnen niet zoveel printbedden bij."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Wat op niet printbaar staat, kan niet automatisch worden georiënteerd."
+
+msgid "all objects"
+msgstr "alle objecten"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d objecten"
+
+msgid "current plate"
+msgstr "huidig printbed"
+
+msgid "Slice"
+msgstr "Slicen"
+
+msgid "These are too many changes at once."
+msgstr "Dit zijn te veel wijzigingen in één keer."
+
+msgid "At least one solid part has to remain."
+msgstr "Er moet minstens een solide onderdeel overblijven."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Het voorstel wijzigt iets wat ook wordt verwijderd."
+
+msgid "The proposal contains a step twice."
+msgstr "Het voorstel bevat een stap dubbel."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Variant %d"
+
+msgid "whole object"
+msgstr "heel object"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s geldt altijd voor het hele project."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Dit printbed heeft een eigen instelling voor %s. Wijzig die bij de instellingen van het printbed."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Het profiel %s is er niet voor deze printer."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "De printplaat %s past niet bij deze printer."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Printplaat van printbed %d"
+
+msgid "Plate type"
+msgstr "Printplaat"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "vóór laag %d, op %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "%s staat gedraaid en kan alleen in alle richtingen evenveel worden geschaald."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "schaal naar %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "schaal X naar %s%%, Y naar %s%%, Z naar %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "draai %s"
+
+#, c-format
+msgid "move %s"
+msgstr "verplaats %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "%s is niet toegevoegd: op die laag staat al iets anders."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio hield %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio zette %s op %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Ook aangepast door Bambu Studio: %s."
+
+msgid "the prime tower"
+msgstr "de spoeltoren"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Printpaden botsen op %.2f mm hoogte: %s en %s. Zet ze verder uit elkaar."
+
+#, c-format
+msgid "%d min"
+msgstr "%d min"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d u %d min"
+
+#, c-format
+msgid "%d h"
+msgstr "%d u"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g filament"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Het project is vervangen of leeggemaakt. Het vorige gesprek is gewist."
+
+msgid "Stopped."
+msgstr "Gestopt."
+
+msgid "This project is too large for the assistant."
+msgstr "Dit project is te groot voor de assistent."
+
+msgid "Everything is already set that way."
+msgstr "Alles staat al zo ingesteld."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Dat kan nu niet. Sluit een geopend gereedschap en wacht tot het slicen klaar is. Bevestig daarna opnieuw."
+
+msgid "Now"
+msgstr "Nu"
+
+msgid "current settings"
+msgstr "huidige instellingen"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "De vergelijking is gestopt, omdat je ondertussen iets hebt gewijzigd. Die wijziging is gebleven; de geprobeerde instellingen zijn teruggezet."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Slicen is niet gelukt. Bambu Studio toont de reden bij de 3D-weergave."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Gestopt. Je eigen instellingen staan weer terug."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Gestopt. Wat Bambu Studio al had gestart, maakt het nog af."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Er is een ander printbed geopend, dus de printtijd staat hier niet."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "De vergelijking is gestopt, omdat er een ander printbed is geopend. Je eigen instellingen staan weer terug."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Herstellen kan nu niet. Sluit een geopend gereedschap en wacht tot het slicen klaar is, of gebruik Ctrl+Z in de 3D-weergave."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Hersteld. Alles staat weer zoals het was."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Het model is hersteld, maar een instelling is ondertussen anders gezet. Controleer de printinstellingen."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Ongedaan gemaakt, maar het project wijkt af van de situatie ervoor. Controleer het model."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Geannuleerd. Er is niets gewijzigd."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Voorstel verlopen: het project of de selectie is veranderd."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "De assistent heeft Microsoft Edge WebView2 nodig.\nInstalleer dat en start Bambu Studio opnieuw."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "De pagina van de assistent kan niet worden geladen.\nStart Bambu Studio opnieuw, of installeer het opnieuw."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Het project of de selectie is ondertussen veranderd. Vraag het opnieuw."
+
+msgid "Nothing was changed."
+msgstr "Er is niets gewijzigd."
+
+msgid "Very high"
+msgstr "Zeer hoog"
+
+msgid "Maximum"
+msgstr "Maximaal"
+
+msgid "removed"
+msgstr "verwijderd"
+
+#, c-format
+msgid "and %d more"
+msgstr "en nog %d"
+
+msgid "The result differs from the proposal"
+msgstr "Het resultaat wijkt af van het voorstel"
+
+#, c-format
+msgid "%d part removed"
+msgstr "%d onderdeel verwijderd"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "%d onderdelen verwijderd"
+
+msgid "Click Restore."
+msgstr "Klik op Herstellen."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Posities en filamenten kloppen."
+
+msgid "Object removed."
+msgstr "Object verwijderd."
+
+#, c-format
+msgid "%d changes made"
+msgstr "%d wijzigingen uitgevoerd"
+
+msgid "failed"
+msgstr "mislukt"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Hiervoor: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Let op: %s"
+
+msgid "The plate has been sliced."
+msgstr "Het printbed is gesliced."
+
+msgid "Checking..."
+msgstr "Controleren..."
+
+msgid "Ready"
+msgstr "Gereed"
+
+msgid "Not signed in"
+msgstr "Niet aangemeld"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s is niet gevonden"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s is niet aangemeld"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s is niet beschikbaar"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "keuze van %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "%d onderdeel geselecteerd"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "%d onderdelen geselecteerd"
+
+msgid "Making changes"
+msgstr "Wijzigen"
+
+msgid "Slicing the plate"
+msgstr "Slicen"
+
+msgid "Arranging the plate"
+msgstr "Schikken"
+
+msgid "Orienting objects"
+msgstr "Oriënteren"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Vergelijken, %d van %d"
+
+msgid "AI assistant"
+msgstr "AI-assistent"
+
+msgid "New conversation"
+msgstr "Nieuw gesprek"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Sluiten (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Paneel sluiten"
+
+msgid "Provider, model and effort"
+msgstr "Provider, model en effort"
+
+msgid "Your question"
+msgstr "Je vraag"
+
+msgid "Choose provider, model and effort"
+msgstr "Provider, model en effort kiezen"
+
+msgid "Send (Enter)"
+msgstr "Verstuur (Enter)"
+
+msgid "Send the question"
+msgstr "Verstuur"
+
+#, c-format
+msgid "%s part"
+msgstr "%s onderdeel"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s onderdelen"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Verder met %s"
+
+msgid "Comparison"
+msgstr "Vergelijking"
+
+msgid "Fastest"
+msgstr "Snelst"
+
+msgid "Least filament"
+msgstr "Minste filament"
+
+msgid "Use this"
+msgstr "Gebruik"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Vet is het snelst of het zuinigst. Je instellingen zijn niet gewijzigd."
+
+msgid "What do you want to know or change?"
+msgstr "Wat wil je weten of aanpassen?"
+
+msgid "Can this be printed well?"
+msgstr "Is dit goed te printen?"
+
+msgid "How do I make this print stronger?"
+msgstr "Hoe maak ik deze print sterker?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Vergelijk laaghoogte 0,16 en 0,24 mm"
+
+msgid "Check again"
+msgstr "Opnieuw controleren"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Verder met %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Verwijder %s van %s uit %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "%s blijft staan"
+
+#, c-format
+msgid "%s remain"
+msgstr "%s blijven staan"
+
+msgid "Remove objects"
+msgstr "Verwijderen"
+
+msgid "Proposal"
+msgstr "Voorstel"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Voorstel, %s wijzigingen"
+
+msgid "Carry out"
+msgstr "Voer uit"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Verwijder %s"
+
+msgid "Don't use"
+msgstr "Niet gebruiken"
+
+msgid "Use anyway"
+msgstr "Toch gebruiken"
+
+msgid "The conversation carries over when you switch."
+msgstr "Bij wisselen gaat het gesprek mee."
+
+msgid "Effort"
+msgstr "Effort"
+
+msgid "higher is more thorough and slower"
+msgstr "hoger is grondiger en trager"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Pas bij versturen krijgt %s: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met kleur, printinstellingen, profielnamen, printbedden, pauzes, een meting van overhang en bedcontact, en slicestatistieken met waarschuwingen. Geen meshbestanden."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Versturen deelt je vraag, dit gesprek en modelgegevens met %s."
+
+msgid "Show less"
+msgstr "Minder"
+
+msgid "What exactly?"
+msgstr "Wat precies?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s denkt na"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Vraag het %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Geen geldig antwoord ontvangen. Stel de vraag opnieuw."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Installeer Codex en voer in een terminal 'codex login' uit met je ChatGPT-abonnement."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex is aangemeld met een API-key. De assistent gebruikt alleen je abonnement. Voer 'codex login' uit met ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (snelst)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (extra kosten mogelijk)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Fable kan, afhankelijk van je abonnement, op extra betaald gebruik worden afgerekend in plaats van op je abonnementslimiet. Claude Code vraagt daar bij de assistent niet apart om toestemming voor."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Installeer Claude Code en voer in een terminal 'claude auth login' uit met je Claude-abonnement."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude is aangemeld met een API-key of externe provider. De assistent gebruikt alleen je abonnement. Voer 'claude auth login' uit en kies je Claude-abonnement."
+
+msgid "Invalid model choice."
+msgstr "Ongeldige modelkeuze."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Time-out: geen antwoord ontvangen van %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Niet aangemeld bij %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Deze versie van de %s CLI wordt niet ondersteund. Werk de CLI bij."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Het gekozen model is niet beschikbaar voor je account. Kies een ander model."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "De gebruikslimiet van je %s-abonnement is bereikt. Probeer het later opnieuw."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Geen verbinding met %s. Controleer je internetverbinding."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s kon de vraag niet beantwoorden (code %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Kan de %s CLI niet starten. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI niet gevonden. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Kan geen tijdelijke bestanden schrijven."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Toon of verberg de AI-assistent (Claude of Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Toon of verberg de AI-assistent"
 
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"

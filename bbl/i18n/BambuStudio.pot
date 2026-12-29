@@ -20697,3 +20697,706 @@ msgstr ""
 #: resources/data/helio_hints.ini: [hint: First-Time-Right Reliability]
 msgid "First-Time-Right Reliability\nLess babysitting, more predictable output. Example: a small farm running PETG parts avoids 'fail at hour 6' surprises and keeps batches on schedule."
 msgstr ""
+
+#, c-format
+msgid "%d part"
+msgstr ""
+
+#, c-format
+msgid "%d parts"
+msgstr ""
+
+msgid "on"
+msgstr ""
+
+msgid "off"
+msgstr ""
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr ""
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr ""
+
+#, c-format
+msgid "%d extra copy"
+msgstr ""
+
+#, c-format
+msgid "%d extra copies"
+msgstr ""
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr ""
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr ""
+
+#, c-format
+msgid "new plate %d"
+msgstr ""
+
+#, c-format
+msgid "plate %d"
+msgstr ""
+
+#, c-format
+msgid "to new plate %d"
+msgstr ""
+
+#, c-format
+msgid "to plate %d"
+msgstr ""
+
+msgid "An object does not exist."
+msgstr ""
+
+msgid "Parts have to belong to one object."
+msgstr ""
+
+msgid "A part does not exist."
+msgstr ""
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr ""
+
+msgid "It is not clear which object this is about."
+msgstr ""
+
+msgid "There is no object on the plate."
+msgstr ""
+
+msgid "Objects with cut connectors are not supported."
+msgstr ""
+
+msgid "Parts of an object with several copies are not supported."
+msgstr ""
+
+msgid "Only solid parts can be removed."
+msgstr ""
+
+msgid "That filament is not in the project."
+msgstr ""
+
+msgid "This part has no filament."
+msgstr ""
+
+#, c-format
+msgid "everything to filament %d"
+msgstr ""
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr ""
+
+msgid "Process profile"
+msgstr ""
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr ""
+
+msgid "No more plates can be added."
+msgstr ""
+
+msgid "That plate is locked."
+msgstr ""
+
+msgid "Add a plate"
+msgstr ""
+
+msgid "Go to plate"
+msgstr ""
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr ""
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr ""
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr ""
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr ""
+
+msgid "There is no pause there."
+msgstr ""
+
+msgid "There is no filament change there."
+msgstr ""
+
+msgid "Remove pause"
+msgstr ""
+
+msgid "Remove filament change"
+msgstr ""
+
+msgid "the only one on this plate"
+msgstr ""
+
+#, c-format
+msgid "all %d on this plate"
+msgstr ""
+
+msgid "It is not clear at which layer or height."
+msgstr ""
+
+msgid "This is not possible when printing by object."
+msgstr ""
+
+msgid "This is not possible with spiral vase."
+msgstr ""
+
+msgid "That layer already has custom G-code."
+msgstr ""
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr ""
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr ""
+
+msgid "This printer has no pause."
+msgstr ""
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr ""
+
+#, c-format
+msgid "Change to filament %d"
+msgstr ""
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ""
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr ""
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr ""
+
+msgid "No rotation was given."
+msgstr ""
+
+msgid "No movement was given."
+msgstr ""
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr ""
+
+msgid "That is too far to move."
+msgstr ""
+
+msgid "1 to 50 copies can be added at once."
+msgstr ""
+
+msgid "That many plates cannot be added."
+msgstr ""
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr ""
+
+msgid "all objects"
+msgstr ""
+
+#, c-format
+msgid "%d objects"
+msgstr ""
+
+msgid "current plate"
+msgstr ""
+
+msgid "Slice"
+msgstr ""
+
+msgid "These are too many changes at once."
+msgstr ""
+
+msgid "At least one solid part has to remain."
+msgstr ""
+
+msgid "The proposal changes something that is also removed."
+msgstr ""
+
+msgid "The proposal contains a step twice."
+msgstr ""
+
+#, c-format
+msgid "Variant %d"
+msgstr ""
+
+msgid "whole object"
+msgstr ""
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr ""
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr ""
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr ""
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr ""
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr ""
+
+msgid "Plate type"
+msgstr ""
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr ""
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr ""
+
+#, c-format
+msgid "scale to %s%%"
+msgstr ""
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr ""
+
+#, c-format
+msgid "rotate %s"
+msgstr ""
+
+#, c-format
+msgid "move %s"
+msgstr ""
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr ""
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr ""
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr ""
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr ""
+
+msgid "the prime tower"
+msgstr ""
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr ""
+
+#, c-format
+msgid "%d min"
+msgstr ""
+
+#, c-format
+msgid "%d h %d min"
+msgstr ""
+
+#, c-format
+msgid "%d h"
+msgstr ""
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr ""
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr ""
+
+msgid "Stopped."
+msgstr ""
+
+msgid "This project is too large for the assistant."
+msgstr ""
+
+msgid "Everything is already set that way."
+msgstr ""
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr ""
+
+msgid "Now"
+msgstr ""
+
+msgid "current settings"
+msgstr ""
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr ""
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr ""
+
+msgid "Stopped. Your own settings are back."
+msgstr ""
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr ""
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr ""
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr ""
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr ""
+
+msgid "Restored. Everything is back as it was."
+msgstr ""
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr ""
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr ""
+
+msgid "Cancelled. Nothing was changed."
+msgstr ""
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr ""
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr ""
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr ""
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr ""
+
+msgid "Nothing was changed."
+msgstr ""
+
+msgid "Very high"
+msgstr ""
+
+msgid "Maximum"
+msgstr ""
+
+msgid "removed"
+msgstr ""
+
+#, c-format
+msgid "and %d more"
+msgstr ""
+
+msgid "The result differs from the proposal"
+msgstr ""
+
+#, c-format
+msgid "%d part removed"
+msgstr ""
+
+#, c-format
+msgid "%d parts removed"
+msgstr ""
+
+msgid "Click Restore."
+msgstr ""
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr ""
+
+msgid "Object removed."
+msgstr ""
+
+#, c-format
+msgid "%d changes made"
+msgstr ""
+
+msgid "failed"
+msgstr ""
+
+#, c-format
+msgid "Before: %s."
+msgstr ""
+
+#, c-format
+msgid "Please note: %s"
+msgstr ""
+
+msgid "The plate has been sliced."
+msgstr ""
+
+msgid "Checking..."
+msgstr ""
+
+msgid "Ready"
+msgstr ""
+
+msgid "Not signed in"
+msgstr ""
+
+#, c-format
+msgid "%s was not found"
+msgstr ""
+
+#, c-format
+msgid "%s is not signed in"
+msgstr ""
+
+#, c-format
+msgid "%s is not available"
+msgstr ""
+
+#, c-format
+msgid "chosen by %s"
+msgstr ""
+
+#, c-format
+msgid "%d part selected"
+msgstr ""
+
+#, c-format
+msgid "%d parts selected"
+msgstr ""
+
+msgid "Making changes"
+msgstr ""
+
+msgid "Slicing the plate"
+msgstr ""
+
+msgid "Arranging the plate"
+msgstr ""
+
+msgid "Orienting objects"
+msgstr ""
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr ""
+
+msgid "AI assistant"
+msgstr ""
+
+msgid "New conversation"
+msgstr ""
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr ""
+
+msgid "Close panel"
+msgstr ""
+
+msgid "Provider, model and effort"
+msgstr ""
+
+msgid "Your question"
+msgstr ""
+
+msgid "Choose provider, model and effort"
+msgstr ""
+
+msgid "Send (Enter)"
+msgstr ""
+
+msgid "Send the question"
+msgstr ""
+
+#, c-format
+msgid "%s part"
+msgstr ""
+
+#, c-format
+msgid "%s parts"
+msgstr ""
+
+#, c-format
+msgid "Continuing with %s"
+msgstr ""
+
+msgid "Comparison"
+msgstr ""
+
+msgid "Fastest"
+msgstr ""
+
+msgid "Least filament"
+msgstr ""
+
+msgid "Use this"
+msgstr ""
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr ""
+
+msgid "What do you want to know or change?"
+msgstr ""
+
+msgid "Can this be printed well?"
+msgstr ""
+
+msgid "How do I make this print stronger?"
+msgstr ""
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr ""
+
+msgid "Check again"
+msgstr ""
+
+#, c-format
+msgid "Continue with %s"
+msgstr ""
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr ""
+
+#, c-format
+msgid "%s remains"
+msgstr ""
+
+#, c-format
+msgid "%s remain"
+msgstr ""
+
+msgid "Remove objects"
+msgstr ""
+
+msgid "Proposal"
+msgstr ""
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr ""
+
+msgid "Carry out"
+msgstr ""
+
+#, c-format
+msgid "Remove: %s"
+msgstr ""
+
+msgid "Don't use"
+msgstr ""
+
+msgid "Use anyway"
+msgstr ""
+
+msgid "The conversation carries over when you switch."
+msgstr ""
+
+msgid "Effort"
+msgstr ""
+
+msgid "higher is more thorough and slower"
+msgstr ""
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr ""
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr ""
+
+msgid "Show less"
+msgstr ""
+
+msgid "What exactly?"
+msgstr ""
+
+#, c-format
+msgid "%s is thinking"
+msgstr ""
+
+#, c-format
+msgid "Ask %s"
+msgstr ""
+
+msgid "No valid answer was received. Please ask again."
+msgstr ""
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr ""
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr ""
+
+msgid "Haiku (fastest)"
+msgstr ""
+
+msgid "Fable (may cost extra)"
+msgstr ""
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr ""
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr ""
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr ""
+
+msgid "Invalid model choice."
+msgstr ""
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr ""
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr ""
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr ""
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr ""
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr ""
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr ""
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr ""
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr ""
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr ""
+
+msgid "Cannot write temporary files."
+msgstr ""
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr ""
+
+msgid "Show or hide the AI assistant"
+msgstr ""

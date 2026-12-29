@@ -324,10 +324,10 @@ TEST_CASE("Nothing is sent without a subscription login", "[assistant]")
         CHECK_THAT(ask<ClaudeCliProvider>(tool).error, Catch::Contains(expected));
         CHECK(tool.calls().size() == 1);
     };
-    claude_refuses(R"({"loggedIn":false,"authMethod":"none","apiProvider":"firstParty"})", "Niet aangemeld");
-    claude_refuses(R"({"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty"})", "API-key");
-    claude_refuses(R"({"loggedIn":true,"authMethod":"claude.ai","apiProvider":"bedrock"})", "externe provider");
-    claude_refuses("kapot", "niet ondersteund");
+    claude_refuses(R"({"loggedIn":false,"authMethod":"none","apiProvider":"firstParty"})", "Not signed in");
+    claude_refuses(R"({"loggedIn":true,"authMethod":"api_key","apiProvider":"firstParty"})", "API key");
+    claude_refuses(R"({"loggedIn":true,"authMethod":"claude.ai","apiProvider":"bedrock"})", "external provider");
+    claude_refuses("kapot", "not supported");
 
     auto codex_refuses = [](const Json &login, const Json &features, const char *expected, size_t calls) {
         Json scenario = codex({{"reply", good_reply}});
@@ -337,9 +337,9 @@ TEST_CASE("Nothing is sent without a subscription login", "[assistant]")
         CHECK_THAT(ask<CodexCliProvider>(tool).error, Catch::Contains(expected));
         CHECK(tool.calls().size() == calls);
     };
-    codex_refuses({{"err", "Not logged in\n"}, {"code", 1}}, codex_features, "Niet aangemeld", 1);
-    codex_refuses({{"err", "Logged in using an API key - sk-geheim\n"}}, codex_features, "API-key", 1);
-    codex_refuses(codex_login, {{"out", "onbekend formaat\n"}}, "niet ondersteund", 2);
+    codex_refuses({{"err", "Not logged in\n"}, {"code", 1}}, codex_features, "Not signed in", 1);
+    codex_refuses({{"err", "Logged in using an API key - sk-geheim\n"}}, codex_features, "API key", 1);
+    codex_refuses(codex_login, {{"out", "onbekend formaat\n"}}, "not supported", 2);
 }
 
 TEST_CASE("Model and effort reach the tool, and only plain names do", "[assistant]")
@@ -364,8 +364,8 @@ TEST_CASE("Model and effort reach the tool, and only plain names do", "[assistan
     CHECK_FALSE(is_assistant_option(std::string("a\0b", 3)));
     for (const char *bad : {"--dangerously-skip-permissions", "-m", "a b", "a\"b", "\xC3\xA9"}) {
         FakeTool tool(L"claude.exe", claude_ok());
-        CHECK(ask<ClaudeCliProvider>(tool, "{}", {bad, ""}).error == "Ongeldige modelkeuze.");
-        CHECK(ask<ClaudeCliProvider>(tool, "{}", {"", bad}).error == "Ongeldige modelkeuze.");
+        CHECK(ask<ClaudeCliProvider>(tool, "{}", {bad, ""}).error == "Invalid model choice.");
+        CHECK(ask<ClaudeCliProvider>(tool, "{}", {"", bad}).error == "Invalid model choice.");
         CHECK_FALSE(tool.calls().is_array());
     }
 }
@@ -408,19 +408,19 @@ TEST_CASE("A probe reports readiness and models without asking anything", "[assi
 TEST_CASE("Failures become readable messages", "[assistant]")
 {
     auto claude_error = [](const Json &act) { return ask<ClaudeCliProvider>(FakeTool(L"claude.exe", claude(act))).error; };
-    CHECK_THAT(claude_error({{"out", "geen json"}}), Catch::Contains("Geen geldig antwoord"));
-    CHECK_THAT(claude_error({{"out", R"({"is_error":false,"result":"tekst"})"}}), Catch::Contains("Geen geldig antwoord"));
-    CHECK_THAT(claude_error({{"out", R"({"is_error":true,"subtype":"success","result":"You've hit your session limit"})"}, {"code", 1}}), Catch::Contains("gebruikslimiet"));
-    CHECK_THAT(claude_error({{"out", R"({"is_error":true,"api_error":"no_credential","result":"Not logged in"})"}, {"code", 1}}), Catch::Contains("Niet aangemeld"));
-    CHECK_THAT(claude_error({{"err", "error: unknown option '--restricted'"}, {"code", 1}}), Catch::Contains("Werk de CLI bij"));
+    CHECK_THAT(claude_error({{"out", "geen json"}}), Catch::Contains("No valid answer"));
+    CHECK_THAT(claude_error({{"out", R"({"is_error":false,"result":"tekst"})"}}), Catch::Contains("No valid answer"));
+    CHECK_THAT(claude_error({{"out", R"({"is_error":true,"subtype":"success","result":"You've hit your session limit"})"}, {"code", 1}}), Catch::Contains("usage limit"));
+    CHECK_THAT(claude_error({{"out", R"({"is_error":true,"api_error":"no_credential","result":"Not logged in"})"}, {"code", 1}}), Catch::Contains("Not signed in"));
+    CHECK_THAT(claude_error({{"err", "error: unknown option '--restricted'"}, {"code", 1}}), Catch::Contains("Update the CLI"));
 
     auto codex_error = [](const Json &act) { return ask<CodexCliProvider>(FakeTool(L"codex.exe", codex(act))).error; };
-    CHECK_THAT(codex_error({{"err", "ERROR: The 'x' model is not supported when using Codex"}, {"code", 1}}), Catch::Contains("Kies een ander model"));
-    CHECK_THAT(codex_error({{"reply", "geen json"}}), Catch::Contains("Geen geldig antwoord"));
-    CHECK_THAT(codex_error(Json::object()), Catch::Contains("Geen geldig antwoord"));
-    CHECK_THAT(codex_error({{"err", "ERROR: stream disconnected before completion"}, {"code", 1}}), Catch::Contains("Geen verbinding"));
+    CHECK_THAT(codex_error({{"err", "ERROR: The 'x' model is not supported when using Codex"}, {"code", 1}}), Catch::Contains("Choose another model"));
+    CHECK_THAT(codex_error({{"reply", "geen json"}}), Catch::Contains("No valid answer"));
+    CHECK_THAT(codex_error(Json::object()), Catch::Contains("No valid answer"));
+    CHECK_THAT(codex_error({{"err", "ERROR: stream disconnected before completion"}, {"code", 1}}), Catch::Contains("No connection"));
     // Echoed request data does not decide the message, and raw output is never shown.
-    CHECK(codex_error({{"err", "user: usage limit 401 geheim"}, {"code", 7}}) == "Codex kon de vraag niet beantwoorden (code 7).");
+    CHECK(codex_error({{"err", "user: usage limit 401 geheim"}, {"code", 7}}) == "Codex could not answer the question (code 7).");
 }
 
 TEST_CASE("A missing tool is reported", "[assistant]")
@@ -434,7 +434,7 @@ TEST_CASE("A missing tool is reported", "[assistant]")
     const AssistantReply reply = provider.take();
     SetEnvironmentVariableW(L"PATH", path.c_str());
     SetEnvironmentVariableW(L"USERPROFILE", profile.c_str());
-    CHECK_THAT(reply.error, Catch::Contains("Claude CLI niet gevonden"));
+    CHECK_THAT(reply.error, Catch::Contains("Claude CLI not found"));
     CHECK(reply.problem == AssistantProblem::NotInstalled);
     CHECK(provider.poll() == AssistantProvider::State::Idle);
     CHECK(workspaces() == 0);
@@ -448,6 +448,14 @@ static void check_child_is_gone(const FakeTool &tool)
     if (!child) return;
     CHECK(WaitForSingleObject(child, 2000) == WAIT_OBJECT_0);
     CloseHandle(child);
+}
+
+TEST_CASE("Texts can be translated without a value taking over a later place", "[assistant]")
+{
+    CHECK(assistant_text("%s CLI not found. %s", {"%s", "Install it."}) == "%s CLI not found. Install it.");
+    assistant_translator = [](const char *) { return std::string("%2 vertaald: %s"); };
+    CHECK(assistant_text("x %s", {"Claude"}) == "%2 vertaald: Claude");
+    assistant_translator = nullptr;
 }
 
 TEST_CASE("Cancel and time-out stop the whole process tree", "[assistant]")

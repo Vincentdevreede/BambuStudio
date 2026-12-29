@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstring>
+#include <functional>
 #include <locale>
 #include <map>
 #include <sstream>
@@ -15,6 +16,21 @@
 namespace Slic3r { namespace GUI {
 
 enum class AssistantProblem { None, NotInstalled, NotSignedIn, Other };
+
+// Texts are written in English here; the app installs the translation. Every %s is replaced by a value.
+inline std::function<std::string(const char *)> assistant_translator;
+inline std::string assistant_text(const char *text, const std::vector<std::string> &values = {})
+{
+    std::string line = assistant_translator ? assistant_translator(text) : text;
+    size_t      at   = 0;
+    for (const auto &value : values) {
+        at = line.find("%s", at);
+        if (at == std::string::npos) break;
+        line.replace(at, 2, value);
+        at += value.size();
+    }
+    return line;
+}
 
 struct AssistantReply
 {
@@ -191,7 +207,7 @@ inline bool parse_assistant_number(std::string text, double &value, bool &percen
 inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
 {
     using Json = nlohmann::json;
-    const AssistantReply invalid = AssistantReply::failure("Geen geldig antwoord ontvangen. Stel de vraag opnieuw.");
+    const AssistantReply invalid = AssistantReply::failure(assistant_text("No valid answer was received. Please ask again."));
     if (!raw.is_object()) return invalid;
     const auto answer = raw.find("answer"), actions = raw.find("actions");
     if (answer == raw.end() || actions == raw.end() || !answer->is_string() || !actions->is_array() || actions->size() > 40) return invalid;

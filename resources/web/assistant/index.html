@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <!-- Shows the state it gets from AssistantPanel.hpp and reports clicks. It has no access to the network,
@@ -113,20 +113,20 @@ textarea::placeholder{color:var(--muted)}
 </head>
 <body>
 <header>
-  <h1>AI-assistent</h1>
-  <button class="icon" id="new" type="button" title="Nieuw gesprek" aria-label="Nieuw gesprek"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
-  <button class="icon" id="close" type="button" title="Sluiten (Ctrl+Alt+K)" aria-label="Paneel sluiten"><svg width="18" height="18"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg></button>
+  <h1 data-t>AI assistant</h1>
+  <button class="icon" id="new" type="button" title="New conversation" aria-label="New conversation"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
+  <button class="icon" id="close" type="button" title="Close (Ctrl+Alt+K)" aria-label="Close panel"><svg width="18" height="18"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg></button>
 </header>
 <main id="chat" aria-live="polite"></main>
 <footer>
-  <div id="menu" role="dialog" aria-label="Provider, model en effort" hidden></div>
+  <div id="menu" role="dialog" aria-label="Provider, model and effort" hidden></div>
   <div class="context"><svg width="16" height="16" stroke-width="1.3"><path d="M8 1.5l5.5 3v7L8 14.5l-5.5-3v-7zM2.5 4.5L8 7.5l5.5-3M8 7.5v7"/></svg><span class="cut" id="context"></span></div>
   <div class="box">
-    <textarea id="input" rows="2" maxlength="2000" aria-label="Je vraag"></textarea>
+    <textarea id="input" rows="2" maxlength="2000" aria-label="Your question"></textarea>
     <div class="tools">
-      <button id="choice" type="button" aria-expanded="false" title="Provider, model en effort kiezen"><span class="cut"></span><svg width="10" height="10"><path d="M2 3.5l3 3 3-3"/></svg></button>
-      <button id="stop" type="button" hidden>Stop</button>
-      <button id="send" class="go" type="button" title="Verstuur (Enter)" aria-label="Verstuur"><svg width="18" height="18" style="stroke-width:2"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>
+      <button id="choice" type="button" aria-expanded="false" title="Choose provider, model and effort"><span class="cut"></span><svg width="10" height="10"><path d="M2 3.5l3 3 3-3"/></svg></button>
+      <button id="stop" type="button" data-t hidden>Stop</button>
+      <button id="send" class="go" type="button" title="Send (Enter)" aria-label="Send the question"><svg width="18" height="18" style="stroke-width:2"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>
     </div>
   </div>
   <div class="small"><span id="shared"></span> <button class="link small" id="more" type="button" aria-expanded="false"></button></div>
@@ -143,7 +143,17 @@ const el = (tag, props = {}, ...children) => {
   return e;
 };
 const button = (text, onclick, className = '') => el('button', { type: 'button', className, onclick }, text);
-const count = n => n + (n === 1 ? ' onderdeel' : ' onderdelen');
+// Texts are written in English here; the app sends the translations. Every %s is replaced by a value.
+let texts = {};
+const t = (text, ...values) => (texts[text] || text).split('%s').map((piece, i) => (i ? values[i - 1] : '') + piece).join('');
+const count = n => t(n === 1 ? '%s part' : '%s parts', n);
+function translate(translations, language) {
+  texts = translations;
+  document.documentElement.lang = language;
+  for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.textContent);
+  for (const name of ['title', 'aria-label'])
+    for (const e of document.querySelectorAll('[' + name + ']')) if (texts[e.getAttribute(name)]) e.setAttribute(name, t(e.getAttribute(name)));
+}
 
 let state = null, drawn = {}, off = new Set(), menu = false, more = false, asking = null, busySince = 0, restored = 0;
 
@@ -173,31 +183,31 @@ function rich(text) {
 function message(m) {
   if (m.kind === 'user') return el('div', { className: 'user' }, m.text);
   if (m.kind === 'answer') return el('div', { className: 'answer', title: m.meta }, ...rich(m.text));
-  if (m.kind === 'switch') return el('div', { className: 'switch' }, 'Verder met ' + m.by);
+  if (m.kind === 'switch') return el('div', { className: 'switch' }, t('Continuing with %s', m.by));
   if (m.kind === 'done') {
     const icon = el('span');
     icon.innerHTML = m.ok ? '<svg width="20" height="20" style="display:block;stroke:#fff;stroke-width:2"><circle cx="10" cy="10" r="10" fill="#1b8844" stroke="none"/><path d="M5.5 10.5l3 3 6-6.5"/></svg>' : '';
     return el('div', { className: m.ok ? 'done' : 'done odd' }, m.ok ? icon : null,
       el('div', {}, el('b', {}, m.title), el('span', { className: 'small' }, m.detail)),
-      m.id && m.id === state.undo ? button('Herstel', () => send('undo')) : null);
+      m.id && m.id === state.undo ? button(t('Restore'), () => send('undo')) : null);
   }
-  if (m.kind === 'compare') return el('div', { className: 'card' }, el('h2', {}, 'Vergelijking'), el('div', {}, ...m.rows.map(r =>
+  if (m.kind === 'compare') return el('div', { className: 'card' }, el('h2', {}, t('Comparison')), el('div', {}, ...m.rows.map(r =>
     el('div', { className: 'try' }, el('div', { className: 'what' }, el('b', {}, r.title), el('span', { className: 'small' }, r.detail)),
-      el('div', { className: 'result' }, el(r.fastest ? 'b' : 'span', { title: r.fastest ? 'Snelst' : '' }, r.time), el(r.leanest ? 'b' : 'span', { title: r.leanest ? 'Minste filament' : '' }, r.grams)),
-      r.index < 0 || !r.ok ? el('span', { className: 'gap' }) : button('Gebruik', () => send('use', { id: m.id, index: r.index }), m.id === state.compare ? '' : 'gone')))),
-    el('p', {}, 'Vet is het snelst of het zuinigst. Je instellingen zijn niet gewijzigd.'));
+      el('div', { className: 'result' }, el(r.fastest ? 'b' : 'span', { title: r.fastest ? t('Fastest') : '' }, r.time), el(r.leanest ? 'b' : 'span', { title: r.leanest ? t('Least filament') : '' }, r.grams)),
+      r.index < 0 || !r.ok ? el('span', { className: 'gap' }) : button(t('Use this'), () => send('use', { id: m.id, index: r.index }), m.id === state.compare ? '' : 'gone')))),
+    el('p', {}, t('Bold is the fastest or the most economical. Your settings have not been changed.')));
   return el('div', { className: 'note' }, m.text);
 }
 
 function startView() {
-  return el('div', { className: 'start' }, el('h2', {}, 'Wat wil je weten of aanpassen?'),
-    ...['Is dit goed te printen?', 'Hoe maak ik deze print sterker?', 'Vergelijk laaghoogte 0,16 en 0,24 mm'].map(q => button(q, () => ask(q, true))));
+  return el('div', { className: 'start' }, el('h2', {}, t('What do you want to know or change?')),
+    ...['Can this be printed well?', 'How do I make this print stronger?', 'Compare layer heights 0.16 and 0.24 mm'].map(q => t(q)).map(q => button(q, () => ask(q, true))));
 }
 
 function problemView(p) {
   return el('div', { className: 'problem' }, el('h2', {}, p.title), el('div', {}, p.text),
-    button('Opnieuw controleren', () => send('recheck'), 'go'),
-    p.other ? button('Verder met ' + p.other, () => send('other')) : null);
+    button(t('Check again'), () => send('recheck'), 'go'),
+    p.other ? button(t('Continue with %s', p.other), () => send('other')) : null);
 }
 
 // The colours of a part, its painted ones included. Only real colour codes reach the style.
@@ -217,21 +227,21 @@ function proposalView(p) {
   const update = () => {
     const n = chosen().length;
     if (rest) {
-      title.textContent = `Verwijder ${n} van ${count(p.total)} uit ${p.object}`;
-      rest.textContent = (p.total - n === 1 ? '1 onderdeel blijft' : `${count(p.total - n)} blijven`) + ' staan';
-    } else title.textContent = only ? 'Verwijderen' : p.rows.length === 1 ? 'Voorstel' : `Voorstel, ${p.rows.length} wijzigingen`;
-    apply.textContent = (only ? 'Verwijder' : 'Voer uit') + (n && p.rows.length > 1 ? ' ' + n : '');
-    if (!only && n === p.rows.length) apply.textContent = 'Voer uit';
+      title.textContent = t('Remove %s of %s from %s', n, count(p.total), p.object);
+      rest.textContent = t(p.total - n === 1 ? '%s remains' : '%s remain', count(p.total - n));
+    } else title.textContent = only ? t('Remove objects') : p.rows.length === 1 ? t('Proposal') : t('Proposal, %s changes', p.rows.length);
+    apply.textContent = t(only ? 'Remove' : 'Carry out') + (n && p.rows.length > 1 ? ' ' + n : '');
+    if (!only && n === p.rows.length) apply.textContent = t('Carry out');
     apply.disabled = !n;
   };
   const rows = p.rows.map(x => el('label', { title: x.title + (x.detail ? ': ' + x.detail : '') },
     el('input', { type: 'checkbox', checked: !off.has(x.index), onchange: e => { e.target.checked ? off.delete(x.index) : off.add(x.index); store('off' + p.id, [...off]); update(); } }),
     x.filaments.length ? dots(x.filaments) : null,
-    rest ? el('b', { className: 'cut' }, x.title) : el('span', { className: 'what' }, el('b', {}, (x.remove && !only ? 'Verwijder ' : '') + x.title), rest ? null : el('span', { className: 'small' }, x.detail)),
+    rest ? el('b', { className: 'cut' }, x.title) : el('span', { className: 'what' }, el('b', {}, x.remove && !only ? t('Remove: %s', x.title) : x.title), rest ? null : el('span', { className: 'small' }, x.detail)),
     rest ? el('span', { className: 'size' }, x.detail) : null));
   update();
   return el('div', { className: 'card' }, title, el('div', { className: 'rows' }, ...rows), rest,
-    el('div', { className: rest ? 'pair' : 'pair top' }, button('Annuleren', () => send('cancel', { id: p.id })), apply));
+    el('div', { className: rest ? 'pair' : 'pair top' }, button(t('Cancel'), () => send('cancel', { id: p.id })), apply));
 }
 
 function menuView() {
@@ -242,15 +252,15 @@ function menuView() {
       if (m.warning) { asking = m.id; drawMenu(); } else { asking = null; send('model', { id: m.id }); }
     } }, el('span', { className: 'cut' }, m.label), el('span', { className: 'small' }, m.note));
     return asking !== m.id ? [b] : [b, el('div', { className: 'ask' }, m.warning, el('div', { className: 'pair' },
-      button('Niet gebruiken', () => { asking = null; drawMenu(); }),
-      button('Toch gebruiken', () => { asking = null; send('model', { id: m.id, confirmed: true }); })))];
+      button(t("Don't use"), () => { asking = null; drawMenu(); }),
+      button(t('Use anyway'), () => { asking = null; send('model', { id: m.id, confirmed: true }); })))];
   };
   return [
     el('div', { className: 'pair' }, ...s.providers.map(p => el('button', { type: 'button', pressed: p.on, onclick: () => { asking = null; send('provider', { id: p.id }); } },
       el('span', {}, p.name), el('span', { className: 'small' }, p.status)))),
-    el('div', { className: 'small' }, 'Bij wisselen gaat het gesprek mee.'),
-    el('div', { className: 'head' }, el('b', {}, 'Model')), ...s.models.flatMap(model),
-    el('div', { className: 'head' }, el('b', {}, 'Effort'), el('span', {}, 'hoger is grondiger en trager')),
+    el('div', { className: 'small' }, t('The conversation carries over when you switch.')),
+    el('div', { className: 'head' }, el('b', {}, t('Model'))), ...s.models.flatMap(model),
+    el('div', { className: 'head' }, el('b', {}, t('Effort')), el('span', {}, t('higher is more thorough and slower'))),
     el('div', { className: 'efforts' }, ...s.efforts.map(e => el('button', { type: 'button', pressed: e.on, onclick: () => send('effort', { id: e.id }) }, e.label)))];
 }
 
@@ -266,15 +276,15 @@ function openMenu(open) { menu = open; asking = null; drawMenu(); }
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? `Pas bij versturen krijgt ${s.name}: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met kleur, printinstellingen, profielnamen, printbedden, pauzes, een meting van overhang en bedcontact, en slicestatistieken met waarschuwingen. Geen meshbestanden.`
-    : `Versturen deelt je vraag, dit gesprek en modelgegevens met ${s.name}.`;
-  $('more').textContent = more ? 'Minder' : 'Wat precies?';
+    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name)
+    : t('Sending shares your question, this conversation and model data with %s.', s.name);
+  $('more').textContent = t(more ? 'Show less' : 'What exactly?');
   $('more').setAttribute('aria-expanded', more);
 }
 
 function drawBusy() {
   const time = document.querySelector('.busy span');
-  if (time) time.textContent = `${state.working || state.name + ' denkt na'}, ${Math.floor((Date.now() - busySince) / 1000)} s`;
+  if (time) time.textContent = `${state.working || t('%s is thinking', state.name)}, ${Math.floor((Date.now() - busySince) / 1000)} s`;
 }
 setInterval(drawBusy, 250);
 
@@ -305,7 +315,7 @@ function show(next) {
   }
   if (changed(['object', 'selection'])) $('context').replaceChildren(...(next.object ? [el('b', {}, next.object), ', '] : []), next.selection);
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
-  if (changed(['name'])) { $('input').placeholder = 'Vraag het ' + next.name; drawShared(); }
+  if (changed(['name'])) { $('input').placeholder = t('Ask %s', next.name); drawShared(); }
   if (changed(['providers', 'models', 'efforts'])) drawMenu();
   $('stop').hidden = !next.running;
   $('send').hidden = next.running;

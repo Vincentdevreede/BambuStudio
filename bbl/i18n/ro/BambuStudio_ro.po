@@ -5103,7 +5103,7 @@ msgid "Not found:"
 msgstr "Nu a fost găsit:"
 
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 msgid "Choose an STL file to import bed shape from:"
 msgstr "Alegeți un fișier STL din care să importați forma patului:"
@@ -9934,7 +9934,7 @@ msgstr "Setare filament pentru elementele selectate"
 
 #, c-format, boost-format
 msgid "Filament %d"
-msgstr ""
+msgstr "Filament %d"
 
 msgid "current"
 msgstr "actual"
@@ -21391,6 +21391,709 @@ msgid ""
 msgstr ""
 "Fiabilitate de la prima încercare\n"
 "Mai puțină supraveghere, rezultate mai previzibile. Exemplu: o fermă mică care produce piese PETG evită surprizele de tip „defecțiune la ora 6” și menține loturile la timp."
+
+#, c-format
+msgid "%d part"
+msgstr "%d piesă"
+
+#, c-format
+msgid "%d parts"
+msgstr "piese: %d"
+
+msgid "on"
+msgstr "activat"
+
+msgid "off"
+msgstr "dezactivat"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Asistentul nu poate modifica setarea %s."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s nu este o valoare validă pentru %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "încă %d copie"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "copii suplimentare: %d"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "încă 1 copie, pe placa nouă %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "copii suplimentare: %d, fiecare pe propria placă (de la %d la %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "placa nouă %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "placa %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "pe placa nouă %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "pe placa %d"
+
+msgid "An object does not exist."
+msgstr "Un obiect nu există."
+
+msgid "Parts have to belong to one object."
+msgstr "Piesele trebuie să aparțină unui singur obiect."
+
+msgid "A part does not exist."
+msgstr "O piesă nu există."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Se pot compara doar setările de imprimare pentru întregul proiect, și nu împreună cu alte modificări."
+
+msgid "It is not clear which object this is about."
+msgstr "Nu este clar despre ce obiect este vorba."
+
+msgid "There is no object on the plate."
+msgstr "Nu există niciun obiect pe placă."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Obiectele cu conectori de tăiere nu sunt acceptate."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Piesele unui obiect cu mai multe copii nu sunt acceptate."
+
+msgid "Only solid parts can be removed."
+msgstr "Se pot elimina doar piesele solide."
+
+msgid "That filament is not in the project."
+msgstr "Acest filament nu se află în proiect."
+
+msgid "This part has no filament."
+msgstr "Această piesă nu are filament."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "totul la filamentul %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Se pot schimba doar profilul de proces și profilurile de filament."
+
+msgid "Process profile"
+msgstr "Profil de proces"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Această placă nu există. Numărul de plăci este %d."
+
+msgid "No more plates can be added."
+msgstr "Nu se mai pot adăuga plăci."
+
+msgid "That plate is locked."
+msgstr "Această placă este blocată."
+
+msgid "Add a plate"
+msgstr "Adaugă o placă"
+
+msgid "Go to plate"
+msgstr "Salt la placă"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Modificați mai întâi înălțimea stratului sau profilul și abia apoi cereți o întrerupere sau o schimbare de filament."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Deschideți mai întâi placa și abia apoi cereți o întrerupere sau o schimbare de filament."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Straturile sunt cunoscute abia după feliere. Feliați mai întâi, apoi întrebați din nou."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Acest lucru este posibil de la stratul 2 până la stratul %d."
+
+msgid "There is no pause there."
+msgstr "Acolo nu există nicio întrerupere."
+
+msgid "There is no filament change there."
+msgstr "Acolo nu există nicio schimbare de filament."
+
+msgid "Remove pause"
+msgstr "Elimină întreruperea"
+
+msgid "Remove filament change"
+msgstr "Elimină schimbarea de filament"
+
+msgid "the only one on this plate"
+msgstr "singura de pe această placă"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "toate de pe această placă: %d"
+
+msgid "It is not clear at which layer or height."
+msgstr "Nu este clar la ce strat sau la ce înălțime."
+
+msgid "This is not possible when printing by object."
+msgstr "Acest lucru nu este posibil la imprimarea după obiect."
+
+msgid "This is not possible with spiral vase."
+msgstr "Acest lucru nu este posibil în modul vază spiralată."
+
+msgid "That layer already has custom G-code."
+msgstr "Acest strat are deja un G-code personalizat."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Acest strat are deja o schimbare de filament. Alegeți alt strat sau eliminați-o mai întâi."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Acest strat are deja o întrerupere. Alegeți alt strat sau eliminați-o mai întâi."
+
+msgid "This printer has no pause."
+msgstr "Această imprimantă nu are funcție de întrerupere."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "O schimbare de filament la un strat este posibilă doar dacă restul plăcii se imprimă cu un singur filament."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Schimbare la filamentul %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", în locul filamentului %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Obiectele cu conectori de tăiere nu pot fi scalate."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Scalarea este posibilă de la 1% la 10000%."
+
+msgid "No rotation was given."
+msgstr "Nu a fost indicată nicio rotire."
+
+msgid "No movement was given."
+msgstr "Nu a fost indicată nicio mutare."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Rotirea este posibilă până la 360 de grade."
+
+msgid "That is too far to move."
+msgstr "Distanța de mutare este prea mare."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Se pot adăuga între 1 și 50 de copii odată."
+
+msgid "That many plates cannot be added."
+msgstr "Nu se pot adăuga atât de multe plăci."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Elementele setate ca neimprimabile nu pot fi orientate automat."
+
+msgid "all objects"
+msgstr "toate obiectele"
+
+#, c-format
+msgid "%d objects"
+msgstr "obiecte: %d"
+
+msgid "current plate"
+msgstr "placa curentă"
+
+msgid "Slice"
+msgstr "Feliere"
+
+msgid "These are too many changes at once."
+msgstr "Sunt prea multe modificări deodată."
+
+msgid "At least one solid part has to remain."
+msgstr "Trebuie să rămână cel puțin o piesă solidă."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Propunerea modifică ceva ce este și eliminat."
+
+msgid "The proposal contains a step twice."
+msgstr "Propunerea conține un pas de două ori."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Varianta %d"
+
+msgid "whole object"
+msgstr "întregul obiect"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s se aplică întotdeauna întregului proiect."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Această placă are propria setare pentru %s. Modificați-o în setările plăcii."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Nu există niciun profil %s pentru această imprimantă."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Tipul de pat %s nu este potrivit pentru această imprimantă."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Tipul de pat pentru placa %d"
+
+msgid "Plate type"
+msgstr "Tipul de pat"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "înainte de stratul %d, la %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "Obiectul %s este rotit și poate fi scalat doar în mod egal pe toate direcțiile."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "scalare la %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "scalare X la %s%%, Y la %s%%, Z la %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "rotire %s"
+
+#, c-format
+msgid "move %s"
+msgstr "mutare %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Nu s-a adăugat: %s. Acest strat conține deja altceva."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio a păstrat profilul %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio a setat %s la %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Modificate și de Bambu Studio: %s."
+
+msgid "the prime tower"
+msgstr "turnul de purjare"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Traseele de imprimare intră în conflict la înălțimea de %.2f mm: %s și %s. Îndepărtați-le mai mult."
+
+#, c-format
+msgid "%d min"
+msgstr "%d min"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+#, c-format
+msgid "%d h"
+msgstr "%d h"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g de filament"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Proiectul a fost înlocuit sau golit. Conversația anterioară a fost ștearsă."
+
+msgid "Stopped."
+msgstr "Oprit."
+
+msgid "This project is too large for the assistant."
+msgstr "Acest proiect este prea mare pentru asistent."
+
+msgid "Everything is already set that way."
+msgstr "Totul este deja setat astfel."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Acest lucru nu este posibil acum. Închideți instrumentul deschis și așteptați finalizarea felierii. Apoi confirmați din nou."
+
+msgid "Now"
+msgstr "Acum"
+
+msgid "current settings"
+msgstr "setările curente"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Comparația a fost oprită deoarece ați modificat ceva între timp. Modificarea a fost păstrată; setările încercate au fost readuse la valorile anterioare."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Felierea a eșuat. Bambu Studio afișează motivul în vizualizarea 3D."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Oprit. Setările dvs. au fost restaurate."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Oprit. Bambu Studio finalizează totuși ce începuse deja."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "A fost deschisă altă placă, așa că timpul de imprimare nu este afișat aici."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Comparația a fost oprită deoarece a fost deschisă altă placă. Setările dvs. au fost restaurate."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Restaurarea nu este posibilă acum. Închideți instrumentul deschis și așteptați finalizarea felierii sau folosiți Ctrl+Z în vizualizarea 3D."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Restaurat. Totul este din nou cum era."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Modelul a fost restaurat, dar o setare a fost modificată între timp. Verificați setările de imprimare."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Anulat, dar proiectul diferă de starea anterioară. Verificați modelul."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Anulat. Nu s-a modificat nimic."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Propunerea a expirat: proiectul sau selecția s-a schimbat."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Asistentul are nevoie de Microsoft Edge WebView2.\nInstalați-l și reporniți Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Pagina asistentului nu poate fi încărcată.\nReporniți Bambu Studio sau instalați-l din nou."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Proiectul sau selecția s-a schimbat între timp. Întrebați din nou."
+
+msgid "Nothing was changed."
+msgstr "Nu s-a modificat nimic."
+
+msgid "Very high"
+msgstr "Foarte ridicat"
+
+msgid "Maximum"
+msgstr "Maxim"
+
+msgid "removed"
+msgstr "eliminat"
+
+#, c-format
+msgid "and %d more"
+msgstr "și încă %d"
+
+msgid "The result differs from the proposal"
+msgstr "Rezultatul diferă de propunere"
+
+#, c-format
+msgid "%d part removed"
+msgstr "%d piesă eliminată"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "Piese eliminate: %d"
+
+msgid "Click Restore."
+msgstr "Faceți clic pe Restaurare."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Pozițiile și filamentele sunt corecte."
+
+msgid "Object removed."
+msgstr "Obiect eliminat."
+
+#, c-format
+msgid "%d changes made"
+msgstr "Modificări efectuate: %d"
+
+msgid "failed"
+msgstr "eșuat"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Înainte: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Atenție: %s"
+
+msgid "The plate has been sliced."
+msgstr "Placa a fost feliată."
+
+msgid "Checking..."
+msgstr "Se verifică..."
+
+msgid "Ready"
+msgstr "Pregătit"
+
+msgid "Not signed in"
+msgstr "Neautentificat"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s nu a fost găsit"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "Nu sunteți autentificat în %s"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s nu este disponibil"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "ales de %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "%d piesă selectată"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "Piese selectate: %d"
+
+msgid "Making changes"
+msgstr "Se aplică modificările"
+
+msgid "Slicing the plate"
+msgstr "Se feliază placa"
+
+msgid "Arranging the plate"
+msgstr "Se aranjează placa"
+
+msgid "Orienting objects"
+msgstr "Se orientează obiectele"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Se compară, %d din %d"
+
+msgid "AI assistant"
+msgstr "Asistent AI"
+
+msgid "New conversation"
+msgstr "Conversație nouă"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Închide (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Închide panoul"
+
+msgid "Provider, model and effort"
+msgstr "Furnizor, model și efort"
+
+msgid "Your question"
+msgstr "Întrebarea dvs."
+
+msgid "Choose provider, model and effort"
+msgstr "Alegeți furnizorul, modelul și efortul"
+
+msgid "Send (Enter)"
+msgstr "Trimite (Enter)"
+
+msgid "Send the question"
+msgstr "Trimite întrebarea"
+
+#, c-format
+msgid "%s part"
+msgstr "%s piesă"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s buc."
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Se continuă cu %s"
+
+msgid "Comparison"
+msgstr "Comparație"
+
+msgid "Fastest"
+msgstr "Cel mai rapid"
+
+msgid "Least filament"
+msgstr "Cel mai puțin filament"
+
+msgid "Use this"
+msgstr "Folosește"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Cu aldine este marcată varianta cea mai rapidă sau cea mai economică. Setările dvs. nu au fost modificate."
+
+msgid "What do you want to know or change?"
+msgstr "Ce doriți să aflați sau să modificați?"
+
+msgid "Can this be printed well?"
+msgstr "Se poate imprima bine acest model?"
+
+msgid "How do I make this print stronger?"
+msgstr "Cum fac această imprimare mai rezistentă?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Compară înălțimile stratului de 0,16 și 0,24 mm"
+
+msgid "Check again"
+msgstr "Verifică din nou"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Continuă cu %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Elimină piese: %s din %s, obiect: %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "Rămâne: %s"
+
+#, c-format
+msgid "%s remain"
+msgstr "Rămân: %s"
+
+msgid "Remove objects"
+msgstr "Elimină obiecte"
+
+msgid "Proposal"
+msgstr "Propunere"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Propunere, modificări: %s"
+
+msgid "Carry out"
+msgstr "Aplică"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Elimină: %s"
+
+msgid "Don't use"
+msgstr "Nu folosi"
+
+msgid "Use anyway"
+msgstr "Folosește oricum"
+
+msgid "The conversation carries over when you switch."
+msgstr "Conversația se păstrează când schimbați."
+
+msgid "Effort"
+msgstr "Efort"
+
+msgid "higher is more thorough and slower"
+msgstr "mai ridicat înseamnă mai temeinic și mai lent"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Doar când trimiteți, %s primește: întrebarea dvs., această conversație (și cea cu celălalt agent), nume, dimensiuni, poziții, selecția, filamentele cu culorile lor, setările de imprimare, numele profilurilor, plăcile, întreruperile, o măsurare a surplombelor și a contactului cu placa, precum și statisticile felierii cu avertismente. Fără fișiere mesh."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "La trimitere, întrebarea dvs., această conversație și datele modelului sunt partajate cu %s."
+
+msgid "Show less"
+msgstr "Mai puțin"
+
+msgid "What exactly?"
+msgstr "Ce anume?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s se gândește"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Întrebați %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Nu s-a primit un răspuns valid. Întrebați din nou."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Instalați Codex și rulați 'codex login' într-un terminal, cu abonamentul dvs. ChatGPT."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex este autentificat cu o cheie API. Asistentul folosește doar abonamentul dvs. Rulați 'codex login' cu ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (cel mai rapid)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (poate implica costuri suplimentare)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "În funcție de abonament, Fable poate fi taxat ca utilizare suplimentară plătită, în loc să fie inclus în limita abonamentului. Claude Code nu cere o permisiune separată pentru aceasta în asistent."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Instalați Claude Code și rulați 'claude auth login' într-un terminal, cu abonamentul dvs. Claude."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude este autentificat cu o cheie API sau printr-un furnizor extern. Asistentul folosește doar abonamentul dvs. Rulați 'claude auth login' și alegeți abonamentul dvs. Claude."
+
+msgid "Invalid model choice."
+msgstr "Alegere de model nevalidă."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Timpul de așteptare a expirat: niciun răspuns primit de la %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Nu sunteți autentificat în %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Această versiune a %s CLI nu este acceptată. Actualizați CLI."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Modelul ales nu este disponibil pentru contul dvs. Alegeți alt model."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Limita de utilizare a abonamentului dvs. %s a fost atinsă. Încercați din nou mai târziu."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Nu există conexiune la %s. Verificați conexiunea la internet."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s nu a putut răspunde la întrebare (cod %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Nu se poate porni %s CLI. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI nu a fost găsit. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Nu se pot scrie fișierele temporare."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Afișează sau ascunde asistentul AI (Claude sau Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Afișează sau ascunde asistentul AI"
 
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"

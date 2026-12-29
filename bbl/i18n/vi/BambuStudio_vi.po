@@ -21358,6 +21358,709 @@ msgstr ""
 "Độ tin cậy thành công ngay lần đầu\n"
 "Giảm bớt việc phải theo dõi liên tục, tăng tính dự đoán được của kết quả đầu ra. Ví dụ: một cụm máy in nhỏ in các bộ phận bằng PETG sẽ tránh được những sự cố bất ngờ như \"hỏng hóc sau 6 giờ\" và đảm bảo các lô sản phẩm được hoàn tất đúng tiến độ."
 
+#, c-format
+msgid "%d part"
+msgstr "%d bộ phận"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d bộ phận"
+
+msgid "on"
+msgstr "bật"
+
+msgid "off"
+msgstr "tắt"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Trợ lý không thể thay đổi cài đặt %s."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s không phải là giá trị hợp lệ cho %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "thêm %d bản sao"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "thêm %d bản sao"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "thêm 1 bản sao, trên tấm in mới %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "thêm %d bản sao, mỗi bản trên một tấm in riêng (%d đến %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "tấm in mới %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "tấm in %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "sang tấm in mới %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "sang tấm in %d"
+
+msgid "An object does not exist."
+msgstr "Có vật thể không tồn tại."
+
+msgid "Parts have to belong to one object."
+msgstr "Các bộ phận phải thuộc cùng một vật thể."
+
+msgid "A part does not exist."
+msgstr "Có bộ phận không tồn tại."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Chỉ có thể so sánh các cài đặt in áp dụng cho toàn bộ dự án, và không thể kết hợp với các thay đổi khác."
+
+msgid "It is not clear which object this is about."
+msgstr "Chưa rõ đang nói đến vật thể nào."
+
+msgid "There is no object on the plate."
+msgstr "Không có vật thể nào trên tấm in."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Không hỗ trợ vật thể có khớp nối cắt."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Không hỗ trợ bộ phận của vật thể có nhiều bản sao."
+
+msgid "Only solid parts can be removed."
+msgstr "Chỉ có thể xóa các bộ phận khối đặc."
+
+msgid "That filament is not in the project."
+msgstr "Sợi nhựa đó không có trong dự án."
+
+msgid "This part has no filament."
+msgstr "Bộ phận này không có sợi nhựa."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "tất cả sang sợi nhựa %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Chỉ có thể chuyển đổi hồ sơ quy trình và hồ sơ sợi nhựa."
+
+msgid "Process profile"
+msgstr "Hồ sơ quy trình"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Tấm in đó không tồn tại. Số tấm in hiện có là %d."
+
+msgid "No more plates can be added."
+msgstr "Không thể thêm tấm in nào nữa."
+
+msgid "That plate is locked."
+msgstr "Tấm in đó đang bị khóa."
+
+msgid "Add a plate"
+msgstr "Thêm tấm in"
+
+msgid "Go to plate"
+msgstr "Đi tới tấm in"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Hãy thay đổi chiều cao lớp hoặc hồ sơ trước, sau đó mới yêu cầu tạm dừng hoặc đổi sợi nhựa."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Hãy mở tấm in trước, sau đó mới yêu cầu tạm dừng hoặc đổi sợi nhựa."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Chỉ biết được các lớp sau khi cắt lớp. Hãy cắt lớp trước rồi hỏi lại."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Có thể thực hiện từ lớp 2 đến lớp %d."
+
+msgid "There is no pause there."
+msgstr "Không có lệnh tạm dừng nào ở đó."
+
+msgid "There is no filament change there."
+msgstr "Không có lệnh đổi sợi nhựa nào ở đó."
+
+msgid "Remove pause"
+msgstr "Xóa tạm dừng"
+
+msgid "Remove filament change"
+msgstr "Xóa đổi sợi nhựa"
+
+msgid "the only one on this plate"
+msgstr "mục duy nhất trên tấm in này"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "tất cả %d mục trên tấm in này"
+
+msgid "It is not clear at which layer or height."
+msgstr "Chưa rõ ở lớp hoặc chiều cao nào."
+
+msgid "This is not possible when printing by object."
+msgstr "Không thể thực hiện khi in theo vật thể."
+
+msgid "This is not possible with spiral vase."
+msgstr "Không thể thực hiện với chế độ in xoắn ốc kiểu bình."
+
+msgid "That layer already has custom G-code."
+msgstr "Lớp đó đã có mã G tùy chỉnh."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Lớp đó đã có lệnh đổi sợi nhựa. Hãy chọn lớp khác hoặc xóa lệnh đó trước."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Lớp đó đã có lệnh tạm dừng. Hãy chọn lớp khác hoặc xóa lệnh đó trước."
+
+msgid "This printer has no pause."
+msgstr "Máy in này không hỗ trợ tạm dừng."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Chỉ có thể đổi sợi nhựa tại một lớp nếu phần còn lại của tấm in được in bằng một loại sợi nhựa."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Đổi sang sợi nhựa %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", thay cho sợi nhựa %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Không thể đổi tỷ lệ vật thể có khớp nối cắt."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Có thể đổi tỷ lệ từ 1 đến 10000 phần trăm."
+
+msgid "No rotation was given."
+msgstr "Chưa chỉ định góc xoay."
+
+msgid "No movement was given."
+msgstr "Chưa chỉ định khoảng di chuyển."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Có thể xoay tối đa 360 độ."
+
+msgid "That is too far to move."
+msgstr "Khoảng di chuyển quá xa."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Mỗi lần có thể thêm từ 1 đến 50 bản sao."
+
+msgid "That many plates cannot be added."
+msgstr "Không thể thêm nhiều tấm in như vậy."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Không thể tự động định hướng các mục được đặt là không in."
+
+msgid "all objects"
+msgstr "tất cả vật thể"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d vật thể"
+
+msgid "current plate"
+msgstr "tấm in hiện tại"
+
+msgid "Slice"
+msgstr "Cắt lớp"
+
+msgid "These are too many changes at once."
+msgstr "Quá nhiều thay đổi cùng một lúc."
+
+msgid "At least one solid part has to remain."
+msgstr "Phải còn lại ít nhất một bộ phận khối đặc."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Đề xuất thay đổi một mục cũng đồng thời bị xóa."
+
+msgid "The proposal contains a step twice."
+msgstr "Đề xuất có một bước bị lặp lại."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Phương án %d"
+
+msgid "whole object"
+msgstr "toàn bộ vật thể"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s luôn áp dụng cho toàn bộ dự án."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Tấm in này có cài đặt riêng cho %s. Hãy thay đổi trong cài đặt của tấm in."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Không có hồ sơ %s cho máy in này."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Loại bàn in %s không phù hợp với máy in này."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Loại bàn in của tấm in %d"
+
+msgid "Plate type"
+msgstr "Loại bàn in"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "trước lớp %d, ở độ cao %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "%s đang được xoay nên chỉ có thể đổi tỷ lệ đều theo mọi hướng."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "đổi tỷ lệ thành %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "đổi tỷ lệ X thành %s%%, Y thành %s%%, Z thành %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "xoay %s"
+
+#, c-format
+msgid "move %s"
+msgstr "di chuyển %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Chưa thêm %s: lớp đó đã có mục khác."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio đã giữ nguyên %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio đã đặt %s thành %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio cũng đã thay đổi: %s."
+
+msgid "the prime tower"
+msgstr "tháp mồi"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Đường in xung đột ở độ cao %.2f mm: %s và %s. Hãy đặt chúng xa nhau hơn."
+
+#, c-format
+msgid "%d min"
+msgstr "%d phút"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d giờ %d phút"
+
+#, c-format
+msgid "%d h"
+msgstr "%d giờ"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g sợi nhựa"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Dự án đã được thay thế hoặc xóa trống. Cuộc trò chuyện trước đó đã bị xóa."
+
+msgid "Stopped."
+msgstr "Đã dừng."
+
+msgid "This project is too large for the assistant."
+msgstr "Dự án này quá lớn đối với trợ lý."
+
+msgid "Everything is already set that way."
+msgstr "Mọi thứ đã được đặt như vậy rồi."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Hiện không thể thực hiện. Hãy đóng công cụ đang mở và chờ cắt lớp xong, sau đó xác nhận lại."
+
+msgid "Now"
+msgstr "Hiện tại"
+
+msgid "current settings"
+msgstr "cài đặt hiện tại"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Việc so sánh đã dừng vì bạn đã thay đổi nội dung nào đó trong lúc này. Thay đổi đó được giữ lại; các cài đặt dùng thử đã được trả về như cũ."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Cắt lớp không thành công. Bambu Studio hiển thị lý do trong chế độ xem 3D."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Đã dừng. Cài đặt của bạn đã được trả về như cũ."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Đã dừng. Bambu Studio vẫn sẽ hoàn tất những gì đã bắt đầu."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Một tấm in khác đã được mở nên thời gian in không hiển thị ở đây."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Việc so sánh đã dừng vì một tấm in khác được mở. Cài đặt của bạn đã được trả về như cũ."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Hiện không thể khôi phục. Hãy đóng công cụ đang mở và chờ cắt lớp xong, hoặc dùng Ctrl+Z trong chế độ xem 3D."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Đã khôi phục. Mọi thứ đã trở lại như cũ."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Mô hình đã được khôi phục, nhưng một cài đặt đã bị thay đổi trong lúc này. Hãy kiểm tra cài đặt in."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Đã hoàn tác, nhưng dự án khác với trạng thái trước đó. Hãy kiểm tra mô hình."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Đã hủy. Không có gì thay đổi."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Đề xuất đã hết hiệu lực: dự án hoặc lựa chọn đã thay đổi."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Trợ lý cần có Microsoft Edge WebView2.\nHãy cài đặt rồi khởi động lại Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Không thể tải trang của trợ lý.\nHãy khởi động lại hoặc cài đặt lại Bambu Studio."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Dự án hoặc lựa chọn đã thay đổi trong lúc này. Vui lòng hỏi lại."
+
+msgid "Nothing was changed."
+msgstr "Không có gì thay đổi."
+
+msgid "Very high"
+msgstr "Rất cao"
+
+msgid "Maximum"
+msgstr "Tối đa"
+
+msgid "removed"
+msgstr "đã xóa"
+
+#, c-format
+msgid "and %d more"
+msgstr "và %d mục khác"
+
+msgid "The result differs from the proposal"
+msgstr "Kết quả khác với đề xuất"
+
+#, c-format
+msgid "%d part removed"
+msgstr "Đã xóa %d bộ phận"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "Đã xóa %d bộ phận"
+
+msgid "Click Restore."
+msgstr "Nhấp vào \"Khôi phục\"."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Vị trí và sợi nhựa đều đúng."
+
+msgid "Object removed."
+msgstr "Đã xóa vật thể."
+
+#, c-format
+msgid "%d changes made"
+msgstr "Đã thực hiện %d thay đổi"
+
+msgid "failed"
+msgstr "thất bại"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Trước đó: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Lưu ý: %s"
+
+msgid "The plate has been sliced."
+msgstr "Đã cắt lớp tấm in."
+
+msgid "Checking..."
+msgstr "Đang kiểm tra..."
+
+msgid "Ready"
+msgstr "Sẵn sàng"
+
+msgid "Not signed in"
+msgstr "Chưa đăng nhập"
+
+#, c-format
+msgid "%s was not found"
+msgstr "Không tìm thấy %s"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "Chưa đăng nhập %s"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s không khả dụng"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "do %s chọn"
+
+#, c-format
+msgid "%d part selected"
+msgstr "Đã chọn %d bộ phận"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "Đã chọn %d bộ phận"
+
+msgid "Making changes"
+msgstr "Đang thay đổi"
+
+msgid "Slicing the plate"
+msgstr "Đang cắt lớp tấm in"
+
+msgid "Arranging the plate"
+msgstr "Đang sắp xếp tấm in"
+
+msgid "Orienting objects"
+msgstr "Đang định hướng vật thể"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Đang so sánh, %d trên %d"
+
+msgid "AI assistant"
+msgstr "Trợ lý AI"
+
+msgid "New conversation"
+msgstr "Cuộc trò chuyện mới"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Đóng (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Đóng bảng"
+
+msgid "Provider, model and effort"
+msgstr "Nhà cung cấp, mô hình và mức suy luận"
+
+msgid "Your question"
+msgstr "Câu hỏi của bạn"
+
+msgid "Choose provider, model and effort"
+msgstr "Chọn nhà cung cấp, mô hình và mức suy luận"
+
+msgid "Send (Enter)"
+msgstr "Gửi (Enter)"
+
+msgid "Send the question"
+msgstr "Gửi câu hỏi"
+
+#, c-format
+msgid "%s part"
+msgstr "%s bộ phận"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s bộ phận"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Đang tiếp tục với %s"
+
+msgid "Comparison"
+msgstr "So sánh"
+
+msgid "Fastest"
+msgstr "Nhanh nhất"
+
+msgid "Least filament"
+msgstr "Ít sợi nhựa nhất"
+
+msgid "Use this"
+msgstr "Dùng"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Chữ đậm là nhanh nhất hoặc tiết kiệm nhất. Cài đặt của bạn không bị thay đổi."
+
+msgid "What do you want to know or change?"
+msgstr "Bạn muốn biết hoặc thay đổi điều gì?"
+
+msgid "Can this be printed well?"
+msgstr "Mẫu này có in tốt được không?"
+
+msgid "How do I make this print stronger?"
+msgstr "Làm thế nào để bản in này chắc chắn hơn?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "So sánh chiều cao lớp 0,16 và 0,24 mm"
+
+msgid "Check again"
+msgstr "Kiểm tra lại"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Tiếp tục với %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Xóa %s trong số %s khỏi %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "Còn lại %s"
+
+#, c-format
+msgid "%s remain"
+msgstr "Còn lại %s"
+
+msgid "Remove objects"
+msgstr "Xóa vật thể"
+
+msgid "Proposal"
+msgstr "Đề xuất"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Đề xuất, %s thay đổi"
+
+msgid "Carry out"
+msgstr "Thực hiện"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Xóa: %s"
+
+msgid "Don't use"
+msgstr "Không dùng"
+
+msgid "Use anyway"
+msgstr "Vẫn dùng"
+
+msgid "The conversation carries over when you switch."
+msgstr "Cuộc trò chuyện được giữ nguyên khi bạn chuyển đổi."
+
+msgid "Effort"
+msgstr "Mức suy luận"
+
+msgid "higher is more thorough and slower"
+msgstr "càng cao càng kỹ và càng chậm"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Chỉ khi bạn gửi, %s mới nhận được: câu hỏi của bạn, cuộc trò chuyện này (kể cả với tác nhân còn lại), tên, kích thước, vị trí, lựa chọn, sợi nhựa kèm màu sắc, cài đặt in, tên hồ sơ, tấm in, các lệnh tạm dừng, số đo phần nhô và diện tích tiếp xúc bàn in, cùng số liệu cắt lớp kèm cảnh báo. Không có tệp lưới."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Khi gửi, câu hỏi của bạn, cuộc trò chuyện này và dữ liệu mô hình sẽ được chia sẻ với %s."
+
+msgid "Show less"
+msgstr "Thu gọn"
+
+msgid "What exactly?"
+msgstr "Cụ thể là gì?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s đang suy nghĩ"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Hỏi %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Không nhận được câu trả lời hợp lệ. Vui lòng hỏi lại."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Hãy cài đặt Codex và chạy 'codex login' trong terminal bằng gói đăng ký ChatGPT của bạn."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex đang đăng nhập bằng khóa API. Trợ lý chỉ sử dụng gói đăng ký của bạn. Hãy chạy 'codex login' với ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (nhanh nhất)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (có thể tốn thêm phí)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Tùy theo gói đăng ký của bạn, Fable có thể được tính là mức sử dụng trả phí bổ sung thay vì tính vào giới hạn của gói. Claude Code không hỏi xin phép riêng về việc này trong trợ lý."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Hãy cài đặt Claude Code và chạy 'claude auth login' trong terminal bằng gói đăng ký Claude của bạn."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude đang đăng nhập bằng khóa API hoặc nhà cung cấp bên ngoài. Trợ lý chỉ sử dụng gói đăng ký của bạn. Hãy chạy 'claude auth login' và chọn gói đăng ký Claude của bạn."
+
+msgid "Invalid model choice."
+msgstr "Lựa chọn mô hình không hợp lệ."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Hết thời gian chờ: không nhận được câu trả lời từ %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Chưa đăng nhập vào %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Phiên bản %s CLI này không được hỗ trợ. Hãy cập nhật CLI."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Mô hình đã chọn không khả dụng cho tài khoản của bạn. Hãy chọn mô hình khác."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Đã đạt giới hạn sử dụng của gói đăng ký %s. Hãy thử lại sau."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Không có kết nối tới %s. Hãy kiểm tra kết nối internet của bạn."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s không thể trả lời câu hỏi (mã %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Không thể khởi động %s CLI. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "Không tìm thấy %s CLI. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Không thể ghi tệp tạm thời."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Hiện hoặc ẩn trợ lý AI (Claude hoặc Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Hiện hoặc ẩn trợ lý AI"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

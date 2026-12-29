@@ -15661,7 +15661,7 @@ msgid "/%d Selected"
 msgstr "/%d kiválasztva"
 
 msgid "Nothing selected"
-msgstr ""
+msgstr "Nincs kijelölés"
 
 msgid "Over 64 objects in single plate"
 msgstr ""
@@ -21359,6 +21359,709 @@ msgid ""
 msgstr ""
 "Elsőre megbízható\n"
 "Kevesebb figyelem, kiszámíthatóbb eredmények. Példa: egy kis műhely, amely PETG tárgyakat gyárt, elkerülheti a „6. órában le kell állítani“ meglepetéseket, és tartani tudja a határidőket."
+
+#, c-format
+msgid "%d part"
+msgstr "%d rész"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d rész"
+
+msgid "on"
+msgstr "be"
+
+msgid "off"
+msgstr "ki"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Az asszisztens nem tudja módosítani ezt a beállítást: %s."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "A(z) %s nem érvényes érték ehhez: %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d további másolat"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "%d további másolat"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 további másolat, új tálcán (%d.)"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "%d további másolat, mindegyik külön tálcán (%d.–%d.)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "új tálca (%d.)"
+
+#, c-format
+msgid "plate %d"
+msgstr "%d. tálca"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "új tálcára (%d.)"
+
+#, c-format
+msgid "to plate %d"
+msgstr "a(z) %d. tálcára"
+
+msgid "An object does not exist."
+msgstr "Az egyik objektum nem létezik."
+
+msgid "Parts have to belong to one object."
+msgstr "A részeknek egyetlen objektumhoz kell tartozniuk."
+
+msgid "A part does not exist."
+msgstr "Az egyik rész nem létezik."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Csak a teljes projektre vonatkozó nyomtatási beállítások hasonlíthatók össze, más módosításokkal együtt nem."
+
+msgid "It is not clear which object this is about."
+msgstr "Nem egyértelmű, melyik objektumról van szó."
+
+msgid "There is no object on the plate."
+msgstr "Nincs objektum a tálcán."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "A vágási összekötőket tartalmazó objektumok nem támogatottak."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "A több másolattal rendelkező objektumok részei nem támogatottak."
+
+msgid "Only solid parts can be removed."
+msgstr "Csak tömör részek távolíthatók el."
+
+msgid "That filament is not in the project."
+msgstr "Ez a filament nem szerepel a projektben."
+
+msgid "This part has no filament."
+msgstr "Ehhez a részhez nem tartozik filament."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "minden a(z) %d. filamentre"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Csak a folyamatprofil és a filamentprofilok válthatók."
+
+msgid "Process profile"
+msgstr "Folyamatprofil"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Ez a tálca nem létezik. Tálcák száma: %d."
+
+msgid "No more plates can be added."
+msgstr "Nem adható hozzá több tálca."
+
+msgid "That plate is locked."
+msgstr "Ez a tálca zárolva van."
+
+msgid "Add a plate"
+msgstr "Tálca hozzáadása"
+
+msgid "Go to plate"
+msgstr "Ugrás a tálcára"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Először módosítsd a rétegmagasságot vagy a profilt, és csak utána kérj szünetet vagy filamentcserét."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Először nyisd meg a tálcát, és csak utána kérj szünetet vagy filamentcserét."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "A rétegek csak szeletelés után ismertek. Előbb szeletelj, majd kérdezd meg újra."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Ez a 2. rétegtől a(z) %d. rétegig lehetséges."
+
+msgid "There is no pause there."
+msgstr "Ott nincs szünet."
+
+msgid "There is no filament change there."
+msgstr "Ott nincs filamentcsere."
+
+msgid "Remove pause"
+msgstr "Szünet eltávolítása"
+
+msgid "Remove filament change"
+msgstr "Filamentcsere eltávolítása"
+
+msgid "the only one on this plate"
+msgstr "az egyetlen ezen a tálcán"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "mind a(z) %d ezen a tálcán"
+
+msgid "It is not clear at which layer or height."
+msgstr "Nem egyértelmű, melyik rétegnél vagy milyen magasságban."
+
+msgid "This is not possible when printing by object."
+msgstr "Tárgyankénti nyomtatásnál ez nem lehetséges."
+
+msgid "This is not possible with spiral vase."
+msgstr "Spirálváza módban ez nem lehetséges."
+
+msgid "That layer already has custom G-code."
+msgstr "Azon a rétegen már van egyedi G-kód."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Azon a rétegen már van filamentcsere. Válassz másik réteget, vagy előbb távolítsd el azt."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Azon a rétegen már van szünet. Válassz másik réteget, vagy előbb távolítsd el azt."
+
+msgid "This printer has no pause."
+msgstr "Ez a nyomtató nem támogatja a szünetet."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Rétegnél végzett filamentcsere csak akkor lehetséges, ha a tálca többi része egyetlen filamenttel készül."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Váltás a(z) %d. filamentre"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", a(z) %d. filament helyett"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "A vágási összekötőket tartalmazó objektumok nem méretezhetők át."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Az átméretezés 1% és 10000% között lehetséges."
+
+msgid "No rotation was given."
+msgstr "Nincs megadva forgatás."
+
+msgid "No movement was given."
+msgstr "Nincs megadva mozgatás."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "A forgatás legfeljebb 360 fokig lehetséges."
+
+msgid "That is too far to move."
+msgstr "Ez túl nagy távolság a mozgatáshoz."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Egyszerre 1–50 másolat adható hozzá."
+
+msgid "That many plates cannot be added."
+msgstr "Ennyi tálca nem adható hozzá."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Ami nem nyomtathatóra van állítva, annak a tájolása nem végezhető el automatikusan."
+
+msgid "all objects"
+msgstr "minden objektum"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d objektum"
+
+msgid "current plate"
+msgstr "aktuális tálca"
+
+msgid "Slice"
+msgstr "Szeletelés"
+
+msgid "These are too many changes at once."
+msgstr "Ez túl sok módosítás egyszerre."
+
+msgid "At least one solid part has to remain."
+msgstr "Legalább egy tömör résznek meg kell maradnia."
+
+msgid "The proposal changes something that is also removed."
+msgstr "A javaslat olyasmit módosít, amit el is távolít."
+
+msgid "The proposal contains a step twice."
+msgstr "A javaslat kétszer tartalmazza ugyanazt a lépést."
+
+#, c-format
+msgid "Variant %d"
+msgstr "%d. változat"
+
+msgid "whole object"
+msgstr "teljes objektum"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "Ez mindig a teljes projektre vonatkozik: %s."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Ennek a tálcának saját beállítása van ehhez: %s. A tálca beállításainál módosíthatod."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Ehhez a nyomtatóhoz nincs %s nevű profil."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "A(z) %s tálcatípus nem használható ezzel a nyomtatóval."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Tálcatípus (%d. tálca)"
+
+msgid "Plate type"
+msgstr "Tálcatípus"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "a(z) %d. réteg előtt, %s mm-nél"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "A(z) %s el van forgatva, ezért csak minden irányban egyformán méretezhető át."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "átméretezés: %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "átméretezés: X %s%%, Y %s%%, Z %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "forgatás: %s"
+
+#, c-format
+msgid "move %s"
+msgstr "mozgatás: %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Nem lett hozzáadva: %s. Azon a rétegen már van valami más."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "A Bambu Studio ezt megtartotta: %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "A Bambu Studio módosította ezt: %s, új érték: %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "A Bambu Studio ezt is módosította: %s."
+
+msgid "the prime tower"
+msgstr "a törlőtorony"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "A nyomtatási útvonalak %.2f mm magasságban ütköznek: %s és %s. Helyezd őket távolabb egymástól."
+
+#, c-format
+msgid "%d min"
+msgstr "%d perc"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d óra %d perc"
+
+#, c-format
+msgid "%d h"
+msgstr "%d óra"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g filament"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "A projektet lecserélték vagy kiürítették. Az előző beszélgetés törölve lett."
+
+msgid "Stopped."
+msgstr "Leállítva."
+
+msgid "This project is too large for the assistant."
+msgstr "Ez a projekt túl nagy az asszisztens számára."
+
+msgid "Everything is already set that way."
+msgstr "Már minden így van beállítva."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Ez most nem lehetséges. Zárd be a megnyitott eszközt, és várd meg, amíg a szeletelés befejeződik. Ezután erősítsd meg újra."
+
+msgid "Now"
+msgstr "Jelenlegi"
+
+msgid "current settings"
+msgstr "jelenlegi beállítások"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Az összehasonlítás leállt, mert közben módosítottál valamit. Ez a módosítás megmaradt; a kipróbált beállítások vissza lettek állítva."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "A szeletelés nem sikerült. A Bambu Studio a 3D nézetben mutatja az okát."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Leállítva. A saját beállításaid visszaálltak."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Leállítva. A Bambu Studio még befejezi, amit már elkezdett."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Másik tálca lett megnyitva, ezért a nyomtatási idő itt nem látható."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Az összehasonlítás leállt, mert másik tálca lett megnyitva. A saját beállításaid visszaálltak."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "A visszaállítás most nem lehetséges. Zárd be a megnyitott eszközt, és várd meg, amíg a szeletelés befejeződik, vagy használd a Ctrl+Z billentyűket a 3D nézetben."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Visszaállítva. Minden olyan, mint korábban."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "A modell vissza lett állítva, de közben egy beállítás megváltozott. Ellenőrizd a nyomtatási beállításokat."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Visszavonva, de a projekt eltér a korábbi állapottól. Ellenőrizd a modellt."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Megszakítva. Semmi sem változott."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "A javaslat lejárt: a projekt vagy a kijelölés megváltozott."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Az asszisztenshez Microsoft Edge WebView2 szükséges.\nTelepítsd, majd indítsd újra a Bambu Studiót."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Az asszisztens oldala nem tölthető be.\nIndítsd újra a Bambu Studiót, vagy telepítsd újra."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "A projekt vagy a kijelölés közben megváltozott. Kérjük, kérdezd meg újra."
+
+msgid "Nothing was changed."
+msgstr "Semmi sem változott."
+
+msgid "Very high"
+msgstr "Nagyon magas"
+
+msgid "Maximum"
+msgstr "Maximális"
+
+msgid "removed"
+msgstr "eltávolítva"
+
+#, c-format
+msgid "and %d more"
+msgstr "és további %d"
+
+msgid "The result differs from the proposal"
+msgstr "Az eredmény eltér a javaslattól"
+
+#, c-format
+msgid "%d part removed"
+msgstr "%d rész eltávolítva"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "%d rész eltávolítva"
+
+msgid "Click Restore."
+msgstr "Kattints a „Visszaállítás” gombra."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. A pozíciók és a filamentek rendben vannak."
+
+msgid "Object removed."
+msgstr "Objektum eltávolítva."
+
+#, c-format
+msgid "%d changes made"
+msgstr "%d módosítás végrehajtva"
+
+msgid "failed"
+msgstr "sikertelen"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Korábban: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Figyelem: %s"
+
+msgid "The plate has been sliced."
+msgstr "A tálca szeletelése elkészült."
+
+msgid "Checking..."
+msgstr "Ellenőrzés..."
+
+msgid "Ready"
+msgstr "Kész"
+
+msgid "Not signed in"
+msgstr "Nincs bejelentkezve"
+
+#, c-format
+msgid "%s was not found"
+msgstr "A %s nem található"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "A %s nincs bejelentkezve"
+
+#, c-format
+msgid "%s is not available"
+msgstr "A %s nem érhető el"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "a %s választása"
+
+#, c-format
+msgid "%d part selected"
+msgstr "%d rész kijelölve"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "%d rész kijelölve"
+
+msgid "Making changes"
+msgstr "Módosítás"
+
+msgid "Slicing the plate"
+msgstr "Tálca szeletelése"
+
+msgid "Arranging the plate"
+msgstr "Tálca elrendezése"
+
+msgid "Orienting objects"
+msgstr "Objektumok tájolása"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Összehasonlítás, %d / %d"
+
+msgid "AI assistant"
+msgstr "AI-asszisztens"
+
+msgid "New conversation"
+msgstr "Új beszélgetés"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Bezárás (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Panel bezárása"
+
+msgid "Provider, model and effort"
+msgstr "Szolgáltató, modell és effort"
+
+msgid "Your question"
+msgstr "A kérdésed"
+
+msgid "Choose provider, model and effort"
+msgstr "Szolgáltató, modell és effort kiválasztása"
+
+msgid "Send (Enter)"
+msgstr "Küldés (Enter)"
+
+msgid "Send the question"
+msgstr "Kérdés elküldése"
+
+#, c-format
+msgid "%s part"
+msgstr "%s rész"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s rész"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Folytatás ezzel: %s"
+
+msgid "Comparison"
+msgstr "Összehasonlítás"
+
+msgid "Fastest"
+msgstr "Leggyorsabb"
+
+msgid "Least filament"
+msgstr "Legkevesebb filament"
+
+msgid "Use this"
+msgstr "Ezt használom"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Félkövérrel a leggyorsabb vagy a leggazdaságosabb látható. A beállításaid nem változtak."
+
+msgid "What do you want to know or change?"
+msgstr "Mit szeretnél tudni vagy módosítani?"
+
+msgid "Can this be printed well?"
+msgstr "Jól nyomtatható ez?"
+
+msgid "How do I make this print stronger?"
+msgstr "Hogyan tehetem erősebbé ezt a nyomatot?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Hasonlítsd össze a 0,16 és a 0,24 mm-es rétegmagasságot"
+
+msgid "Check again"
+msgstr "Ellenőrzés újra"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Folytatás ezzel: %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Eltávolítás: %s / %s, innen: %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "%s megmarad"
+
+#, c-format
+msgid "%s remain"
+msgstr "%s megmarad"
+
+msgid "Remove objects"
+msgstr "Objektumok eltávolítása"
+
+msgid "Proposal"
+msgstr "Javaslat"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Javaslat, %s módosítás"
+
+msgid "Carry out"
+msgstr "Végrehajtás"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Eltávolítás: %s"
+
+msgid "Don't use"
+msgstr "Nem használom"
+
+msgid "Use anyway"
+msgstr "Mégis használom"
+
+msgid "The conversation carries over when you switch."
+msgstr "Váltáskor a beszélgetés megmarad."
+
+msgid "Effort"
+msgstr "Effort"
+
+msgid "higher is more thorough and slower"
+msgstr "a magasabb alaposabb és lassabb"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Csak küldéskor kapja meg a %s a következőket: a kérdésed, ez a beszélgetés (a másik ügynökkel folytatott is), nevek, méretek, pozíciók, kijelölés, filamentek színekkel, nyomtatási beállítások, profilnevek, tálcák, szünetek, a túlnyúlások és a tálcával való érintkezés mérése, valamint szeletelési statisztikák figyelmeztetésekkel. Hálófájlokat nem."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Küldéskor a kérdésed, ez a beszélgetés és a modell adatai meg lesznek osztva a következővel: %s."
+
+msgid "Show less"
+msgstr "Kevesebb"
+
+msgid "What exactly?"
+msgstr "Mit pontosan?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "A %s gondolkodik"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Kérdezz, a %s válaszol"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Nem érkezett érvényes válasz. Kérjük, kérdezd meg újra."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Telepítsd a Codexet, és futtasd a 'codex login' parancsot egy terminálban a ChatGPT-előfizetéseddel."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "A Codex API-kulccsal van bejelentkezve. Az asszisztens csak az előfizetésedet használja. Futtasd a 'codex login' parancsot a ChatGPT-vel."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (leggyorsabb)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (többletköltséggel járhat)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Az előfizetésedtől függően a Fable használata külön fizetős használatként is elszámolható, ahelyett hogy az előfizetésed keretébe számítana. A Claude Code ehhez az asszisztensben nem kér külön engedélyt."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Telepítsd a Claude Code-ot, és futtasd a 'claude auth login' parancsot egy terminálban a Claude-előfizetéseddel."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "A Claude API-kulccsal vagy külső szolgáltatón keresztül van bejelentkezve. Az asszisztens csak az előfizetésedet használja. Futtasd a 'claude auth login' parancsot, és válaszd a Claude-előfizetésedet."
+
+msgid "Invalid model choice."
+msgstr "Érvénytelen modellválasztás."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Időtúllépés: nem érkezett válasz innen: %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Nem vagy bejelentkezve ide: %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "A %s CLI ezen verziója nem támogatott. Frissítsd a CLI-t."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "A kiválasztott modell nem érhető el a fiókodban. Válassz másik modellt."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Elérted a %s-előfizetésed használati korlátját. Próbáld újra később."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Nincs kapcsolat a következővel: %s. Ellenőrizd az internetkapcsolatot."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "A %s nem tudott válaszolni a kérdésre (kód: %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "A %s CLI nem indítható el. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "A %s CLI nem található. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Az ideiglenes fájlok írása nem sikerült."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "AI-asszisztens megjelenítése vagy elrejtése (Claude vagy Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "AI-asszisztens megjelenítése vagy elrejtése"
 
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"

@@ -21305,6 +21305,709 @@ msgstr ""
 "一次成功的可靠性\n"
 "更少盯机，更可预测的产出。例如：小型打印农场打印 PETG 零件可降低意外失败的概率，让批次按计划推进。"
 
+#, c-format
+msgid "%d part"
+msgstr "%d个零件"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d个零件"
+
+msgid "on"
+msgstr "开启"
+
+msgid "off"
+msgstr "关闭"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "助手无法更改设置“%s”。"
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "“%s”不是“%s”的有效值。"
+
+#, c-format
+msgid "%d extra copy"
+msgstr "新增%d个副本"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "新增%d个副本"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "新增1个副本，放在新盘（第%d盘）"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "新增%d个副本，各占一盘（第%d盘至第%d盘）"
+
+#, c-format
+msgid "new plate %d"
+msgstr "新盘（第%d盘）"
+
+#, c-format
+msgid "plate %d"
+msgstr "第%d盘"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "移到新盘（第%d盘）"
+
+#, c-format
+msgid "to plate %d"
+msgstr "移到第%d盘"
+
+msgid "An object does not exist."
+msgstr "有对象不存在。"
+
+msgid "Parts have to belong to one object."
+msgstr "零件必须属于同一个对象。"
+
+msgid "A part does not exist."
+msgstr "有零件不存在。"
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "只能比较应用于整个项目的打印设置，且不能与其他更改同时进行。"
+
+msgid "It is not clear which object this is about."
+msgstr "不清楚指的是哪个对象。"
+
+msgid "There is no object on the plate."
+msgstr "盘上没有对象。"
+
+msgid "Objects with cut connectors are not supported."
+msgstr "不支持带有切割连接件的对象。"
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "不支持处理有多个副本的对象中的零件。"
+
+msgid "Only solid parts can be removed."
+msgstr "只能移除实体零件。"
+
+msgid "That filament is not in the project."
+msgstr "项目中没有该耗材丝。"
+
+msgid "This part has no filament."
+msgstr "此零件没有指定耗材丝。"
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "全部改用耗材丝%d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "只能切换工艺预设和耗材丝预设。"
+
+msgid "Process profile"
+msgstr "工艺预设"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "该盘不存在。当前共有%d个盘。"
+
+msgid "No more plates can be added."
+msgstr "无法再添加更多盘。"
+
+msgid "That plate is locked."
+msgstr "该盘已锁定。"
+
+msgid "Add a plate"
+msgstr "添加盘"
+
+msgid "Go to plate"
+msgstr "转到盘"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "请先更改层高或预设，然后再要求添加暂停或更换耗材丝。"
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "请先打开该盘，然后再要求添加暂停或更换耗材丝。"
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "切片后才能确定层信息。请先切片，然后重新提问。"
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "可选范围为第2层至第%d层。"
+
+msgid "There is no pause there."
+msgstr "该处没有暂停。"
+
+msgid "There is no filament change there."
+msgstr "该处没有更换耗材丝的操作。"
+
+msgid "Remove pause"
+msgstr "移除暂停"
+
+msgid "Remove filament change"
+msgstr "移除耗材丝更换"
+
+msgid "the only one on this plate"
+msgstr "此盘上唯一的一处"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "此盘上的全部%d处"
+
+msgid "It is not clear at which layer or height."
+msgstr "不清楚是在哪一层或哪个高度。"
+
+msgid "This is not possible when printing by object."
+msgstr "逐件打印时无法执行此操作。"
+
+msgid "This is not possible with spiral vase."
+msgstr "旋转花瓶模式下无法执行此操作。"
+
+msgid "That layer already has custom G-code."
+msgstr "该层已有自定义 G-code。"
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "该层已设置更换耗材丝。请选择其他层，或先将其移除。"
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "该层已设置暂停。请选择其他层，或先将其移除。"
+
+msgid "This printer has no pause."
+msgstr "此打印机不支持暂停。"
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "只有当盘上其余部分仅使用一种耗材丝打印时，才能在某一层更换耗材丝。"
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "更换为耗材丝%d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr "，取代耗材丝%d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "带有切割连接件的对象无法缩放。"
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "缩放范围为 1% 至 10000%。"
+
+msgid "No rotation was given."
+msgstr "未指定旋转角度。"
+
+msgid "No movement was given."
+msgstr "未指定移动距离。"
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "旋转角度最大为 360 度。"
+
+msgid "That is too far to move."
+msgstr "移动距离过大。"
+
+msgid "1 to 50 copies can be added at once."
+msgstr "一次可添加1至50个副本。"
+
+msgid "That many plates cannot be added."
+msgstr "无法添加这么多盘。"
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "设为不可打印的内容无法自动朝向。"
+
+msgid "all objects"
+msgstr "所有对象"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d个对象"
+
+msgid "current plate"
+msgstr "当前盘"
+
+msgid "Slice"
+msgstr "切片"
+
+msgid "These are too many changes at once."
+msgstr "一次更改的内容过多。"
+
+msgid "At least one solid part has to remain."
+msgstr "必须至少保留一个实体零件。"
+
+msgid "The proposal changes something that is also removed."
+msgstr "该建议要更改的内容同时又要被移除。"
+
+msgid "The proposal contains a step twice."
+msgstr "该建议包含重复的步骤。"
+
+#, c-format
+msgid "Variant %d"
+msgstr "方案%d"
+
+msgid "whole object"
+msgstr "整个对象"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "“%s”始终应用于整个项目。"
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "此盘对“%s”有单独的设置。请在盘设置中更改。"
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "此打印机没有预设“%s”。"
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "打印板类型“%s”不适用于此打印机。"
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "第%d盘的打印板类型"
+
+msgid "Plate type"
+msgstr "打印板类型"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "第%d层之前，高度 %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "“%s”已旋转，只能在所有方向上等比例缩放。"
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "缩放至 %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "缩放 X 至 %s%%，Y 至 %s%%，Z 至 %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "旋转 %s"
+
+#, c-format
+msgid "move %s"
+msgstr "移动 %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "未添加“%s”：该层已有其他操作。"
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio 保留了 %s。"
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio 将“%s”设为 %s。"
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio 还更改了：%s。"
+
+msgid "the prime tower"
+msgstr "擦料塔"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "打印路径在 %.2f mm 高度处发生冲突：%s 和 %s。请将它们移开一些。"
+
+#, c-format
+msgid "%d min"
+msgstr "%d分钟"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d小时%d分钟"
+
+#, c-format
+msgid "%d h"
+msgstr "%d小时"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s，耗材丝 %s g"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "项目已被替换或清空。之前的对话已清除。"
+
+msgid "Stopped."
+msgstr "已停止。"
+
+msgid "This project is too large for the assistant."
+msgstr "此项目过大，助手无法处理。"
+
+msgid "Everything is already set that way."
+msgstr "所有设置均已如此，无需更改。"
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "现在无法执行此操作。请关闭已打开的工具并等待切片完成，然后重新确认。"
+
+msgid "Now"
+msgstr "当前"
+
+msgid "current settings"
+msgstr "当前设置"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "由于您在此期间进行了更改，比较已停止。您的更改已保留，试用的设置已还原。"
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "切片失败。Bambu Studio 会在3D视图中显示原因。"
+
+msgid "Stopped. Your own settings are back."
+msgstr "已停止。您原来的设置已还原。"
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "已停止。Bambu Studio 仍会完成已经开始的操作。"
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "由于打开了其他盘，此处不显示打印时间。"
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "由于打开了其他盘，比较已停止。您原来的设置已还原。"
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "现在无法恢复。请关闭已打开的工具并等待切片完成，或在3D视图中使用 Ctrl+Z。"
+
+msgid "Restored. Everything is back as it was."
+msgstr "已恢复。一切已还原为之前的状态。"
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "模型已恢复，但有一项设置在此期间被更改。请检查打印设置。"
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "已撤销，但项目与之前的状态不同。请检查模型。"
+
+msgid "Cancelled. Nothing was changed."
+msgstr "已取消。未做任何更改。"
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "建议已失效：项目或选择已更改。"
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "助手需要 Microsoft Edge WebView2。\n请安装后重启 Bambu Studio。"
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "无法加载助手页面。\n请重启或重新安装 Bambu Studio。"
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "项目或选择在此期间已更改。请重新提问。"
+
+msgid "Nothing was changed."
+msgstr "未做任何更改。"
+
+msgid "Very high"
+msgstr "很高"
+
+msgid "Maximum"
+msgstr "最高"
+
+msgid "removed"
+msgstr "已移除"
+
+#, c-format
+msgid "and %d more"
+msgstr "以及另外%d项"
+
+msgid "The result differs from the proposal"
+msgstr "结果与建议不一致"
+
+#, c-format
+msgid "%d part removed"
+msgstr "已移除%d个零件"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "已移除%d个零件"
+
+msgid "Click Restore."
+msgstr "请点击“恢复”。"
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s。位置和耗材丝均正确。"
+
+msgid "Object removed."
+msgstr "对象已移除。"
+
+#, c-format
+msgid "%d changes made"
+msgstr "已完成%d项更改"
+
+msgid "failed"
+msgstr "失败"
+
+#, c-format
+msgid "Before: %s."
+msgstr "之前：%s。"
+
+msgid "The plate has been sliced."
+msgstr "该盘已完成切片。"
+
+msgid "Checking..."
+msgstr "正在检查..."
+
+msgid "Ready"
+msgstr "就绪"
+
+msgid "Not signed in"
+msgstr "未登录"
+
+#, c-format
+msgid "%s was not found"
+msgstr "未找到 %s"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s 未登录"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s 不可用"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "由 %s 选择"
+
+#, c-format
+msgid "%d part selected"
+msgstr "已选中%d个零件"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "已选中%d个零件"
+
+msgid "Making changes"
+msgstr "正在更改"
+
+msgid "Slicing the plate"
+msgstr "正在切片"
+
+msgid "Arranging the plate"
+msgstr "正在自动摆放"
+
+msgid "Orienting objects"
+msgstr "正在自动朝向"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "正在比较，第%d个，共%d个"
+
+msgid "AI assistant"
+msgstr "AI 助手"
+
+msgid "New conversation"
+msgstr "新对话"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "关闭 (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "关闭面板"
+
+msgid "Provider, model and effort"
+msgstr "提供商、模型和推理强度"
+
+msgid "Your question"
+msgstr "您的问题"
+
+msgid "Choose provider, model and effort"
+msgstr "选择提供商、模型和推理强度"
+
+msgid "Send (Enter)"
+msgstr "发送 (Enter)"
+
+msgid "Send the question"
+msgstr "发送问题"
+
+#, c-format
+msgid "%s part"
+msgstr "%s个零件"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s个零件"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "接下来由 %s 继续"
+
+msgid "Comparison"
+msgstr "比较"
+
+msgid "Fastest"
+msgstr "最快"
+
+msgid "Least filament"
+msgstr "最省耗材丝"
+
+msgid "Use this"
+msgstr "使用"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "粗体表示最快或最省料。您的设置未更改。"
+
+msgid "What do you want to know or change?"
+msgstr "您想了解或更改什么？"
+
+msgid "Can this be printed well?"
+msgstr "这个模型适合打印吗？"
+
+msgid "How do I make this print stronger?"
+msgstr "怎样让这个打印件更坚固？"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "比较 0.16 和 0.24 mm 层高"
+
+msgid "Check again"
+msgstr "重新检查"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "改用 %s 继续"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "移除%s个（共%s），所属对象：%s"
+
+#, c-format
+msgid "%s remains"
+msgstr "保留%s"
+
+#, c-format
+msgid "%s remain"
+msgstr "保留%s"
+
+msgid "Remove objects"
+msgstr "移除对象"
+
+msgid "Proposal"
+msgstr "建议"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "建议，%s项更改"
+
+msgid "Carry out"
+msgstr "执行"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "移除：%s"
+
+msgid "Don't use"
+msgstr "不使用"
+
+msgid "Use anyway"
+msgstr "仍然使用"
+
+msgid "The conversation carries over when you switch."
+msgstr "切换后会延续当前对话。"
+
+msgid "Effort"
+msgstr "推理强度"
+
+msgid "higher is more thorough and slower"
+msgstr "越高越细致，但速度越慢"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "仅在您发送时，%s 才会收到：您的问题、此对话（包括与另一个助手的对话）、名称、尺寸、位置、选择、耗材丝及其颜色、打印设置、预设名称、盘、暂停、悬垂和热床接触的测量数据，以及切片统计信息和警告。不包含网格文件。"
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "发送后，您的问题、此对话和模型数据将共享给 %s。"
+
+msgid "What exactly?"
+msgstr "具体包括哪些？"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s 正在思考"
+
+#, c-format
+msgid "Ask %s"
+msgstr "向 %s 提问"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "未收到有效回答。请重新提问。"
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "请安装 Codex，并在终端中运行 'codex login'，使用您的 ChatGPT 订阅登录。"
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex 当前使用 API 密钥登录。助手仅使用您的订阅。请运行 'codex login' 并使用 ChatGPT 登录。"
+
+msgid "Haiku (fastest)"
+msgstr "Haiku（最快）"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable（可能产生额外费用）"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "根据您的订阅，使用 Fable 可能会按额外付费用量计费，而不计入您的订阅限额。在助手中，Claude Code 不会就此单独征求您的许可。"
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "请安装 Claude Code，并在终端中运行 'claude auth login'，使用您的 Claude 订阅登录。"
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude 当前使用 API 密钥或外部提供商登录。助手仅使用您的订阅。请运行 'claude auth login' 并选择您的 Claude 订阅。"
+
+msgid "Invalid model choice."
+msgstr "模型选择无效。"
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "超时：未收到 %s 的回答。"
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "未登录 %s。%s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "不支持此版本的 %s CLI。请更新 CLI。"
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "您的账号无法使用所选模型。请选择其他模型。"
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "您的 %s 订阅已达到使用限额。请稍后重试。"
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "无法连接到 %s。请检查您的网络连接。"
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s 无法回答该问题（代码 %s）。"
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "无法启动 %s CLI。%s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "未找到 %s CLI。%s"
+
+msgid "Cannot write temporary files."
+msgstr "无法写入临时文件。"
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "显示或隐藏 AI 助手（Claude 或 Codex）"
+
+msgid "Show or hide the AI assistant"
+msgstr "显示或隐藏 AI 助手"
+
+msgid "Show less"
+msgstr "收起"
+
+#, c-format
+msgid "Please note: %s"
+msgstr "请注意：%s"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

@@ -15694,7 +15694,7 @@ msgid "/%d Selected"
 msgstr "/%d wybrano"
 
 msgid "Nothing selected"
-msgstr ""
+msgstr "Nic nie zaznaczono"
 
 msgid "Over 64 objects in single plate"
 msgstr ""
@@ -21400,6 +21400,709 @@ msgid ""
 msgstr ""
 "Niezawodność od pierwszego razu\n"
 "Mniej nadzoru, bardziej przewidywalne wyniki. Przykład: mała farma drukarek 3D produkująca części z PETG unika niespodzianek typu „awaria po 6 godzinach” i utrzymuje harmonogram partii."
+
+#, c-format
+msgid "%d part"
+msgstr "%d część"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d części"
+
+msgid "on"
+msgstr "włączone"
+
+msgid "off"
+msgstr "wyłączone"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Asystent nie może zmienić ustawienia %s."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s nie jest prawidłową wartością ustawienia %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d dodatkowa kopia"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "dodatkowe kopie: %d"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 dodatkowa kopia, na nowej płycie %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "dodatkowe kopie: %d, każda na osobnej płycie (od %d do %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "nowa płyta %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "płyta %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "na nową płytę %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "na płytę %d"
+
+msgid "An object does not exist."
+msgstr "Jeden z obiektów nie istnieje."
+
+msgid "Parts have to belong to one object."
+msgstr "Części muszą należeć do jednego obiektu."
+
+msgid "A part does not exist."
+msgstr "Jedna z części nie istnieje."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Porównywać można tylko ustawienia druku całego projektu i nie razem z innymi zmianami."
+
+msgid "It is not clear which object this is about."
+msgstr "Nie wiadomo, o który obiekt chodzi."
+
+msgid "There is no object on the plate."
+msgstr "Na płycie nie ma żadnego obiektu."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Obiekty z łącznikami cięcia nie są obsługiwane."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Części obiektu z kilkoma kopiami nie są obsługiwane."
+
+msgid "Only solid parts can be removed."
+msgstr "Można usuwać tylko zwarte części."
+
+msgid "That filament is not in the project."
+msgstr "Tego filamentu nie ma w projekcie."
+
+msgid "This part has no filament."
+msgstr "Ta część nie ma przypisanego filamentu."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "wszystko na filament %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Można zmieniać tylko profil procesu i profile filamentu."
+
+msgid "Process profile"
+msgstr "Profil procesu"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Ta płyta nie istnieje. Liczba płyt: %d."
+
+msgid "No more plates can be added."
+msgstr "Nie można dodać więcej płyt."
+
+msgid "That plate is locked."
+msgstr "Ta płyta jest zablokowana."
+
+msgid "Add a plate"
+msgstr "Dodaj płytę"
+
+msgid "Go to plate"
+msgstr "Przejdź do płyty"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Najpierw zmień wysokość warstwy lub profil, a dopiero potem poproś o pauzę lub zmianę filamentu."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Najpierw otwórz płytę, a dopiero potem poproś o pauzę lub zmianę filamentu."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Warstwy są znane dopiero po cięciu. Najpierw potnij płytę, a potem zapytaj ponownie."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Jest to możliwe od warstwy 2 do warstwy %d."
+
+msgid "There is no pause there."
+msgstr "W tym miejscu nie ma pauzy."
+
+msgid "There is no filament change there."
+msgstr "W tym miejscu nie ma zmiany filamentu."
+
+msgid "Remove pause"
+msgstr "Usuń pauzę"
+
+msgid "Remove filament change"
+msgstr "Usuń zmianę filamentu"
+
+msgid "the only one on this plate"
+msgstr "jedyna na tej płycie"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "wszystkie na tej płycie (%d)"
+
+msgid "It is not clear at which layer or height."
+msgstr "Nie wiadomo, na której warstwie lub wysokości."
+
+msgid "This is not possible when printing by object."
+msgstr "Nie jest to możliwe przy druku wg obiektu."
+
+msgid "This is not possible with spiral vase."
+msgstr "Nie jest to możliwe w trybie wazy."
+
+msgid "That layer already has custom G-code."
+msgstr "Ta warstwa ma już niestandardowy G-code."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Ta warstwa ma już zmianę filamentu. Wybierz inną warstwę lub najpierw ją usuń."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Ta warstwa ma już pauzę. Wybierz inną warstwę lub najpierw ją usuń."
+
+msgid "This printer has no pause."
+msgstr "Ta drukarka nie obsługuje pauzy."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Zmiana filamentu na warstwie jest możliwa tylko wtedy, gdy reszta płyty jest drukowana jednym filamentem."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Zmień na filament %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", zamiast filamentu %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Nie można skalować obiektów z łącznikami cięcia."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Skalować można w zakresie od 1 do 10000 procent."
+
+msgid "No rotation was given."
+msgstr "Nie podano obrotu."
+
+msgid "No movement was given."
+msgstr "Nie podano przesunięcia."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Obracać można maksymalnie o 360 stopni."
+
+msgid "That is too far to move."
+msgstr "Nie można przenieść tak daleko."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Jednocześnie można dodać od 1 do 50 kopii."
+
+msgid "That many plates cannot be added."
+msgstr "Nie można dodać tylu płyt."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Obiektów ustawionych jako nie do wydruku nie można automatycznie orientować."
+
+msgid "all objects"
+msgstr "wszystkie obiekty"
+
+#, c-format
+msgid "%d objects"
+msgstr "obiekty: %d"
+
+msgid "current plate"
+msgstr "bieżąca płyta"
+
+msgid "Slice"
+msgstr "Potnij"
+
+msgid "These are too many changes at once."
+msgstr "Zbyt wiele zmian naraz."
+
+msgid "At least one solid part has to remain."
+msgstr "Musi pozostać co najmniej jedna zwarta część."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Propozycja zmienia coś, co jest jednocześnie usuwane."
+
+msgid "The proposal contains a step twice."
+msgstr "Propozycja zawiera dwa razy ten sam krok."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Wariant %d"
+
+msgid "whole object"
+msgstr "cały obiekt"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "Ustawienie %s zawsze dotyczy całego projektu."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Ta płyta ma własne ustawienie %s. Zmień je w ustawieniach płyty."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Profil %s nie jest dostępny dla tej drukarki."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Typ płyty %s nie pasuje do tej drukarki."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Typ płyty dla płyty %d"
+
+msgid "Plate type"
+msgstr "Typ płyty"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "przed warstwą %d, na wysokości %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "Obiekt %s jest obrócony i można go skalować tylko równomiernie we wszystkich kierunkach."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "skaluj do %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "skaluj X do %s%%, Y do %s%%, Z do %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "obróć %s"
+
+#, c-format
+msgid "move %s"
+msgstr "przenieś %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Nie dodano: %s. Ta warstwa zawiera już coś innego."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio zachowało: %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio zmieniło ustawienie %s na %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio zmieniło też: %s."
+
+msgid "the prime tower"
+msgstr "wieża czyszcząca"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Ścieżki druku kolidują na wysokości %.2f mm: %s i %s. Odsuń je od siebie."
+
+#, c-format
+msgid "%d min"
+msgstr "%d min"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+#, c-format
+msgid "%d h"
+msgstr "%d h"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g filamentu"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Projekt został zastąpiony lub wyczyszczony. Poprzednia rozmowa została usunięta."
+
+msgid "Stopped."
+msgstr "Zatrzymano."
+
+msgid "This project is too large for the assistant."
+msgstr "Ten projekt jest za duży dla asystenta."
+
+msgid "Everything is already set that way."
+msgstr "Wszystko jest już tak ustawione."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Teraz nie jest to możliwe. Zamknij otwarte narzędzie i poczekaj na zakończenie cięcia. Następnie potwierdź ponownie."
+
+msgid "Now"
+msgstr "Teraz"
+
+msgid "current settings"
+msgstr "bieżące ustawienia"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Porównywanie zatrzymano, ponieważ w międzyczasie wprowadzono zmianę. Ta zmiana została zachowana, a wypróbowywane ustawienia cofnięto."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Cięcie nie powiodło się. Bambu Studio pokazuje przyczynę w widoku 3D."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Zatrzymano. Przywrócono Twoje ustawienia."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Zatrzymano. Bambu Studio dokończy jeszcze to, co już rozpoczęło."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Otwarto inną płytę, dlatego czas druku nie jest tu wyświetlany."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Porównywanie zatrzymano, ponieważ otwarto inną płytę. Przywrócono Twoje ustawienia."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Przywrócenie nie jest teraz możliwe. Zamknij otwarte narzędzie i poczekaj na zakończenie cięcia lub użyj Ctrl+Z w widoku 3D."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Przywrócono. Wszystko jest tak jak wcześniej."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Model został przywrócony, ale w międzyczasie zmieniono jedno z ustawień. Sprawdź ustawienia druku."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Cofnięto, ale projekt różni się od wcześniejszego stanu. Sprawdź model."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Anulowano. Nic nie zostało zmienione."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Propozycja wygasła: projekt lub zaznaczenie uległo zmianie."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Asystent wymaga Microsoft Edge WebView2.\nZainstaluj ten składnik i uruchom ponownie Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Nie można wczytać strony asystenta.\nUruchom ponownie Bambu Studio lub zainstaluj je jeszcze raz."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Projekt lub zaznaczenie uległo w międzyczasie zmianie. Zapytaj ponownie."
+
+msgid "Nothing was changed."
+msgstr "Nic nie zostało zmienione."
+
+msgid "Very high"
+msgstr "Bardzo wysoki"
+
+msgid "Maximum"
+msgstr "Maksymalny"
+
+msgid "removed"
+msgstr "usunięto"
+
+#, c-format
+msgid "and %d more"
+msgstr "i jeszcze %d"
+
+msgid "The result differs from the proposal"
+msgstr "Wynik różni się od propozycji"
+
+#, c-format
+msgid "%d part removed"
+msgstr "Usunięto %d część"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "Usunięto %d części"
+
+msgid "Click Restore."
+msgstr "Kliknij „Przywróć”."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Pozycje i filamenty są prawidłowe."
+
+msgid "Object removed."
+msgstr "Obiekt usunięty."
+
+#, c-format
+msgid "%d changes made"
+msgstr "Wprowadzone zmiany: %d"
+
+msgid "failed"
+msgstr "nie udało się"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Poprzednio: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Uwaga: %s"
+
+msgid "The plate has been sliced."
+msgstr "Płyta została pocięta."
+
+msgid "Checking..."
+msgstr "Sprawdzanie..."
+
+msgid "Ready"
+msgstr "Gotowe"
+
+msgid "Not signed in"
+msgstr "Nie zalogowano"
+
+#, c-format
+msgid "%s was not found"
+msgstr "Nie znaleziono %s"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s nie jest zalogowany"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s jest niedostępny"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "wybiera %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "Zaznaczono %d część"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "Zaznaczono %d części"
+
+msgid "Making changes"
+msgstr "Wprowadzanie zmian"
+
+msgid "Slicing the plate"
+msgstr "Cięcie płyty"
+
+msgid "Arranging the plate"
+msgstr "Rozmieszczanie na płycie"
+
+msgid "Orienting objects"
+msgstr "Orientowanie obiektów"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Porównywanie, %d z %d"
+
+msgid "AI assistant"
+msgstr "Asystent AI"
+
+msgid "New conversation"
+msgstr "Nowa rozmowa"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Zamknij (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Zamknij panel"
+
+msgid "Provider, model and effort"
+msgstr "Dostawca, model i poziom rozumowania"
+
+msgid "Your question"
+msgstr "Twoje pytanie"
+
+msgid "Choose provider, model and effort"
+msgstr "Wybierz dostawcę, model i poziom rozumowania"
+
+msgid "Send (Enter)"
+msgstr "Wyślij (Enter)"
+
+msgid "Send the question"
+msgstr "Wyślij pytanie"
+
+#, c-format
+msgid "%s part"
+msgstr "%s część"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s części"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Dalej odpowiada %s"
+
+msgid "Comparison"
+msgstr "Porównanie"
+
+msgid "Fastest"
+msgstr "Najszybciej"
+
+msgid "Least filament"
+msgstr "Najmniej filamentu"
+
+msgid "Use this"
+msgstr "Użyj"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Pogrubiono wariant najszybszy lub najoszczędniejszy. Twoje ustawienia nie zostały zmienione."
+
+msgid "What do you want to know or change?"
+msgstr "Co chcesz wiedzieć lub zmienić?"
+
+msgid "Can this be printed well?"
+msgstr "Czy da się to dobrze wydrukować?"
+
+msgid "How do I make this print stronger?"
+msgstr "Jak wzmocnić ten wydruk?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Porównaj wysokości warstwy 0,16 i 0,24 mm"
+
+msgid "Check again"
+msgstr "Sprawdź ponownie"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Kontynuuj z %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Usuń %s z %s obiektu %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "Pozostaje %s"
+
+#, c-format
+msgid "%s remain"
+msgstr "Pozostaje: %s"
+
+msgid "Remove objects"
+msgstr "Usuń obiekty"
+
+msgid "Proposal"
+msgstr "Propozycja"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Propozycja, liczba zmian: %s"
+
+msgid "Carry out"
+msgstr "Wykonaj"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Usuń: %s"
+
+msgid "Don't use"
+msgstr "Nie używaj"
+
+msgid "Use anyway"
+msgstr "Użyj mimo to"
+
+msgid "The conversation carries over when you switch."
+msgstr "Po przełączeniu rozmowa jest kontynuowana."
+
+msgid "Effort"
+msgstr "Poziom rozumowania"
+
+msgid "higher is more thorough and slower"
+msgstr "wyższy jest dokładniejszy i wolniejszy"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Dopiero po wysłaniu %s otrzymuje: Twoje pytanie, tę rozmowę (także z drugim agentem), nazwy, wymiary, pozycje, zaznaczenie, filamenty z kolorami, ustawienia druku, nazwy profili, płyty, pauzy, pomiar nawisów i kontaktu ze stołem oraz statystyki cięcia z ostrzeżeniami. Bez plików siatki."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Wysłanie udostępnia Twoje pytanie, tę rozmowę i dane modelu usłudze %s."
+
+msgid "Show less"
+msgstr "Mniej"
+
+msgid "What exactly?"
+msgstr "Co dokładnie?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s myśli"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Zapytaj %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Nie otrzymano prawidłowej odpowiedzi. Zapytaj ponownie."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Zainstaluj Codex i uruchom w terminalu 'codex login', używając swojej subskrypcji ChatGPT."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex jest zalogowany za pomocą klucza API. Asystent korzysta tylko z Twojej subskrypcji. Uruchom 'codex login' i zaloguj się przez ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (najszybszy)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (możliwe dodatkowe koszty)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "W zależności od subskrypcji użycie Fable może zostać rozliczone jako dodatkowe płatne użycie zamiast w ramach limitu subskrypcji. Claude Code nie prosi w asystencie o osobną zgodę na to."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Zainstaluj Claude Code i uruchom w terminalu 'claude auth login', używając swojej subskrypcji Claude."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude jest zalogowany za pomocą klucza API lub zewnętrznego dostawcy. Asystent korzysta tylko z Twojej subskrypcji. Uruchom 'claude auth login' i wybierz swoją subskrypcję Claude."
+
+msgid "Invalid model choice."
+msgstr "Nieprawidłowy wybór modelu."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Przekroczono limit czasu: brak odpowiedzi od %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Nie zalogowano do usługi %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Ta wersja %s CLI nie jest obsługiwana. Zaktualizuj CLI."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Wybrany model nie jest dostępny dla Twojego konta. Wybierz inny model."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Osiągnięto limit użycia Twojej subskrypcji %s. Spróbuj ponownie później."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Brak połączenia z usługą %s. Sprawdź połączenie z internetem."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s nie mógł odpowiedzieć na pytanie (kod %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Nie można uruchomić %s CLI. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "Nie znaleziono %s CLI. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Nie można zapisać plików tymczasowych."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Pokaż lub ukryj asystenta AI (Claude lub Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Pokaż lub ukryj asystenta AI"
 
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"

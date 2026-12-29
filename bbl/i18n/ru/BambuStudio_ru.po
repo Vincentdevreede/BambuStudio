@@ -21615,6 +21615,709 @@ msgstr ""
 "Надёжный результат с первой попытки\n"
 "Меньше постоянного контроля — более предсказуемый результат. Например, небольшая ферма, печатающая детали из PETG, избегает неожиданных сбоев на шестом часу печати и выпускает партии по графику."
 
+#, c-format
+msgid "%d part"
+msgstr "%d часть"
+
+#, c-format
+msgid "%d parts"
+msgstr "частей: %d"
+
+msgid "on"
+msgstr "вкл."
+
+msgid "off"
+msgstr "выкл."
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Ассистент не может изменить параметр «%s»."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s — недопустимое значение для параметра «%s»."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "ещё %d копия"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "ещё копий: %d"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "ещё 1 копия, на новой пластине %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "ещё копий: %d, каждая на своей пластине (с %d по %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "новая пластина %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "пластина %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "на новую пластину %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "на пластину %d"
+
+msgid "An object does not exist."
+msgstr "Один из объектов не существует."
+
+msgid "Parts have to belong to one object."
+msgstr "Части должны принадлежать одному объекту."
+
+msgid "A part does not exist."
+msgstr "Одна из частей не существует."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Сравнивать можно только настройки печати для всего проекта и только отдельно от других изменений."
+
+msgid "It is not clear which object this is about."
+msgstr "Непонятно, о каком объекте идёт речь."
+
+msgid "There is no object on the plate."
+msgstr "На пластине нет объектов."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Объекты с соединениями разреза не поддерживаются."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Части объекта с несколькими копиями не поддерживаются."
+
+msgid "Only solid parts can be removed."
+msgstr "Удалять можно только твердотельные части."
+
+msgid "That filament is not in the project."
+msgstr "Этого филамента нет в проекте."
+
+msgid "This part has no filament."
+msgstr "Для этой части не задан филамент."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "всё на филамент %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Переключать можно только профиль процесса и профили филамента."
+
+msgid "Process profile"
+msgstr "Профиль процесса"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Такой пластины нет. Количество пластин: %d."
+
+msgid "No more plates can be added."
+msgstr "Больше пластин добавить нельзя."
+
+msgid "That plate is locked."
+msgstr "Эта пластина заблокирована."
+
+msgid "Add a plate"
+msgstr "Добавить пластину"
+
+msgid "Go to plate"
+msgstr "Перейти к пластине"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Сначала измените высоту слоя или профиль, а затем запросите паузу или смену филамента."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Сначала откройте пластину, а затем запросите паузу или смену филамента."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Слои становятся известны только после нарезки. Сначала выполните нарезку, а затем повторите запрос."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Это возможно со слоя 2 по слой %d."
+
+msgid "There is no pause there."
+msgstr "Там нет паузы."
+
+msgid "There is no filament change there."
+msgstr "Там нет смены филамента."
+
+msgid "Remove pause"
+msgstr "Удалить паузу"
+
+msgid "Remove filament change"
+msgstr "Удалить смену филамента"
+
+msgid "the only one on this plate"
+msgstr "единственная на этой пластине"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "все на этой пластине: %d"
+
+msgid "It is not clear at which layer or height."
+msgstr "Непонятно, на каком слое или на какой высоте."
+
+msgid "This is not possible when printing by object."
+msgstr "Это невозможно при печати по объектам."
+
+msgid "This is not possible with spiral vase."
+msgstr "Это невозможно в режиме «Спиральная ваза»."
+
+msgid "That layer already has custom G-code."
+msgstr "На этом слое уже есть пользовательский G-код."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "На этом слое уже есть смена филамента. Выберите другой слой или сначала удалите её."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "На этом слое уже есть пауза. Выберите другой слой или сначала удалите её."
+
+msgid "This printer has no pause."
+msgstr "Этот принтер не поддерживает паузу."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Смена филамента на слое возможна, только если остальная часть пластины печатается одним филаментом."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Сменить на филамент %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", вместо филамента %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Объекты с соединениями разреза нельзя масштабировать."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Масштаб можно задать от 1% до 10000%."
+
+msgid "No rotation was given."
+msgstr "Поворот не указан."
+
+msgid "No movement was given."
+msgstr "Перемещение не указано."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Повернуть можно не более чем на 360 градусов."
+
+msgid "That is too far to move."
+msgstr "Это слишком далеко для перемещения."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "За один раз можно добавить от 1 до 50 копий."
+
+msgid "That many plates cannot be added."
+msgstr "Столько пластин добавить нельзя."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Объекты, помеченные как непечатаемые, нельзя ориентировать автоматически."
+
+msgid "all objects"
+msgstr "все объекты"
+
+#, c-format
+msgid "%d objects"
+msgstr "объектов: %d"
+
+msgid "current plate"
+msgstr "текущая пластина"
+
+msgid "Slice"
+msgstr "Нарезать"
+
+msgid "These are too many changes at once."
+msgstr "Слишком много изменений за один раз."
+
+msgid "At least one solid part has to remain."
+msgstr "Должна остаться хотя бы одна твердотельная часть."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Предложение изменяет то, что в нём же удаляется."
+
+msgid "The proposal contains a step twice."
+msgstr "Один из шагов повторяется в предложении дважды."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Вариант %d"
+
+msgid "whole object"
+msgstr "весь объект"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "Параметр «%s» всегда действует для всего проекта."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Для этой пластины параметр «%s» задан отдельно. Измените его в настройках пластины."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Профиля «%s» для этого принтера нет."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Тип печатной пластины «%s» не подходит для этого принтера."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Тип печатной пластины (пластина %d)"
+
+msgid "Plate type"
+msgstr "Тип пластины"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "перед слоем %d, на высоте %s мм"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "Объект «%s» повёрнут, поэтому масштабировать его можно только одинаково по всем направлениям."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "масштаб до %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "масштаб X до %s%%, Y до %s%%, Z до %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "поворот %s"
+
+#, c-format
+msgid "move %s"
+msgstr "перемещение %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Не добавлено: %s. На этом слое уже есть что-то другое."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio оставила профиль «%s»."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio установила для параметра «%s» значение «%s»."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio также изменила: %s."
+
+msgid "the prime tower"
+msgstr "башня очистки"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Конфликт траекторий печати на высоте %.2f мм: %s и %s. Отодвиньте их дальше друг от друга."
+
+#, c-format
+msgid "%d min"
+msgstr "%d мин"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d ч %d мин"
+
+#, c-format
+msgid "%d h"
+msgstr "%d ч"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s г филамента"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Проект был заменён или очищен. Предыдущий чат удалён."
+
+msgid "Stopped."
+msgstr "Остановлено."
+
+msgid "This project is too large for the assistant."
+msgstr "Этот проект слишком большой для ассистента."
+
+msgid "Everything is already set that way."
+msgstr "Всё уже настроено именно так."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Сейчас это невозможно. Закройте открытый инструмент и дождитесь окончания нарезки. Затем подтвердите ещё раз."
+
+msgid "Now"
+msgstr "Сейчас"
+
+msgid "current settings"
+msgstr "текущие настройки"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Сравнение остановлено, потому что вы тем временем что-то изменили. Это изменение сохранено, а проверявшиеся настройки возвращены к прежним значениям."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Не удалось выполнить нарезку. Bambu Studio показывает причину в 3D-виде."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Остановлено. Ваши настройки восстановлены."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Остановлено. Bambu Studio ещё завершит то, что уже было запущено."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Была открыта другая пластина, поэтому время печати здесь не показано."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Сравнение остановлено, потому что была открыта другая пластина. Ваши настройки восстановлены."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Сейчас восстановление невозможно. Закройте открытый инструмент и дождитесь окончания нарезки или нажмите Ctrl+Z в 3D-виде."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Восстановлено. Всё снова как было."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Модель восстановлена, но одна из настроек тем временем изменилась. Проверьте настройки печати."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Отменено, но проект отличается от прежнего состояния. Проверьте модель."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Отменено. Ничего не изменено."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Предложение устарело: проект или выделение изменились."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Для ассистента требуется Microsoft Edge WebView2.\nУстановите его и перезапустите Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Не удалось загрузить страницу ассистента.\nПерезапустите Bambu Studio или установите её заново."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Проект или выделение тем временем изменились. Повторите запрос."
+
+msgid "Nothing was changed."
+msgstr "Ничего не изменено."
+
+msgid "Very high"
+msgstr "Очень высокая"
+
+msgid "Maximum"
+msgstr "Максимальная"
+
+msgid "removed"
+msgstr "удалено"
+
+#, c-format
+msgid "and %d more"
+msgstr "и ещё %d"
+
+msgid "The result differs from the proposal"
+msgstr "Результат отличается от предложения"
+
+#, c-format
+msgid "%d part removed"
+msgstr "Удалена %d часть"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "Удалено частей: %d"
+
+msgid "Click Restore."
+msgstr "Нажмите «Восстановить»."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Положение и филаменты в порядке."
+
+msgid "Object removed."
+msgstr "Объект удалён."
+
+#, c-format
+msgid "%d changes made"
+msgstr "Выполнено изменений: %d"
+
+msgid "failed"
+msgstr "не удалось"
+
+#, c-format
+msgid "Before: %s."
+msgstr "До этого: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Внимание: %s"
+
+msgid "The plate has been sliced."
+msgstr "Пластина нарезана."
+
+msgid "Checking..."
+msgstr "Проверка..."
+
+msgid "Ready"
+msgstr "Готово"
+
+msgid "Not signed in"
+msgstr "Вход не выполнен"
+
+#, c-format
+msgid "%s was not found"
+msgstr "Не удалось найти %s"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "Вход в %s не выполнен"
+
+#, c-format
+msgid "%s is not available"
+msgstr "Сервис %s недоступен"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "выбирает %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "Выбрана %d часть"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "Выбрано частей: %d"
+
+msgid "Making changes"
+msgstr "Внесение изменений"
+
+msgid "Slicing the plate"
+msgstr "Нарезка пластины"
+
+msgid "Arranging the plate"
+msgstr "Расстановка на пластине"
+
+msgid "Orienting objects"
+msgstr "Ориентация объектов"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Сравнение, %d из %d"
+
+msgid "AI assistant"
+msgstr "ИИ-ассистент"
+
+msgid "New conversation"
+msgstr "Новый чат"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Закрыть (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Закрыть панель"
+
+msgid "Provider, model and effort"
+msgstr "Провайдер, модель и интенсивность рассуждений"
+
+msgid "Your question"
+msgstr "Ваш вопрос"
+
+msgid "Choose provider, model and effort"
+msgstr "Выбрать провайдера, модель и интенсивность рассуждений"
+
+msgid "Send (Enter)"
+msgstr "Отправить (Enter)"
+
+msgid "Send the question"
+msgstr "Отправить вопрос"
+
+#, c-format
+msgid "%s part"
+msgstr "%s часть"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s шт."
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Продолжаем с %s"
+
+msgid "Comparison"
+msgstr "Сравнение"
+
+msgid "Fastest"
+msgstr "Самый быстрый"
+
+msgid "Least filament"
+msgstr "Меньше всего филамента"
+
+msgid "Use this"
+msgstr "Использовать"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Жирным выделен самый быстрый или самый экономный вариант. Ваши настройки не изменены."
+
+msgid "What do you want to know or change?"
+msgstr "Что вы хотите узнать или изменить?"
+
+msgid "Can this be printed well?"
+msgstr "Хорошо ли это напечатается?"
+
+msgid "How do I make this print stronger?"
+msgstr "Как сделать эту модель прочнее?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Сравни высоту слоя 0,16 и 0,24 мм"
+
+msgid "Check again"
+msgstr "Проверить снова"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Продолжить с %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Удалить части: %s из %s, объект «%s»"
+
+#, c-format
+msgid "%s remains"
+msgstr "Останется: %s"
+
+#, c-format
+msgid "%s remain"
+msgstr "Останется: %s"
+
+msgid "Remove objects"
+msgstr "Удалить объекты"
+
+msgid "Proposal"
+msgstr "Предложение"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Предложение, изменений: %s"
+
+msgid "Carry out"
+msgstr "Выполнить"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Удалить: %s"
+
+msgid "Don't use"
+msgstr "Не использовать"
+
+msgid "Use anyway"
+msgstr "Всё равно использовать"
+
+msgid "The conversation carries over when you switch."
+msgstr "При переключении чат сохраняется."
+
+msgid "Effort"
+msgstr "Интенсивность рассуждений"
+
+msgid "higher is more thorough and slower"
+msgstr "чем выше, тем тщательнее и медленнее"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Только при отправке %s получает: ваш вопрос, этот чат (в том числе с другим агентом), названия, размеры, положение, выделение, филаменты с цветами, настройки печати, названия профилей, пластины, паузы, результаты измерения нависаний и контакта с пластиной, а также статистику нарезки с предупреждениями. Файлы сеток не передаются."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "При отправке ваш вопрос, этот чат и данные модели передаются в %s."
+
+msgid "Show less"
+msgstr "Свернуть"
+
+msgid "What exactly?"
+msgstr "Что именно?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s думает"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Спросите %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Не получен корректный ответ. Задайте вопрос ещё раз."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Установите Codex и выполните в терминале 'codex login', используя свою подписку ChatGPT."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Вход в Codex выполнен с помощью API-ключа. Ассистент использует только вашу подписку. Выполните 'codex login' и войдите через ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (самая быстрая)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (возможна доплата)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "В зависимости от подписки использование Fable может оплачиваться дополнительно, а не засчитываться в лимит подписки. В ассистенте Claude Code не запрашивает на это отдельного разрешения."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Установите Claude Code и выполните в терминале 'claude auth login', используя свою подписку Claude."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Вход в Claude выполнен с помощью API-ключа или через внешнего провайдера. Ассистент использует только вашу подписку. Выполните 'claude auth login' и выберите свою подписку Claude."
+
+msgid "Invalid model choice."
+msgstr "Недопустимый выбор модели."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Время ожидания истекло: нет ответа от %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Вход в %s не выполнен. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Эта версия %s CLI не поддерживается. Обновите CLI."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Выбранная модель недоступна для вашей учётной записи. Выберите другую модель."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Достигнут лимит использования вашей подписки %s. Повторите попытку позже."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Нет соединения с %s. Проверьте подключение к интернету."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s не удалось ответить на вопрос (код %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Не удаётся запустить %s CLI. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI не найден. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Не удаётся записать временные файлы."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Показать или скрыть ИИ-ассистента (Claude или Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Показать или скрыть ИИ-ассистента"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

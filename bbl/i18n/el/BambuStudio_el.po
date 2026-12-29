@@ -21375,6 +21375,709 @@ msgstr ""
 "Αξιοπιστία με την πρώτη\n"
 "Λιγότερη ταλαιπωρία, πιο προβλέψιμη απόδοση. Παράδειγμα: μια μικρή εταιρεία που εκτυπώνει τμήματα PETG αποφεύγει τις εκπλήξεις που προκαλούνται από «αστοχίες την 6η ώρα» και διατηρεί τις παρτίδες εντός χρονοδιαγράμματος."
 
+#, c-format
+msgid "%d part"
+msgstr "%d τμήμα"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d τμήματα"
+
+msgid "on"
+msgstr "ενεργό"
+
+msgid "off"
+msgstr "ανενεργό"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Ο βοηθός δεν μπορεί να αλλάξει τη ρύθμιση «%s»."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "Η τιμή %s δεν είναι έγκυρη για τη ρύθμιση «%s»."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d επιπλέον αντίγραφο"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "%d επιπλέον αντίγραφα"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 επιπλέον αντίγραφο, στη νέα πλάκα %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "%d επιπλέον αντίγραφα, το καθένα στη δική του πλάκα (%d έως %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "νέα πλάκα %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "πλάκα %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "στη νέα πλάκα %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "στην πλάκα %d"
+
+msgid "An object does not exist."
+msgstr "Ένα αντικείμενο δεν υπάρχει."
+
+msgid "Parts have to belong to one object."
+msgstr "Τα τμήματα πρέπει να ανήκουν σε ένα αντικείμενο."
+
+msgid "A part does not exist."
+msgstr "Ένα τμήμα δεν υπάρχει."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Μπορούν να συγκριθούν μόνο ρυθμίσεις εκτύπωσης για ολόκληρο το έργο, και όχι μαζί με άλλες αλλαγές."
+
+msgid "It is not clear which object this is about."
+msgstr "Δεν είναι σαφές για ποιο αντικείμενο πρόκειται."
+
+msgid "There is no object on the plate."
+msgstr "Δεν υπάρχει αντικείμενο στην πλάκα."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Τα αντικείμενα με συνδέσμους κοπής δεν υποστηρίζονται."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Τα τμήματα ενός αντικειμένου με πολλά αντίγραφα δεν υποστηρίζονται."
+
+msgid "Only solid parts can be removed."
+msgstr "Μπορούν να αφαιρεθούν μόνο στερεά τμήματα."
+
+msgid "That filament is not in the project."
+msgstr "Αυτό το νήμα δεν υπάρχει στο έργο."
+
+msgid "This part has no filament."
+msgstr "Αυτό το τμήμα δεν έχει νήμα."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "όλα στο νήμα %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Μπορούν να αλλάξουν μόνο το προφίλ διαδικασίας και τα προφίλ νήματος."
+
+msgid "Process profile"
+msgstr "Προφίλ διαδικασίας"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Αυτή η πλάκα δεν υπάρχει. Ο αριθμός των πλακών είναι %d."
+
+msgid "No more plates can be added."
+msgstr "Δεν μπορούν να προστεθούν άλλες πλάκες."
+
+msgid "That plate is locked."
+msgstr "Αυτή η πλάκα είναι κλειδωμένη."
+
+msgid "Add a plate"
+msgstr "Προσθήκη πλάκας"
+
+msgid "Go to plate"
+msgstr "Μετάβαση σε πλάκα"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Αλλάξτε πρώτα το ύψος επιπέδου ή το προφίλ και μετά ζητήστε παύση ή αλλαγή νήματος."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Ανοίξτε πρώτα την πλάκα και μετά ζητήστε παύση ή αλλαγή νήματος."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Τα επίπεδα είναι γνωστά μόνο μετά τον τεμαχισμό. Εκτελέστε πρώτα τον τεμαχισμό και μετά ρωτήστε ξανά."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Αυτό είναι δυνατό από το επίπεδο 2 έως το επίπεδο %d."
+
+msgid "There is no pause there."
+msgstr "Δεν υπάρχει παύση εκεί."
+
+msgid "There is no filament change there."
+msgstr "Δεν υπάρχει αλλαγή νήματος εκεί."
+
+msgid "Remove pause"
+msgstr "Αφαίρεση παύσης"
+
+msgid "Remove filament change"
+msgstr "Αφαίρεση αλλαγής νήματος"
+
+msgid "the only one on this plate"
+msgstr "η μοναδική σε αυτήν την πλάκα"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "και οι %d σε αυτήν την πλάκα"
+
+msgid "It is not clear at which layer or height."
+msgstr "Δεν είναι σαφές σε ποιο επίπεδο ή ύψος."
+
+msgid "This is not possible when printing by object."
+msgstr "Αυτό δεν είναι δυνατό κατά την εκτύπωση ανά αντικείμενο."
+
+msgid "This is not possible with spiral vase."
+msgstr "Αυτό δεν είναι δυνατό στη λειτουργία σπειροειδούς βάζου."
+
+msgid "That layer already has custom G-code."
+msgstr "Αυτό το επίπεδο έχει ήδη προσαρμοσμένο κώδικα G."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Αυτό το επίπεδο έχει ήδη αλλαγή νήματος. Επιλέξτε άλλο επίπεδο ή αφαιρέστε την πρώτα."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Αυτό το επίπεδο έχει ήδη παύση. Επιλέξτε άλλο επίπεδο ή αφαιρέστε την πρώτα."
+
+msgid "This printer has no pause."
+msgstr "Αυτός ο εκτυπωτής δεν υποστηρίζει παύση."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Η αλλαγή νήματος σε ένα επίπεδο είναι δυνατή μόνο αν η υπόλοιπη πλάκα εκτυπώνεται με ένα νήμα."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Αλλαγή στο νήμα %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", αντί για το νήμα %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Δεν είναι δυνατή η αλλαγή κλίμακας σε αντικείμενα με συνδέσμους κοπής."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Η κλίμακα μπορεί να είναι από 1% έως 10000%."
+
+msgid "No rotation was given."
+msgstr "Δεν δόθηκε περιστροφή."
+
+msgid "No movement was given."
+msgstr "Δεν δόθηκε μετακίνηση."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Η περιστροφή είναι δυνατή έως 360 μοίρες."
+
+msgid "That is too far to move."
+msgstr "Η απόσταση μετακίνησης είναι πολύ μεγάλη."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Μπορούν να προστεθούν 1 έως 50 αντίγραφα τη φορά."
+
+msgid "That many plates cannot be added."
+msgstr "Δεν μπορούν να προστεθούν τόσες πλάκες."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Ό,τι έχει οριστεί ως μη εκτυπώσιμο δεν μπορεί να προσανατολιστεί αυτόματα."
+
+msgid "all objects"
+msgstr "όλα τα αντικείμενα"
+
+#, c-format
+msgid "%d objects"
+msgstr "αντικείμενα: %d"
+
+msgid "current plate"
+msgstr "τρέχουσα πλάκα"
+
+msgid "Slice"
+msgstr "Τεμαχισμός"
+
+msgid "These are too many changes at once."
+msgstr "Οι αλλαγές είναι πάρα πολλές για μία φορά."
+
+msgid "At least one solid part has to remain."
+msgstr "Πρέπει να παραμείνει τουλάχιστον ένα στερεό τμήμα."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Η πρόταση αλλάζει κάτι που επίσης αφαιρείται."
+
+msgid "The proposal contains a step twice."
+msgstr "Η πρόταση περιέχει ένα βήμα δύο φορές."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Παραλλαγή %d"
+
+msgid "whole object"
+msgstr "ολόκληρο το αντικείμενο"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "Η ρύθμιση «%s» ισχύει πάντα για ολόκληρο το έργο."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Αυτή η πλάκα έχει δική της τιμή για τη ρύθμιση «%s». Αλλάξτε την στις ρυθμίσεις της πλάκας."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Δεν υπάρχει προφίλ «%s» για αυτόν τον εκτυπωτή."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Ο τύπος κλίνης «%s» δεν είναι κατάλληλος για αυτόν τον εκτυπωτή."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Τύπος κλίνης για την πλάκα %d"
+
+msgid "Plate type"
+msgstr "Τύπος κλίνης"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "πριν από το επίπεδο %d, στα %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "Το αντικείμενο «%s» είναι περιστραμμένο και η κλίμακά του μπορεί να αλλάξει μόνο εξίσου προς όλες τις κατευθύνσεις."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "κλίμακα στο %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "κλίμακα X στο %s%%, Y στο %s%%, Z στο %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "περιστροφή %s"
+
+#, c-format
+msgid "move %s"
+msgstr "μετακίνηση %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Δεν προστέθηκε: %s. Αυτό το επίπεδο έχει ήδη κάτι άλλο."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Το Bambu Studio διατήρησε το προφίλ «%s»."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Το Bambu Studio όρισε τη ρύθμιση «%s» σε %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Το Bambu Studio άλλαξε επίσης: %s."
+
+msgid "the prime tower"
+msgstr "πύργος πλήρωσης"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Οι διαδρομές εκτύπωσης συγκρούονται σε ύψος %.2f mm: %s και %s. Απομακρύνετέ τα περισσότερο μεταξύ τους."
+
+#, c-format
+msgid "%d min"
+msgstr "%d λ."
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d ώ. %d λ."
+
+#, c-format
+msgid "%d h"
+msgstr "%d ώ."
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g νήματος"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Το έργο αντικαταστάθηκε ή εκκαθαρίστηκε. Η προηγούμενη συνομιλία διαγράφηκε."
+
+msgid "Stopped."
+msgstr "Διακόπηκε."
+
+msgid "This project is too large for the assistant."
+msgstr "Αυτό το έργο είναι πολύ μεγάλο για τον βοηθό."
+
+msgid "Everything is already set that way."
+msgstr "Όλα είναι ήδη ρυθμισμένα έτσι."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Αυτό δεν είναι δυνατό τώρα. Κλείστε το ανοιχτό εργαλείο και περιμένετε να ολοκληρωθεί ο τεμαχισμός. Μετά επιβεβαιώστε ξανά."
+
+msgid "Now"
+msgstr "Τώρα"
+
+msgid "current settings"
+msgstr "τρέχουσες ρυθμίσεις"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Η σύγκριση διακόπηκε, επειδή στο μεταξύ αλλάξατε κάτι. Η αλλαγή σας διατηρήθηκε· οι ρυθμίσεις που δοκιμάστηκαν επανήλθαν στις προηγούμενες τιμές τους."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Ο τεμαχισμός απέτυχε. Το Bambu Studio εμφανίζει την αιτία στην προβολή 3D."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Διακόπηκε. Οι δικές σας ρυθμίσεις επανήλθαν."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Διακόπηκε. Το Bambu Studio θα ολοκληρώσει ό,τι είχε ήδη ξεκινήσει."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Άνοιξε άλλη πλάκα, γι' αυτό ο χρόνος εκτύπωσης δεν εμφανίζεται εδώ."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Η σύγκριση διακόπηκε, επειδή άνοιξε άλλη πλάκα. Οι δικές σας ρυθμίσεις επανήλθαν."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Η επαναφορά δεν είναι δυνατή τώρα. Κλείστε το ανοιχτό εργαλείο και περιμένετε να ολοκληρωθεί ο τεμαχισμός ή πατήστε Ctrl+Z στην προβολή 3D."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Έγινε επαναφορά. Όλα είναι ξανά όπως ήταν."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Έγινε επαναφορά του μοντέλου, αλλά μια ρύθμιση άλλαξε στο μεταξύ. Ελέγξτε τις ρυθμίσεις εκτύπωσης."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Έγινε αναίρεση, αλλά το έργο διαφέρει από την προηγούμενη κατάστασή του. Ελέγξτε το μοντέλο."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Ακυρώθηκε. Δεν άλλαξε τίποτα."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Η πρόταση έληξε: το έργο ή η επιλογή άλλαξε."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Ο βοηθός χρειάζεται το Microsoft Edge WebView2.\nΕγκαταστήστε το και επανεκκινήστε το Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Δεν είναι δυνατή η φόρτωση της σελίδας του βοηθού.\nΕπανεκκινήστε το Bambu Studio ή εγκαταστήστε το ξανά."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Το έργο ή η επιλογή άλλαξε στο μεταξύ. Ρωτήστε ξανά."
+
+msgid "Nothing was changed."
+msgstr "Δεν άλλαξε τίποτα."
+
+msgid "Very high"
+msgstr "Πολύ υψηλό"
+
+msgid "Maximum"
+msgstr "Μέγιστο"
+
+msgid "removed"
+msgstr "αφαιρέθηκε"
+
+#, c-format
+msgid "and %d more"
+msgstr "και %d ακόμη"
+
+msgid "The result differs from the proposal"
+msgstr "Το αποτέλεσμα διαφέρει από την πρόταση"
+
+#, c-format
+msgid "%d part removed"
+msgstr "Αφαιρέθηκε %d τμήμα"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "Αφαιρέθηκαν %d τμήματα"
+
+msgid "Click Restore."
+msgstr "Κάντε κλικ στο «Επαναφορά»."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Οι θέσεις και τα νήματα είναι σωστά."
+
+msgid "Object removed."
+msgstr "Το αντικείμενο αφαιρέθηκε."
+
+#, c-format
+msgid "%d changes made"
+msgstr "Έγιναν %d αλλαγές"
+
+msgid "failed"
+msgstr "απέτυχε"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Πριν: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Προσοχή: %s"
+
+msgid "The plate has been sliced."
+msgstr "Ο τεμαχισμός της πλάκας ολοκληρώθηκε."
+
+msgid "Checking..."
+msgstr "Έλεγχος..."
+
+msgid "Ready"
+msgstr "Έτοιμο"
+
+msgid "Not signed in"
+msgstr "Δεν έχετε συνδεθεί"
+
+#, c-format
+msgid "%s was not found"
+msgstr "Το %s δεν βρέθηκε"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "Δεν έχετε συνδεθεί στο %s"
+
+#, c-format
+msgid "%s is not available"
+msgstr "Το %s δεν είναι διαθέσιμο"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "επιλογή του %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "Επιλέχθηκε %d τμήμα"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "Επιλέχθηκαν %d τμήματα"
+
+msgid "Making changes"
+msgstr "Εφαρμογή αλλαγών"
+
+msgid "Slicing the plate"
+msgstr "Τεμαχισμός πλάκας"
+
+msgid "Arranging the plate"
+msgstr "Τακτοποίηση πλάκας"
+
+msgid "Orienting objects"
+msgstr "Προσανατολισμός αντικειμένων"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Σύγκριση, %d από %d"
+
+msgid "AI assistant"
+msgstr "Βοηθός AI"
+
+msgid "New conversation"
+msgstr "Νέα συνομιλία"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Κλείσιμο (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Κλείσιμο πίνακα"
+
+msgid "Provider, model and effort"
+msgstr "Πάροχος, μοντέλο και επίπεδο προσπάθειας"
+
+msgid "Your question"
+msgstr "Η ερώτησή σας"
+
+msgid "Choose provider, model and effort"
+msgstr "Επιλογή παρόχου, μοντέλου και επιπέδου προσπάθειας"
+
+msgid "Send (Enter)"
+msgstr "Αποστολή (Enter)"
+
+msgid "Send the question"
+msgstr "Αποστολή της ερώτησης"
+
+#, c-format
+msgid "%s part"
+msgstr "%s τμήμα"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s τμήματα"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Συνέχεια με %s"
+
+msgid "Comparison"
+msgstr "Σύγκριση"
+
+msgid "Fastest"
+msgstr "Ταχύτερη"
+
+msgid "Least filament"
+msgstr "Λιγότερο νήμα"
+
+msgid "Use this"
+msgstr "Χρήση"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Με έντονη γραφή εμφανίζεται η ταχύτερη ή η πιο οικονομική παραλλαγή. Οι ρυθμίσεις σας δεν άλλαξαν."
+
+msgid "What do you want to know or change?"
+msgstr "Τι θέλετε να μάθετε ή να αλλάξετε;"
+
+msgid "Can this be printed well?"
+msgstr "Μπορεί αυτό να εκτυπωθεί καλά;"
+
+msgid "How do I make this print stronger?"
+msgstr "Πώς κάνω αυτήν την εκτύπωση πιο ανθεκτική;"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Σύγκρινε ύψος επιπέδου 0,16 και 0,24 mm"
+
+msgid "Check again"
+msgstr "Νέος έλεγχος"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Συνέχεια με %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Αφαίρεση %s από %s, αντικείμενο: %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "Παραμένει %s"
+
+#, c-format
+msgid "%s remain"
+msgstr "Παραμένουν %s"
+
+msgid "Remove objects"
+msgstr "Αφαίρεση αντικειμένων"
+
+msgid "Proposal"
+msgstr "Πρόταση"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Πρόταση, %s αλλαγές"
+
+msgid "Carry out"
+msgstr "Εκτέλεση"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Αφαίρεση: %s"
+
+msgid "Don't use"
+msgstr "Να μη χρησιμοποιηθεί"
+
+msgid "Use anyway"
+msgstr "Χρήση ούτως ή άλλως"
+
+msgid "The conversation carries over when you switch."
+msgstr "Η συνομιλία διατηρείται όταν κάνετε αλλαγή."
+
+msgid "Effort"
+msgstr "Επίπεδο προσπάθειας"
+
+msgid "higher is more thorough and slower"
+msgstr "όσο υψηλότερο, τόσο πιο διεξοδικό και αργό"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Μόνο κατά την αποστολή, το %s λαμβάνει: την ερώτησή σας, αυτήν τη συνομιλία (και με τον άλλο πράκτορα), ονόματα, διαστάσεις, θέσεις, την επιλογή, τα νήματα με τα χρώματά τους, τις ρυθμίσεις εκτύπωσης, ονόματα προφίλ, πλάκες, παύσεις, μια μέτρηση των προεξοχών και της επαφής με την πλάκα, καθώς και στατιστικά τεμαχισμού με προειδοποιήσεις. Δεν αποστέλλονται αρχεία πλέγματος."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Με την αποστολή, η ερώτησή σας, αυτή η συνομιλία και τα δεδομένα του μοντέλου κοινοποιούνται στο %s."
+
+msgid "Show less"
+msgstr "Λιγότερα"
+
+msgid "What exactly?"
+msgstr "Τι ακριβώς;"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "Το %s σκέφτεται"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Ρωτήστε το %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Δεν λήφθηκε έγκυρη απάντηση. Ρωτήστε ξανά."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Εγκαταστήστε το Codex και εκτελέστε 'codex login' σε ένα τερματικό με τη συνδρομή σας στο ChatGPT."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Το Codex έχει συνδεθεί με κλειδί API. Ο βοηθός χρησιμοποιεί μόνο τη συνδρομή σας. Εκτελέστε 'codex login' με το ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (το ταχύτερο)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (πιθανή επιπλέον χρέωση)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Ανάλογα με τη συνδρομή σας, το Fable μπορεί να χρεωθεί ως επιπλέον χρήση επί πληρωμή αντί να υπολογιστεί στο όριο της συνδρομής σας. Το Claude Code δεν ζητά ξεχωριστή άδεια για αυτό στον βοηθό."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Εγκαταστήστε το Claude Code και εκτελέστε 'claude auth login' σε ένα τερματικό με τη συνδρομή σας στο Claude."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Το Claude έχει συνδεθεί με κλειδί API ή εξωτερικό πάροχο. Ο βοηθός χρησιμοποιεί μόνο τη συνδρομή σας. Εκτελέστε 'claude auth login' και επιλέξτε τη συνδρομή σας στο Claude."
+
+msgid "Invalid model choice."
+msgstr "Μη έγκυρη επιλογή μοντέλου."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Λήξη χρονικού ορίου: δεν λήφθηκε απάντηση από το %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Δεν έχετε συνδεθεί στο %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Αυτή η έκδοση του %s CLI δεν υποστηρίζεται. Ενημερώστε το CLI."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Το επιλεγμένο μοντέλο δεν είναι διαθέσιμο για τον λογαριασμό σας. Επιλέξτε άλλο μοντέλο."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Συμπληρώθηκε το όριο χρήσης της συνδρομής σας στο %s. Προσπαθήστε ξανά αργότερα."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Δεν υπάρχει σύνδεση με το %s. Ελέγξτε τη σύνδεσή σας στο διαδίκτυο."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "Το %s δεν μπόρεσε να απαντήσει στην ερώτηση (κωδικός %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Δεν είναι δυνατή η εκκίνηση του %s CLI. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "Το %s CLI δεν βρέθηκε. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Δεν είναι δυνατή η εγγραφή προσωρινών αρχείων."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Εμφάνιση ή απόκρυψη του βοηθού AI (Claude ή Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Εμφάνιση ή απόκρυψη του βοηθού AI"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

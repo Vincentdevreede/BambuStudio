@@ -21439,6 +21439,709 @@ msgstr ""
 "Spolehlivost hned napoprvé\n"
 "Méně dohledu, předvídatelnější výsledky. Příklad: malá farma tisknoucí díly z PETG se vyhne překvapením typu „selhání v 6. hodině“ a udrží výrobu podle plánu."
 
+#, c-format
+msgid "%d part"
+msgstr "%d část"
+
+#, c-format
+msgid "%d parts"
+msgstr "částí: %d"
+
+msgid "on"
+msgstr "zapnuto"
+
+msgid "off"
+msgstr "vypnuto"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Asistent nemůže změnit nastavení %s."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s není platná hodnota pro nastavení %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d kopie navíc"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "kopie navíc: %d"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 kopie navíc, na nové podložce %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "kopie navíc: %d, každá na vlastní podložce (%d až %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "nová podložka %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "podložka %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "na novou podložku %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "na podložku %d"
+
+msgid "An object does not exist."
+msgstr "Některý z objektů neexistuje."
+
+msgid "Parts have to belong to one object."
+msgstr "Části musí patřit k jednomu objektu."
+
+msgid "A part does not exist."
+msgstr "Některá z částí neexistuje."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Porovnávat lze pouze nastavení tisku pro celý projekt, a to ne společně s jinými změnami."
+
+msgid "It is not clear which object this is about."
+msgstr "Není jasné, o který objekt jde."
+
+msgid "There is no object on the plate."
+msgstr "Na podložce není žádný objekt."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Objekty s konektory řezu nejsou podporovány."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Části objektu s více kopiemi nejsou podporovány."
+
+msgid "Only solid parts can be removed."
+msgstr "Odebrat lze pouze pevné části."
+
+msgid "That filament is not in the project."
+msgstr "Tento filament není v projektu."
+
+msgid "This part has no filament."
+msgstr "Tato část nemá žádný filament."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "vše na filament %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Přepínat lze pouze profil procesu a profily filamentu."
+
+msgid "Process profile"
+msgstr "Profil procesu"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Tato podložka neexistuje. Počet podložek: %d."
+
+msgid "No more plates can be added."
+msgstr "Další podložky už nelze přidat."
+
+msgid "That plate is locked."
+msgstr "Tato podložka je uzamčená."
+
+msgid "Add a plate"
+msgstr "Přidat podložku"
+
+msgid "Go to plate"
+msgstr "Přejít na podložku"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Nejprve změňte výšku vrstvy nebo profil a teprve potom požádejte o pauzu nebo výměnu filamentu."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Nejprve otevřete podložku a teprve potom požádejte o pauzu nebo výměnu filamentu."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Vrstvy jsou známé až po slicování. Nejprve slicujte a potom se zeptejte znovu."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "To je možné od vrstvy 2 až po vrstvu %d."
+
+msgid "There is no pause there."
+msgstr "Na tomto místě není žádná pauza."
+
+msgid "There is no filament change there."
+msgstr "Na tomto místě není žádná výměna filamentu."
+
+msgid "Remove pause"
+msgstr "Odebrat pauzu"
+
+msgid "Remove filament change"
+msgstr "Odebrat výměnu filamentu"
+
+msgid "the only one on this plate"
+msgstr "jediná na této podložce"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "všechny na této podložce (%d)"
+
+msgid "It is not clear at which layer or height."
+msgstr "Není jasné, ve které vrstvě nebo výšce."
+
+msgid "This is not possible when printing by object."
+msgstr "Při tisku podle objektu to není možné."
+
+msgid "This is not possible with spiral vase."
+msgstr "V režimu spirálové vázy to není možné."
+
+msgid "That layer already has custom G-code."
+msgstr "Tato vrstva už obsahuje vlastní G-kód."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Tato vrstva už obsahuje výměnu filamentu. Zvolte jinou vrstvu, nebo ji nejprve odeberte."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Tato vrstva už obsahuje pauzu. Zvolte jinou vrstvu, nebo ji nejprve odeberte."
+
+msgid "This printer has no pause."
+msgstr "Tato tiskárna nepodporuje pauzu."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Výměna filamentu ve vrstvě je možná jen tehdy, když se zbytek podložky tiskne jedním filamentem."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Vyměnit za filament %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", místo filamentu %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "U objektů s konektory řezu nelze změnit velikost."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Velikost lze měnit v rozsahu od 1 do 10000 procent."
+
+msgid "No rotation was given."
+msgstr "Nebylo zadáno žádné otočení."
+
+msgid "No movement was given."
+msgstr "Nebylo zadáno žádné přesunutí."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Otáčet lze nejvýše o 360 stupňů."
+
+msgid "That is too far to move."
+msgstr "Tak daleko nelze přesouvat."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Najednou lze přidat 1 až 50 kopií."
+
+msgid "That many plates cannot be added."
+msgstr "Tolik podložek nelze přidat."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Objekty nastavené jako netisknutelné nelze automaticky orientovat."
+
+msgid "all objects"
+msgstr "všechny objekty"
+
+#, c-format
+msgid "%d objects"
+msgstr "objekty: %d"
+
+msgid "current plate"
+msgstr "aktuální podložka"
+
+msgid "Slice"
+msgstr "Slicovat"
+
+msgid "These are too many changes at once."
+msgstr "Příliš mnoho změn najednou."
+
+msgid "At least one solid part has to remain."
+msgstr "Musí zůstat alespoň jedna pevná část."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Návrh mění něco, co se zároveň odebírá."
+
+msgid "The proposal contains a step twice."
+msgstr "Návrh obsahuje stejný krok dvakrát."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Varianta %d"
+
+msgid "whole object"
+msgstr "celý objekt"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "Nastavení %s platí vždy pro celý projekt."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Tato podložka má pro %s vlastní nastavení. Změňte ho v nastavení podložky."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Profil %s není pro tuto tiskárnu k dispozici."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Typ podložky %s není vhodný pro tuto tiskárnu."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Typ podložky pro podložku %d"
+
+msgid "Plate type"
+msgstr "Typ podložky"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "před vrstvou %d, ve výšce %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "Objekt %s je otočený a jeho velikost lze měnit jen stejně ve všech směrech."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "změnit velikost na %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "změnit velikost X na %s%%, Y na %s%%, Z na %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "otočit %s"
+
+#, c-format
+msgid "move %s"
+msgstr "přesunout %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Nepřidáno: %s. Tato vrstva už obsahuje něco jiného."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio ponechalo: %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio změnilo nastavení %s na %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio dále upravilo: %s."
+
+msgid "the prime tower"
+msgstr "věž pro oddělení trysek"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Dráhy tisku kolidují ve výšce %.2f mm: %s a %s. Umístěte je dál od sebe."
+
+#, c-format
+msgid "%d min"
+msgstr "%d min"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d h %d min"
+
+#, c-format
+msgid "%d h"
+msgstr "%d h"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g filamentu"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Projekt byl nahrazen nebo vymazán. Předchozí konverzace byla smazána."
+
+msgid "Stopped."
+msgstr "Zastaveno."
+
+msgid "This project is too large for the assistant."
+msgstr "Tento projekt je pro asistenta příliš velký."
+
+msgid "Everything is already set that way."
+msgstr "Vše už je takto nastaveno."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Teď to není možné. Zavřete otevřený nástroj a počkejte na dokončení slicování. Potom potvrďte znovu."
+
+msgid "Now"
+msgstr "Nyní"
+
+msgid "current settings"
+msgstr "aktuální nastavení"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Porovnávání bylo zastaveno, protože jste mezitím provedli změnu. Tato změna zůstala zachována, zkoušená nastavení byla vrácena zpět."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Slicování se nezdařilo. Důvod zobrazuje Bambu Studio ve 3D zobrazení."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Zastaveno. Vaše vlastní nastavení jsou zpět."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Zastaveno. Bambu Studio ještě dokončí to, co už začalo."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Byla otevřena jiná podložka, proto se zde nezobrazuje doba tisku."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Porovnávání bylo zastaveno, protože byla otevřena jiná podložka. Vaše vlastní nastavení jsou zpět."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Obnovení teď není možné. Zavřete otevřený nástroj a počkejte na dokončení slicování, nebo ve 3D zobrazení použijte Ctrl+Z."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Obnoveno. Vše je zase jako předtím."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Model byl obnoven, ale některé nastavení se mezitím změnilo. Zkontrolujte nastavení tisku."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Vráceno zpět, ale projekt se liší od původního stavu. Zkontrolujte model."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Zrušeno. Nic se nezměnilo."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Platnost návrhu vypršela: projekt nebo výběr se změnil."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Asistent potřebuje Microsoft Edge WebView2.\nNainstalujte jej a restartujte Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Stránku asistenta nelze načíst.\nRestartujte Bambu Studio, nebo ho znovu nainstalujte."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Projekt nebo výběr se mezitím změnil. Zeptejte se prosím znovu."
+
+msgid "Nothing was changed."
+msgstr "Nic se nezměnilo."
+
+msgid "Very high"
+msgstr "Velmi vysoký"
+
+msgid "Maximum"
+msgstr "Maximální"
+
+msgid "removed"
+msgstr "odebráno"
+
+#, c-format
+msgid "and %d more"
+msgstr "a ještě %d"
+
+msgid "The result differs from the proposal"
+msgstr "Výsledek se liší od návrhu"
+
+#, c-format
+msgid "%d part removed"
+msgstr "Odebrána %d část"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "Odebráno částí: %d"
+
+msgid "Click Restore."
+msgstr "Klikněte na „Obnovit“."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Pozice a filamenty jsou v pořádku."
+
+msgid "Object removed."
+msgstr "Objekt odebrán."
+
+#, c-format
+msgid "%d changes made"
+msgstr "Provedené změny: %d"
+
+msgid "failed"
+msgstr "selhalo"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Předtím: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Upozornění: %s"
+
+msgid "The plate has been sliced."
+msgstr "Podložka je naslicovaná."
+
+msgid "Checking..."
+msgstr "Kontrola..."
+
+msgid "Ready"
+msgstr "Připraveno"
+
+msgid "Not signed in"
+msgstr "Nepřihlášeno"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s nebyl nalezen"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s není přihlášen"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s není k dispozici"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "vybírá %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "Vybrána %d část"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "Vybráno částí: %d"
+
+msgid "Making changes"
+msgstr "Provádění změn"
+
+msgid "Slicing the plate"
+msgstr "Slicování podložky"
+
+msgid "Arranging the plate"
+msgstr "Uspořádávání podložky"
+
+msgid "Orienting objects"
+msgstr "Orientování objektů"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Porovnávání, %d z %d"
+
+msgid "AI assistant"
+msgstr "AI asistent"
+
+msgid "New conversation"
+msgstr "Nová konverzace"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Zavřít (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Zavřít panel"
+
+msgid "Provider, model and effort"
+msgstr "Poskytovatel, model a stupeň uvažování"
+
+msgid "Your question"
+msgstr "Váš dotaz"
+
+msgid "Choose provider, model and effort"
+msgstr "Vybrat poskytovatele, model a stupeň uvažování"
+
+msgid "Send (Enter)"
+msgstr "Odeslat (Enter)"
+
+msgid "Send the question"
+msgstr "Odeslat dotaz"
+
+#, c-format
+msgid "%s part"
+msgstr "%s část"
+
+#, c-format
+msgid "%s parts"
+msgstr "částí: %s"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Dále odpovídá %s"
+
+msgid "Comparison"
+msgstr "Porovnání"
+
+msgid "Fastest"
+msgstr "Nejrychlejší"
+
+msgid "Least filament"
+msgstr "Nejméně filamentu"
+
+msgid "Use this"
+msgstr "Použít"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Tučně je vyznačena nejrychlejší nebo nejúspornější varianta. Vaše nastavení se nezměnila."
+
+msgid "What do you want to know or change?"
+msgstr "Co chcete vědět nebo změnit?"
+
+msgid "Can this be printed well?"
+msgstr "Dá se to dobře vytisknout?"
+
+msgid "How do I make this print stronger?"
+msgstr "Jak udělám tento výtisk pevnější?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Porovnej výšky vrstvy 0,16 a 0,24 mm"
+
+msgid "Check again"
+msgstr "Zkontrolovat znovu"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Pokračovat s %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Odebrat %s (celkem %s), objekt: %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "Zůstane %s"
+
+#, c-format
+msgid "%s remain"
+msgstr "Zůstane %s"
+
+msgid "Remove objects"
+msgstr "Odebrat objekty"
+
+msgid "Proposal"
+msgstr "Návrh"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Návrh, počet změn: %s"
+
+msgid "Carry out"
+msgstr "Provést"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Odebrat: %s"
+
+msgid "Don't use"
+msgstr "Nepoužít"
+
+msgid "Use anyway"
+msgstr "Přesto použít"
+
+msgid "The conversation carries over when you switch."
+msgstr "Při přepnutí konverzace pokračuje."
+
+msgid "Effort"
+msgstr "Stupeň uvažování"
+
+msgid "higher is more thorough and slower"
+msgstr "vyšší je důkladnější a pomalejší"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Teprve po odeslání obdrží %s: váš dotaz, tuto konverzaci (i s druhým agentem), názvy, rozměry, pozice, výběr, filamenty s barvami, nastavení tisku, názvy profilů, podložky, pauzy, měření převisů a kontaktu s podložkou a statistiky slicování s varováními. Žádné soubory sítě."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Odesláním sdílíte svůj dotaz, tuto konverzaci a data modelu se službou %s."
+
+msgid "Show less"
+msgstr "Méně"
+
+msgid "What exactly?"
+msgstr "Co přesně?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s přemýšlí"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Dotaz pro %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Nebyla přijata platná odpověď. Zeptejte se prosím znovu."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Nainstalujte Codex a v terminálu spusťte 'codex login' se svým předplatným ChatGPT."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex je přihlášen pomocí klíče API. Asistent používá pouze vaše předplatné. Spusťte 'codex login' a přihlaste se přes ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (nejrychlejší)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (může stát něco navíc)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Podle typu vašeho předplatného se Fable může účtovat jako další placené využití, místo aby se započítával do limitu předplatného. Claude Code si k tomu v asistentovi nevyžádá zvláštní souhlas."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Nainstalujte Claude Code a v terminálu spusťte 'claude auth login' se svým předplatným Claude."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude je přihlášen pomocí klíče API nebo externího poskytovatele. Asistent používá pouze vaše předplatné. Spusťte 'claude auth login' a vyberte své předplatné Claude."
+
+msgid "Invalid model choice."
+msgstr "Neplatná volba modelu."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Časový limit vypršel: %s neodpověděl."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Nejste přihlášeni ke službě %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Tato verze %s CLI není podporována. Aktualizujte CLI."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Vybraný model není pro váš účet k dispozici. Vyberte jiný model."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Byl dosažen limit využití vašeho předplatného %s. Zkuste to znovu později."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Nelze se připojit ke službě %s. Zkontrolujte připojení k internetu."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s nemohl na dotaz odpovědět (kód %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Nelze spustit %s CLI. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI nebylo nalezeno. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Nelze zapisovat dočasné soubory."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Zobrazit nebo skrýt AI asistenta (Claude nebo Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Zobrazit nebo skrýt AI asistenta"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

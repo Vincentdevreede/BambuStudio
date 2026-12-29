@@ -21361,6 +21361,709 @@ msgstr ""
 "İlk Seferde Başarı Güvenilirliği\n"
 "Daha az gözetim, daha öngörülebilir sonuçlar. Örnek: PETG parçaları üreten küçük bir yazıcı çiftliği, \"6. saatte baskının başarısız olması\" gibi sürprizlerden kaçınır ve partileri programa uygun şekilde tamamlar."
 
+#, c-format
+msgid "%d part"
+msgstr "%d parça"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d parça"
+
+msgid "on"
+msgstr "açık"
+
+msgid "off"
+msgstr "kapalı"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Asistan %s ayarını değiştiremez."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s değeri %s için geçerli değil."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d ek kopya"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "%d ek kopya"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 ek kopya, yeni tabla %d üzerinde"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "%d ek kopya, her biri kendi tablasında (%d - %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "yeni tabla %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "tabla %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "%d numaralı yeni tablaya"
+
+#, c-format
+msgid "to plate %d"
+msgstr "%d numaralı tablaya"
+
+msgid "An object does not exist."
+msgstr "Nesnelerden biri mevcut değil."
+
+msgid "Parts have to belong to one object."
+msgstr "Parçalar bir nesneye ait olmalıdır."
+
+msgid "A part does not exist."
+msgstr "Parçalardan biri mevcut değil."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Yalnızca tüm projeye ait yazdırma ayarları karşılaştırılabilir; bu, diğer değişikliklerle birlikte yapılamaz."
+
+msgid "It is not clear which object this is about."
+msgstr "Hangi nesnenin kastedildiği belli değil."
+
+msgid "There is no object on the plate."
+msgstr "Tablada nesne yok."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Kesme bağlantı elemanları olan nesneler desteklenmiyor."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Birden fazla kopyası olan bir nesnenin parçaları desteklenmiyor."
+
+msgid "Only solid parts can be removed."
+msgstr "Yalnızca katı parçalar kaldırılabilir."
+
+msgid "That filament is not in the project."
+msgstr "Bu filament projede yok."
+
+msgid "This part has no filament."
+msgstr "Bu parçanın filamenti yok."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "tümü %d numaralı filamente"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Yalnızca işlem profili ve filament profilleri değiştirilebilir."
+
+msgid "Process profile"
+msgstr "İşlem profili"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Bu tabla mevcut değil. Tabla sayısı: %d."
+
+msgid "No more plates can be added."
+msgstr "Daha fazla tabla eklenemez."
+
+msgid "That plate is locked."
+msgstr "Bu tabla kilitli."
+
+msgid "Add a plate"
+msgstr "Tabla ekle"
+
+msgid "Go to plate"
+msgstr "Tablaya git"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Önce katman yüksekliğini veya profili değiştir, ardından duraklatma veya filament değişimi iste."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Önce tablayı aç, ardından duraklatma veya filament değişimi iste."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Katmanlar ancak dilimlemeden sonra belli olur. Önce dilimle, sonra tekrar sor."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Bu, 2. katmandan %d. katmana kadar mümkündür."
+
+msgid "There is no pause there."
+msgstr "Orada duraklatma yok."
+
+msgid "There is no filament change there."
+msgstr "Orada filament değişimi yok."
+
+msgid "Remove pause"
+msgstr "Duraklatmayı kaldır"
+
+msgid "Remove filament change"
+msgstr "Filament değişimini kaldır"
+
+msgid "the only one on this plate"
+msgstr "bu tablada tek olan"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "bu tabladakilerin tümü (%d)"
+
+msgid "It is not clear at which layer or height."
+msgstr "Hangi katman veya yükseklik olduğu belli değil."
+
+msgid "This is not possible when printing by object."
+msgstr "Nesneye göre yazdırırken bu mümkün değil."
+
+msgid "This is not possible with spiral vase."
+msgstr "Spiral vazo ile bu mümkün değil."
+
+msgid "That layer already has custom G-code."
+msgstr "Bu katmanda zaten özel G-kodu var."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Bu katmanda zaten bir filament değişimi var. Başka bir katman seç veya önce onu kaldır."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Bu katmanda zaten bir duraklatma var. Başka bir katman seç veya önce onu kaldır."
+
+msgid "This printer has no pause."
+msgstr "Bu yazıcıda duraklatma özelliği yok."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Bir katmanda filament değişimi, yalnızca tablanın geri kalanı tek bir filamentle yazdırılıyorsa mümkündür."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "%d numaralı filamente geç"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", %d numaralı filament yerine"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Kesme bağlantı elemanları olan nesneler ölçeklenemez."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Ölçekleme yüzde 1 ile yüzde 10000 arasında mümkündür."
+
+msgid "No rotation was given."
+msgstr "Döndürme değeri belirtilmedi."
+
+msgid "No movement was given."
+msgstr "Taşıma değeri belirtilmedi."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "En fazla 360 derece döndürülebilir."
+
+msgid "That is too far to move."
+msgstr "Bu, taşımak için çok uzak."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "Tek seferde 1 ile 50 arasında kopya eklenebilir."
+
+msgid "That many plates cannot be added."
+msgstr "Bu kadar çok tabla eklenemez."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Yazdırılamaz olarak ayarlanan öğeler otomatik olarak yönlendirilemez."
+
+msgid "all objects"
+msgstr "tüm nesneler"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d nesne"
+
+msgid "current plate"
+msgstr "mevcut tabla"
+
+msgid "Slice"
+msgstr "Dilimle"
+
+msgid "These are too many changes at once."
+msgstr "Bir seferde çok fazla değişiklik var."
+
+msgid "At least one solid part has to remain."
+msgstr "En az bir katı parça kalmalıdır."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Öneri, aynı zamanda kaldırılan bir şeyi değiştiriyor."
+
+msgid "The proposal contains a step twice."
+msgstr "Öneri aynı adımı iki kez içeriyor."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Varyant %d"
+
+msgid "whole object"
+msgstr "tüm nesne"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s her zaman tüm proje için geçerlidir."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Bu tablanın kendine ait bir %s ayarı var. Bunu tablanın ayarlarından değiştir."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Bu yazıcı için %s profili yok."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "%s baskı tablası tipi bu yazıcıya uygun değil."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Tabla %d için baskı tablası tipi"
+
+msgid "Plate type"
+msgstr "Baskı tablası tipi"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "%d. katmandan önce, %s mm yükseklikte"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "%s döndürülmüş durumda ve yalnızca tüm yönlerde eşit olarak ölçeklenebilir."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "ölçek: %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "ölçek: X %s%%, Y %s%%, Z %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "döndür: %s"
+
+#, c-format
+msgid "move %s"
+msgstr "taşı: %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "Eklenmedi: %s. Bu katmanda zaten başka bir şey var."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio şunu korudu: %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio %s ayarını %s olarak belirledi."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio tarafından ayrıca değiştirildi: %s."
+
+msgid "the prime tower"
+msgstr "prime kulesi"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "%.2f mm yükseklikte yazdırma yolları çakışıyor: %s ve %s. Bunları birbirinden uzaklaştır."
+
+#, c-format
+msgid "%d min"
+msgstr "%d dk"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d sa %d dk"
+
+#, c-format
+msgid "%d h"
+msgstr "%d sa"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g filament"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Proje değiştirildi veya temizlendi. Önceki konuşma silindi."
+
+msgid "Stopped."
+msgstr "Durduruldu."
+
+msgid "This project is too large for the assistant."
+msgstr "Bu proje asistan için çok büyük."
+
+msgid "Everything is already set that way."
+msgstr "Her şey zaten bu şekilde ayarlı."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Bu şu anda mümkün değil. Açık olan aracı kapat ve dilimlemenin bitmesini bekle. Ardından tekrar onayla."
+
+msgid "Now"
+msgstr "Mevcut"
+
+msgid "current settings"
+msgstr "mevcut ayarlar"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Bu sırada bir değişiklik yaptığın için karşılaştırma durduruldu. Yaptığın değişiklik korundu; denenen ayarlar geri alındı."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Dilimleme başarısız oldu. Bambu Studio nedenini 3D görünümde gösterir."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Durduruldu. Kendi ayarların geri yüklendi."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Durduruldu. Bambu Studio başlatmış olduğu işlemi yine de tamamlayacak."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Başka bir tabla açıldığı için yazdırma süresi burada gösterilmiyor."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Başka bir tabla açıldığı için karşılaştırma durduruldu. Kendi ayarların geri yüklendi."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Şu anda geri yüklenemiyor. Açık olan aracı kapat ve dilimlemenin bitmesini bekle veya 3D görünümde Ctrl+Z kullan."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Geri yüklendi. Her şey eski hâline döndü."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Model geri yüklendi, ancak bu sırada bir ayar değiştirildi. Yazdırma ayarlarını kontrol et."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Geri alındı, ancak proje önceki durumundan farklı. Modeli kontrol et."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "İptal edildi. Hiçbir şey değiştirilmedi."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Önerinin süresi doldu: proje veya seçim değişti."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Asistan için Microsoft Edge WebView2 gerekiyor.\nBunu yükle ve Bambu Studio uygulamasını yeniden başlat."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Asistan sayfası yüklenemiyor.\nBambu Studio uygulamasını yeniden başlat veya yeniden yükle."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Bu sırada proje veya seçim değişti. Lütfen tekrar sor."
+
+msgid "Nothing was changed."
+msgstr "Hiçbir şey değiştirilmedi."
+
+msgid "Very high"
+msgstr "Çok yüksek"
+
+msgid "Maximum"
+msgstr "Maksimum"
+
+msgid "removed"
+msgstr "kaldırıldı"
+
+#, c-format
+msgid "and %d more"
+msgstr "ve %d tane daha"
+
+msgid "The result differs from the proposal"
+msgstr "Sonuç öneriden farklı"
+
+#, c-format
+msgid "%d part removed"
+msgstr "%d parça kaldırıldı"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "%d parça kaldırıldı"
+
+msgid "Click Restore."
+msgstr "Geri Yükle düğmesine tıkla."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Konumlar ve filamentler doğru."
+
+msgid "Object removed."
+msgstr "Nesne kaldırıldı."
+
+#, c-format
+msgid "%d changes made"
+msgstr "%d değişiklik yapıldı"
+
+msgid "failed"
+msgstr "başarısız"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Önceki: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Dikkat: %s"
+
+msgid "The plate has been sliced."
+msgstr "Tabla dilimlendi."
+
+msgid "Checking..."
+msgstr "Kontrol ediliyor..."
+
+msgid "Ready"
+msgstr "Hazır"
+
+msgid "Not signed in"
+msgstr "Giriş yapılmadı"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s bulunamadı"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s için giriş yapılmadı"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s kullanılamıyor"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "%s tarafından seçilir"
+
+#, c-format
+msgid "%d part selected"
+msgstr "%d parça seçildi"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "%d parça seçildi"
+
+msgid "Making changes"
+msgstr "Değişiklikler yapılıyor"
+
+msgid "Slicing the plate"
+msgstr "Tabla dilimleniyor"
+
+msgid "Arranging the plate"
+msgstr "Tabla yerleştiriliyor"
+
+msgid "Orienting objects"
+msgstr "Nesneler yönlendiriliyor"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Karşılaştırılıyor, %d / %d"
+
+msgid "AI assistant"
+msgstr "Yapay zekâ asistanı"
+
+msgid "New conversation"
+msgstr "Yeni konuşma"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Kapat (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Paneli kapat"
+
+msgid "Provider, model and effort"
+msgstr "Sağlayıcı, model ve çaba düzeyi"
+
+msgid "Your question"
+msgstr "Soru"
+
+msgid "Choose provider, model and effort"
+msgstr "Sağlayıcı, model ve çaba düzeyi seç"
+
+msgid "Send (Enter)"
+msgstr "Gönder (Enter)"
+
+msgid "Send the question"
+msgstr "Soruyu gönder"
+
+#, c-format
+msgid "%s part"
+msgstr "%s parça"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s parça"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "%s ile devam ediliyor"
+
+msgid "Comparison"
+msgstr "Karşılaştırma"
+
+msgid "Fastest"
+msgstr "En hızlı"
+
+msgid "Least filament"
+msgstr "En az filament"
+
+msgid "Use this"
+msgstr "Bunu kullan"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Kalın yazılan, en hızlı veya en ekonomik olandır. Ayarların değiştirilmedi."
+
+msgid "What do you want to know or change?"
+msgstr "Neyi öğrenmek veya değiştirmek istiyorsun?"
+
+msgid "Can this be printed well?"
+msgstr "Bu iyi bir şekilde yazdırılabilir mi?"
+
+msgid "How do I make this print stronger?"
+msgstr "Bu baskıyı nasıl daha sağlam yaparım?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "0,16 ve 0,24 mm katman yüksekliklerini karşılaştır"
+
+msgid "Check again"
+msgstr "Tekrar kontrol et"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "%s ile devam et"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Kaldır: %s / %s, nesne: %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "%s kalıyor"
+
+#, c-format
+msgid "%s remain"
+msgstr "%s kalıyor"
+
+msgid "Remove objects"
+msgstr "Nesneleri kaldır"
+
+msgid "Proposal"
+msgstr "Öneri"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Öneri, %s değişiklik"
+
+msgid "Carry out"
+msgstr "Uygula"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Kaldır: %s"
+
+msgid "Don't use"
+msgstr "Kullanma"
+
+msgid "Use anyway"
+msgstr "Yine de kullan"
+
+msgid "The conversation carries over when you switch."
+msgstr "Geçiş yaptığında konuşma korunur."
+
+msgid "Effort"
+msgstr "Çaba düzeyi"
+
+msgid "higher is more thorough and slower"
+msgstr "yüksek düzey daha kapsamlı ama daha yavaştır"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Yalnızca gönderdiğinde %s şunları alır: sorduğun soru, bu konuşma (diğer ajanla olan dahil), adlar, boyutlar, konumlar, seçim, renkleriyle filamentler, yazdırma ayarları, profil adları, tablalar, duraklatmalar, çıkıntı ve tabla teması ölçümü ve uyarılarla birlikte dilimleme istatistikleri. Mesh dosyaları gönderilmez."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Gönderdiğinde sorduğun soru, bu konuşma ve model verileri %s ile paylaşılır."
+
+msgid "Show less"
+msgstr "Daha az"
+
+msgid "What exactly?"
+msgstr "Tam olarak neler?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s düşünüyor"
+
+#, c-format
+msgid "Ask %s"
+msgstr "%s asistanına sor"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Geçerli bir yanıt alınamadı. Lütfen tekrar sor."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Codex uygulamasını yükle ve ChatGPT aboneliğinle bir terminalde 'codex login' komutunu çalıştır."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex için bir API anahtarıyla giriş yapılmış. Asistan yalnızca aboneliğini kullanır. ChatGPT ile 'codex login' komutunu çalıştır."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (en hızlı)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (ek ücret gerektirebilir)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Aboneliğine bağlı olarak Fable, abonelik limitinden düşülmek yerine ek ücretli kullanım olarak faturalandırılabilir. Claude Code, asistanda bunun için ayrıca izin istemez."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Claude Code uygulamasını yükle ve Claude aboneliğinle bir terminalde 'claude auth login' komutunu çalıştır."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude için bir API anahtarı veya harici sağlayıcıyla giriş yapılmış. Asistan yalnızca aboneliğini kullanır. 'claude auth login' komutunu çalıştır ve Claude aboneliğini seç."
+
+msgid "Invalid model choice."
+msgstr "Geçersiz model seçimi."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Zaman aşımı: %s yanıt vermedi."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "%s için giriş yapılmadı. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "%s CLI uygulamasının bu sürümü desteklenmiyor. CLI uygulamasını güncelle."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Seçilen model hesabın için kullanılamıyor. Başka bir model seç."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "%s aboneliğinin kullanım limitine ulaşıldı. Daha sonra tekrar dene."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "%s ile bağlantı kurulamadı. İnternet bağlantını kontrol et."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s soruyu yanıtlayamadı (kod %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "%s CLI başlatılamıyor. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI bulunamadı. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Geçici dosyalar yazılamıyor."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Yapay zekâ asistanını göster veya gizle (Claude veya Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Yapay zekâ asistanını göster veya gizle"
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

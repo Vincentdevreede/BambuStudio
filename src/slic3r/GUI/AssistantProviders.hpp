@@ -19,7 +19,7 @@ protected:
     Args         environment_keys() const override { return {L"CODEX_HOME"}; }
     std::string  install_hint() const override
     {
-        return "Installeer Codex en voer in een terminal 'codex login' uit met je ChatGPT-abonnement.";
+        return assistant_text("Install Codex and run 'codex login' in a terminal with your ChatGPT subscription.");
     }
 
     // The Store package changes its folder with every update, so ask Windows where it lives now.
@@ -55,8 +55,7 @@ protected:
             const std::string text = result.err + result.out;
             if (result.code == 0 && text.find("ChatGPT") != std::string::npos) return {};
             if (result.code == 0 && text.find("Logged in") != std::string::npos)
-                return AssistantReply::failure("Codex is aangemeld met een API-key. De assistent gebruikt alleen je abonnement. "
-                                               "Voer 'codex login' uit met ChatGPT.", AssistantProblem::NotSignedIn);
+                return AssistantReply::failure(assistant_text("Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."), AssistantProblem::NotSignedIn);
             return not_signed_in();
         }
         if (index == 2) {
@@ -147,10 +146,9 @@ public:
     {
         return {{"opus", "Opus", assistant_efforts(), {}},
                 {"sonnet", "Sonnet", assistant_efforts(), {}},
-                {"haiku", "Haiku (snelst)", assistant_efforts(), {}},
-                {"fable", "Fable (extra kosten mogelijk)", assistant_efforts(),
-                 "Fable kan, afhankelijk van je abonnement, op extra betaald gebruik worden afgerekend in plaats van op je "
-                 "abonnementslimiet. Claude Code vraagt daar bij de assistent niet apart om toestemming voor."}};
+                {"haiku", assistant_text("Haiku (fastest)"), assistant_efforts(), {}},
+                {"fable", assistant_text("Fable (may cost extra)"), assistant_efforts(),
+                 assistant_text("Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant.")}};
     }
 
 protected:
@@ -159,7 +157,7 @@ protected:
     Args         locations() const override { return {environment(L"USERPROFILE") + L"\\.local\\bin\\claude.exe"}; }
     std::string  install_hint() const override
     {
-        return "Installeer Claude Code en voer in een terminal 'claude auth login' uit met je Claude-abonnement.";
+        return assistant_text("Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription.");
     }
 
     size_t checks() const override { return 1; }
@@ -173,8 +171,7 @@ protected:
         if (status["loggedIn"] != true) return not_signed_in();
         auto is = [&status](const char *key, const char *value) { return status.contains(key) && status[key] == value; };
         if (!is("authMethod", "claude.ai") || !is("apiProvider", "firstParty"))
-            return AssistantReply::failure("Claude is aangemeld met een API-key of externe provider. De assistent gebruikt alleen je abonnement. "
-                                           "Voer 'claude auth login' uit en kies je Claude-abonnement.", AssistantProblem::NotSignedIn);
+            return AssistantReply::failure(assistant_text("Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."), AssistantProblem::NotSignedIn);
         return {};
     }
 

@@ -21315,6 +21315,709 @@ msgstr ""
 "一発成功の信頼性\n"
 "見守りの手間を減らし、より予測可能な造形を実現。例：PETG 部品を小規模ファームで運用する場合でも、「6時間目で失敗」といった不意打ちを避け、バッチを計画どおりに進められます。"
 
+#, c-format
+msgid "%d part"
+msgstr "%d 個のパーツ"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d 個のパーツ"
+
+msgid "on"
+msgstr "オン"
+
+msgid "off"
+msgstr "オフ"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "アシスタントは設定「%s」を変更できません。"
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "「%s」は「%s」の有効な値ではありません。"
+
+#, c-format
+msgid "%d extra copy"
+msgstr "コピーを %d 個追加"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "コピーを %d 個追加"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "コピーを 1 個追加、新しいプレート %d に配置"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "コピーを %d 個追加、それぞれ別のプレートに配置（%d～%d）"
+
+#, c-format
+msgid "new plate %d"
+msgstr "新しいプレート %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "プレート %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "新しいプレート %d へ"
+
+#, c-format
+msgid "to plate %d"
+msgstr "プレート %d へ"
+
+msgid "An object does not exist."
+msgstr "存在しないオブジェクトが指定されています。"
+
+msgid "Parts have to belong to one object."
+msgstr "パーツは同じオブジェクトに属している必要があります。"
+
+msgid "A part does not exist."
+msgstr "存在しないパーツが指定されています。"
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "比較できるのはプロジェクト全体の造形設定のみです。他の変更と同時には比較できません。"
+
+msgid "It is not clear which object this is about."
+msgstr "どのオブジェクトのことか特定できません。"
+
+msgid "There is no object on the plate."
+msgstr "プレート上にオブジェクトがありません。"
+
+msgid "Objects with cut connectors are not supported."
+msgstr "カットコネクタのあるオブジェクトには対応していません。"
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "複数のコピーがあるオブジェクトのパーツには対応していません。"
+
+msgid "Only solid parts can be removed."
+msgstr "削除できるのはソリッドパーツのみです。"
+
+msgid "That filament is not in the project."
+msgstr "そのフィラメントはプロジェクトにありません。"
+
+msgid "This part has no filament."
+msgstr "このパーツにはフィラメントが割り当てられていません。"
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "すべてフィラメント %d に変更"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "切り替えられるのはプロセスプロファイルとフィラメントプロファイルのみです。"
+
+msgid "Process profile"
+msgstr "プロセスプロファイル"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "そのプレートは存在しません。プレートの数は %d です。"
+
+msgid "No more plates can be added."
+msgstr "これ以上プレートを追加できません。"
+
+msgid "That plate is locked."
+msgstr "そのプレートはロックされています。"
+
+msgid "Add a plate"
+msgstr "プレートを追加"
+
+msgid "Go to plate"
+msgstr "プレートへ移動"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "先に積層ピッチまたはプロファイルを変更してから、一時停止やフィラメント交換を依頼してください。"
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "先にそのプレートを開いてから、一時停止やフィラメント交換を依頼してください。"
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "レイヤーはスライス後に確定します。先にスライスしてから、もう一度質問してください。"
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "指定できるのはレイヤー 2 からレイヤー %d までです。"
+
+msgid "There is no pause there."
+msgstr "そこには一時停止がありません。"
+
+msgid "There is no filament change there."
+msgstr "そこにはフィラメント交換がありません。"
+
+msgid "Remove pause"
+msgstr "一時停止を削除"
+
+msgid "Remove filament change"
+msgstr "フィラメント交換を削除"
+
+msgid "the only one on this plate"
+msgstr "このプレートにある 1 件のみ"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "このプレートの %d 件すべて"
+
+msgid "It is not clear at which layer or height."
+msgstr "どのレイヤーまたは高さか特定できません。"
+
+msgid "This is not possible when printing by object."
+msgstr "オブジェクト順の造形では実行できません。"
+
+msgid "This is not possible with spiral vase."
+msgstr "スパイラルモードでは実行できません。"
+
+msgid "That layer already has custom G-code."
+msgstr "そのレイヤーにはすでにカスタム G-code があります。"
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "そのレイヤーにはすでにフィラメント交換があります。別のレイヤーを選ぶか、先に削除してください。"
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "そのレイヤーにはすでに一時停止があります。別のレイヤーを選ぶか、先に削除してください。"
+
+msgid "This printer has no pause."
+msgstr "このプリンターは一時停止に対応していません。"
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "レイヤーでのフィラメント交換は、プレートの残りの部分を 1 種類のフィラメントで造形する場合にのみ可能です。"
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "フィラメント %d に交換"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr "（フィラメント %d の代わり）"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "カットコネクタのあるオブジェクトはスケールを変更できません。"
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "スケールは 1%～10000% の範囲で指定できます。"
+
+msgid "No rotation was given."
+msgstr "回転角度が指定されていません。"
+
+msgid "No movement was given."
+msgstr "移動量が指定されていません。"
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "回転は 360 度まで指定できます。"
+
+msgid "That is too far to move."
+msgstr "移動量が大きすぎます。"
+
+msgid "1 to 50 copies can be added at once."
+msgstr "一度に追加できるコピーは 1～50 個です。"
+
+msgid "That many plates cannot be added."
+msgstr "その数のプレートは追加できません。"
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "造形しない設定になっているものは、自動向き調整できません。"
+
+msgid "all objects"
+msgstr "すべてのオブジェクト"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d 個のオブジェクト"
+
+msgid "current plate"
+msgstr "現在のプレート"
+
+msgid "Slice"
+msgstr "スライス"
+
+msgid "These are too many changes at once."
+msgstr "一度に変更する項目が多すぎます。"
+
+msgid "At least one solid part has to remain."
+msgstr "ソリッドパーツを少なくとも 1 個残す必要があります。"
+
+msgid "The proposal changes something that is also removed."
+msgstr "削除対象のものを変更する内容が提案に含まれています。"
+
+msgid "The proposal contains a step twice."
+msgstr "提案に同じ手順が重複しています。"
+
+#, c-format
+msgid "Variant %d"
+msgstr "候補 %d"
+
+msgid "whole object"
+msgstr "オブジェクト全体"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "「%s」は常にプロジェクト全体に適用されます。"
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "このプレートには「%s」の個別設定があります。プレートの設定で変更してください。"
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "このプリンター用のプロファイル「%s」はありません。"
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "プレートタイプ「%s」はこのプリンターに適合しません。"
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "プレート %d のプレートタイプ"
+
+msgid "Plate type"
+msgstr "プレートタイプ"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "レイヤー %d の前、高さ %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "「%s」は回転しているため、全方向に同じ比率でのみスケールを変更できます。"
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "スケールを %s%% に変更"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "スケールを X %s%%、Y %s%%、Z %s%% に変更"
+
+#, c-format
+msgid "rotate %s"
+msgstr "%s 回転"
+
+#, c-format
+msgid "move %s"
+msgstr "%s 移動"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "「%s」は追加されませんでした。そのレイヤーにはすでに別の項目があります。"
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio は %s を維持しました。"
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio が「%s」を %s に設定しました。"
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Bambu Studio による変更（その他）：%s。"
+
+msgid "the prime tower"
+msgstr "プライムタワー"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "高さ %.2f mm で造形パスが干渉しています：%s と %s。互いに離して配置してください。"
+
+#, c-format
+msgid "%d min"
+msgstr "%d 分"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d 時間 %d 分"
+
+#, c-format
+msgid "%d h"
+msgstr "%d 時間"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s、フィラメント %s g"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "プロジェクトが置き換えられたか、空になりました。以前の会話は消去されました。"
+
+msgid "Stopped."
+msgstr "中止しました。"
+
+msgid "This project is too large for the assistant."
+msgstr "このプロジェクトは大きすぎるため、アシスタントで扱えません。"
+
+msgid "Everything is already set that way."
+msgstr "すでにすべてそのように設定されています。"
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "現在は実行できません。開いているツールを閉じ、スライスが完了するまで待ってから、もう一度確定してください。"
+
+msgid "Now"
+msgstr "現在"
+
+msgid "current settings"
+msgstr "現在の設定"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "途中で変更が行われたため、比較を中止しました。その変更は保持され、試した設定は元に戻されました。"
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "スライスに失敗しました。理由は Bambu Studio の 3D ビューに表示されます。"
+
+msgid "Stopped. Your own settings are back."
+msgstr "中止しました。元の設定に戻しました。"
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "中止しました。Bambu Studio がすでに開始した処理は最後まで実行されます。"
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "別のプレートが開かれたため、造形時間はここに表示されません。"
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "別のプレートが開かれたため、比較を中止しました。元の設定に戻しました。"
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "現在は復元できません。開いているツールを閉じてスライスが完了するまで待つか、3D ビューで Ctrl+Z を使用してください。"
+
+msgid "Restored. Everything is back as it was."
+msgstr "復元しました。すべて元の状態に戻りました。"
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "モデルは復元されましたが、途中で設定が変更されています。造形設定を確認してください。"
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "元に戻しましたが、プロジェクトが以前の状態と異なります。モデルを確認してください。"
+
+msgid "Cancelled. Nothing was changed."
+msgstr "取り消しました。何も変更されていません。"
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "提案は無効になりました：プロジェクトまたは選択が変更されました。"
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "アシスタントには Microsoft Edge WebView2 が必要です。\nインストールしてから Bambu Studio を再起動してください。"
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "アシスタントのページを読み込めません。\nBambu Studio を再起動するか、再インストールしてください。"
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "途中でプロジェクトまたは選択が変更されました。もう一度質問してください。"
+
+msgid "Nothing was changed."
+msgstr "何も変更されていません。"
+
+msgid "Very high"
+msgstr "非常に高い"
+
+msgid "Maximum"
+msgstr "最大"
+
+msgid "removed"
+msgstr "削除済み"
+
+#, c-format
+msgid "and %d more"
+msgstr "他 %d 件"
+
+msgid "The result differs from the proposal"
+msgstr "結果が提案と異なります"
+
+#, c-format
+msgid "%d part removed"
+msgstr "%d 個のパーツを削除しました"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "%d 個のパーツを削除しました"
+
+msgid "Click Restore."
+msgstr "「復元」をクリックしてください。"
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s。位置とフィラメントは正しい状態です。"
+
+msgid "Object removed."
+msgstr "オブジェクトを削除しました。"
+
+#, c-format
+msgid "%d changes made"
+msgstr "%d 件の変更を実行しました"
+
+msgid "failed"
+msgstr "失敗"
+
+#, c-format
+msgid "Before: %s."
+msgstr "変更前：%s。"
+
+#, c-format
+msgid "Please note: %s"
+msgstr "注意：%s"
+
+msgid "The plate has been sliced."
+msgstr "プレートのスライスが完了しました。"
+
+msgid "Checking..."
+msgstr "確認中..."
+
+msgid "Ready"
+msgstr "準備完了"
+
+msgid "Not signed in"
+msgstr "サインインしていません"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s が見つかりません"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s にサインインしていません"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s は利用できません"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "%s が選択"
+
+#, c-format
+msgid "%d part selected"
+msgstr "%d 個のパーツを選択中"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "%d 個のパーツを選択中"
+
+msgid "Making changes"
+msgstr "変更中"
+
+msgid "Slicing the plate"
+msgstr "スライス中"
+
+msgid "Arranging the plate"
+msgstr "レイアウト中"
+
+msgid "Orienting objects"
+msgstr "向きを調整中"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "比較中、%d / %d"
+
+msgid "AI assistant"
+msgstr "AI アシスタント"
+
+msgid "New conversation"
+msgstr "新しい会話"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "閉じる (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "パネルを閉じる"
+
+msgid "Provider, model and effort"
+msgstr "プロバイダー、モデル、推論レベル"
+
+msgid "Your question"
+msgstr "質問"
+
+msgid "Choose provider, model and effort"
+msgstr "プロバイダー、モデル、推論レベルを選択"
+
+msgid "Send (Enter)"
+msgstr "送信 (Enter)"
+
+msgid "Send the question"
+msgstr "質問を送信"
+
+#, c-format
+msgid "%s part"
+msgstr "%s 個のパーツ"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s 個のパーツ"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "ここからは %s で続けます"
+
+msgid "Comparison"
+msgstr "比較"
+
+msgid "Fastest"
+msgstr "最速"
+
+msgid "Least filament"
+msgstr "フィラメント最少"
+
+msgid "Use this"
+msgstr "これを使用"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "太字は最も速い、または最も経済的な値です。設定は変更されていません。"
+
+msgid "What do you want to know or change?"
+msgstr "知りたいことや変更したいことは何ですか？"
+
+msgid "Can this be printed well?"
+msgstr "これはうまく造形できますか？"
+
+msgid "How do I make this print stronger?"
+msgstr "この造形物の強度を上げるには？"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "積層ピッチ 0.16 mm と 0.24 mm を比較して"
+
+msgid "Check again"
+msgstr "再確認"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "%s で続ける"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "%s 個を削除（全 %s 中）、対象オブジェクト：%s"
+
+#, c-format
+msgid "%s remains"
+msgstr "%sが残ります"
+
+#, c-format
+msgid "%s remain"
+msgstr "%sが残ります"
+
+msgid "Remove objects"
+msgstr "オブジェクトを削除"
+
+msgid "Proposal"
+msgstr "提案"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "提案、%s 件の変更"
+
+msgid "Carry out"
+msgstr "実行"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "削除：%s"
+
+msgid "Don't use"
+msgstr "使用しない"
+
+msgid "Use anyway"
+msgstr "それでも使用"
+
+msgid "The conversation carries over when you switch."
+msgstr "切り替えても会話は引き継がれます。"
+
+msgid "Effort"
+msgstr "推論レベル"
+
+msgid "higher is more thorough and slower"
+msgstr "高いほど丁寧になりますが、時間がかかります"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "送信したときにのみ、%s に次の情報が渡されます：質問、この会話（もう一方のエージェントとの会話を含む）、名前、サイズ、位置、選択内容、フィラメントとその色、造形設定、プロファイル名、プレート、一時停止、オーバーハングとベッドとの接触の測定値、スライスの統計情報と警告。メッシュファイルは含まれません。"
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "送信すると、質問、この会話、モデルデータが %s と共有されます。"
+
+msgid "Show less"
+msgstr "表示を減らす"
+
+msgid "What exactly?"
+msgstr "具体的な内容は？"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s が考えています"
+
+#, c-format
+msgid "Ask %s"
+msgstr "%s に質問"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "有効な回答を受信できませんでした。もう一度質問してください。"
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Codex をインストールし、ターミナルで 'codex login' を実行して、ChatGPT のサブスクリプションでサインインしてください。"
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex は API キーでサインインしています。アシスタントが使用するのはサブスクリプションのみです。'codex login' を実行し、ChatGPT でサインインしてください。"
+
+msgid "Haiku (fastest)"
+msgstr "Haiku（最速）"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable（追加料金の可能性あり）"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "サブスクリプションによっては、Fable の利用がサブスクリプションの上限に含まれず、追加の有料利用として請求される場合があります。アシスタントでは、Claude Code がこれについて個別に許可を求めることはありません。"
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Claude Code をインストールし、ターミナルで 'claude auth login' を実行して、Claude のサブスクリプションでサインインしてください。"
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude は API キーまたは外部プロバイダーでサインインしています。アシスタントが使用するのはサブスクリプションのみです。'claude auth login' を実行し、Claude のサブスクリプションを選択してください。"
+
+msgid "Invalid model choice."
+msgstr "モデルの選択が無効です。"
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "タイムアウト：%s から回答がありませんでした。"
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "%s にサインインしていません。%s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "このバージョンの %s CLI には対応していません。CLI を更新してください。"
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "選択したモデルはお使いのアカウントでは利用できません。別のモデルを選択してください。"
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "%s サブスクリプションの利用上限に達しました。しばらくしてからもう一度お試しください。"
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "%s に接続できません。インターネット接続を確認してください。"
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s は質問に回答できませんでした（コード %s）。"
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "%s CLI を起動できません。%s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "%s CLI が見つかりません。%s"
+
+msgid "Cannot write temporary files."
+msgstr "一時ファイルを書き込めません。"
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "AI アシスタント（Claude または Codex）の表示/非表示"
+
+msgid "Show or hide the AI assistant"
+msgstr "AI アシスタントの表示/非表示"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

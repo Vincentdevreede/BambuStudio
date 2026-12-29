@@ -1395,7 +1395,7 @@ msgid "You can put your notes regarding the printer here."
 msgstr "Anda dapat meletakkan catatan Anda mengenai printer di sini."
 
 msgid "Default"
-msgstr ""
+msgstr "Default"
 
 msgid "Default line width if some line width is set to be zero"
 msgstr "Lebar garis default jika lebar garis diatur ke nol"
@@ -5105,7 +5105,7 @@ msgid "Not found:"
 msgstr "Tidak ditemukan:"
 
 msgid "Model"
-msgstr ""
+msgstr "Model"
 
 msgid "Choose an STL file to import bed shape from:"
 msgstr "Pilih file STL untuk mengimpor bentuk alas dari:"
@@ -21353,6 +21353,709 @@ msgid ""
 msgstr ""
 "Keandalan Tepat di Percobaan Pertama \n"
 "Lebih sedikit pengawasan, hasil yang lebih terprediksi. Contoh: fasilitas print farm kecil yang mencetak komponen PETG menghindari kejutan 'gagal pada jam ke-6' dan menjaga produksi tetap sesuai jadwal."
+
+#, c-format
+msgid "%d part"
+msgstr "%d bagian"
+
+#, c-format
+msgid "%d parts"
+msgstr "%d bagian"
+
+msgid "on"
+msgstr "nyala"
+
+msgid "off"
+msgstr "mati"
+
+#, c-format
+msgid "The assistant cannot change the setting %s."
+msgstr "Asisten tidak dapat mengubah pengaturan %s."
+
+#, c-format
+msgid "%s is not a valid value for %s."
+msgstr "%s bukan nilai yang valid untuk %s."
+
+#, c-format
+msgid "%d extra copy"
+msgstr "%d salinan tambahan"
+
+#, c-format
+msgid "%d extra copies"
+msgstr "%d salinan tambahan"
+
+#, c-format
+msgid "1 extra copy, on new plate %d"
+msgstr "1 salinan tambahan, di pelat baru %d"
+
+#, c-format
+msgid "%d extra copies, each on its own plate (%d to %d)"
+msgstr "%d salinan tambahan, masing-masing di pelatnya sendiri (%d hingga %d)"
+
+#, c-format
+msgid "new plate %d"
+msgstr "pelat baru %d"
+
+#, c-format
+msgid "plate %d"
+msgstr "pelat %d"
+
+#, c-format
+msgid "to new plate %d"
+msgstr "ke pelat baru %d"
+
+#, c-format
+msgid "to plate %d"
+msgstr "ke pelat %d"
+
+msgid "An object does not exist."
+msgstr "Ada objek yang tidak ditemukan."
+
+msgid "Parts have to belong to one object."
+msgstr "Bagian harus termasuk dalam satu objek."
+
+msgid "A part does not exist."
+msgstr "Ada bagian yang tidak ditemukan."
+
+msgid "Only print settings for the whole project can be compared, and not together with other changes."
+msgstr "Hanya pengaturan cetak untuk seluruh proyek yang dapat dibandingkan, dan tidak bersamaan dengan perubahan lain."
+
+msgid "It is not clear which object this is about."
+msgstr "Tidak jelas objek mana yang dimaksud."
+
+msgid "There is no object on the plate."
+msgstr "Tidak ada objek di pelat."
+
+msgid "Objects with cut connectors are not supported."
+msgstr "Objek dengan konektor potongan tidak didukung."
+
+msgid "Parts of an object with several copies are not supported."
+msgstr "Bagian dari objek yang memiliki beberapa salinan tidak didukung."
+
+msgid "Only solid parts can be removed."
+msgstr "Hanya bagian padat yang dapat dihapus."
+
+msgid "That filament is not in the project."
+msgstr "Filamen itu tidak ada dalam proyek."
+
+msgid "This part has no filament."
+msgstr "Bagian ini tidak memiliki filamen."
+
+#, c-format
+msgid "everything to filament %d"
+msgstr "semuanya ke filamen %d"
+
+msgid "Only the process profile and filament profiles can be switched."
+msgstr "Hanya profil proses dan profil filamen yang dapat diganti."
+
+msgid "Process profile"
+msgstr "Profil proses"
+
+#, c-format
+msgid "That plate does not exist. The number of plates is %d."
+msgstr "Pelat itu tidak ada. Jumlah pelat: %d."
+
+msgid "No more plates can be added."
+msgstr "Tidak dapat menambahkan pelat lagi."
+
+msgid "That plate is locked."
+msgstr "Pelat itu terkunci."
+
+msgid "Add a plate"
+msgstr "Tambah pelat"
+
+msgid "Go to plate"
+msgstr "Buka pelat"
+
+msgid "Change the layer height or the profile first, and ask for a pause or filament change after that."
+msgstr "Ubah tinggi lapisan atau profil terlebih dahulu, baru kemudian minta jeda atau penggantian filamen."
+
+msgid "Open the plate first, and ask for a pause or filament change after that."
+msgstr "Buka pelatnya terlebih dahulu, baru kemudian minta jeda atau penggantian filamen."
+
+msgid "The layers are only known after slicing. Slice first and then ask again."
+msgstr "Lapisan baru diketahui setelah pemotongan. Potong terlebih dahulu, lalu tanyakan lagi."
+
+#, c-format
+msgid "That is possible from layer 2 up to layer %d."
+msgstr "Itu dapat dilakukan dari lapisan 2 hingga lapisan %d."
+
+msgid "There is no pause there."
+msgstr "Tidak ada jeda di sana."
+
+msgid "There is no filament change there."
+msgstr "Tidak ada penggantian filamen di sana."
+
+msgid "Remove pause"
+msgstr "Hapus jeda"
+
+msgid "Remove filament change"
+msgstr "Hapus penggantian filamen"
+
+msgid "the only one on this plate"
+msgstr "satu-satunya di pelat ini"
+
+#, c-format
+msgid "all %d on this plate"
+msgstr "semuanya (%d) di pelat ini"
+
+msgid "It is not clear at which layer or height."
+msgstr "Tidak jelas di lapisan atau ketinggian mana."
+
+msgid "This is not possible when printing by object."
+msgstr "Ini tidak dapat dilakukan saat mencetak berdasarkan objek."
+
+msgid "This is not possible with spiral vase."
+msgstr "Ini tidak dapat dilakukan dengan vas spiral."
+
+msgid "That layer already has custom G-code."
+msgstr "Lapisan itu sudah memiliki G-code kustom."
+
+msgid "That layer already has a filament change. Choose another layer, or remove it first."
+msgstr "Lapisan itu sudah memiliki penggantian filamen. Pilih lapisan lain, atau hapus dulu penggantian tersebut."
+
+msgid "That layer already has a pause. Choose another layer, or remove it first."
+msgstr "Lapisan itu sudah memiliki jeda. Pilih lapisan lain, atau hapus dulu jeda tersebut."
+
+msgid "This printer has no pause."
+msgstr "Printer ini tidak memiliki fungsi jeda."
+
+msgid "A filament change at a layer is only possible if the rest of the plate is printed with one filament."
+msgstr "Penggantian filamen pada suatu lapisan hanya dapat dilakukan jika sisa pelat dicetak dengan satu filamen."
+
+#, c-format
+msgid "Change to filament %d"
+msgstr "Ganti ke filamen %d"
+
+#, c-format
+msgid ", instead of filament %d"
+msgstr ", menggantikan filamen %d"
+
+msgid "Objects with cut connectors cannot be scaled."
+msgstr "Objek dengan konektor potongan tidak dapat diskalakan."
+
+#, c-format
+msgid "Scaling is possible from 1% to 10000%."
+msgstr "Skala dapat diatur dari 1 hingga 10000 persen."
+
+msgid "No rotation was given."
+msgstr "Nilai putaran tidak diberikan."
+
+msgid "No movement was given."
+msgstr "Nilai perpindahan tidak diberikan."
+
+msgid "Rotating is possible up to 360 degrees."
+msgstr "Putaran dapat dilakukan hingga 360 derajat."
+
+msgid "That is too far to move."
+msgstr "Itu terlalu jauh untuk dipindahkan."
+
+msgid "1 to 50 copies can be added at once."
+msgstr "1 hingga 50 salinan dapat ditambahkan sekaligus."
+
+msgid "That many plates cannot be added."
+msgstr "Tidak dapat menambahkan pelat sebanyak itu."
+
+msgid "What is set to not printable cannot be oriented automatically."
+msgstr "Objek yang diatur sebagai tidak dapat dicetak tidak bisa diorientasikan secara otomatis."
+
+msgid "all objects"
+msgstr "semua objek"
+
+#, c-format
+msgid "%d objects"
+msgstr "%d objek"
+
+msgid "current plate"
+msgstr "pelat saat ini"
+
+msgid "Slice"
+msgstr "Potong"
+
+msgid "These are too many changes at once."
+msgstr "Terlalu banyak perubahan sekaligus."
+
+msgid "At least one solid part has to remain."
+msgstr "Setidaknya satu bagian padat harus tersisa."
+
+msgid "The proposal changes something that is also removed."
+msgstr "Usulan ini mengubah sesuatu yang juga dihapus."
+
+msgid "The proposal contains a step twice."
+msgstr "Usulan ini memuat langkah yang sama dua kali."
+
+#, c-format
+msgid "Variant %d"
+msgstr "Varian %d"
+
+msgid "whole object"
+msgstr "seluruh objek"
+
+#, c-format
+msgid "%s always applies to the whole project."
+msgstr "%s selalu berlaku untuk seluruh proyek."
+
+#, c-format
+msgid "This plate has its own setting for %s. Change it in the settings of the plate."
+msgstr "Pelat ini memiliki pengaturan sendiri untuk %s. Ubah di pengaturan pelat."
+
+#, c-format
+msgid "There is no profile %s for this printer."
+msgstr "Tidak ada profil %s untuk printer ini."
+
+#, c-format
+msgid "The plate type %s does not suit this printer."
+msgstr "Jenis pelat cetak %s tidak cocok untuk printer ini."
+
+#, c-format
+msgid "Plate type of plate %d"
+msgstr "Jenis pelat cetak untuk pelat %d"
+
+msgid "Plate type"
+msgstr "Jenis pelat cetak"
+
+#, c-format
+msgid "before layer %d, at %s mm"
+msgstr "sebelum lapisan %d, pada %s mm"
+
+#, c-format
+msgid "%s is rotated and can only be scaled equally in all directions."
+msgstr "%s dalam posisi terputar dan hanya dapat diskalakan sama besar ke semua arah."
+
+#, c-format
+msgid "scale to %s%%"
+msgstr "skalakan ke %s%%"
+
+#, c-format
+msgid "scale X to %s%%, Y to %s%%, Z to %s%%"
+msgstr "skalakan X ke %s%%, Y ke %s%%, Z ke %s%%"
+
+#, c-format
+msgid "rotate %s"
+msgstr "putar %s"
+
+#, c-format
+msgid "move %s"
+msgstr "pindahkan %s"
+
+#, c-format
+msgid "%s was not added: that layer already has something else."
+msgstr "%s tidak ditambahkan: lapisan itu sudah berisi hal lain."
+
+#, c-format
+msgid "Bambu Studio kept %s."
+msgstr "Bambu Studio mempertahankan %s."
+
+#, c-format
+msgid "Bambu Studio set %s to %s."
+msgstr "Bambu Studio mengatur %s ke %s."
+
+#, c-format
+msgid "Also changed by Bambu Studio: %s."
+msgstr "Juga diubah oleh Bambu Studio: %s."
+
+msgid "the prime tower"
+msgstr "menara prime"
+
+#, c-format
+msgid "Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."
+msgstr "Jalur cetak berbenturan pada ketinggian %.2f mm: %s dan %s. Jauhkan keduanya satu sama lain."
+
+#, c-format
+msgid "%d min"
+msgstr "%d mnt"
+
+#, c-format
+msgid "%d h %d min"
+msgstr "%d jam %d mnt"
+
+#, c-format
+msgid "%d h"
+msgstr "%d jam"
+
+#, c-format
+msgid "%s, %s g of filament"
+msgstr "%s, %s g filamen"
+
+msgid "The project was replaced or cleared. The previous conversation has been erased."
+msgstr "Proyek telah diganti atau dikosongkan. Percakapan sebelumnya telah dihapus."
+
+msgid "Stopped."
+msgstr "Dihentikan."
+
+msgid "This project is too large for the assistant."
+msgstr "Proyek ini terlalu besar untuk asisten."
+
+msgid "Everything is already set that way."
+msgstr "Semuanya sudah diatur seperti itu."
+
+msgid "That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."
+msgstr "Itu tidak dapat dilakukan sekarang. Tutup alat yang terbuka dan tunggu hingga pemotongan selesai. Kemudian konfirmasi lagi."
+
+msgid "Now"
+msgstr "Saat ini"
+
+msgid "current settings"
+msgstr "pengaturan saat ini"
+
+msgid "The comparison was stopped because you changed something in the meantime. That change was kept; the settings that were tried have been put back."
+msgstr "Perbandingan dihentikan karena Anda mengubah sesuatu saat proses berlangsung. Perubahan itu dipertahankan; pengaturan yang dicoba telah dikembalikan."
+
+msgid "Slicing failed. Bambu Studio shows the reason in the 3D view."
+msgstr "Pemotongan gagal. Bambu Studio menampilkan alasannya di tampilan 3D."
+
+msgid "Stopped. Your own settings are back."
+msgstr "Dihentikan. Pengaturan Anda sendiri telah dikembalikan."
+
+msgid "Stopped. Bambu Studio still finishes what it had already started."
+msgstr "Dihentikan. Bambu Studio tetap menyelesaikan proses yang sudah dimulai."
+
+msgid "Another plate was opened, so the print time is not shown here."
+msgstr "Pelat lain telah dibuka, sehingga waktu cetak tidak ditampilkan di sini."
+
+msgid "The comparison was stopped because another plate was opened. Your own settings are back."
+msgstr "Perbandingan dihentikan karena pelat lain dibuka. Pengaturan Anda sendiri telah dikembalikan."
+
+msgid "Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."
+msgstr "Pemulihan tidak dapat dilakukan sekarang. Tutup alat yang terbuka dan tunggu hingga pemotongan selesai, atau gunakan Ctrl+Z di tampilan 3D."
+
+msgid "Restored. Everything is back as it was."
+msgstr "Dipulihkan. Semuanya kembali seperti semula."
+
+msgid "The model was restored, but a setting was changed in the meantime. Check the print settings."
+msgstr "Model telah dipulihkan, tetapi sementara itu ada pengaturan yang diubah. Periksa pengaturan cetak."
+
+msgid "Undone, but the project differs from how it was before. Check the model."
+msgstr "Diurungkan, tetapi proyek berbeda dari keadaan sebelumnya. Periksa modelnya."
+
+msgid "Cancelled. Nothing was changed."
+msgstr "Dibatalkan. Tidak ada yang diubah."
+
+msgid "Proposal expired: the project or the selection has changed."
+msgstr "Usulan kedaluwarsa: proyek atau pilihan telah berubah."
+
+msgid "The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio."
+msgstr "Asisten memerlukan Microsoft Edge WebView2.\nInstal, lalu mulai ulang Bambu Studio."
+
+msgid "The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."
+msgstr "Halaman asisten tidak dapat dimuat.\nMulai ulang Bambu Studio, atau instal ulang."
+
+msgid "The project or the selection has changed in the meantime. Please ask again."
+msgstr "Sementara itu, proyek atau pilihan telah berubah. Harap tanyakan lagi."
+
+msgid "Nothing was changed."
+msgstr "Tidak ada yang diubah."
+
+msgid "Very high"
+msgstr "Sangat tinggi"
+
+msgid "Maximum"
+msgstr "Maksimum"
+
+msgid "removed"
+msgstr "dihapus"
+
+#, c-format
+msgid "and %d more"
+msgstr "dan %d lainnya"
+
+msgid "The result differs from the proposal"
+msgstr "Hasilnya berbeda dari usulan"
+
+#, c-format
+msgid "%d part removed"
+msgstr "%d bagian dihapus"
+
+#, c-format
+msgid "%d parts removed"
+msgstr "%d bagian dihapus"
+
+msgid "Click Restore."
+msgstr "Klik Pulihkan."
+
+#, c-format
+msgid "%s. Positions and filaments are correct."
+msgstr "%s. Posisi dan filamen sudah benar."
+
+msgid "Object removed."
+msgstr "Objek dihapus."
+
+#, c-format
+msgid "%d changes made"
+msgstr "%d perubahan dilakukan"
+
+msgid "failed"
+msgstr "gagal"
+
+#, c-format
+msgid "Before: %s."
+msgstr "Sebelumnya: %s."
+
+#, c-format
+msgid "Please note: %s"
+msgstr "Perhatian: %s"
+
+msgid "The plate has been sliced."
+msgstr "Pelat telah dipotong."
+
+msgid "Checking..."
+msgstr "Memeriksa..."
+
+msgid "Ready"
+msgstr "Siap"
+
+msgid "Not signed in"
+msgstr "Belum masuk"
+
+#, c-format
+msgid "%s was not found"
+msgstr "%s tidak ditemukan"
+
+#, c-format
+msgid "%s is not signed in"
+msgstr "%s belum masuk ke akun"
+
+#, c-format
+msgid "%s is not available"
+msgstr "%s tidak tersedia"
+
+#, c-format
+msgid "chosen by %s"
+msgstr "dipilih oleh %s"
+
+#, c-format
+msgid "%d part selected"
+msgstr "%d bagian dipilih"
+
+#, c-format
+msgid "%d parts selected"
+msgstr "%d bagian dipilih"
+
+msgid "Making changes"
+msgstr "Melakukan perubahan"
+
+msgid "Slicing the plate"
+msgstr "Memotong pelat"
+
+msgid "Arranging the plate"
+msgstr "Mengatur pelat"
+
+msgid "Orienting objects"
+msgstr "Mengorientasikan objek"
+
+#, c-format
+msgid "Comparing, %d of %d"
+msgstr "Membandingkan, %d dari %d"
+
+msgid "AI assistant"
+msgstr "Asisten AI"
+
+msgid "New conversation"
+msgstr "Percakapan baru"
+
+msgid "Close (Ctrl+Alt+K)"
+msgstr "Tutup (Ctrl+Alt+K)"
+
+msgid "Close panel"
+msgstr "Tutup panel"
+
+msgid "Provider, model and effort"
+msgstr "Penyedia, model, dan tingkat upaya"
+
+msgid "Your question"
+msgstr "Pertanyaan Anda"
+
+msgid "Choose provider, model and effort"
+msgstr "Pilih penyedia, model, dan tingkat upaya"
+
+msgid "Send (Enter)"
+msgstr "Kirim (Enter)"
+
+msgid "Send the question"
+msgstr "Kirim pertanyaan"
+
+#, c-format
+msgid "%s part"
+msgstr "%s bagian"
+
+#, c-format
+msgid "%s parts"
+msgstr "%s bagian"
+
+#, c-format
+msgid "Continuing with %s"
+msgstr "Melanjutkan dengan %s"
+
+msgid "Comparison"
+msgstr "Perbandingan"
+
+msgid "Fastest"
+msgstr "Tercepat"
+
+msgid "Least filament"
+msgstr "Filamen paling sedikit"
+
+msgid "Use this"
+msgstr "Gunakan ini"
+
+msgid "Bold is the fastest or the most economical. Your settings have not been changed."
+msgstr "Cetak tebal menandakan yang tercepat atau paling hemat. Pengaturan Anda tidak diubah."
+
+msgid "What do you want to know or change?"
+msgstr "Apa yang ingin Anda ketahui atau ubah?"
+
+msgid "Can this be printed well?"
+msgstr "Apakah ini dapat dicetak dengan baik?"
+
+msgid "How do I make this print stronger?"
+msgstr "Bagaimana cara membuat cetakan ini lebih kuat?"
+
+msgid "Compare layer heights 0.16 and 0.24 mm"
+msgstr "Bandingkan tinggi lapisan 0,16 dan 0,24 mm"
+
+msgid "Check again"
+msgstr "Periksa lagi"
+
+#, c-format
+msgid "Continue with %s"
+msgstr "Lanjutkan dengan %s"
+
+#, c-format
+msgid "Remove %s of %s from %s"
+msgstr "Hapus %s dari %s pada %s"
+
+#, c-format
+msgid "%s remains"
+msgstr "%s tersisa"
+
+#, c-format
+msgid "%s remain"
+msgstr "%s tersisa"
+
+msgid "Remove objects"
+msgstr "Hapus objek"
+
+msgid "Proposal"
+msgstr "Usulan"
+
+#, c-format
+msgid "Proposal, %s changes"
+msgstr "Usulan, %s perubahan"
+
+msgid "Carry out"
+msgstr "Jalankan"
+
+#, c-format
+msgid "Remove: %s"
+msgstr "Hapus: %s"
+
+msgid "Don't use"
+msgstr "Jangan gunakan"
+
+msgid "Use anyway"
+msgstr "Tetap gunakan"
+
+msgid "The conversation carries over when you switch."
+msgstr "Percakapan tetap berlanjut saat Anda beralih."
+
+msgid "Effort"
+msgstr "Tingkat upaya"
+
+msgid "higher is more thorough and slower"
+msgstr "lebih tinggi berarti lebih teliti dan lebih lambat"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Hanya saat Anda mengirim, %s menerima: pertanyaan Anda, percakapan ini (juga dengan agen lainnya), nama, ukuran, posisi, pilihan, filamen beserta warnanya, pengaturan cetak, nama profil, pelat, jeda, pengukuran overhang dan kontak dengan pelat, serta statistik pemotongan beserta peringatan. Tidak ada file mesh."
+
+#, c-format
+msgid "Sending shares your question, this conversation and model data with %s."
+msgstr "Dengan mengirim, pertanyaan Anda, percakapan ini, dan data model dibagikan kepada %s."
+
+msgid "Show less"
+msgstr "Lebih sedikit"
+
+msgid "What exactly?"
+msgstr "Apa saja tepatnya?"
+
+#, c-format
+msgid "%s is thinking"
+msgstr "%s sedang berpikir"
+
+#, c-format
+msgid "Ask %s"
+msgstr "Tanya %s"
+
+msgid "No valid answer was received. Please ask again."
+msgstr "Tidak ada jawaban valid yang diterima. Harap tanyakan lagi."
+
+msgid "Install Codex and run 'codex login' in a terminal with your ChatGPT subscription."
+msgstr "Instal Codex dan jalankan 'codex login' di terminal dengan langganan ChatGPT Anda."
+
+msgid "Codex is signed in with an API key. The assistant only uses your subscription. Run 'codex login' with ChatGPT."
+msgstr "Codex masuk dengan kunci API. Asisten hanya menggunakan langganan Anda. Jalankan 'codex login' dengan ChatGPT."
+
+msgid "Haiku (fastest)"
+msgstr "Haiku (tercepat)"
+
+msgid "Fable (may cost extra)"
+msgstr "Fable (mungkin ada biaya tambahan)"
+
+msgid "Depending on your subscription, Fable can be charged as extra paid usage instead of counting towards your subscription limit. Claude Code does not ask for separate permission for that in the assistant."
+msgstr "Bergantung pada langganan Anda, Fable dapat ditagih sebagai penggunaan berbayar tambahan, bukan dihitung ke batas langganan Anda. Di asisten ini, Claude Code tidak meminta izin terpisah untuk itu."
+
+msgid "Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription."
+msgstr "Instal Claude Code dan jalankan 'claude auth login' di terminal dengan langganan Claude Anda."
+
+msgid "Claude is signed in with an API key or external provider. The assistant only uses your subscription. Run 'claude auth login' and choose your Claude subscription."
+msgstr "Claude masuk dengan kunci API atau penyedia eksternal. Asisten hanya menggunakan langganan Anda. Jalankan 'claude auth login' dan pilih langganan Claude Anda."
+
+msgid "Invalid model choice."
+msgstr "Pilihan model tidak valid."
+
+#, c-format
+msgid "Time-out: no answer received from %s."
+msgstr "Waktu habis: tidak ada jawaban yang diterima dari %s."
+
+#, c-format
+msgid "Not signed in to %s. %s"
+msgstr "Belum masuk ke %s. %s"
+
+#, c-format
+msgid "This version of the %s CLI is not supported. Update the CLI."
+msgstr "Versi CLI %s ini tidak didukung. Perbarui CLI tersebut."
+
+msgid "The chosen model is not available for your account. Choose another model."
+msgstr "Model yang dipilih tidak tersedia untuk akun Anda. Pilih model lain."
+
+#, c-format
+msgid "The usage limit of your %s subscription has been reached. Try again later."
+msgstr "Batas penggunaan langganan %s Anda telah tercapai. Coba lagi nanti."
+
+#, c-format
+msgid "No connection to %s. Check your internet connection."
+msgstr "Tidak ada koneksi ke %s. Periksa koneksi internet Anda."
+
+#, c-format
+msgid "%s could not answer the question (code %s)."
+msgstr "%s tidak dapat menjawab pertanyaan (kode %s)."
+
+#, c-format
+msgid "Cannot start the %s CLI. %s"
+msgstr "Tidak dapat memulai CLI %s. %s"
+
+#, c-format
+msgid "%s CLI not found. %s"
+msgstr "CLI %s tidak ditemukan. %s"
+
+msgid "Cannot write temporary files."
+msgstr "Tidak dapat menulis file sementara."
+
+msgid "Show or hide the AI assistant (Claude or Codex)"
+msgstr "Tampilkan atau sembunyikan asisten AI (Claude atau Codex)"
+
+msgid "Show or hide the AI assistant"
+msgstr "Tampilkan atau sembunyikan asisten AI"
 
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"

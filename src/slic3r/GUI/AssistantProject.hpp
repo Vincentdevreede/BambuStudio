@@ -47,7 +47,7 @@ protected:
         }
         return text.length() > limit ? text.Left(limit) + "..." : text;
     }
-    static wxString parts_text(int count) { return wxString::Format(count == 1 ? "%d onderdeel" : "%d onderdelen", count); }
+    static wxString parts_text(int count) { return wxString::Format(count == 1 ? _L("%d part") : _L("%d parts"), count); }
 
     // ---- Project data -------------------------------------------------------------------------
     static double rounded(double value) { return std::round(value * 100) / 100; }
@@ -430,13 +430,13 @@ protected:
         return first;
     }
 
-    // As the settings page shows it, for example "30%", "Gyroid" or "aan".
+    // As the settings page shows it, for example "30%", "Gyroid" or "on".
     static wxString shown_value(const std::string &key, const std::string &stored)
     {
         const auto       *def   = print_config_def.get(key);
         const std::string value = short_value(stored);
         if (!def) return utf(value);
-        if (base_type(*def) == coBool && (value == "0" || value == "1")) return value == "1" ? "aan" : "uit";
+        if (base_type(*def) == coBool && (value == "0" || value == "1")) return value == "1" ? _L("on") : _L("off");
         const auto option = std::find(def->enum_values.begin(), def->enum_values.end(), value);
         if (base_type(*def) == coEnum && option != def->enum_values.end() && def->enum_labels.size() == def->enum_values.size())
             return _L(def->enum_labels[option - def->enum_values.begin()]);
@@ -475,8 +475,8 @@ protected:
         const auto         *def     = print_config_def.get(key);
         const ConfigOption *current = print_config().option(key);
         if (!def || !current || std::find(setting_keys().begin(), setting_keys().end(), key) == setting_keys().end())
-            return "De assistent kan de instelling " + clean(key) + " niet wijzigen.";
-        const wxString refusal = clean(text) + " is geen geldige waarde voor " + setting_name(key) + ".";
+            return wxString::Format(_L("The assistant cannot change the setting %s."), clean(key));
+        const wxString refusal = wxString::Format(_L("%s is not a valid value for %s."), clean(text), setting_name(key));
         std::string    value;
         const auto     type = base_type(*def);
         if (type == coBool) {
@@ -561,18 +561,19 @@ protected:
         return around(center, Transform3d(Eigen::AngleAxisd(turn.z(), Vec3d::UnitZ()) * Eigen::AngleAxisd(turn.y(), Vec3d::UnitY()) * Eigen::AngleAxisd(turn.x(), Vec3d::UnitX())));
     }
     // For the user, so with a decimal comma.
-    static wxString comma(wxString text) { text.Replace(".", ","); return text; }
+    static wxString comma(wxString text) { if (!is_decimal_separator_point()) text.Replace(".", ","); return text; }
     static wxString number(double value) { return comma(utf(float_to_string_decimal_point(std::round(value * 10) / 10))); }
 
     static wxString plate_text(const Step &step, int count)
     {
         if (step.type == "copy") {
             const int copies = int(step.amount.x());
-            wxString  text   = wxString::Format(copies == 1 ? L"%d kopie erbij" : L"%d kopie\x00EBn erbij", copies);
-            if (step.slot) text += copies == 1 ? wxString::Format(", op nieuw printbed %d", step.slot) : wxString::Format(", elk op een eigen printbed (%d tot en met %d)", step.slot, step.slot + copies - 1);
-            return text;
+            if (!step.slot) return wxString::Format(copies == 1 ? _L("%d extra copy") : _L("%d extra copies"), copies);
+            if (copies == 1) return wxString::Format(_L("1 extra copy, on new plate %d"), step.slot);
+            return wxString::Format(_L("%d extra copies, each on its own plate (%d to %d)"), copies, step.slot, step.slot + copies - 1);
         }
-        return (step.object >= 0 ? "naar " : "") + wxString::Format(step.slot > count ? "nieuw printbed %d" : "printbed %d", step.slot);
+        if (step.object < 0) return wxString::Format(step.slot > count ? _L("new plate %d") : _L("plate %d"), step.slot);
+        return wxString::Format(step.slot > count ? _L("to new plate %d") : _L("to plate %d"), step.slot);
     }
     // New plates follow the existing ones, also when the user leaves out some of the steps.
     static void renumber_plates(Plater *p, std::vector<Step> &steps)
@@ -616,17 +617,17 @@ protected:
             const auto        chosen = action["objects"].get<std::vector<int>>(), parts = action["parts"].get<std::vector<int>>();
             const Vec3d       amount(action["x"], action["y"], action["z"]);
             for (int index : chosen)
-                if (size_t(index) >= objects.size()) return "Een object bestaat niet.";
+                if (size_t(index) >= objects.size()) return _L("An object does not exist.");
             const bool on_parts = !parts.empty() && (type == "remove" || type == "filament");
             if (on_parts) {
-                if (chosen.size() != 1) return "Onderdelen moeten bij een object horen.";
+                if (chosen.size() != 1) return _L("Parts have to belong to one object.");
                 for (int part : parts)
-                    if (size_t(part) >= objects[chosen[0]]->volumes.size()) return "Een onderdeel bestaat niet.";
+                    if (size_t(part) >= objects[chosen[0]]->volumes.size()) return _L("A part does not exist.");
             }
-            if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return "Vergelijken kan alleen met printinstellingen voor het hele project, en niet samen met andere wijzigingen.";
+            if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
             static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed"};
-            if (chosen.empty() && !without_object.count(type)) return "Het is niet duidelijk om welk object het gaat.";
-            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && objects.empty()) return "Er staat geen object op het printbed.";
+            if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && objects.empty()) return _L("There is no object on the plate.");
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -642,16 +643,16 @@ protected:
             if (type == "remove") {
                 for (int index : chosen) {
                     const auto object = objects[index];
-                    if (object->is_cut()) return "Objecten met snijverbindingen worden niet ondersteund.";
+                    if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
                     if (parts.empty()) {
-                        if (!removed.count(index) || !removed[index].empty()) add(index, -1).detail = object->volumes.size() > 1 ? "heel object, " + parts_text(int(object->volumes.size())) : wxString("heel object");
+                        if (!removed.count(index) || !removed[index].empty()) add(index, -1).detail = _L("whole object") + (object->volumes.size() > 1 ? ", " + parts_text(int(object->volumes.size())) : wxString());
                         removed[index].clear();
                         continue;
                     }
-                    if (object->instances.size() != 1) return L"Onderdelen van een object met meerdere kopie\x00EBn worden niet ondersteund.";
+                    if (object->instances.size() != 1) return _L("Parts of an object with several copies are not supported.");
                     if (removed.count(index) && removed[index].empty()) continue;
                     for (int part : parts) {
-                        if (!object->volumes[part]->is_model_part()) return "Alleen solide onderdelen kunnen worden verwijderd.";
+                        if (!object->volumes[part]->is_model_part()) return _L("Only solid parts can be removed.");
                         if (!removed[index].insert(part).second) continue;
                         const auto &row  = state[index]["parts"][part];
                         const auto &size = row["size_mm"];
@@ -666,8 +667,8 @@ protected:
                 std::unique_ptr<ConfigOption> option;
                 const wxString                refusal = read_setting(key, action["value"], option);
                 if (!refusal.empty()) return refusal;
-                if (!chosen.empty() && !per_object(key)) return setting_name(key) + " geldt altijd voor het hele project.";
-                if (chosen.empty() && plate_has_own(plate, key)) return "Dit printbed heeft een eigen instelling voor " + setting_name(key) + ". Wijzig die bij de instellingen van het printbed.";
+                if (!chosen.empty() && !per_object(key)) return wxString::Format(_L("%s always applies to the whole project."), setting_name(key));
+                if (chosen.empty() && plate_has_own(plate, key)) return wxString::Format(_L("This plate has its own setting for %s. Change it in the settings of the plate."), setting_name(key));
                 std::vector<int> targets = chosen;
                 if (targets.empty()) targets.push_back(-1);
                 for (int index : targets) {
@@ -693,29 +694,29 @@ protected:
                 }
             } else if (type == "filament") {
                 const int slot = int(amount.x());
-                if (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size()) return "Dat filament zit niet in het project.";
+                if (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size()) return _L("That filament is not in the project.");
                 for (int index : chosen) {
                     std::vector<int> targets = parts;
                     // An object with one part keeps its filament on the object.
                     if (targets.empty() || objects[index]->volumes.size() == 1) targets = {-1};
                     for (int part : targets) {
-                        if (part >= 0 && !objects[index]->volumes[part]->is_model_part() && !objects[index]->volumes[part]->is_modifier()) return "Dit onderdeel heeft geen filament.";
+                        if (part >= 0 && !objects[index]->volumes[part]->is_model_part() && !objects[index]->volumes[part]->is_modifier()) return _L("This part has no filament.");
                         std::set<int> before;
                         for (const auto &row : state[index]["parts"])
                             if (part < 0 ? row["solid"].get<bool>() : row["index"] == part) before.insert(std::max(1, row["slot"].get<int>()));
                         if (before == std::set<int>{slot}) continue; // already so
                         Step &step = add(index, part);
                         step.slot      = slot;
-                        step.detail    = before.size() == 1 ? wxString::Format(L"filament %d \x2192 %d", *before.begin(), slot) : wxString::Format("alles naar filament %d", slot);
+                        step.detail    = before.size() == 1 ? wxString::Format(L"filament %d \x2192 %d", *before.begin(), slot) : wxString::Format(_L("everything to filament %d"), slot);
                         step.filaments = Json::array({filaments[slot - 1]});
                     }
                 }
             } else if (type == "profile") {
                 const bool        process = action["setting"] == "process";
                 std::string name = action["value"];
-                if (!process && action["setting"] != "filament") return "Alleen het procesprofiel en filamentprofielen kunnen worden gewisseld.";
+                if (!process && action["setting"] != "filament") return _L("Only the process profile and filament profiles can be switched.");
                 const int slot = process ? 0 : int(amount.x());
-                if (!process && (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size())) return "Dat filament zit niet in het project.";
+                if (!process && (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size())) return _L("That filament is not in the project.");
                 const auto names = profiles(process ? Preset::TYPE_PRINT : Preset::TYPE_FILAMENT);
                 if (std::find(names.begin(), names.end(), name) == names.end()) {
                     // Providers make mistakes in what follows the @. The rest is enough if only one profile has it.
@@ -723,13 +724,13 @@ protected:
                     auto same       = [&](const std::string &other) { return short_name(other) == short_name(name); };
                     if (std::count_if(names.begin(), names.end(), same) == 1) name = *std::find_if(names.begin(), names.end(), same);
                 }
-                if (std::find(names.begin(), names.end(), name) == names.end()) return "Het profiel " + clean(name) + " is er niet voor deze printer.";
+                if (std::find(names.begin(), names.end(), name) == names.end()) return wxString::Format(_L("There is no profile %s for this printer."), clean(name));
                 const std::string before = process ? wxGetApp().preset_bundle->prints.get_edited_preset().name : wxGetApp().preset_bundle->filament_presets[slot - 1];
                 if (before == name) continue;
                 Step &step = add(-1, -1);
                 step.slot   = slot;
                 step.value  = name;
-                step.title  = process ? wxString("Procesprofiel") : wxString::Format("Filament %d", slot);
+                step.title  = process ? wxString(_L("Process profile")) : wxString::Format(_L("Filament %d"), slot);
                 step.detail = clean(before) + L" \x2192 " + clean(name);
                 if (!process) step.filaments = Json::array({filaments[slot - 1]});
             } else if (type == "bed") {
@@ -740,24 +741,24 @@ protected:
                 const bool        exists = target >= 0 && target < p->get_partplate_list().get_plate_count();
                 const std::string name = action["value"], before = exists ? bed_type(p, target) : bed_key(wxGetApp().preset_bundle->project_config.opt_enum<BedType>("curr_bed_type"));
                 const auto        names = bed_types(p);
-                if (std::find(names.begin(), names.end(), name) == names.end()) return "De printplaat " + clean(name) + " past niet bij deze printer.";
+                if (std::find(names.begin(), names.end(), name) == names.end()) return wxString::Format(_L("The plate type %s does not suit this printer."), clean(name));
                 if (before == name) continue;
                 Step &step = add(-1, -1);
                 step.value  = name;
-                step.title  = exists && p->get_partplate_list().get_plate(target)->get_bed_type() != btDefault ? wxString::Format("Printplaat van printbed %d", target + 1) : wxString("Printplaat");
+                step.title  = exists && p->get_partplate_list().get_plate(target)->get_bed_type() != btDefault ? wxString::Format(_L("Plate type of plate %d"), target + 1) : _L("Plate type");
                 step.detail = shown_value("curr_bed_type", before) + L" \x2192 " + shown_value("curr_bed_type", name);
             } else if (type == "plate") {
                 const int  count  = p->get_partplate_list().get_plate_count();
                 const int  target = amount.x() == 0 ? new_plate : int(amount.x()); // more than there are: a new one
-                if (amount.x() != std::floor(amount.x()) || target < 1 || target > last_plate + 1) return wxString::Format("Dat printbed bestaat niet. Er zijn er %d.", count);
-                if (target > int(PartPlateList::MAX_PLATES_COUNT)) return "Er kunnen niet meer printbedden bij.";
+                if (amount.x() != std::floor(amount.x()) || target < 1 || target > last_plate + 1) return wxString::Format(_L("That plate does not exist. The number of plates is %d."), count);
+                if (target > int(PartPlateList::MAX_PLATES_COUNT)) return _L("No more plates can be added.");
                 last_plate = std::max(last_plate, target);
-                if (target <= count && p->get_partplate_list().is_locked(target - 1)) return "Dat printbed is vergrendeld.";
+                if (target <= count && p->get_partplate_list().is_locked(target - 1)) return _L("That plate is locked.");
                 if (chosen.empty()) {
                     if (target <= count && target == plate->get_index() + 1) continue;
                     Step &step = add(-1, -1);
                     step.slot   = target;
-                    step.title  = target > count ? "Printbed toevoegen" : "Naar printbed";
+                    step.title  = target > count ? _L("Add a plate") : _L("Go to plate");
                     step.detail = plate_text(step, count);
                 }
                 for (int index : chosen) {
@@ -768,97 +769,97 @@ protected:
                 }
             } else if (type == "pause" || type == "swap") {
                 const bool pause = type == "pause";
-                if (new_layers) return "Wijzig eerst de laaghoogte of het profiel, en vraag daarna pas om een pauze of filamentwissel.";
-                if (new_place) return "Open eerst het printbed, en vraag daarna pas om een pauze of filamentwissel.";
+                if (new_layers) return _L("Change the layer height or the profile first, and ask for a pause or filament change after that.");
+                if (new_place) return _L("Open the plate first, and ask for a pause or filament change after that.");
                 const std::vector<double> tops    = layer_tops(p);
                 // y is the number of a layer, z a height that has to be finished first.
                 size_t layer = 0;
                 const bool everywhere = amount.y() == 0 && amount.z() == 0;
                 if (!everywhere) {
-                    if (tops.empty()) return "De lagen zijn pas bekend na het slicen. Slice eerst en vraag het daarna opnieuw.";
+                    if (tops.empty()) return _L("The layers are only known after slicing. Slice first and then ask again.");
                     if (amount.y() > 0) layer = amount.y() == std::floor(amount.y()) ? size_t(amount.y()) - 1 : 0;
                     else layer = std::upper_bound(tops.begin(), tops.end(), amount.z() + 0.001) - tops.begin();
-                    if (layer < 1 || layer >= tops.size()) return wxString::Format("Dat kan vanaf laag 2 tot en met laag %d.", int(tops.size()));
+                    if (layer < 1 || layer >= tops.size()) return wxString::Format(_L("That is possible from layer 2 up to layer %d."), int(tops.size()));
                 }
-                auto place = [&tops](size_t index) { return wxString::Format(L"v\x00F3\x00F3r laag %d, op ", int(index) + 1) + comma(utf(float_to_string_decimal_point(rounded(tops[index - 1])))) + " mm"; };
+                auto place = [&tops](size_t index) { return wxString::Format(_L("before layer %d, at %s mm"), int(index) + 1, comma(utf(float_to_string_decimal_point(rounded(tops[index - 1]))))); };
                 if (action["value"] == "remove") {
                     const auto kind = pause ? CustomGCode::PausePrint : CustomGCode::ToolChange;
                     const auto rest = std::remove_if(changes.begin(), changes.end(), [&](const CustomGCode::Item &item) { return item.type == kind && (everywhere || std::abs(item.print_z - tops[layer]) < 0.01); });
                     const int  hits = int(changes.end() - rest);
                     changes.erase(rest, changes.end());
-                    if (!hits) return pause ? "Daar staat geen pauze." : "Daar staat geen filamentwissel.";
+                    if (!hits) return pause ? _L("There is no pause there.") : _L("There is no filament change there.");
                     Step &step = add(-1, -1);
                     step.value  = "remove";
                     step.amount = Vec3d(0, 0, everywhere ? 0 : tops[layer]);
-                    step.title  = pause ? "Pauze verwijderen" : "Filamentwissel verwijderen";
-                    step.detail = !everywhere ? place(layer) : hits == 1 ? wxString("de enige op dit printbed") : wxString::Format("alle %d op dit printbed", hits);
+                    step.title  = pause ? _L("Remove pause") : _L("Remove filament change");
+                    step.detail = !everywhere ? place(layer) : hits == 1 ? wxString(_L("the only one on this plate")) : wxString::Format(_L("all %d on this plate"), hits);
                     continue;
                 }
-                if (everywhere) return "Het is niet duidelijk op welke laag of hoogte.";
-                if (plate->get_real_print_seq() == PrintSequence::ByObject) return "Bij printen per object kan dit niet.";
-                if (plate->get_spiral_vase_mode()) return "Bij spiraalvaas kan dit niet.";
+                if (everywhere) return _L("It is not clear at which layer or height.");
+                if (plate->get_real_print_seq() == PrintSequence::ByObject) return _L("This is not possible when printing by object.");
+                if (plate->get_spiral_vase_mode()) return _L("This is not possible with spiral vase.");
                 const int slot = pause ? 0 : int(amount.x());
                 // A layer has room for one change.
                 const auto there = std::find_if(changes.begin(), changes.end(), [&](const CustomGCode::Item &item) { return std::abs(item.print_z - tops[layer]) < 0.01; });
                 if (there != changes.end()) {
-                    if (there->type != CustomGCode::PausePrint && there->type != CustomGCode::ToolChange) return "Op die laag staat al eigen G-code.";
+                    if (there->type != CustomGCode::PausePrint && there->type != CustomGCode::ToolChange) return _L("That layer already has custom G-code.");
                     if ((there->type == CustomGCode::PausePrint) != pause)
-                        return pause ? "Op die laag staat al een filamentwissel. Kies een andere laag, of haal die eerst weg." : "Op die laag staat al een pauze. Kies een andere laag, of haal die eerst weg.";
+                        return pause ? _L("That layer already has a filament change. Choose another layer, or remove it first.") : _L("That layer already has a pause. Choose another layer, or remove it first.");
                     if (pause || there->extruder == slot) continue; // already so
                 }
                 if (pause) {
-                    if (wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("machine_pause_gcode").empty()) return "Deze printer heeft geen pauze.";
+                    if (wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("machine_pause_gcode").empty()) return _L("This printer has no pause.");
                 } else {
-                    if (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size()) return "Dat filament zit niet in het project.";
+                    if (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size()) return _L("That filament is not in the project.");
                     if (!CustomGCode::tool_changes_active(wxGetApp().preset_bundle->project_config) || plate->get_extruders_without_support().size() > 1)
-                        return L"Een filamentwissel op een laag kan alleen als de rest van het printbed met \x00E9\x00E9n filament wordt geprint.";
+                        return _L("A filament change at a layer is only possible if the rest of the plate is printed with one filament.");
                 }
                 Step &step = add(-1, -1);
                 step.slot   = slot;
                 step.amount = Vec3d(0, 0, tops[layer]);
-                step.title  = pause ? wxString("Pauze") : wxString::Format("Wissel naar filament %d", slot);
+                step.title  = pause ? wxString(_L("Pause")) : wxString::Format(_L("Change to filament %d"), slot);
                 step.detail = place(layer);
-                if (there != changes.end()) step.detail += wxString::Format(", in plaats van filament %d", there->extruder);
+                if (there != changes.end()) step.detail += wxString::Format(_L(", instead of filament %d"), there->extruder);
                 if (there != changes.end()) changes.erase(there);
                 changes.push_back({tops[layer], pause ? CustomGCode::PausePrint : CustomGCode::ToolChange, slot, std::string(), std::string()});
                 if (!pause) step.filaments = Json::array({filaments[slot - 1]});
             } else if (type == "rotate" || type == "scale" || type == "move") {
                 for (int index : chosen) {
                     const auto object = objects[index];
-                    if (object->is_cut() && type == "scale") return "Objecten met snijverbindingen kunnen niet worden geschaald.";
-                    if (object->instances.empty()) return "Een object bestaat niet.";
+                    if (object->is_cut() && type == "scale") return _L("Objects with cut connectors cannot be scaled.");
+                    if (object->instances.empty()) return _L("An object does not exist.");
                     Step &step = add(index, -1);
                     if (type == "scale") {
                         if (step.amount.y() == 0 && step.amount.z() == 0) step.amount = Vec3d::Constant(amount.x());
-                        if (step.amount.minCoeff() < 1 || step.amount.maxCoeff() > 10000) return "Schalen kan van 1% tot 10000%.";
+                        if (step.amount.minCoeff() < 1 || step.amount.maxCoeff() > 10000) return _L("Scaling is possible from 1% to 10000%.");
                         const auto &old = object->instances.front()->get_transformation();
                         if (!old.has_skew() && Geometry::Transformation(transform(step, Vec3d::Zero()) * old.get_matrix()).has_skew())
-                            return object_name(index) + " staat gedraaid en kan alleen in alle richtingen evenveel worden geschaald.";
-                        step.detail = step.amount.x() == step.amount.y() && step.amount.y() == step.amount.z() ? "schaal " + number(step.amount.x()) + "%" :
-                                      "schaal X " + number(step.amount.x()) + "%, Y " + number(step.amount.y()) + "%, Z " + number(step.amount.z()) + "%";
+                            return wxString::Format(_L("%s is rotated and can only be scaled equally in all directions."), object_name(index));
+                        step.detail = step.amount.x() == step.amount.y() && step.amount.y() == step.amount.z() ? wxString::Format(_L("scale to %s%%"), number(step.amount.x())) :
+                                      wxString::Format(_L("scale X to %s%%, Y to %s%%, Z to %s%%"), number(step.amount.x()), number(step.amount.y()), number(step.amount.z()));
                     } else {
                         const bool turns = type == "rotate";
                         if (!turns) step.amount.z() = 0;
-                        if (step.amount.isZero()) return turns ? "Er is geen draaiing opgegeven." : "Er is geen verplaatsing opgegeven.";
-                        if (step.amount.cwiseAbs().maxCoeff() > (turns ? 360 : 2000)) return turns ? "Draaien kan tot 360 graden." : "Dat is te ver om te verplaatsen.";
+                        if (step.amount.isZero()) return turns ? _L("No rotation was given.") : _L("No movement was given.");
+                        if (step.amount.cwiseAbs().maxCoeff() > (turns ? 360 : 2000)) return turns ? _L("Rotating is possible up to 360 degrees.") : _L("That is too far to move.");
                         wxString text;
                         for (int axis = 0; axis < 3; ++axis)
                             if (step.amount[axis] != 0)
                                 text += (text.empty() ? "" : ", ") + wxString("XYZ"[axis]) + " " + (step.amount[axis] > 0 ? "+" : "") + number(step.amount[axis]) + (turns ? wxString(L"\x00B0") : wxString(" mm"));
-                        step.detail = (turns ? "draai " : "verplaats ") + text;
+                        step.detail = wxString::Format(turns ? _L("rotate %s") : _L("move %s"), text);
                     }
                 }
             } else if (type == "copy") {
                 const int copies = int(amount.x());
-                if (copies != amount.x() || copies < 1 || copies * chosen.size() > 50) return L"Er kunnen 1 tot 50 kopie\x00EBn tegelijk bij.";
+                if (copies != amount.x() || copies < 1 || copies * chosen.size() > 50) return _L("1 to 50 copies can be added at once.");
                 for (int index : chosen) {
-                    if (objects[index]->is_cut()) return "Objecten met snijverbindingen worden niet ondersteund.";
+                    if (objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
                     Step &step  = add(index, -1);
                     if (action["value"] == "plates") {
                         step.slot   = last_plate + 1;
                         last_plate += copies;
                         new_plate   = last_plate + 1;
-                        if (last_plate > int(PartPlateList::MAX_PLATES_COUNT)) return "Er kunnen niet zoveel printbedden bij.";
+                        if (last_plate > int(PartPlateList::MAX_PLATES_COUNT)) return _L("That many plates cannot be added.");
                     }
                     step.detail = plate_text(step, 0);
                 }
@@ -869,22 +870,22 @@ protected:
                     for (int index : step.objects) step.ids.push_back(objects[index]->id().id);
                     // Bambu Studio would orient all the others instead.
                     if (!step.objects.empty() && std::none_of(step.objects.begin(), step.objects.end(), [&](int index) { return objects[index]->printable; }))
-                        return L"Wat op niet printbaar staat, kan niet automatisch worden geori\x00EBnteerd.";
-                    step.title = L"Automatisch ori\x00EBnteren";
+                        return _L("What is set to not printable cannot be oriented automatically.");
+                    step.title = _L("Auto orient");
                     if (step.objects.size() == 1) step.detail = object_name(step.objects[0]);
-                    else step.detail = step.objects.empty() ? wxString("alle objecten") : wxString::Format("%d objecten", int(step.objects.size()));
+                    else step.detail = step.objects.empty() ? wxString(_L("all objects")) : wxString::Format(_L("%d objects"), int(step.objects.size()));
                 } else if (type == "arrange") {
-                    step.title  = "Schikken";
-                    step.detail = "huidig printbed";
+                    step.title  = _L("Arrange");
+                    step.detail = _L("current plate");
                 } else
-                    step.title = "Slicen";
+                    step.title = _L("Slice");
             }
-            if (steps.size() > 200) return L"Dit zijn te veel wijzigingen in \x00E9\x00E9n keer.";
+            if (steps.size() > 200) return _L("These are too many changes at once.");
         }
 
         for (auto &[number, variant] : variants) {
             variant.type  = "compare";
-            variant.title = wxString::Format("Variant %d", int(steps.size()) + 1);
+            variant.title = wxString::Format(_L("Variant %d"), int(steps.size()) + 1);
             steps.push_back(variant);
         }
         if (comparing) return {};
@@ -892,7 +893,7 @@ protected:
         for (const auto &[index, parts] : removed) {
             const auto &volumes = objects[index]->volumes;
             const auto  solids  = std::count_if(volumes.begin(), volumes.end(), [](const ModelVolume *v) { return v->is_model_part(); });
-            if (parts.size() >= size_t(solids)) return "Er moet minstens een solide onderdeel overblijven.";
+            if (parts.size() >= size_t(solids)) return _L("At least one solid part has to remain.");
         }
         // A removed object or part cannot be changed as well.
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&](const Step &step) { // parts of an object that goes as a whole
@@ -904,7 +905,7 @@ protected:
             touched.push_back(step.object);
             for (int index : touched) {
                 const auto gone = removed.find(index);
-                if (gone != removed.end() && (gone->second.empty() || gone->second.count(step.part))) return "Het voorstel wijzigt iets wat ook wordt verwijderd.";
+                if (gone != removed.end() && (gone->second.empty() || gone->second.count(step.part))) return _L("The proposal changes something that is also removed.");
             }
         }
         // The app has a fixed order: remove, change, copy, orient, arrange, slice.
@@ -915,7 +916,7 @@ protected:
         };
         std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return rank(a) < rank(b); });
         for (const char *once : {"orient", "arrange", "slice"})
-            if (std::count_if(steps.begin(), steps.end(), [once](const Step &step) { return step.type == once; }) > 1) return "Het voorstel bevat een stap dubbel.";
+            if (std::count_if(steps.begin(), steps.end(), [once](const Step &step) { return step.type == once; }) > 1) return _L("The proposal contains a step twice.");
         return {};
     }
 
@@ -1160,7 +1161,7 @@ protected:
                 const bool   gone = step.value == "remove";
                 // The user can have left out the step that takes away the other one.
                 if (!gone && std::any_of(items.begin(), items.end(), [&](const CustomGCode::Item &item) { return item.type != kind && std::abs(item.print_z - z) < 0.01; })) {
-                    change.skipped += " " + step.title + " is niet toegevoegd: op die laag staat al iets anders.";
+                    change.skipped += " " + wxString::Format(_L("%s was not added: that layer already has something else."), step.title);
                     continue;
                 }
                 items.erase(std::remove_if(items.begin(), items.end(), [&](const CustomGCode::Item &item) { return item.type == kind && (z == 0 || std::abs(item.print_z - z) < 0.01); }), items.end());
@@ -1229,17 +1230,17 @@ protected:
         for (const auto &step : steps) {
             if (step.type == "profile") {
                 const std::string now = step.slot ? change.filaments[step.slot - 1] : change.process;
-                if (now != step.value) text += " Bambu Studio hield " + clean(now) + ".";
+                if (now != step.value) text += " " + wxString::Format(_L("Bambu Studio kept %s."), clean(now));
             }
             if (step.type != "set" || step.object >= 0) continue;
             asked.insert(step.setting);
             const std::string now = print_config().opt_serialize(step.setting);
-            if (now != step.value) text += " Bambu Studio maakte van " + setting_name(step.setting) + ": " + shown_value(step.setting, now) + ".";
+            if (now != step.value) text += " " + wxString::Format(_L("Bambu Studio set %s to %s."), setting_name(step.setting), shown_value(step.setting, now));
         }
         wxString along;
         for (const auto &key : change.after.keys())
             if (!asked.count(key)) along += (along.empty() ? "" : ", ") + setting_name(key) + " (" + shown_value(key, change.after.opt_serialize(key)) + ")";
-        if (!along.empty()) text += " Ook aangepast door Bambu Studio: " + along + ".";
+        if (!along.empty()) text += " " + wxString::Format(_L("Also changed by Bambu Studio: %s."), along);
         return text;
     }
 
@@ -1280,8 +1281,8 @@ protected:
                     if (warning.current) add(utf(warning.message));
         if (plate->get_slice_result() && plate->get_slice_result()->conflict_result) {
             const auto &conflict = *plate->get_slice_result()->conflict_result;
-            auto name = [](const std::string &object) { return object == "WipeTower" ? wxString("de spoeltoren") : clean(object); };
-            add(wxString::Format("Printpaden botsen op %.2f mm hoogte: ", conflict._height) + name(conflict._objName1) + " en " + name(conflict._objName2) + ". Zet ze verder uit elkaar.");
+            auto name = [](const std::string &object) { return object == "WipeTower" ? _L("the prime tower") : clean(object); };
+            add(wxString::Format(_L("Print paths conflict at a height of %.2f mm: %s and %s. Move them further apart."), conflict._height, name(conflict._objName1), name(conflict._objName2)));
         }
         if (plate->get_slice_result())
             for (auto warning : plate->get_slice_result()->warnings) add(p->get_slice_warning_string(warning));
@@ -1290,9 +1291,10 @@ protected:
     static wxString time_text(const Json &stats)
     {
         const int minutes = int(std::lround(stats["seconds"].get<double>() / 60));
-        return minutes < 60 ? wxString::Format("%d min", minutes) : wxString::Format("%d u", minutes / 60) + (minutes % 60 ? wxString::Format(" %d min", minutes % 60) : wxString());
+        if (minutes < 60) return wxString::Format(_L("%d min"), minutes);
+        return minutes % 60 ? wxString::Format(_L("%d h %d min"), minutes / 60, minutes % 60) : wxString::Format(_L("%d h"), minutes / 60);
     }
-    static wxString stats_text(const Json &stats) { return time_text(stats) + ", " + number(stats["grams"]) + " g filament"; }
+    static wxString stats_text(const Json &stats) { return stats["grams"] > 0 ? wxString::Format(_L("%s, %s g of filament"), time_text(stats), number(stats["grams"])) : time_text(stats); }
 };
 
 }} // namespace Slic3r::GUI

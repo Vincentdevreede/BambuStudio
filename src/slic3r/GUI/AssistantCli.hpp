@@ -30,7 +30,7 @@ public:
     void start(const std::string &instructions, const std::string &data, const AssistantOptions &options) override
     {
         for (const auto &option : {options.model, options.effort})
-            if (!option.empty() && !is_assistant_option(option)) return finish(AssistantReply::failure("Ongeldige modelkeuze."));
+            if (!option.empty() && !is_assistant_option(option)) return finish(AssistantReply::failure(assistant_text("Invalid model choice.")));
         m_instructions = instructions;
         m_options      = options;
         // Thinking harder takes longer.
@@ -46,7 +46,7 @@ public:
         if (!m_child) return State::Idle;
         if (WaitForSingleObject(m_child, 0) == WAIT_TIMEOUT) {
             if (GetTickCount64() - m_started > m_limit)
-                finish(AssistantReply::failure("Time-out: geen antwoord ontvangen van " + std::string(name()) + "."));
+                finish(AssistantReply::failure(assistant_text("Time-out: no answer received from %s.", {name()})));
             return m_finished ? State::Finished : State::Running;
         }
         Output result;
@@ -134,11 +134,11 @@ protected:
 
     AssistantReply not_signed_in() const
     {
-        return AssistantReply::failure("Niet aangemeld bij " + std::string(name()) + ". " + install_hint(), AssistantProblem::NotSignedIn);
+        return AssistantReply::failure(assistant_text("Not signed in to %s. %s", {name(), install_hint()}), AssistantProblem::NotSignedIn);
     }
     AssistantReply unsupported() const
     {
-        return AssistantReply::failure("Deze versie van de " + std::string(name()) + " CLI wordt niet ondersteund. Werk de CLI bij.");
+        return AssistantReply::failure(assistant_text("This version of the %s CLI is not supported. Update the CLI.", {name()}));
     }
 
     static std::wstring widen(const std::string &utf8)
@@ -180,13 +180,13 @@ protected:
         if (mentions({"unknown option", "unexpected argument", "unknown feature", "unknown configuration"}))
             return unsupported();
         if (mentions({"selected model", "model is not supported", "model_not_found"}))
-            return AssistantReply::failure("Het gekozen model is niet beschikbaar voor je account. Kies een ander model.");
+            return AssistantReply::failure(assistant_text("The chosen model is not available for your account. Choose another model."));
         if (mentions({"not logged in", "unauthorized", "401", "authentication"})) return not_signed_in();
         if (mentions({"usage limit", "session limit", "weekly limit", "rate limit", "rate_limit", "429"}))
-            return AssistantReply::failure("De gebruikslimiet van je " + tool + "-abonnement is bereikt. Probeer het later opnieuw.");
+            return AssistantReply::failure(assistant_text("The usage limit of your %s subscription has been reached. Try again later.", {tool}));
         if (mentions({"network", "connection", "resolve", "offline", "enotfound", "stream disconnected"}))
-            return AssistantReply::failure("Geen verbinding met " + tool + ". Controleer je internetverbinding.");
-        return AssistantReply::failure(tool + " kon de vraag niet beantwoorden (code " + std::to_string(result.code) + ").");
+            return AssistantReply::failure(assistant_text("No connection to %s. Check your internet connection.", {tool}));
+        return AssistantReply::failure(assistant_text("%s could not answer the question (code %s).", {tool, std::to_string(result.code)}));
     }
 
 private:
@@ -204,7 +204,7 @@ private:
 
     AssistantReply launch_failure() const
     {
-        return AssistantReply::failure("Kan de " + std::string(name()) + " CLI niet starten. " + install_hint(), AssistantProblem::NotInstalled);
+        return AssistantReply::failure(assistant_text("Cannot start the %s CLI. %s", {name(), install_hint()}), AssistantProblem::NotInstalled);
     }
 
     void begin(bool probing, ULONGLONG limit, const std::string &input)
@@ -216,9 +216,9 @@ private:
         m_started = GetTickCount64();
         m_exe     = locate();
         if (m_exe.empty())
-            finish(AssistantReply::failure(std::string(name()) + " CLI niet gevonden. " + install_hint(), AssistantProblem::NotInstalled));
+            finish(AssistantReply::failure(assistant_text("%s CLI not found. %s", {name(), install_hint()}), AssistantProblem::NotInstalled));
         else if (!make_workspace() || !write(file(L"request.txt"), input) || !write(file(L"schema.json"), contract))
-            finish(AssistantReply::failure("Kan geen tijdelijke bestanden schrijven."));
+            finish(AssistantReply::failure(assistant_text("Cannot write temporary files.")));
         else if (!launch())
             finish(launch_failure());
     }
