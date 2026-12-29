@@ -56,6 +56,7 @@ static int fake_cli(const fs::path &self, const std::vector<std::string> &args)
         const std::string text(*entry);
         if (text[0] != '=') call["env"].push_back(text.substr(0, text.find('=')));
     }
+    call["path"] = AssistantProcess::variable("PATH");
 #ifndef _WIN32
     for (int file = 3; file < 256; ++file)
         if (fcntl(file, F_GETFD) != -1) call["files"] = call["files"].get<int>() + 1;
@@ -606,6 +607,44 @@ TEST_CASE("A missing tool is reported", "[assistant]")
     CHECK(provider.poll() == AssistantProvider::State::Idle);
     CHECK(workspaces() == 0);
 }
+
+#ifndef _WIN32
+TEST_CASE("A tool is found without the PATH of a terminal", "[assistant]")
+{
+    // A real tool in a folder of the system would be found first.
+    for (const char *folder : {"/usr/local/bin", "/usr/bin", "/home/linuxbrew/.linuxbrew/bin", "/opt/homebrew/bin"})
+        for (const char *tool : {"claude", "codex"})
+            if (fs::exists(fs::path(folder) / tool)) return;
+
+    const std::string path = AssistantProcess::variable("PATH"), home = AssistantProcess::variable("HOME");
+    const fs::path    fake_home = fs::temp_directory_path() / ("assistant home " + std::to_string(AssistantProcess::id()));
+    FakeTool          claude_tool("claude", claude_ok()), codex_tool("codex", codex({{"reply", good_reply}}));
+    // npm with nvm puts the tool next to its Node.js; the native installers use ~/.local/bin.
+    const fs::path nvm = fake_home / ".nvm" / "versions" / "node" / "v24.0.0" / "bin", local = fake_home / ".local" / "bin";
+    fs::create_directories(nvm);
+    fs::create_directories(local);
+    fs::create_symlink(codex_tool.exe, nvm / "codex");
+    fs::create_symlink(claude_tool.exe, local / "claude");
+    set_variable("PATH", "/usr/bin:/bin");
+    set_variable("HOME", AssistantProcess::text(fake_home));
+    auto ask_found = [](auto &&provider) {
+        provider.start("i", "{}", {});
+        return wait(provider);
+    };
+    const AssistantReply claude_reply = ask_found(ClaudeCliProvider("")), codex_reply = ask_found(CodexCliProvider(""));
+    set_variable("PATH", path);
+    set_variable("HOME", home);
+    std::error_code ignored;
+    fs::remove_all(fake_home, ignored);
+
+    CHECK(claude_reply.error == "");
+    CHECK(codex_reply.error == "");
+    REQUIRE(codex_tool.calls().is_array());
+    CHECK(codex_tool.calls()[0]["path"].get<std::string>().rfind(AssistantProcess::text(nvm) + ":", 0) == 0); // for its Node.js
+    REQUIRE(claude_tool.calls().is_array());
+    CHECK(claude_tool.calls()[0]["path"].get<std::string>().rfind(AssistantProcess::text(local) + ":", 0) == 0);
+}
+#endif
 
 static void check_child_is_gone(const FakeTool &tool)
 {
