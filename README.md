@@ -1,56 +1,91 @@
-![image](https://user-images.githubusercontent.com/106916061/179006347-497d24c0-9bd6-45b7-8c49-d5cc8ecfe5d7.png)
-# BambuStudio
-Bambu Studio is a cutting-edge, feature-rich slicing software.  
-It contains project-based workflows, systematically optimized slicing algorithms, and an easy-to-use graphic interface, bringing users an incredibly smooth printing experience.
+<p align="center"><img src="resources/images/BambuStudio_192px.png" width="120" alt="Moso Studio AI logo"></p>
 
-Prebuilt Windows, macOS 64-bit and Linux releases are available through the [github releases page](https://github.com/bambulab/BambuStudio/releases/).
+# Moso Studio AI
 
-Bambu Studio is based on [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) by Prusa Research, which is from [Slic3r](https://github.com/Slic3r/Slic3r) by Alessandro Ranellucci and the RepRap community.
+Moso Studio AI is a modified version of [Bambu Studio](https://github.com/bambulab/BambuStudio) with an AI assistant next to the 3D view. Ask a question about your project or tell the assistant what to change. It uses your own Claude or Codex command line tool.
 
-See the [wiki](https://github.com/bambulab/BambuStudio/wiki) and the [documentation directory](https://github.com/bambulab/BambuStudio/tree/master/doc) for more information.
+> [!WARNING]
+> **Alpha version.** Things can still go wrong, so keep a copy of your projects.
 
-> [!NOTE]
-> For an update on the availability of previous Bambu Studio releases, please see our [official announcement](https://github.com/bambulab/BambuStudio/issues/13814).
+> [!IMPORTANT]
+> This is an independent project. It is not made, supported or endorsed by Bambu Lab, Anthropic or OpenAI.
 
-# What are Bambu Studio's main features?
-Key features are:
-- Basic slicing features & GCode viewer
-- Multiple plates management
-- Remote control & monitoring
-- Auto-arrange objects
-- Auto-orient objects
-- Hybrid/Tree/Normal support types, Customized support
-- multi-material printing and rich painting tools
-- multi-platform (Win/Mac/Linux) support
-- Global/Object/Part level slicing parameters
+![The assistant next to the 3D view](doc/images/assistant.png)
 
-Other major features are:
-- Advanced cooling logic controlling fan speed and dynamic print speed
-- Auto brim according to mechanical analysis
-- Support arc path(G2/G3)
-- Support STEP format
-- Assembly & explosion view
-- Flushing transition-filament into infill/object during filament change
+## What the assistant can do
 
-# How to compile
-Following platforms are currently supported to compile:
-- Windows 64-bit, [Compile Guide](https://github.com/bambulab/BambuStudio/wiki/Windows-Compile-Guide)
-- Mac 64-bit, [Compile Guide](https://github.com/bambulab/BambuStudio/wiki/Mac-Compile-Guide)
-- Linux, [Compile Guide](https://github.com/bambulab/BambuStudio/wiki/Linux-Compile-Guide)
-  - currently we only provide linux appimages on [github releases](https://github.com/bambulab/BambuStudio/releases) for Ubuntu/Fedora, and a [flathub version](https://flathub.org/apps/com.bambulab.BambuStudio) can be used for all the linux platforms
+- **Change print settings**, for the whole project or for one object.
+- **Edit the plate:** move, rotate, scale, copy, remove, orient and arrange objects, and assign filaments.
+- **Compare:** slice several variants and show the difference in time and filament.
+- **Cut** an object into pieces, with or without connectors.
+- **Place support** only where you want it, or block it there.
+- **Help with a failed print**, from a description or a photo.
+- **Add a pause or a filament change** at a layer or height.
 
-# Report issue
-You can add an issue to the [github tracker](https://github.com/bambulab/BambuStudio/issues) if **it isn't already present.**
+A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 
-# License
-Bambu Studio is licensed under the GNU Affero General Public License, version 3. Bambu Studio is based on PrusaSlicer by PrusaResearch.
+The assistant cannot start a print, control the printer, change G-code or open files. It can make mistakes, so check the result before you print.
 
-PrusaSlicer is licensed under the GNU Affero General Public License, version 3. PrusaSlicer is owned by Prusa Research. PrusaSlicer is originally based on Slic3r by Alessandro Ranellucci.
+## Status
 
-Slic3r is licensed under the GNU Affero General Public License, version 3. Slic3r was created by Alessandro Ranellucci with the help of many other contributors.
+Moso Studio AI is in **alpha**.
 
-The GNU Affero General Public License, version 3 ensures that if you use any part of this software in any way (even behind a web server), your software must be released under the same license.
+| System | State |
+| - | - |
+| Windows | Alpha, tested |
+| Linux | Alpha, not tested yet |
+| macOS | Alpha, not tested yet. We do not know if it works |
 
-The bambu networking plugin is based on non-free libraries. It is optional to the Bambu Studio and provides extended networking functionalities for users.
-By default, after installing Bambu Studio without the networking plugin, you can initiate printing through the SD card after slicing is completed.
+Do you use Linux or macOS? Then it helps a lot if you try it and tell us what works and what does not.
 
+There are no ready-made downloads yet, so you have to [build the app yourself](#build).
+
+## Use the assistant
+
+1. Install at least one of the two tools and sign in with your own account:
+   - Claude Code: `claude auth login`
+   - Codex: `codex login`, with ChatGPT
+2. Open the panel with the button with stars at the top of the window, with `Ctrl+Alt+K` (`Cmd+Option+K` on macOS), or with **Help > AI assistant**.
+3. Choose Claude or Codex at the bottom of the panel, and ask your question.
+
+Questions count towards the limits of your subscription. The assistant does not use API keys. The terms of Anthropic and OpenAI apply to your use of their tools.
+
+## Privacy
+
+Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
+
+The full list is in the [documentation of the assistant](doc/AI-assistant.md).
+
+## Build
+
+Get the code of this version:
+
+```
+git clone --branch moso-studio-ai https://github.com/Vincentdevreede/BambuStudio.git
+```
+
+Then follow the guide of Bambu Studio for your system:
+
+- [Windows](https://github.com/bambulab/BambuStudio/wiki/Windows-Compile-Guide)
+- [Linux](https://github.com/bambulab/BambuStudio/wiki/Linux-Compile-Guide), or use `BuildLinux.sh` (`./BuildLinux.sh -h` explains the options)
+- [macOS](https://github.com/bambulab/BambuStudio/wiki/Mac-Compile-Guide), not tested with this version yet
+
+## Differences from Bambu Studio
+
+- The app has its own settings folder, so you can use it next to Bambu Studio.
+- It does not offer updates of Bambu Studio. Printer profiles are still updated.
+- Project files and G-code keep the internal name `BambuStudio`, so you can exchange them with Bambu Studio.
+
+Please do not report problems with Moso Studio AI to Bambu Lab. For everything else the app can do, see the [Bambu Studio wiki](https://github.com/bambulab/BambuStudio/wiki).
+
+## License
+
+Moso Studio AI is licensed under the [GNU Affero General Public License, version 3](LICENSE), like the software it is based on:
+
+- [Bambu Studio](https://github.com/bambulab/BambuStudio) by Bambu Lab, based on PrusaSlicer.
+- [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) by Prusa Research, based on Slic3r.
+- [Slic3r](https://github.com/Slic3r/Slic3r) by Alessandro Ranellucci and the RepRap community.
+
+If you share this software or a modified version of it, or let others use a modified version over a network, you must make its source code available under the same license.
+
+The Bambu networking plugin is based on non-free libraries. It is optional and adds network functions. Without it you can still print from an SD card after slicing.
