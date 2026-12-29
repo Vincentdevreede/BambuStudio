@@ -160,11 +160,49 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
         INFO(asked);
         CHECK_FALSE(asks_for("set", asked, infill));
     }
-    for (const char *other : {"", "Welke kleur heeft elk onderdeel?", "Hoeveel wegen de onderdelen?", "Beweegt het hart?", "Hoe lang duurt deze print?", "Wat maakt deze print sterker?"}) {
+    for (const char *other : {"", "Welke kleur heeft elk onderdeel?", "Hoeveel wegen de onderdelen?", "Beweegt het hart?", "Hoe lang duurt deze print?", "Wat maakt deze print sterker?", "Ik heb het oude onderdeel al verwijderd.", "I already removed the old part.", "I removed the old part"}) {
         INFO(other);
         CHECK_FALSE(asks_for("remove", other));
         CHECK_FALSE(asks_for("set", other, infill));
     }
+}
+
+// The sentences come from sentences.json. Not every order has to be recognised, the user confirms the others,
+// but a question or a remark may never pass for an order.
+TEST_CASE("Orders are recognised in every language", "[assistant]")
+{
+    const std::map<std::string, std::string> settings = {{"set_infill", "sparse_infill_density"}, {"set_layer_height", "layer_height"}, {"set_walls", "wall_loops"}, {"set_support", "enable_support"}};
+    auto ordered = [&](const std::string &type, const std::string &sentence) {
+        const auto it = settings.find(type);
+        return it == settings.end() ? asks_for(type, sentence) : asks_for("set", sentence, {}, it->second);
+    };
+    const Json languages = load(fs::path(ASSISTANT_TEST_DATA) / "sentences.json");
+    CHECK(languages.size() == assistant_words().size());
+    for (const auto &[language, sentences] : languages.items()) {
+        INFO(language);
+        int total = 0, recognised = 0;
+        for (const auto &[type, orders] : sentences["orders"].items())
+            for (const std::string order : orders) {
+                INFO(type << ": " << order);
+                ++total;
+                recognised += ordered(type, order);
+                if (type != "remove") CHECK_FALSE(asks_for("remove", order));
+            }
+        CHECK(recognised * 100 >= total * 90);
+        for (const std::string question : sentences["questions"])
+            for (const auto &[type, orders] : sentences["orders"].items()) {
+                if (type == "compare") continue; // changes nothing
+                INFO(type << ": " << question);
+                CHECK_FALSE(ordered(type, question));
+            }
+    }
+    // The name of a setting counts as well, also when it is inflected.
+    CHECK(asks_for("set", "Schalte das Bügeln ein", {"bügeln"}, "ironing_type"));
+    CHECK(asks_for("set", "Уменьши ширину каймы", {"ширина"}, "brim_width"));
+    CHECK_FALSE(asks_for("set", "Schalte das Bügeln ein", {"naht"}, "seam_position"));
+    CHECK_FALSE(asks_for("set", "Aktiviere die Stützen", {"aktivieren"}, "spiral_mode"));
+    // Capitals and punctuation of every script.
+    CHECK(plain_question("ÖFFNE Łódź ΆΝΟΙΞΕ УДАЛИ Ёлка。？") == "öffne łódź άνοιξε удали ёлка. ?");
 }
 
 TEST_CASE("Only complete numbers are read", "[assistant]")

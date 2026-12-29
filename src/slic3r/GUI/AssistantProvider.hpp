@@ -1,6 +1,7 @@
 #pragma once
 // Provider-neutral contract of the assistant panel. Free of wxWidgets and slicer types, so the
 // provider layer can be tested on its own (tests/assistant_provider).
+#include "AssistantWords.hpp"
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cctype>
@@ -93,11 +94,99 @@ public:
         R"("required":["answer","direct","actions"],"additionalProperties":false})";
 };
 
+// Lower case, and punctuation of other scripts as its ASCII counterpart. The C and C++ functions for this
+// depend on the locale and damage UTF-8.
+inline std::string plain_question(const std::string &text)
+{
+    std::string out;
+    for (size_t i = 0; i < text.size();) {
+        const unsigned char lead = text[i];
+        const size_t        size = lead < 0x80 ? 1 : lead < 0xE0 ? 2 : lead < 0xF0 ? 3 : 4;
+        uint32_t            code = size == 1 ? lead : lead & (0xFF >> (size + 1));
+        if ((lead & 0xC0) == 0x80 || lead >= 0xF8 || i + size > text.size()) { out += ' '; ++i; continue; }
+        for (size_t k = 1; k < size; ++k) code = (code << 6) | (text[i + k] & 0x3F);
+        i += size;
+        if (code >= 0xFF01 && code <= 0xFF5E) code -= 0xFEE0; // full width
+        const bool pairs = (code >= 0x100 && code <= 0x12F) || (code >= 0x132 && code <= 0x137) || (code >= 0x14A && code <= 0x177) || (code >= 0x1A0 && code <= 0x1A5) ||
+                           (code >= 0x1DE && code <= 0x233) || (code >= 0x460 && code <= 0x52F && code != 0x4C0) || (code >= 0x1E00 && code <= 0x1EFF);
+        if ((code >= 'A' && code <= 'Z') || (code >= 0xC0 && code <= 0xDE && code != 0xD7) || (code >= 0x391 && code <= 0x3A9) || (code >= 0x410 && code <= 0x42F)) code += 32;
+        else if (code == 0x130) code = 'i';
+        else if (code == 0x178) code = 0xFF;
+        else if (pairs) code |= 1;
+        else if (((code >= 0x139 && code <= 0x148) || (code >= 0x179 && code <= 0x17E)) && code % 2) ++code;
+        else if (code == 0x1AF) ++code;
+        else if (code >= 0x400 && code <= 0x40F) code += 80;
+        else if (code == 0x386) code = 0x3AC;
+        else if (code >= 0x388 && code <= 0x38A) code += 37;
+        else if (code == 0x38C) code = 0x3CC;
+        else if (code == 0x38E || code == 0x38F) code += 63;
+        else if (code == 0x3002) { out += ". "; continue; }                                   // full stop in Chinese and Japanese
+        else if (code == 0x37E) code = '?';                                                   // Greek question mark
+        else if (code == 0xA0 || code == 0xA1 || code == 0xAB || code == 0xB7 || code == 0xBB || code == 0xBF || (code >= 0x2000 && code <= 0x206F) || (code >= 0x3000 && code <= 0x3020)) code = ' ';
+        if (code < 0x80) out += char(code);
+        else if (code < 0x800) { out += char(0xC0 | (code >> 6)); out += char(0x80 | (code & 0x3F)); }
+        else if (code < 0x10000) { out += char(0xE0 | (code >> 12)); out += char(0x80 | ((code >> 6) & 0x3F)); out += char(0x80 | (code & 0x3F)); }
+        else out += ' '; // emoji and the like
+    }
+    return out;
+}
+
+// Whether this sentence orders an action, by the words of one language. The sentence has a space around every word.
+inline bool asks_for(const AssistantWords &words, const std::string &type, const std::string &sentence, bool question, const std::vector<std::string> &topics, const std::string &setting)
+{
+    const auto &names = assistant_names();
+    auto        any   = [&](const std::vector<std::string> &list) { return words.any(sentence, list); };
+    // Chinese and Japanese share characters; only Japanese has kana.
+    const bool kana = sentence.find("\xE3\x81") != std::string::npos || sentence.find("\xE3\x82") != std::string::npos || sentence.find("\xE3\x83") != std::string::npos;
+    if (kana ? words.language.rfind("zh", 0) == 0 : words.language == "ja") return false;
+    if (type == "compare") return any(words["compare"].words);
+    const bool polite = any(words["polite"].words);
+    if (any(words["asking"].words) || (!polite && (question || any(words["asks"].words)))) return false;
+    const bool away = any(words["remove"].words);
+    if (type == "remove") return away;
+
+    const auto &entry = words[type];
+    if (any(entry.words)) return type != "swap" || any(entry.about) || any(words["colours"].words);
+    bool about = any(entry.about) || any(names[type].about) || ((type == "filament" || type == "swap") && any(words["colours"].words));
+    if (type == "set") {
+        for (const char *group : {"infill", "wall", "support", "layer", "brim", "speed"})
+            about |= setting.find(group) != std::string::npos && (any(words[group].words) || any(names[group].words));
+        // The name of a setting may be inflected in the question, so its last letters do not count.
+        // A verb in it, as in "Enable support", says nothing about what it is.
+        about |= std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) {
+            if (words.spaced && words.any(" " + topic + " ", words["general"].words)) return false;
+            size_t letters = 0, end = topic.size();
+            for (unsigned char c : topic) letters += (c & 0xC0) != 0x80;
+            for (size_t cut = !words.spaced || letters < 5 ? 0 : letters < 7 ? 1 : 2; cut > 0; --cut)
+                do --end; while (end > 0 && ((unsigned char) topic[end] & 0xC0) == 0x80);
+            return end > 0 && words.has(sentence, topic.substr(0, end));
+        });
+    }
+    static const std::vector<std::string> removable = {"support", "brim", "raft", "skirt", "tower"}; // settings that can be "removed"
+    const bool taken = away && (type == "pause" || type == "swap" || (type == "set" && std::any_of(removable.begin(), removable.end(), [&](const std::string &part) { return setting.find(part) != std::string::npos; })));
+    return about && (taken || any(words["general"].words) || (type == "plate" && any(words["move"].words)));
+}
+
+// Words that rule out an order whatever the language is, because a verb can mean something else in another
+// language: a question word at the start or a longer question phrase, and for a removal a thing that is not an object.
+inline bool rules_out(const std::string &type, const std::string &sentence)
+{
+    if (type == "compare") return false;
+    for (const auto &words : assistant_words()) {
+        if (type == "remove" && words.any(sentence, words["keep"].words)) return true;
+        for (const auto &word : words["asking"].words)
+            if (words.spaced && word.size() > 3 && word[0] != '^' && words.has(sentence, word.find(' ') < word.size() - 1 ? word : "^" + word)) return true;
+    }
+    const auto &names = assistant_names();
+    return names.any(sentence, names["asking"].words) || (type == "remove" && names.any(sentence, names["keep"].words));
+}
+
 // Whether the question itself orders an action of this type. Actions are only carried out without a
 // confirmation if this holds, so a name in a project cannot talk a provider into it. Every type has its own
 // verbs. A general verb such as "zet" or "make" only counts together with a word for what it is about;
 // topics adds such words, for example the name of the setting. When in doubt the user just has to confirm.
-inline bool asks_for(const std::string &type, const std::string &question, const std::vector<std::string> &topics = {})
+// Dutch and English are read here word by word, the other languages by the lists in AssistantWords.hpp.
+inline bool asks_for(const std::string &type, const std::string &question, const std::vector<std::string> &topics = {}, const std::string &setting = {})
 {
     using Words = std::vector<std::string>;
     struct Order { Words verbs, about; };
@@ -108,6 +197,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         "reduce", "use", "turn", "enable", "disable", "switch", "select", "add", "put", "give", "go"};
     static const Words removes   = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"};
     static const Words remove_starts = {"verwijder", "schrap", "delete", "remove"};
+    static const Words done      = {"verwijderd", "verwijderde", "geschrapt", "geschrapte", "deleted", "removed"}; // "I already removed it" orders nothing
     static const Words compares  = {"vergelijk", "compar", "sneller", "snelst", "zuinig", "verschil", "faster", "difference"};
     static const Words asking    = {"welk", "welke", "wat", "waar", "waarom", "waardoor", "wanneer", "hoe", "hoeveel", "hoelang", "wie",
                                     "which", "what", "where", "why", "when", "how", "who"};
@@ -137,7 +227,6 @@ inline bool asks_for(const std::string &type, const std::string &question, const
     auto starts = [](const std::string &word, const Words &list) {
         return std::any_of(list.begin(), list.end(), [&word](const std::string &start) { return word.rfind(start, 0) == 0; });
     };
-    auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? char(c + 'a' - 'A') : c; }; // not tolower(): in some locales that damages the bytes of UTF-8
     // "wand" also means "wanden", and "laag" the "laaghoogte".
     auto same = [](const std::string &a, const std::string &b) { return a == b || (std::min(a.size(), b.size()) >= 4 && (a.rfind(b, 0) == 0 || b.rfind(a, 0) == 0)); };
     const bool takes_away = type == "pause" || type == "swap";
@@ -151,7 +240,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         if (sentence.empty() || listed(sentence[0], asking_first) || (sentence.size() > 1 && listed(sentence[0], may) && listed(sentence[1], subjects))) return false;
         bool verb = false, about = false, own = false, other = false;
         for (const auto &word : sentence) {
-            const bool away  = starts(word, remove_starts) || listed(word, removes);
+            const bool away  = (starts(word, remove_starts) || listed(word, removes)) && !listed(word, done);
             const bool known = away || listed(word, general) || std::any_of(orders.begin(), orders.end(), [&](const auto &entry) { return listed(word, entry.second.verbs); });
             if (!verb && listed(word, asking)) return false; // "welke laaghoogte gebruik ik" orders nothing
             verb |= known;
@@ -169,17 +258,22 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         }
         return type == "remove" ? own && !other : own && about;
     };
-    std::string word;
-    for (size_t i = 0; i <= question.size(); ++i) {
-        const char c = i < question.size() ? lower(question[i]) : '\n';
+    std::string       word, line = " ";
+    const std::string text = plain_question(question);
+    for (size_t i = 0; i <= text.size(); ++i) {
+        const char c = i < text.size() ? text[i] : '\n';
         if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
-        if (!word.empty()) sentence.push_back(word);
+        if (!word.empty()) { sentence.push_back(word); line += word + " "; }
         word.clear();
-        // The point in "0.2 mm" does not end a sentence.
-        const bool end = c == '\n' || c == '?' || c == '!' || c == ';' || (c == '.' && (i + 1 >= question.size() || question[i + 1] == ' ' || question[i + 1] == '\n'));
+        // The point in "0.2 mm" and in "the 2. plate", as some languages write it, does not end a sentence.
+        const bool end = c == '\n' || c == '?' || c == '!' || c == ';' || (c == '.' && (i + 1 >= text.size() || text[i + 1] == '\n' || (text[i + 1] == ' ' && !(i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9'))));
         if (!end) continue;
-        if (ordered()) return true;
+        const bool out = rules_out(type, line);
+        if (!out && ordered()) return true;
+        for (const auto &words : assistant_words())
+            if (!out && line != " " && asks_for(words, type, line, c == '?' || (c == ';' && words.language == "el"), topics, setting)) return true;
         sentence.clear();
+        line = " ";
     }
     return false;
 }

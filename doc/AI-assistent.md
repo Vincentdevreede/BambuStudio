@@ -88,7 +88,7 @@ vraag. Een ander project wist gesprek en voorstel.
   ook printinstellingen, profielen en pauzes. Vergelijken wijzigt niets en start daarom ook zonder bevestiging. Bij twijfel, bij een voorbeeldvraag of als je vraag zelf niet om die actie vraagt, moet je
   eerst bevestigen. De app kijkt daarvoor per zin naar een werkwoord dat bij de actie past, of naar een algemeen werkwoord
   zoals "zet" met het onderwerp erbij. "Zet de infill op 30%" geeft dus geen toestemming om de wanden te wijzigen, en
-  "Moet ik de infill verhogen?" is geen opdracht. Dit werkt in het Nederlands en Engels; in andere talen bevestig je altijd (behalve vergelijken).
+  "Moet ik de infill verhogen?" is geen opdracht. Dit werkt in alle talen van Bambu Studio. Herkent de app een opdracht niet, dan bevestig je gewoon.
   Staat er een ander venster van Bambu Studio open, dan moet je ook eerst bevestigen.
 - Claude krijgt geen tools, MCP-servers of gebruikersinstellingen. Bij Codex worden shell, apps, plugins,
   browser, subagents en zoeken op internet uitgeschakeld; de sandbox blijft alleen-lezen.
@@ -111,13 +111,18 @@ Bij een nieuwe of gewijzigde tekst:
 2. Voeg de tekst toe aan `BambuStudio.pot` en aan de `.po`-bestanden, en maak de `.mo`-bestanden opnieuw. Houd de
    plaatsen zoals `%s` en `%d` in dezelfde volgorde. Zonder vertaling toont het paneel de Engelse tekst.
 
-De vertalingen buiten het Nederlands en Engels zijn nog niet door moedertaalsprekers nagelezen.
+Of een vraag een opdracht is, controleert de app met woorden per taal: Nederlands en Engels in `asks_for()`, de andere talen
+in `AssistantWords.hpp`. De test meet dat met de zinnen in `tests/assistant_provider/sentences.json`: per taal minstens 90%
+van de opdrachten, en geen enkele vraag of opmerking. Voeg een zin toe als er iets misgaat, en pas dan pas de woorden aan.
+
+De vertalingen, woorden en zinnen buiten het Nederlands en Engels zijn nog niet door moedertaalsprekers nagelezen.
 
 ## Code
 
 | Bestand in `src/slic3r/GUI` | Inhoud |
 | - | - |
 | `AssistantProvider.hpp` | interface, JSON-contract en normalisatie |
+| `AssistantWords.hpp` | de woorden waaraan de app een opdracht herkent, per taal |
 | `AssistantCli.hpp` | proces, omgeving, time-out en tijdelijke bestanden |
 | `AssistantProviders.hpp` | adapters voor Claude en Codex, en de lijst met providers |
 | `../../../resources/web/assistant/index.html` | de weergave van het paneel (WebView2), zonder netwerktoegang |

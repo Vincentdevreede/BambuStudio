@@ -538,12 +538,18 @@ protected:
             {"seam", {"naad"}}, {"tower", {"toren", "spoeltoren", "tower"}}, {"spiral", {"vaas", "vaasmodus", "spiraalvaas", "vase"}}, {"ironing", {"strijken", "ironing"}}, {"raft", {"raft", "vlot"}}};
         for (const auto &[part, list] : others)
             if (step.setting.find(part) != std::string::npos) words.insert(words.end(), list.begin(), list.end());
-        static const std::set<std::string> common = {"voor", "alleen", "only", "type", "over", "with", "from", "naar", "print", "printen", "inschakelen", "enable", "object", "objects", "aantal", "number", "value"};
+        static const std::set<std::string> common = {"voor", "alleen", "only", "type", "over", "with", "from", "naar", "print", "printen", "inschakelen", "enable", "object", "objects", "aantal", "number", "value",
+            // The same kind of words in the other languages; verbs are left out by asks_for().
+            "anzahl", "nombre", "número", "numero", "numărul", "antal", "počet", "liczba", "ilość", "кількість", "количество", "száma", "αριθμός", "sayısı", "jumlah",
+            "objekt", "objekts", "objektů", "objet", "objeto", "objetos", "oggetto", "obiektów", "obiectului", "obiectelor", "объектом", "объектов", "tárgy", "tárgyak", "αντικειμένου", "αντικειμένων", "nesne", "objek",
+            "druck", "impression", "impresión", "impressão", "stampa", "imprimare", "печати", "nyomtatás", "yazdırma", "cetak", "tipo", "τύπος", "típusa", "jenis", "loại", "kiểu", "dans", "für", "über", "между", "для", "при"};
         const auto *def = print_config_def.get(step.setting);
         std::string word;
         for (char c : step.setting + " " + utf(setting_name(step.setting).Lower()) + " " + (def ? utf(utf(def->label).Lower()) : std::string()) + " " + utf(shown_value(step.setting, step.value).Lower()) + " ") {
             if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
-            if (word.size() >= 4 && !common.count(word)) words.push_back(word);
+            // Short words say too little, but a Chinese or Japanese word of two characters is a long one.
+            const auto letters = std::count_if(word.begin(), word.end(), [](unsigned char part) { return (part & 0xC0) != 0x80; });
+            if ((letters >= 4 || (letters >= 2 && (unsigned char) word[0] >= 0xE3)) && !common.count(word)) words.push_back(word);
             word.clear();
         }
         return words;
