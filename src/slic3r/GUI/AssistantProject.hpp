@@ -1211,6 +1211,11 @@ protected:
         const bool new_place   = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "plate" || (action["type"] == "copy" && action["value"] == "plates"); });
         auto       changes     = layer_changes(p).gcodes; // as they are after the steps so far
         auto object_name = [&](int index) { return clean(objects[index]->name); };
+        auto new_name    = [](const Json &action) { // empty if it cannot be used
+            const std::string value = action["value"];
+            const wxString    text  = wxString(utf(value)).Trim().Trim(false);
+            return text.length() > 60 || clean(utf(text)) != text || Plater::has_illegal_filename_characters(text) ? wxString() : text;
+        };
 
         for (const auto &action : actions) {
             const std::string type   = action["type"];
@@ -1390,9 +1395,10 @@ protected:
                 }
             } else if (type == "rename") {
                 if (chosen.size() != 1 || parts.size() > 1) return _L("Only one object or part can get this name.");
-                const std::string name = action["value"];
-                const wxString    text = wxString(utf(name)).Trim().Trim(false);
-                if (text.empty() || text.length() > 60 || clean(utf(text)) != text || Plater::has_illegal_filename_characters(text)) return _L("This name cannot be used.");
+                const wxString text = new_name(action);
+                if (text.empty()) return _L("This name cannot be used.");
+                // "Merge them and call it Rose" names the result.
+                if (parts.empty() && std::any_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "merge" && other["value"] == "" && std::count(other["objects"].begin(), other["objects"].end(), chosen[0]); })) continue;
                 const int  index = chosen[0], part = parts.empty() || objects[index]->volumes.size() == 1 ? -1 : parts[0]; // a single part goes by the name of its object
                 if (utf(text) == (part < 0 ? objects[index]->name : objects[index]->volumes[part]->name)) continue; // already so
                 Step &step  = add(index, part);
@@ -1426,6 +1432,14 @@ protected:
                     if (step.ids.size() > 5) names += wxString::Format(" +%d", int(step.ids.size()) - 5);
                     step.title  = _L("Merge into one object");
                     step.detail = names;
+                    const auto named = action["value"] != "" ? std::find(actions.begin(), actions.end(), action) : std::find_if(actions.begin(), actions.end(), [&](const Json &other) {
+                        return other["type"] == "rename" && other["parts"].empty() && other["objects"].size() == 1 && std::count(chosen.begin(), chosen.end(), other["objects"][0].get<int>()); });
+                    if (named != actions.end()) {
+                        const wxString text = new_name(*named);
+                        if (text.empty()) return _L("This name cannot be used.");
+                        step.value = utf(text);
+                        step.detail += "; " + wxString::Format(_L("new name: %s"), text);
+                    }
                     // One object has one set of these, so the others lose theirs.
                     const auto own = [&](int index) { auto config = objects[index]->config.get(); config.erase("extruder"); return config; };
                     if (std::any_of(chosen.begin(), chosen.end(), [&](int index) { return !objects[index]->layer_config_ranges.empty() || !objects[index]->layer_height_profile.empty() || own(index) != own(chosen[0]); })) {
@@ -2033,6 +2047,10 @@ protected:
             else if (target.step->value == "parts") list->split(true);
             else p->split_object(target.object, true);
             const bool done = merge ? objects.size() == count - selected.size() + 1 : target.step->value == "parts" ? target.object->volumes.size() > parts : objects.size() > count;
+            if (done && merge && !target.step->value.empty()) {
+                objects.back()->name = target.step->value;
+                list->GetModel()->SetName(utf(target.step->value), list->GetModel()->GetItemById(int(objects.size()) - 1));
+            }
             if (!done) return merge ? _L("The objects could not be merged.") : wxString::Format(_L("%s could not be split."), name);
         }
 
