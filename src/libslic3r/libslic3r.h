@@ -2,7 +2,8 @@
 #define _libslic3r_h_
 
 #include "libslic3r_version.h"
-#define SLIC3R_APP_FULL_NAME "Bambu Studio"
+// The name that users see. SLIC3R_APP_NAME and SLIC3R_APP_KEY stay as they are, because project files and G-code contain them.
+#define SLIC3R_APP_FULL_NAME "Moso Studio AI"
 #define GCODEVIEWER_APP_NAME "BambuStudio G-code Viewer"
 #define GCODEVIEWER_APP_KEY  "BambuStudioGcodeViewer"
 #define GCODEVIEWER_BUILD_ID std::string("BambuStudio G-code Viewer-") + std::string(SLIC3R_VERSION) + std::string("-RC")

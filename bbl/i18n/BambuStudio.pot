@@ -21535,3 +21535,7 @@ msgstr ""
 
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr ""
+
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr ""

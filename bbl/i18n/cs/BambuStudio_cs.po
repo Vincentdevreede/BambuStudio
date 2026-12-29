@@ -22277,6 +22277,10 @@ msgstr "Odesláním sdílíte svůj dotaz, tuto fotografii, tuto konverzaci a da
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Fotografie se nejprve zmenší a odešle se bez údajů o poloze a dalších podrobností pouze s tímto dotazem."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s je upravená verze Bambu Studio od společnosti Bambu Lab."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

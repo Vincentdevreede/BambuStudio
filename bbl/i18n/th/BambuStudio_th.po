@@ -22193,6 +22193,10 @@ msgstr "เมื่อส่ง คำถามของคุณ รูปภ�
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "รูปภาพจะถูกย่อขนาดก่อน แล้วจึงส่งพร้อมกับคำถามนี้เท่านั้น โดยไม่มีข้อมูลตำแหน่งที่ตั้งและรายละเอียดอื่น ๆ"
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s เป็นเวอร์ชันดัดแปลงของ Bambu Studio จาก Bambu Lab"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

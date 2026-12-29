@@ -22213,6 +22213,10 @@ msgstr "Με την αποστολή, η ερώτησή σας, αυτή η φω
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Η φωτογραφία πρώτα μικραίνει και αποστέλλεται χωρίς στοιχεία τοποθεσίας και άλλες λεπτομέρειες, μόνο με αυτή την ερώτηση."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "Το %s είναι μια τροποποιημένη έκδοση του Bambu Studio της Bambu Lab."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

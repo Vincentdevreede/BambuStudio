@@ -22199,6 +22199,10 @@ msgstr "Gönderdiğinde sorduğun soru, bu fotoğraf, bu konuşma ve model veril
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Fotoğraf önce küçültülür, ardından konum bilgileri ve diğer ayrıntılar olmadan yalnızca bu soruyla birlikte gönderilir."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s, Bambu Lab tarafından geliştirilen Bambu Studio’nun değiştirilmiş bir sürümüdür."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

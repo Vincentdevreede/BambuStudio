@@ -22205,6 +22205,10 @@ msgstr "Beim Senden werden Ihre Frage, dieses Foto, dieses Gespräch und Modelld
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Das Foto wird zuerst verkleinert und nur mit dieser Frage ohne Standortdaten und weitere Details gesendet."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s ist eine veränderte Version von Bambu Studio von Bambu Lab."
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

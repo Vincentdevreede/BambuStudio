@@ -22189,6 +22189,10 @@ msgstr "L'envoi partage votre question, cette photo, cette conversation et les d
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "La photo est d’abord réduite, puis envoyée sans données de localisation ni autres détails, uniquement avec cette question."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s est une version modifiée de Bambu Studio de Bambu Lab."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

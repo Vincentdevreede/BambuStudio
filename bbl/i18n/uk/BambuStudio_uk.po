@@ -21929,6 +21929,10 @@ msgstr "Надсилання передає ваше запитання, це ф
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Спочатку розмір фото зменшується, а потім воно надсилається без даних про місцезнаходження та інших відомостей лише разом із цим запитанням."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s — це змінена версія Bambu Studio від Bambu Lab."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

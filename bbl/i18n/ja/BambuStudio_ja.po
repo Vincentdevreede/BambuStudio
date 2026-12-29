@@ -22153,6 +22153,10 @@ msgstr "送信すると、質問、この写真、この会話、モデルデー
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "写真はあらかじめ縮小され、位置情報などの詳細情報を除いて、この質問と一緒にのみ送信されます。"
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s は、Bambu Lab の Bambu Studio を改変したバージョンです。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

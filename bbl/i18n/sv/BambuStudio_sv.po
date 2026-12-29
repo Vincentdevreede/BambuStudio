@@ -22187,6 +22187,10 @@ msgstr "När du skickar delas din fråga, det här fotot, den här konversatione
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Fotot förminskas först och skickas sedan utan platsinformation och andra detaljer, endast tillsammans med den här frågan."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s är en modifierad version av Bambu Studio från Bambu Lab."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

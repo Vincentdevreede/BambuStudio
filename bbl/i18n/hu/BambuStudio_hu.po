@@ -22198,6 +22198,10 @@ msgstr "Küldéskor a kérdésed, ez a fénykép, ez a beszélgetés és a model
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "A fénykép mérete először csökken, majd a helyadatok és egyéb részletek nélkül, csak ezzel a kérdéssel együtt kerül elküldésre."
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "A(z) %s a Bambu Lab Bambu Studio programjának módosított változata."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

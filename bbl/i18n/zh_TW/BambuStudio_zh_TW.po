@@ -22137,6 +22137,10 @@ msgstr "傳送後，您的問題、此照片、此對話和模型資料將分享
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "照片會先縮小，再移除位置資訊和其他詳細資訊，僅隨此問題一起傳送。"
 
+#, c-format
+msgid "%s is a modified version of Bambu Studio by Bambu Lab."
+msgstr "%s 是 Bambu Lab 的 Bambu Studio 的修改版本。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 
