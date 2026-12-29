@@ -22068,6 +22068,102 @@ msgstr "Toon of verberg de AI-assistent (Claude of Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "Toon of verberg de AI-assistent"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Het is niet duidelijk wat er met de support moet gebeuren."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Overhangen moeten bij één object horen."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s heeft geen supportblokkeringen of -versterkers."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "supportblokkeringen en -versterkers weghalen (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Pas eerst het object aan en vraag daarna om support op een bepaalde plek."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "%s kon niet worden gemeten, dus de overhangen zijn niet bekend."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s heeft geen overhangen die support nodig hebben."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Support staat uit, dus er valt niets te blokkeren."
+
+msgid "An overhang does not exist."
+msgstr "Een overhang bestaat niet."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "geen support op een hoogte van %s mm (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "support op een hoogte van %s mm (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Het is niet duidelijk hoe er gesneden moet worden."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Een object met meerdere kopieën kan niet worden gesneden."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Snijd in een aparte opdracht: een andere stap in dit voorstel gaat over hetzelfde object."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s is daar %s mm, dus snijden op %s mm kan niet."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Meerdere sneden door één object moeten dezelfde richting hebben, zonder pennen en met behoud van alle delen."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "snijden op %s mm vanaf links"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "snijden op %s mm vanaf de voorkant"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "snijden op een hoogte van %s mm"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "In %s is op die plek geen ruimte voor verbindingspennen."
+
+msgid "with 1 connector pin"
+msgstr "met 1 verbindingspen"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "met %d verbindingspennen"
+
+msgid "only the left part stays"
+msgstr "alleen het linkerdeel blijft"
+
+msgid "only the front part stays"
+msgstr "alleen het voorste deel blijft"
+
+msgid "only the lower part stays"
+msgstr "alleen het onderste deel blijft"
+
+msgid "only the right part stays"
+msgstr "alleen het rechterdeel blijft"
+
+msgid "only the back part stays"
+msgstr "alleen het achterste deel blijft"
+
+msgid "only the upper part stays"
+msgstr "alleen het bovenste deel blijft"
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

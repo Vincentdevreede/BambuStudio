@@ -22063,6 +22063,102 @@ msgstr "AI-asszisztens megjelenítése vagy elrejtése (Claude vagy Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "AI-asszisztens megjelenítése vagy elrejtése"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Nem egyértelmű, mi történjen a támaszokkal."
+
+msgid "Overhangs have to belong to one object."
+msgstr "A túlnyúlásoknak egyetlen objektumhoz kell tartozniuk."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "A(z) %s nem tartalmaz támaszblokkolót vagy támaszkényszerítőt."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "támaszblokkolók és támaszkényszerítők eltávolítása (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Először módosítsa az objektumot, majd kérjen támaszt a kívánt helyre."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "A(z) %s méreteit nem sikerült meghatározni, ezért a túlnyúlásai nem ismertek."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "A(z) %s nem tartalmaz támaszt igénylő túlnyúlásokat."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "A támaszok ki vannak kapcsolva, így nincs mit blokkolni."
+
+msgid "An overhang does not exist."
+msgstr "Nincs túlnyúlás."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "támasz nélkül %s mm magasságban (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "támasz %s mm magasságban (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Nem egyértelmű, hogyan kell elvégezni a vágást."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Több példányban létező objektum nem vágható szét."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "A vágást külön utasításban kérje. A javaslat egy másik lépése is ugyanerre az objektumra vonatkozik."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "A(z) %s mérete ezen a helyen %s mm, ezért nem vágható el %s mm-nél."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Egy objektum többszöri vágásakor minden vágásnak azonos irányúnak kell lennie, csapok nélkül, az összes rész megtartásával."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "vágás balról %s mm-re"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "vágás elölről %s mm-re"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "vágás %s mm magasságban"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "A(z) %s objektumban ezen a helyen nincs elég hely az összekötő csapoknak."
+
+msgid "with 1 connector pin"
+msgstr "1 összekötő csappal"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "%d összekötő csappal"
+
+msgid "only the left part stays"
+msgstr "csak a bal oldali rész marad meg"
+
+msgid "only the front part stays"
+msgstr "csak az elülső rész marad meg"
+
+msgid "only the lower part stays"
+msgstr "csak az alsó rész marad meg"
+
+msgid "only the right part stays"
+msgstr "csak a jobb oldali rész marad meg"
+
+msgid "only the back part stays"
+msgstr "csak a hátsó rész marad meg"
+
+msgid "only the upper part stays"
+msgstr "csak a felső rész marad meg"
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

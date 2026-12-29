@@ -22064,6 +22064,102 @@ msgstr "Yapay zekâ asistanını göster veya gizle (Claude veya Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "Yapay zekâ asistanını göster veya gizle"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Destekle ne yapılacağı belli değil."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Çıkıntılar aynı nesneye ait olmalıdır."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s nesnesinde destek engelleyici veya destek zorlayıcı yok."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "destek engelleyicileri ve destek zorlayıcıları kaldır (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Önce nesneyi değiştirin, ardından istediğiniz konumda destek talep edin."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "%s ölçülemediği için çıkıntıları bilinmiyor."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s nesnesinde destek gerektiren çıkıntı yok."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Destek kapalı olduğu için engellenecek bir şey yok."
+
+msgid "An overhang does not exist."
+msgstr "Çıkıntı yok."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "%s mm yükseklikte destek yok (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "%s mm yükseklikte destek var (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Kesimin nasıl yapılacağı belli değil."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Birden fazla kopyası olan nesne kesilemez."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Kesimi ayrı bir komutla isteyin. Bu önerideki başka bir adım aynı nesneyle ilgili."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s nesnesinin o konumdaki ölçüsü %s mm olduğu için %s mm noktasından kesilemez."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Bir nesne birden fazla kez kesilecekse tüm kesimler aynı yönde yapılmalı, pim kullanılmamalı ve tüm parçalar korunmalıdır."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "soldan %s mm mesafede kes"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "önden %s mm mesafede kes"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "%s mm yükseklikte kes"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "%s nesnesinde o konumda bağlantı pimleri için yer yok."
+
+msgid "with 1 connector pin"
+msgstr "1 bağlantı pimiyle"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "%d bağlantı pimiyle"
+
+msgid "only the left part stays"
+msgstr "yalnızca sol parça kalır"
+
+msgid "only the front part stays"
+msgstr "yalnızca ön parça kalır"
+
+msgid "only the lower part stays"
+msgstr "yalnızca alt parça kalır"
+
+msgid "only the right part stays"
+msgstr "yalnızca sağ parça kalır"
+
+msgid "only the back part stays"
+msgstr "yalnızca arka parça kalır"
+
+msgid "only the upper part stays"
+msgstr "yalnızca üst parça kalır"
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

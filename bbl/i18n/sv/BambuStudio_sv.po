@@ -22052,6 +22052,102 @@ msgstr "Visa eller dölj AI-assistenten (Claude eller Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "Visa eller dölj AI-assistenten"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Det är oklart vad som ska göras med supporten."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Överhängen måste tillhöra ett och samma objekt."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s har inga supportblockerare eller supportförstärkare."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "ta bort supportblockerare och supportförstärkare (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Ändra först objektet och begär sedan support på önskad plats."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "Det gick inte att mäta %s, så dess överhäng är okända."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s har inga överhäng som behöver support."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Support är avstängd, så det finns inget att blockera."
+
+msgid "An overhang does not exist."
+msgstr "Det finns inget överhäng."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "utan support på %s mm höjd (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "support på %s mm höjd (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Det är oklart hur objektet ska beskäras."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Ett objekt med flera kopior kan inte beskäras."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Begär beskärningen i ett separat kommando. Ett annat steg i det här förslaget gäller samma objekt."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s mäter %s mm där och kan därför inte beskäras vid %s mm."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Flera snitt genom samma objekt måste gå i samma riktning, utan stift och med alla delar bevarade."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "beskär %s mm från vänster"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "beskär %s mm från framkanten"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "beskär på %s mm höjd"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "Det finns inte plats för anslutningsstift i %s på den platsen."
+
+msgid "with 1 connector pin"
+msgstr "med 1 anslutningsstift"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "med %d anslutningsstift"
+
+msgid "only the left part stays"
+msgstr "endast den vänstra delen behålls"
+
+msgid "only the front part stays"
+msgstr "endast den främre delen behålls"
+
+msgid "only the lower part stays"
+msgstr "endast den nedre delen behålls"
+
+msgid "only the right part stays"
+msgstr "endast den högra delen behålls"
+
+msgid "only the back part stays"
+msgstr "endast den bakre delen behålls"
+
+msgid "only the upper part stays"
+msgstr "endast den övre delen behålls"
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

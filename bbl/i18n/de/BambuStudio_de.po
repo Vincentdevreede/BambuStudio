@@ -22070,6 +22070,102 @@ msgstr "Den KI-Assistenten (Claude oder Codex) ein- oder ausblenden"
 msgid "Show or hide the AI assistant"
 msgstr "Den KI-Assistenten ein- oder ausblenden"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Es ist unklar, was mit den Stützen geschehen soll."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Die Überhänge müssen zu einem einzigen Objekt gehören."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s hat keine Stützblocker oder Stützverstärker."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "Stützblocker und Stützverstärker entfernen (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Ändern Sie zuerst das Objekt und fordern Sie danach Stützen an der gewünschten Stelle an."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "%s konnte nicht vermessen werden. Daher sind die Überhänge unbekannt."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s hat keine Überhänge, die Stützen benötigen."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Stützen sind deaktiviert. Es gibt daher nichts zu blockieren."
+
+msgid "An overhang does not exist."
+msgstr "Es ist kein Überhang vorhanden."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "keine Stützen in einer Höhe von %s mm (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "Stützen in einer Höhe von %s mm (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Es ist unklar, wie das Objekt zerschnitten werden soll."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Ein Objekt mit mehreren Kopien kann nicht zerschnitten werden."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Erteilen Sie einen separaten Auftrag zum Zerschneiden. Ein weiterer Schritt in diesem Vorschlag betrifft dasselbe Objekt."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s misst dort %s mm und kann daher nicht bei %s mm zerschnitten werden."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Mehrere Schnitte durch ein Objekt müssen in dieselbe Richtung verlaufen, ohne Verbindungsstifte und unter Beibehaltung aller Teile."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "bei %s mm von links zerschneiden"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "bei %s mm von vorne zerschneiden"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "in einer Höhe von %s mm zerschneiden"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "In %s ist an dieser Stelle kein Platz für Verbindungsstifte."
+
+msgid "with 1 connector pin"
+msgstr "mit 1 Verbindungsstift"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "mit %d Verbindungsstiften"
+
+msgid "only the left part stays"
+msgstr "nur der linke Teil bleibt erhalten"
+
+msgid "only the front part stays"
+msgstr "nur der vordere Teil bleibt erhalten"
+
+msgid "only the lower part stays"
+msgstr "nur der untere Teil bleibt erhalten"
+
+msgid "only the right part stays"
+msgstr "nur der rechte Teil bleibt erhalten"
+
+msgid "only the back part stays"
+msgstr "nur der hintere Teil bleibt erhalten"
+
+msgid "only the upper part stays"
+msgstr "nur der obere Teil bleibt erhalten"
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

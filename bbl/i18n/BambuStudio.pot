@@ -21400,3 +21400,99 @@ msgstr ""
 
 msgid "Show or hide the AI assistant"
 msgstr ""
+
+msgid "It is not clear what should happen with the support."
+msgstr ""
+
+msgid "Overhangs have to belong to one object."
+msgstr ""
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr ""
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr ""
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr ""
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr ""
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr ""
+
+msgid "Support is off, so there is nothing to block."
+msgstr ""
+
+msgid "An overhang does not exist."
+msgstr ""
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr ""
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr ""
+
+msgid "It is not clear how to cut."
+msgstr ""
+
+msgid "An object with several copies cannot be cut."
+msgstr ""
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr ""
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr ""
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr ""
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr ""
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr ""
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr ""
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr ""
+
+msgid "with 1 connector pin"
+msgstr ""
+
+#, c-format
+msgid "with %d connector pins"
+msgstr ""
+
+msgid "only the left part stays"
+msgstr ""
+
+msgid "only the front part stays"
+msgstr ""
+
+msgid "only the lower part stays"
+msgstr ""
+
+msgid "only the right part stays"
+msgstr ""
+
+msgid "only the back part stays"
+msgstr ""
+
+msgid "only the upper part stays"
+msgstr ""

@@ -22008,6 +22008,102 @@ msgstr "收起"
 msgid "Please note: %s"
 msgstr "请注意：%s"
 
+msgid "It is not clear what should happen with the support."
+msgstr "尚不清楚要如何处理支撑。"
+
+msgid "Overhangs have to belong to one object."
+msgstr "悬垂部分必须属于同一个对象。"
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s 没有支撑屏蔽或支撑生成器。"
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "移除支撑屏蔽和支撑生成器（%d）"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "请先修改对象，然后再请求在指定位置添加支撑。"
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "无法测量 %s，因此无法确定其悬垂部分。"
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s 没有需要支撑的悬垂部分。"
+
+msgid "Support is off, so there is nothing to block."
+msgstr "支撑已关闭，无需屏蔽。"
+
+msgid "An overhang does not exist."
+msgstr "不存在悬垂部分。"
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "在高度 %s mm 处不生成支撑（%s）"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "在高度 %s mm 处生成支撑（%s）"
+
+msgid "It is not clear how to cut."
+msgstr "尚不清楚要如何剪切。"
+
+msgid "An object with several copies cannot be cut."
+msgstr "无法剪切有多个副本的对象。"
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "请单独下达剪切指令。此方案中的另一个步骤涉及同一个对象。"
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s 在该处的尺寸为 %s mm，因此无法在 %s mm 处剪切。"
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "对同一个对象进行多次剪切时，所有切口的方向必须一致，且不能使用连接销，必须保留所有零件。"
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "从左侧起 %s mm 处剪切"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "从前侧起 %s mm 处剪切"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "在高度 %s mm 处剪切"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "%s 的该位置没有足够的空间放置连接销。"
+
+msgid "with 1 connector pin"
+msgstr "带 1 个连接销"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "带 %d 个连接销"
+
+msgid "only the left part stays"
+msgstr "仅保留左侧部分"
+
+msgid "only the front part stays"
+msgstr "仅保留前侧部分"
+
+msgid "only the lower part stays"
+msgstr "仅保留下部"
+
+msgid "only the right part stays"
+msgstr "仅保留右侧部分"
+
+msgid "only the back part stays"
+msgstr "仅保留后侧部分"
+
+msgid "only the upper part stays"
+msgstr "仅保留上部"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

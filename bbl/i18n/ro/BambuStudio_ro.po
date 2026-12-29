@@ -22095,6 +22095,102 @@ msgstr "Afișează sau ascunde asistentul AI (Claude sau Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "Afișează sau ascunde asistentul AI"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Nu este clar ce trebuie făcut cu suportul."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Consolele trebuie să aparțină unui singur obiect."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s nu are blocatoare sau forțatoare de suport."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "eliminați blocatoarele și forțatoarele de suport (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Modificați mai întâi obiectul, apoi solicitați suport în locul dorit."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "Nu s-a putut măsura %s, așa că nu se cunosc consolele acestuia."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s nu are console care necesită suport."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Suportul este dezactivat, deci nu există nimic de blocat."
+
+msgid "An overhang does not exist."
+msgstr "Nu există nicio consolă."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "fără suport la înălțimea de %s mm (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "suport la înălțimea de %s mm (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Nu este clar cum trebuie făcută tăierea."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Un obiect cu mai multe copii nu poate fi tăiat."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Solicitați tăierea printr-o comandă separată. Un alt pas din această propunere vizează același obiect."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s măsoară %s mm în acel loc, deci nu poate fi tăiat la %s mm."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Tăieturile multiple printr-un singur obiect trebuie să urmeze aceeași direcție, fără știfturi și cu păstrarea tuturor pieselor."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "tăiere la %s mm de marginea stângă"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "tăiere la %s mm de marginea din față"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "tăiere la înălțimea de %s mm"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "În %s nu este loc pentru știfturi de conectare în acel punct."
+
+msgid "with 1 connector pin"
+msgstr "cu 1 știft de conectare"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "cu %d știfturi de conectare"
+
+msgid "only the left part stays"
+msgstr "se păstrează doar partea stângă"
+
+msgid "only the front part stays"
+msgstr "se păstrează doar partea din față"
+
+msgid "only the lower part stays"
+msgstr "se păstrează doar partea inferioară"
+
+msgid "only the right part stays"
+msgstr "se păstrează doar partea dreaptă"
+
+msgid "only the back part stays"
+msgstr "se păstrează doar partea din spate"
+
+msgid "only the upper part stays"
+msgstr "se păstrează doar partea superioară"
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

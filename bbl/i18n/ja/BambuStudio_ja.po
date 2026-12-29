@@ -22018,6 +22018,102 @@ msgstr "AI アシスタント（Claude または Codex）の表示/非表示"
 msgid "Show or hide the AI assistant"
 msgstr "AI アシスタントの表示/非表示"
 
+msgid "It is not clear what should happen with the support."
+msgstr "サポートをどのように処理するかが不明です。"
+
+msgid "Overhangs have to belong to one object."
+msgstr "オーバーハングは同じオブジェクトに属している必要があります。"
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s にはサポート除去器もサポート増強器もありません。"
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "サポート除去器とサポート増強器を削除（%d）"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "先にオブジェクトを変更してから、希望の位置にサポートを指定してください。"
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "%s を測定できなかったため、オーバーハングが不明です。"
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s にはサポートが必要なオーバーハングがありません。"
+
+msgid "Support is off, so there is nothing to block."
+msgstr "サポートが無効なため、除去するものがありません。"
+
+msgid "An overhang does not exist."
+msgstr "オーバーハングがありません。"
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "高さ %s mm でサポートなし（%s）"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "高さ %s mm でサポートあり（%s）"
+
+msgid "It is not clear how to cut."
+msgstr "カット方法が不明です。"
+
+msgid "An object with several copies cannot be cut."
+msgstr "複数のコピーがあるオブジェクトはカットできません。"
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "カットは別の指示で依頼してください。この提案の別の手順が同じオブジェクトを対象としています。"
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s のその位置での寸法は %s mm のため、%s mm の位置ではカットできません。"
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "同じオブジェクトを複数回カットする場合は、すべて同じ方向にカットし、ピンを使用せず、すべてのパーツを残す必要があります。"
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "左端から %s mm の位置でカット"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "前端から %s mm の位置でカット"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "高さ %s mm でカット"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "%s のその位置にはコネクタピンを配置するスペースがありません。"
+
+msgid "with 1 connector pin"
+msgstr "コネクタピン 1 本付き"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "コネクタピン %d 本付き"
+
+msgid "only the left part stays"
+msgstr "左側のパーツのみ残す"
+
+msgid "only the front part stays"
+msgstr "前側のパーツのみ残す"
+
+msgid "only the lower part stays"
+msgstr "下側のパーツのみ残す"
+
+msgid "only the right part stays"
+msgstr "右側のパーツのみ残す"
+
+msgid "only the back part stays"
+msgstr "後ろ側のパーツのみ残す"
+
+msgid "only the upper part stays"
+msgstr "上側のパーツのみ残す"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

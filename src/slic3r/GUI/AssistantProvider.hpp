@@ -87,7 +87,7 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"}},)"
         R"("required":["type","objects","parts","setting","value","x","y","z","variant"],"additionalProperties":false}}},)"
@@ -145,6 +145,9 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
     const bool away = any(words["remove"].words);
     if (type == "remove") return away;
 
+    // "No support in the hole" and "only support under the arm" need no verb.
+    if (type == "support") return any(words["place"].words) || ((away || any(words["general"].words) || any(words["place"].about)) && (any(words["support"].words) || any(names["support"].words)));
+
     const auto &entry = words[type];
     if (any(entry.words)) return type != "swap" || any(entry.about) || any(words["colours"].words);
     bool about = any(entry.about) || any(names[type].about) || ((type == "filament" || type == "swap") && any(words["colours"].words));
@@ -163,7 +166,7 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
         });
     }
     static const std::vector<std::string> removable = {"support", "brim", "raft", "skirt", "tower"}; // settings that can be "removed"
-    const bool taken = away && (type == "pause" || type == "swap" || (type == "set" && std::any_of(removable.begin(), removable.end(), [&](const std::string &part) { return setting.find(part) != std::string::npos; })));
+    const bool taken = away && (type == "pause" || type == "swap" || type == "cut" || (type == "set" && std::any_of(removable.begin(), removable.end(), [&](const std::string &part) { return setting.find(part) != std::string::npos; })));
     return about && (taken || any(words["general"].words) || (type == "plate" && any(words["move"].words)));
 }
 
@@ -201,8 +204,8 @@ inline bool asks_for(const std::string &type, const std::string &question, const
     static const Words compares  = {"vergelijk", "compar", "sneller", "snelst", "zuinig", "verschil", "faster", "difference"};
     static const Words asking    = {"welk", "welke", "wat", "waar", "waarom", "waardoor", "wanneer", "hoe", "hoeveel", "hoelang", "wie",
                                     "which", "what", "where", "why", "when", "how", "who"};
-    static const Words asking_first = {"is", "zijn", "was", "heeft", "hebben", "moet", "moeten", "does", "did", "are", "has", "have", "should"};
-    static const Words may       = {"kan", "mag", "zou", "zal", "can", "may", "do", "shall"};
+    static const Words asking_first = {"is", "zijn", "was", "past", "passen", "heeft", "hebben", "moet", "moeten", "does", "did", "are", "has", "have", "should"};
+    static const Words may       = {"kan", "mag", "zou", "zal", "can", "may", "do", "shall", "will", "would"};
     static const Words subjects  = {"ik", "we", "wij", "dit", "dat", "het", "er", "i", "this", "that", "it", "the"};
     static const Words fillers   = {"en", "maar", "ok", "oke", "dus", "hoi", "hallo", "and", "but", "so", "hi", "hey"};
     static const Words colours   = {"kleur", "color", "colour", "rood", "rode", "blauw", "groen", "geel", "gele", "zwart", "wit", "witte", "grijs", "grijze", "oranje",
@@ -220,6 +223,9 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         {"orient",   {{"orienteer", "ori\xC3\xABnteer", "orienteren", "ori\xC3\xABnteren", "orient"}, {"ligging", "orientatie", "ori\xC3\xABntatie", "plat", "orientation", "flat"}}},
         {"arrange",  {{"schik", "schikken", "rangschik", "rangschikken", "orden", "ordenen", "verdeel", "verdelen", "arrange"}, {"geschikt", "netjes", "arranged"}}},
         {"slice",    {{"slice", "slicen", "slicet", "reslice"}, {}}},
+        {"cut",      {{"snijd", "snij", "snijden", "doorsnijden", "afsnijden", "zaag", "zagen", "doorzagen", "halveer", "halveren", "hak", "splits", "splitsen", "knip", "knippen", "losmaken", "opdelen", "scheid", "scheiden", "cut", "saw", "split", "halve", "chop", "separate"},
+                      {"doormidden", "helften", "stukken", "snede", "snee", "onderste", "bovenste", "onderaan", "bovenaan", "onderkant", "bovenkant", "half", "halves", "pieces", "across", "bottom", "top"}}},
+        {"support",  {{"blokkeer", "blokkeren", "ondersteun", "ondersteunen", "block"}, {"support", "supports", "ondersteuning", "steun", "steunen", "blokkade", "blokkades", "supportblokken", "blockers", "enforcers"}}},
         {"pause",    {{"pauzeer", "pauzeren", "pause"}, {"pauze", "pauzes", "pauses"}}},
         {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}}; // and the colours
 
@@ -229,7 +235,9 @@ inline bool asks_for(const std::string &type, const std::string &question, const
     };
     // "wand" also means "wanden", and "laag" the "laaghoogte".
     auto same = [](const std::string &a, const std::string &b) { return a == b || (std::min(a.size(), b.size()) >= 4 && (a.rfind(b, 0) == 0 || b.rfind(a, 0) == 0)); };
-    const bool takes_away = type == "pause" || type == "swap";
+    static const Words no_or_only = {"geen", "alleen", "enkel", "nergens", "no", "only"}, please = {"graag", "aub", "alsjeblieft", "please"};
+    static const Words makes      = {"genereer", "genereren", "generate", "houd", "vrijhouden", "keep"}; // support
+    const bool takes_away = type == "pause" || type == "swap" || type == "support" || type == "cut";
     const auto order      = orders.find(type);
     const bool coloured   = type == "filament" || type == "swap";
 
@@ -239,6 +247,11 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         while (!sentence.empty() && listed(sentence[0], fillers)) sentence.erase(sentence.begin());
         if (sentence.empty() || listed(sentence[0], asking_first) || (sentence.size() > 1 && listed(sentence[0], may) && listed(sentence[1], subjects))) return false;
         bool verb = false, about = false, own = false, other = false;
+        // "Geen support in het gat" is an order without a verb, "ik zie geen support" is not.
+        if (type == "support") {
+            auto has = [&](const Words &list) { return std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return listed(word, list); }); };
+            own = listed(sentence[0], no_or_only) || (has(no_or_only) && has(please)) || (sentence.size() > 2 && listed(sentence[0], {"ik", "i"}) && listed(sentence[1], {"wil", "want"}));
+        }
         for (const auto &word : sentence) {
             const bool away  = (starts(word, remove_starts) || listed(word, removes)) && !listed(word, done);
             const bool known = away || listed(word, general) || std::any_of(orders.begin(), orders.end(), [&](const auto &entry) { return listed(word, entry.second.verbs); });
@@ -252,7 +265,8 @@ inline bool asks_for(const std::string &type, const std::string &question, const
             }
             if (order == orders.end()) continue;
             if (listed(word, order->second.verbs)) return true;
-            own |= listed(word, general) || (takes_away && away) || (type == "plate" && listed(word, orders.at("move").verbs));
+            own |= listed(word, general) || (takes_away && away) || (type == "plate" && listed(word, orders.at("move").verbs)) || (type == "support" && listed(word, makes)) ||
+                   (type == "cut" && (listed(word, orders.at("slice").verbs) || listed(word, orders.at("arrange").verbs)));
             if (known) continue;
             about |= listed(word, order->second.about) || (coloured && listed(word, colours)) || std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) { return same(word, topic); });
         }
@@ -308,7 +322,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support"};
     Json clean = Json::array();
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;

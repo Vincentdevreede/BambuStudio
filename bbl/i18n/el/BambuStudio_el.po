@@ -22078,6 +22078,102 @@ msgstr "Εμφάνιση ή απόκρυψη του βοηθού AI (Claude ή C
 msgid "Show or hide the AI assistant"
 msgstr "Εμφάνιση ή απόκρυψη του βοηθού AI"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Δεν είναι σαφές τι πρέπει να γίνει με την υποστήριξη."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Οι προεξοχές πρέπει να ανήκουν σε ένα αντικείμενο."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "Το %s δεν έχει αποκλεισμούς ή επιβολές υποστήριξης."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "αφαίρεση αποκλεισμών και επιβολών υποστήριξης (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Αλλάξτε πρώτα το αντικείμενο και μετά ζητήστε υποστήριξη στο επιθυμητό σημείο."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "Δεν ήταν δυνατή η μέτρηση του %s, επομένως οι προεξοχές του είναι άγνωστες."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "Το %s δεν έχει προεξοχές που χρειάζονται υποστήριξη."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Η υποστήριξη είναι απενεργοποιημένη, επομένως δεν υπάρχει κάτι για αποκλεισμό."
+
+msgid "An overhang does not exist."
+msgstr "Δεν υπάρχει προεξοχή."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "χωρίς υποστήριξη σε ύψος %s mm (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "υποστήριξη σε ύψος %s mm (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Δεν είναι σαφές πώς πρέπει να γίνει η κοπή."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Δεν είναι δυνατή η κοπή αντικειμένου με πολλά αντίγραφα."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Ζητήστε την κοπή με ξεχωριστή εντολή. Ένα άλλο βήμα αυτής της πρότασης αφορά το ίδιο αντικείμενο."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "Το %s έχει διάσταση %s mm σε αυτό το σημείο, επομένως δεν μπορεί να κοπεί στα %s mm."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Οι πολλαπλές τομές σε ένα αντικείμενο πρέπει να έχουν την ίδια κατεύθυνση, χωρίς πείρους και με διατήρηση όλων των τμημάτων."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "κοπή σε απόσταση %s mm από αριστερά"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "κοπή σε απόσταση %s mm από μπροστά"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "κοπή σε ύψος %s mm"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "Δεν υπάρχει χώρος για πείρους σύνδεσης στο %s σε αυτό το σημείο."
+
+msgid "with 1 connector pin"
+msgstr "με 1 πείρο σύνδεσης"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "με %d πείρους σύνδεσης"
+
+msgid "only the left part stays"
+msgstr "διατηρείται μόνο το αριστερό τμήμα"
+
+msgid "only the front part stays"
+msgstr "διατηρείται μόνο το μπροστινό τμήμα"
+
+msgid "only the lower part stays"
+msgstr "διατηρείται μόνο το κάτω τμήμα"
+
+msgid "only the right part stays"
+msgstr "διατηρείται μόνο το δεξί τμήμα"
+
+msgid "only the back part stays"
+msgstr "διατηρείται μόνο το πίσω τμήμα"
+
+msgid "only the upper part stays"
+msgstr "διατηρείται μόνο το πάνω τμήμα"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

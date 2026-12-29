@@ -188,8 +188,17 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_requested_at        = p->get_active_snapshot_time();
         m_requested_layers    = layer_changes(p);
         m_requested_selection = p->get_selection().get_volume_idxs();
+        // What only the app needs stays here.
+        Json project = m_original;
+        for (auto &object : project["objects"]) {
+            object.erase("id");
+            for (auto &part : object["parts"]) {
+                part.erase("id");
+                part.erase("offset");
+            }
+        }
         // Names in a project can hold invalid UTF-8; replace it instead of failing.
-        const std::string data = Json{{"history", m_conversation}, {"project", m_original}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace);
+        const std::string data = Json{{"history", m_conversation}, {"project", project}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace);
         if (data.size() > 80000) {
             say(_L("This project is too large for the assistant."));
             return put_back(question);
@@ -203,7 +212,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "filaments gives the name and the colour as a hex code per slot. For a part, slot is its own filament; slots are all "
             "filaments it uses, so including painted ones. Call colours by their usual name, not by hex code. "
             "settings are the print settings you can change; changed_settings is what the user has changed, with the value from the profile. "
-            "checks is a quick measurement per object, without regard to supports: bed_contact_mm2 is the area touching the bed, largest_overhangs are surfaces that stick out too far without support, "
+            "checks is a quick measurement per object, without regard to supports: bed_contact_mm2 is the area touching the bed, overhangs are the surfaces that stick out too far without support, largest first: from_mm and to_mm are heights, "
+            "x_mm (to the right) and y_mm (to the back) are counted from the middle of the object, below is what a support there would stand on: the plate, or the model itself, as in a hole or an opening; gap_mm is the free height under it. "
             "starts_in_air_at_mm are heights where something starts loose in the air; with not_measured there is no measurement, say so in that case. slice.warnings are warnings of Bambu Studio itself and weigh more. "
             "If question asks whether something can be printed well, give a clear verdict based on checks, slice.warnings, the sizes and outside_plate, and suggest an improvement if needed. Do not invent problems. "
             "With actions the app changes the project. Use actions if question asks for it, or to propose a concrete improvement. Otherwise []. "
@@ -223,6 +233,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "bed: the type of build plate, value is one of plate_type.options. plate.own_settings take precedence over the settings of the same name and you cannot change them. "
             "pause: the printer pauses, for example to insert something; swap: continue with filament x from there (only if the plate uses one filament). For both: y is the number of the layer before which it happens, or z the height in mm that has to be finished first. "
             "With value=remove you take them away, all of them with y and z 0. Existing ones are in layer_changes. "
+            "support: where one object gets support. parts are then the indices of overhangs in checks of that object, [] is all of them. value=block: no support there; value=add: support there; value=only: support there and nowhere else; "
+            "value=remove: take away all blockers and enforcers of the object, those are the parts with support. The app turns support on by itself for add and only. "
+            "Find out which overhangs question means by their height, place, size and below. If you are not sure, name the candidates by height and place and ask. "
+            "Not in the same order as rotating, scaling, orienting or removing parts of that object. To turn support on or off everywhere, use set. "
             "variant is 0, except to compare: then only use set with objects=[] and give the settings that belong together the same number (1 to 4). "
             "The app then slices the current settings and every variant, shows time and filament and puts everything back. Do not add the current settings yourself. "
             "Use this if question asks what is faster or more economical, or to compare variants. If the result is already in history, use that and do not compare again. "
@@ -232,7 +246,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "direct=false for a proposal of yours, a question, or if you had to choose between possibilities; then the user confirms first. If it is really unclear what is meant, ask for clarification. "
             "Put every change you mention in answer in actions as well; if question asks for more than one change, all of them belong there. "
             "With actions, say briefly in answer what you change and why. The app itself reports what was carried out or that a confirmation is needed, so write nothing about that and never say that something has already been carried out. "
-            "Printing, opening files, painting supports or colour, switching the printer and adding holes or shapes is not possible; say so in that case. "
+            "Printing, opening files, painting colour, switching the printer and adding holes or shapes is not possible; say so in that case. "
             "Never estimate time or weight yourself. "
             "IMPORTANT: write answer entirely in the language of question, whatever the language of these instructions, of project and of history, and do not mix in words of another language except names from project. "
             "Only if that language is unclear, use the language of the app: " + utf(wxGetApp().current_language_code()) + ".", data, m_options);
@@ -264,7 +278,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const auto &actions = reply.content["actions"];
         if (actions.empty()) return;
         std::vector<Step> steps;
-        wxString          refusal = outdated(p, true, true) ? changed_text() : plan(p, actions, steps);
+        wxString          refusal = outdated(p, true, true) ? changed_text() : plan(p, actions, steps, m_checks);
         if (refusal.empty() && steps.empty()) refusal = _L("Everything is already set that way.");
         if (!refusal.empty()) {
             add_turn("app", "Not carried out. " + utf(refusal));
@@ -275,7 +289,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         // A clear order is carried out at once, unless the user is in the middle of something else. A comparison
         // changes nothing, so the question alone is enough.
         const bool direct  = steps.front().type == "compare" || (reply.content["direct"] == true && !m_example);
-        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return asks_for(step.type, m_question, topics(step), step.setting); });
+        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return asks_for(step.reason.empty() ? step.type : step.reason, m_question, topics(step), step.setting); });
         if (direct && ordered && p->IsShownOnScreen() && wxGetApp().mainframe->IsEnabled() && !wxGetMouseState().LeftIsDown() &&
             can_edit(p, false)) {
             std::set<int> all;
@@ -635,7 +649,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         for (const auto &step : m_trials[index].variant)
             actions.push_back({{"type", "set"}, {"objects", Json::array()}, {"parts", Json::array()}, {"setting", step.setting}, {"value", short_value(step.value)}, {"x", 0}, {"y", 0}, {"z", 0}, {"variant", 0}});
         std::vector<Step> steps;
-        const wxString    refusal = plan(p, actions, steps);
+        const wxString    refusal = plan(p, actions, steps, m_checks);
         if (!refusal.empty()) return say(refusal);
         if (steps.empty()) return say(_L("Everything is already set that way."));
         m_original     = capture(p);
@@ -838,7 +852,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
 
         const auto &selection = p->get_selection();
         const int   index     = selection.get_object_idx();
-        const int   count     = selection.is_wipe_tower() ? 0 : int(selection.get_volume_idxs().size());
+        const auto &volumes   = selection.get_volume_idxs();
+        // The count is about the model itself, unless only a modifier or a support blocker is selected.
+        const int   solid     = int(std::count_if(volumes.begin(), volumes.end(), [&](unsigned int i) { return !selection.get_volume(i)->is_modifier; }));
+        const int   count     = selection.is_wipe_tower() ? 0 : solid ? solid : int(volumes.size());
         state["selection"] = utf(!count ? _L("Nothing selected") : wxString::Format(count == 1 ? _L("%d part selected") : _L("%d parts selected"), count));
         state["object"]    = count && index >= 0 && size_t(index) < p->model().objects.size() ? utf(clean(p->model().objects[index]->name)) : "";
 
@@ -856,7 +873,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             const int object = m_steps.front().object;
             if (std::all_of(m_steps.begin(), m_steps.end(), [object](const Step &step) { return step.type == "remove" && step.part >= 0 && step.object == object; })) {
                 card["object"] = utf(clean(m_original["objects"][object]["name"].get<std::string>()));
-                card["total"]  = m_original["objects"][object]["parts"].size();
+                const auto &parts = m_original["objects"][object]["parts"];
+                card["total"] = std::count_if(parts.begin(), parts.end(), [](const Json &part) { return part["solid"] == true; });
             }
             state["proposal"] = card;
         }

@@ -22318,6 +22318,102 @@ msgstr "Показать или скрыть ИИ-ассистента (Claude �
 msgid "Show or hide the AI assistant"
 msgstr "Показать или скрыть ИИ-ассистента"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Неясно, что нужно сделать с поддержкой."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Свесы должны принадлежать одному объекту."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "У объекта %s нет блокировщиков поддержки или областей принудительной поддержки."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "удалить блокировщики поддержки и области принудительной поддержки (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Сначала измените объект, затем запросите поддержку в нужном месте."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "Не удалось измерить объект %s, поэтому его свесы неизвестны."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "У объекта %s нет свесов, требующих поддержки."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Поддержка отключена, поэтому блокировать нечего."
+
+msgid "An overhang does not exist."
+msgstr "Свес отсутствует."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "без поддержки на высоте %s мм (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "поддержка на высоте %s мм (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Неясно, как разрезать объект."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Нельзя разрезать объект с несколькими копиями."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Задайте разрезание отдельной командой. Другой шаг этого предложения касается того же объекта."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "Размер объекта %s в этом месте составляет %s мм, поэтому его нельзя разрезать на отметке %s мм."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "При нескольких разрезах одного объекта все разрезы должны идти в одном направлении, без штифтов и с сохранением всех частей."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "разрезать на расстоянии %s мм от левого края"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "разрезать на расстоянии %s мм от переднего края"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "разрезать на высоте %s мм"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "В объекте %s в этом месте нет места для соединительных штифтов."
+
+msgid "with 1 connector pin"
+msgstr "с 1 соединительным штифтом"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "с соединительными штифтами (%d)"
+
+msgid "only the left part stays"
+msgstr "остаётся только левая часть"
+
+msgid "only the front part stays"
+msgstr "остаётся только передняя часть"
+
+msgid "only the lower part stays"
+msgstr "остаётся только нижняя часть"
+
+msgid "only the right part stays"
+msgstr "остаётся только правая часть"
+
+msgid "only the back part stays"
+msgstr "остаётся только задняя часть"
+
+msgid "only the upper part stays"
+msgstr "остаётся только верхняя часть"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

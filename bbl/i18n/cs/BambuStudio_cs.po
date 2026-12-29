@@ -22142,6 +22142,102 @@ msgstr "Zobrazit nebo skrýt AI asistenta (Claude nebo Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "Zobrazit nebo skrýt AI asistenta"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Není jasné, co se má s podpěrami udělat."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Převisy musí patřit k jednomu objektu."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s nemá žádné blokátory ani vynucení podpěr."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "odstranit blokátory a vynucení podpěr (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Nejprve upravte objekt a poté požádejte o podpěry na požadovaném místě."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "Objekt %s se nepodařilo změřit, takže jeho převisy nejsou známé."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s nemá žádné převisy, které vyžadují podpěry."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Podpěry jsou vypnuté, takže není co blokovat."
+
+msgid "An overhang does not exist."
+msgstr "Převis neexistuje."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "bez podpěr ve výšce %s mm (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "podpěry ve výšce %s mm (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Není jasné, jak objekt oříznout."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Objekt s více kopiemi nelze oříznout."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Oříznutí zadejte samostatně. Další krok tohoto návrhu se týká stejného objektu."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s má v tomto místě rozměr %s mm, takže jej nelze oříznout na %s mm."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Více řezů jedním objektem musí vést stejným směrem, bez kolíků a se zachováním všech částí."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "oříznout %s mm zleva"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "oříznout %s mm od přední strany"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "oříznout ve výšce %s mm"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "V objektu %s není na tomto místě prostor pro spojovací kolíky."
+
+msgid "with 1 connector pin"
+msgstr "s 1 spojovacím kolíkem"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "se spojovacími kolíky (%d)"
+
+msgid "only the left part stays"
+msgstr "zůstane pouze levá část"
+
+msgid "only the front part stays"
+msgstr "zůstane pouze přední část"
+
+msgid "only the lower part stays"
+msgstr "zůstane pouze spodní část"
+
+msgid "only the right part stays"
+msgstr "zůstane pouze pravá část"
+
+msgid "only the back part stays"
+msgstr "zůstane pouze zadní část"
+
+msgid "only the upper part stays"
+msgstr "zůstane pouze horní část"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

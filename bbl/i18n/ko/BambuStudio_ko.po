@@ -22061,6 +22061,102 @@ msgstr "AI 어시스턴트(Claude 또는 Codex) 표시 또는 숨기기"
 msgid "Show or hide the AI assistant"
 msgstr "AI 어시스턴트 표시 또는 숨기기"
 
+msgid "It is not clear what should happen with the support."
+msgstr "서포트를 어떻게 처리할지 명확하지 않습니다."
+
+msgid "Overhangs have to belong to one object."
+msgstr "오버행은 모두 하나의 객체에 속해야 합니다."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s에 서포트 차단기나 커스텀 서포트가 없습니다."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "서포트 차단기 및 커스텀 서포트 제거(%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "먼저 객체를 변경한 다음 원하는 위치에 서포트를 요청하세요."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "%s의 크기를 측정할 수 없어 오버행을 확인할 수 없습니다."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s에 서포트가 필요한 오버행이 없습니다."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "서포트가 꺼져 있어 차단할 항목이 없습니다."
+
+msgid "An overhang does not exist."
+msgstr "오버행이 없습니다."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "높이 %s mm에 서포트 없음(%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "높이 %s mm에 서포트 있음(%s)"
+
+msgid "It is not clear how to cut."
+msgstr "자르기 방법이 명확하지 않습니다."
+
+msgid "An object with several copies cannot be cut."
+msgstr "복사본이 여러 개인 객체는 자를 수 없습니다."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "자르기는 별도의 명령으로 요청하세요. 이 제안의 다른 단계에서 같은 객체를 다룹니다."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s의 해당 위치 치수는 %s mm이므로 %s mm 지점에서 자를 수 없습니다."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "하나의 객체를 여러 번 자를 때는 모두 같은 방향으로 자르고, 핀을 사용하지 않으며, 모든 부품을 유지해야 합니다."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "왼쪽에서 %s mm 지점 자르기"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "앞쪽에서 %s mm 지점 자르기"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "높이 %s mm에서 자르기"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "%s의 해당 위치에 커넥터 핀을 넣을 공간이 없습니다."
+
+msgid "with 1 connector pin"
+msgstr "커넥터 핀 1개 포함"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "커넥터 핀 %d개 포함"
+
+msgid "only the left part stays"
+msgstr "왼쪽 부분만 유지"
+
+msgid "only the front part stays"
+msgstr "앞쪽 부분만 유지"
+
+msgid "only the lower part stays"
+msgstr "아래쪽 부분만 유지"
+
+msgid "only the right part stays"
+msgstr "오른쪽 부분만 유지"
+
+msgid "only the back part stays"
+msgstr "뒤쪽 부분만 유지"
+
+msgid "only the upper part stays"
+msgstr "위쪽 부분만 유지"
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

@@ -22002,6 +22002,102 @@ msgstr "顯示或隱藏 AI 助理（Claude 或 Codex）"
 msgid "Show or hide the AI assistant"
 msgstr "顯示或隱藏 AI 助理"
 
+msgid "It is not clear what should happen with the support."
+msgstr "尚不清楚要如何處理支撐。"
+
+msgid "Overhangs have to belong to one object."
+msgstr "懸垂部分必須屬於同一個物件。"
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s 沒有支撐去除器或支撐新增器。"
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "移除支撐去除器和支撐新增器（%d）"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "請先修改物件，然後再要求於指定位置新增支撐。"
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "無法測量 %s，因此無法確定其懸垂部分。"
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s 沒有需要支撐的懸垂部分。"
+
+msgid "Support is off, so there is nothing to block."
+msgstr "支撐已關閉，沒有需要去除的支撐。"
+
+msgid "An overhang does not exist."
+msgstr "沒有懸垂部分。"
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "在高度 %s mm 處不產生支撐（%s）"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "在高度 %s mm 處產生支撐（%s）"
+
+msgid "It is not clear how to cut."
+msgstr "尚不清楚要如何切割。"
+
+msgid "An object with several copies cannot be cut."
+msgstr "無法切割有多個複本的物件。"
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "請單獨下達切割指令。此提案中的另一個步驟涉及同一個物件。"
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s 在該處的尺寸為 %s mm，因此無法在 %s mm 處切割。"
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "對同一個物件進行多次切割時，所有切口的方向必須一致，且不得使用連接銷，並須保留所有零件。"
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "從左側起 %s mm 處切割"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "從前側起 %s mm 處切割"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "在高度 %s mm 處切割"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "%s 的該位置沒有足夠的空間放置連接銷。"
+
+msgid "with 1 connector pin"
+msgstr "附 1 個連接銷"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "附 %d 個連接銷"
+
+msgid "only the left part stays"
+msgstr "僅保留左側部分"
+
+msgid "only the front part stays"
+msgstr "僅保留前側部分"
+
+msgid "only the lower part stays"
+msgstr "僅保留下半部"
+
+msgid "only the right part stays"
+msgstr "僅保留右側部分"
+
+msgid "only the back part stays"
+msgstr "僅保留後側部分"
+
+msgid "only the upper part stays"
+msgstr "僅保留上半部"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

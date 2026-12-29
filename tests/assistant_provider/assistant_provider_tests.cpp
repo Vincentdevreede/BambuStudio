@@ -167,6 +167,37 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
     }
 }
 
+TEST_CASE("Support at a place and cutting are orders of their own", "[assistant]")
+{
+    for (const char *order : {"Zet supports onder de kin.", "Kun je de schroefgaten vrijhouden van support?", "Alleen onder de vleugels supports genereren.",
+                              "Aan de achterkant geen support graag.", "Blokkeer rechts alle supports vanaf 28 mm hoogte.", "Haal die supportblokkers maar weer weg.",
+                              "Put supports under the chin.", "Could you keep the screw holes clear of supports?", "Generate supports beneath the wings only.",
+                              "No supports on the back, please.", "Block supports on the right above 28 mm.", "Get rid of all the support blockers."}) {
+        INFO(order);
+        CHECK(asks_for("support", order));
+        CHECK_FALSE(asks_for("remove", order)); // it is about the support, not about an object
+    }
+    for (const char *order : {"Snij het model door op 41 mm hoogte.", "Zou je de voet van het beeldje kunnen losmaken?", "In de lengte in drie stukken verdelen.",
+                              "Onderaan 5 mm eraf graag.", "Hak 'm doormidden en zet er paspennen in.", "Maak een verticale snede door het midden van de vaas.",
+                              "Slice the model across at a height of 37 mm.", "Could you separate the base from the statue?", "Divide lengthwise into three sections.",
+                              "Chop it in two and throw in some alignment pins.", "Make a vertical cut down the center of the helmet."}) {
+        INFO(order);
+        CHECK(asks_for("cut", order));
+        CHECK_FALSE(asks_for("remove", order));
+    }
+    for (const char *other : {"Waar komen straks de supports te staan?", "Waarom zit er support in dat gat?", "Onder het handvat staan al supports.",
+                              "De vorige keer kreeg ik de supports er nauwelijks af.", "Heeft dit overhangende stukje eigenlijk support nodig?",
+                              "Is het handig om dit model op te delen?", "Waar loopt het snijvlak nu precies?", "De behuizing bestaat al uit twee helften.",
+                              "Ik heb gisteren te veel van de onderkant afgesneden.", "Passen de delen na het doorsnijden nog op elkaar?", "Where will the slicer put supports?",
+                              "Why is there support material inside the socket?", "The handle already has supports underneath it.",
+                              "I had a hard time removing the supports last time.", "Does this overhang even need support?", "Would it be better to cut this into smaller pieces?",
+                              "Where exactly is the cutting plane?", "The enclosure is already split down the middle.", "I accidentally trimmed too much off the bottom.",
+                              "Will the two halves line up after the cut?"}) {
+        INFO(other);
+        for (const char *type : {"support", "cut", "remove"}) CHECK_FALSE(asks_for(type, other));
+    }
+}
+
 // The sentences come from sentences.json. Not every order has to be recognised, the user confirms the others,
 // but a question or a remark may never pass for an order.
 TEST_CASE("Orders are recognised in every language", "[assistant]")

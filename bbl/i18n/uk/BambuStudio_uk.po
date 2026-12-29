@@ -21794,6 +21794,102 @@ msgstr "Показати або приховати ШІ-асистента (Clau
 msgid "Show or hide the AI assistant"
 msgstr "Показати або приховати ШІ-асистента"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Незрозуміло, що потрібно зробити з підтримками."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Навіси мають належати одному об'єкту."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "Об'єкт %s не має блокувальників або інфорсерів підтримки."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "видалити блокувальники та інфорсери підтримки (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Спочатку змініть об'єкт, а потім попросіть додати підтримки в потрібному місці."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "Не вдалося виміряти об'єкт %s, тому його навіси невідомі."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "Об'єкт %s не має навісів, які потребують підтримок."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Підтримки вимкнено, тому блокувати нічого."
+
+msgid "An overhang does not exist."
+msgstr "Навіс відсутній."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "без підтримок на висоті %s мм (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "підтримки на висоті %s мм (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Незрозуміло, як розрізати об'єкт."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Неможливо розрізати об'єкт із кількома копіями."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Задайте розрізання окремою командою. Інший крок цієї пропозиції стосується того самого об'єкта."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "Розмір об'єкта %s у цьому місці становить %s мм, тому його не можна розрізати на позначці %s мм."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Кілька розрізів одного об'єкта мають проходити в одному напрямку, без штифтів і зі збереженням усіх частин."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "розрізати на відстані %s мм від лівого краю"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "розрізати на відстані %s мм від переднього краю"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "розрізати на висоті %s мм"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "В об'єкті %s у цьому місці немає простору для з'єднувальних штифтів."
+
+msgid "with 1 connector pin"
+msgstr "з 1 з'єднувальним штифтом"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "зі з'єднувальними штифтами (%d)"
+
+msgid "only the left part stays"
+msgstr "залишається лише ліва частина"
+
+msgid "only the front part stays"
+msgstr "залишається лише передня частина"
+
+msgid "only the lower part stays"
+msgstr "залишається лише нижня частина"
+
+msgid "only the right part stays"
+msgstr "залишається лише права частина"
+
+msgid "only the back part stays"
+msgstr "залишається лише задня частина"
+
+msgid "only the upper part stays"
+msgstr "залишається лише верхня частина"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

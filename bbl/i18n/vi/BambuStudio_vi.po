@@ -22061,6 +22061,102 @@ msgstr "Hiện hoặc ẩn trợ lý AI (Claude hoặc Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "Hiện hoặc ẩn trợ lý AI"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Chưa rõ cần làm gì với cấu trúc đỡ."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Các phần nhô ra phải thuộc cùng một vật thể."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s không có khối chặn hoặc khối ép tạo cấu trúc đỡ."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "xóa các khối chặn và khối ép tạo cấu trúc đỡ (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Hãy thay đổi vật thể trước, sau đó yêu cầu tạo cấu trúc đỡ tại vị trí mong muốn."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "Không thể đo %s nên chưa xác định được các phần nhô ra của vật thể này."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s không có phần nhô ra nào cần cấu trúc đỡ."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Cấu trúc đỡ đã tắt nên không có gì để chặn."
+
+msgid "An overhang does not exist."
+msgstr "Không có phần nhô ra."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "không có cấu trúc đỡ ở độ cao %s mm (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "có cấu trúc đỡ ở độ cao %s mm (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Chưa rõ cách cắt."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Không thể cắt vật thể có nhiều bản sao."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Hãy yêu cầu cắt bằng một lệnh riêng. Một bước khác trong đề xuất này cũng liên quan đến vật thể đó."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s có kích thước %s mm tại vị trí đó nên không thể cắt ở mốc %s mm."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Khi cắt một vật thể nhiều lần, các đường cắt phải cùng hướng, không dùng chốt và phải giữ lại tất cả các phần."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "cắt cách mép trái %s mm"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "cắt cách mép trước %s mm"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "cắt ở độ cao %s mm"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "%s không có đủ chỗ cho các chốt nối tại vị trí đó."
+
+msgid "with 1 connector pin"
+msgstr "với 1 chốt nối"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "với %d chốt nối"
+
+msgid "only the left part stays"
+msgstr "chỉ giữ lại phần bên trái"
+
+msgid "only the front part stays"
+msgstr "chỉ giữ lại phần phía trước"
+
+msgid "only the lower part stays"
+msgstr "chỉ giữ lại phần dưới"
+
+msgid "only the right part stays"
+msgstr "chỉ giữ lại phần bên phải"
+
+msgid "only the back part stays"
+msgstr "chỉ giữ lại phần phía sau"
+
+msgid "only the upper part stays"
+msgstr "chỉ giữ lại phần trên"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

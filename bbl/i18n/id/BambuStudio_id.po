@@ -22057,6 +22057,102 @@ msgstr "Tampilkan atau sembunyikan asisten AI (Claude atau Codex)"
 msgid "Show or hide the AI assistant"
 msgstr "Tampilkan atau sembunyikan asisten AI"
 
+msgid "It is not clear what should happen with the support."
+msgstr "Belum jelas apa yang harus dilakukan dengan dukungan."
+
+msgid "Overhangs have to belong to one object."
+msgstr "Semua bagian yang menggantung harus berasal dari satu objek."
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s tidak memiliki penghalang atau penegak dukungan."
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "hapus penghalang dan penegak dukungan (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "Ubah objek terlebih dahulu, lalu minta dukungan di lokasi yang diinginkan."
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "%s tidak dapat diukur sehingga bagian yang menggantung tidak diketahui."
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s tidak memiliki bagian menggantung yang memerlukan dukungan."
+
+msgid "Support is off, so there is nothing to block."
+msgstr "Dukungan dinonaktifkan sehingga tidak ada yang perlu dihalangi."
+
+msgid "An overhang does not exist."
+msgstr "Tidak ada bagian yang menggantung."
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "tanpa dukungan pada ketinggian %s mm (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "dukungan pada ketinggian %s mm (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "Belum jelas bagaimana objek harus dipotong."
+
+msgid "An object with several copies cannot be cut."
+msgstr "Objek dengan beberapa salinan tidak dapat dipotong."
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "Minta pemotongan dalam perintah terpisah. Langkah lain dalam usulan ini menyangkut objek yang sama."
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "Ukuran %s di lokasi tersebut adalah %s mm sehingga tidak dapat dipotong pada %s mm."
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "Beberapa potongan pada satu objek harus searah, tanpa pin, dan semua bagian harus dipertahankan."
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "potong %s mm dari kiri"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "potong %s mm dari depan"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "potong pada ketinggian %s mm"
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "Tidak ada ruang untuk pin konektor pada %s di lokasi tersebut."
+
+msgid "with 1 connector pin"
+msgstr "dengan 1 pin konektor"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "dengan %d pin konektor"
+
+msgid "only the left part stays"
+msgstr "hanya bagian kiri yang dipertahankan"
+
+msgid "only the front part stays"
+msgstr "hanya bagian depan yang dipertahankan"
+
+msgid "only the lower part stays"
+msgstr "hanya bagian bawah yang dipertahankan"
+
+msgid "only the right part stays"
+msgstr "hanya bagian kanan yang dipertahankan"
+
+msgid "only the back part stays"
+msgstr "hanya bagian belakang yang dipertahankan"
+
+msgid "only the upper part stays"
+msgstr "hanya bagian atas yang dipertahankan"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

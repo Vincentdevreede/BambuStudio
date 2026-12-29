@@ -58,6 +58,7 @@ De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 | Profielen wisselen | procesprofiel en filamentprofielen die bij de printer passen |
 | Printbedden | objecten naar een ander of nieuw printbed verplaatsen, elke kopie een eigen printbed geven, een printbed toevoegen of openen |
 | Printplaat | het type kiezen dat bij de printer past |
+| Support op een bepaalde plek | support blokkeren of juist toevoegen bij een overhang, alleen daar support, en alle blokkeringen weer weghalen; per object |
 | Pauze of filamentwissel op een laag | op laagnummer of hoogte, en weer weghalen; een wissel kan alleen als het printbed verder één filament gebruikt |
 
 Bij de vraag of iets goed te printen is, krijgt de provider een snelle meting per object: het raakvlak met het printbed,
@@ -65,6 +66,11 @@ vlakken die te ver uitsteken en delen die los in de lucht beginnen. De app snijd
 plakken; modellen vanaf 600.000 driehoeken worden overgeslagen. De meting wordt bewaard en duurt per vraag hooguit ongeveer
 een seconde; wat dan nog niet gemeten is, volgt bij de volgende vraag. Supports tellen niet mee. Na het slicen gaan ook de
 waarschuwingen van Bambu Studio mee.
+
+Uit dezelfde meting komen de plekken voor support: maximaal 12 overhangen per object, met hoogte, plaats, maat en wat eronder
+zit (het printbed of het model zelf, zoals in een gat). De assistent kiest daaruit wat je bedoelt met "het gat" of "de arm". De app
+maakt op die plek een gewone supportblokkering of -versterker van Bambu Studio, in de vorm van de overhang. Je ziet hem in de objectlijst
+en kunt hem zelf aanpassen. Bij "alleen support onder de arm" zet de app het supporttype van dat object op handmatig.
 
 Een opdracht kan meer acties bevatten. De volgorde ligt vast: verwijderen, profiel kiezen, wijzigen, kopiëren, oriënteren,
 schikken, slicen. Vergelijken gaat apart, net als een pauze na een andere laaghoogte. In een voorstel kun je elke stap uitvinken. Stelt Bambu Studio zelf een vraag, bijvoorbeeld bij spiraalvaas,
@@ -154,12 +160,16 @@ In de app, met een kopie van een project en een aparte `--datadir`:
    variant met **Gebruik** en klik op Herstellen. Druk bij een groot model halverwege op Stop.
 8. Wissel van filament- en procesprofiel, met een eigen gewijzigde instelling, en klik op Herstellen. Zet een pauze op een
    hoogte, slice en controleer de laagschuif in Voorbeeld.
-9. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
+9. Open een model met een gat en een uitstekend deel, zet support aan en vraag "Geen support in het gat". Slice en controleer dat
+   daar geen support komt en elders wel. Klik op Herstellen. Vraag daarna "Alleen support onder de arm".
+10. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
 
 ## Grenzen
 
 - Objecten met snijverbindingen kunnen alleen worden gedraaid, verplaatst en ingesteld. Van een object met meerdere
   kopieën (instanties) kunnen geen losse onderdelen worden verwijderd.
+- Support op een plek gaat niet samen met draaien, schalen of oriënteren van hetzelfde object in één opdracht. De app ziet alleen
+  overhangen die hij heeft gemeten; geschilderde support ziet en wijzigt hij niet.
 - Een gedraaid object kan soms alleen in alle richtingen evenveel worden geschaald.
 - Tijdens het slicen, of met een geopend gereedschap dat een eigen herstelgeschiedenis heeft, kan er niets worden
   gewijzigd. Een voorstel blijft dan staan. Vanuit Voorbeeld schakelt de app zelf naar Voorbereiden als dat nodig is.

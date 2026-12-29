@@ -22058,6 +22058,102 @@ msgstr "แสดงหรือซ่อนผู้ช่วย AI (Claude ห
 msgid "Show or hide the AI assistant"
 msgstr "แสดงหรือซ่อนผู้ช่วย AI"
 
+msgid "It is not clear what should happen with the support."
+msgstr "ยังไม่ชัดเจนว่าต้องการจัดการโครงสร้างรองรับอย่างไร"
+
+msgid "Overhangs have to belong to one object."
+msgstr "ส่วนยื่นต้องอยู่ในวัตถุเดียวกัน"
+
+#, c-format
+msgid "%s has no support blockers or enforcers."
+msgstr "%s ไม่มีตัวบล็อกหรือตัวบังคับโครงสร้างรองรับ"
+
+#, c-format
+msgid "remove support blockers and enforcers (%d)"
+msgstr "ลบตัวบล็อกและตัวบังคับโครงสร้างรองรับ (%d)"
+
+msgid "Change the object first, and ask for support at a place after that."
+msgstr "โปรดแก้ไขวัตถุก่อน แล้วจึงขอโครงสร้างรองรับในตำแหน่งที่ต้องการ"
+
+#, c-format
+msgid "%s could not be measured, so its overhangs are not known."
+msgstr "ไม่สามารถวัดขนาด %s ได้ จึงไม่ทราบว่ามีส่วนยื่นตรงไหนบ้าง"
+
+#, c-format
+msgid "%s has no overhangs that need support."
+msgstr "%s ไม่มีส่วนยื่นที่ต้องใช้โครงสร้างรองรับ"
+
+msgid "Support is off, so there is nothing to block."
+msgstr "ปิดใช้งานโครงสร้างรองรับอยู่ จึงไม่มีอะไรให้บล็อก"
+
+msgid "An overhang does not exist."
+msgstr "ไม่มีส่วนยื่น"
+
+#, c-format
+msgid "no support at a height of %s mm (%s)"
+msgstr "ไม่มีโครงสร้างรองรับที่ความสูง %s มม. (%s)"
+
+#, c-format
+msgid "support at a height of %s mm (%s)"
+msgstr "มีโครงสร้างรองรับที่ความสูง %s มม. (%s)"
+
+msgid "It is not clear how to cut."
+msgstr "ยังไม่ชัดเจนว่าต้องการตัดอย่างไร"
+
+msgid "An object with several copies cannot be cut."
+msgstr "ไม่สามารถตัดวัตถุที่มีหลายสำเนาได้"
+
+msgid "Cut in a separate order: another step in this proposal is about the same object."
+msgstr "โปรดสั่งตัดแยกต่างหาก เนื่องจากขั้นตอนอื่นในข้อเสนอนี้เกี่ยวข้องกับวัตถุเดียวกัน"
+
+#, c-format
+msgid "%s is %s mm there, so it cannot be cut at %s mm."
+msgstr "%s มีขนาด %s มม. ที่ตำแหน่งนั้น จึงไม่สามารถตัดที่ระยะ %s มม. ได้"
+
+msgid "Several cuts through one object have to run in the same direction, without pins and with all pieces kept."
+msgstr "การตัดวัตถุเดียวกันหลายครั้งต้องตัดในทิศทางเดียวกัน โดยไม่ใช้หมุดและเก็บชิ้นส่วนทั้งหมดไว้"
+
+#, c-format
+msgid "cut at %s mm from the left"
+msgstr "ตัดที่ระยะ %s มม. จากด้านซ้าย"
+
+#, c-format
+msgid "cut at %s mm from the front"
+msgstr "ตัดที่ระยะ %s มม. จากด้านหน้า"
+
+#, c-format
+msgid "cut at a height of %s mm"
+msgstr "ตัดที่ความสูง %s มม."
+
+#, c-format
+msgid "There is no room for connector pins in %s at that place."
+msgstr "ตำแหน่งนั้นใน %s ไม่มีพื้นที่สำหรับหมุดเชื่อมต่อ"
+
+msgid "with 1 connector pin"
+msgstr "พร้อมหมุดเชื่อมต่อ 1 ตัว"
+
+#, c-format
+msgid "with %d connector pins"
+msgstr "พร้อมหมุดเชื่อมต่อ %d ตัว"
+
+msgid "only the left part stays"
+msgstr "เก็บเฉพาะส่วนด้านซ้ายไว้"
+
+msgid "only the front part stays"
+msgstr "เก็บเฉพาะส่วนด้านหน้าไว้"
+
+msgid "only the lower part stays"
+msgstr "เก็บเฉพาะส่วนล่างไว้"
+
+msgid "only the right part stays"
+msgstr "เก็บเฉพาะส่วนด้านขวาไว้"
+
+msgid "only the back part stays"
+msgstr "เก็บเฉพาะส่วนด้านหลังไว้"
+
+msgid "only the upper part stays"
+msgstr "เก็บเฉพาะส่วนบนไว้"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 
