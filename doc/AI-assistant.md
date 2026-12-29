@@ -1,23 +1,28 @@
-# AI assistant in Bambu Studio (Windows and Linux)
+# AI assistant in Bambu Studio
+
+> [!NOTE]
+> This is an alpha version. It works on Windows. It has not been tested on Linux and macOS yet.
 
 The assistant is a panel to the right of the 3D view in **Prepare** and **Preview**. Open and close it with the
-button with stars next to **Slice plate** (green while the panel is open), with `Ctrl+Alt+K`, or with
-**Help > AI assistant**. The app remembers the width, the chosen provider and whether the panel was open.
+button with stars next to **Slice plate** (green while the panel is open), with `Ctrl+Alt+K`
+(`Cmd+Option+K` on macOS), or with **Help > AI assistant**. The app remembers the width, the chosen
+provider and whether the panel was open.
 
 ## Requirements
 
 Install at least one of the two CLIs and sign in with your own subscription:
 
-| Provider | Sign in | Where the app looks on Windows | On Linux |
+| Provider | Sign in | Where the app looks on Windows | On Linux and macOS |
 | - | - | - | - |
 | Claude (Claude Code) | `claude auth login` | `%USERPROFILE%\.local\bin`, then `PATH` | `PATH`, then the usual folders |
 | Codex | `codex login` with ChatGPT | the Codex app from the Store, then `PATH` | `PATH`, then the usual folders |
 
-The usual folders on Linux include `~/.local/bin`, `/usr/local/bin`, `/usr/bin`, and the folders of npm, nvm and
-Homebrew. An app that you start from the desktop does not always get the `PATH` of your terminal.
+The usual folders on Linux and macOS include `~/.local/bin`, `/usr/local/bin`, `/usr/bin`, and the folders of npm, nvm and
+Homebrew. On macOS the app also looks for the Codex app. An app that you start from the desktop does not always get the
+`PATH` of your terminal.
 
-The panel uses Microsoft Edge WebView2 on Windows and WebKitGTK on Linux, like the other web pages in Bambu Studio.
-The macOS version does not have the panel; the rest of the program works there as usual.
+The panel uses Microsoft Edge WebView2 on Windows, WebKitGTK on Linux and WebKit on macOS, like the other web pages in
+Bambu Studio.
 
 If the CLI is somewhere else, put its full path in `BambuStudio.conf` under `assistant`, as `claude_path` or
 `codex_path`. The old file `codex-path.txt` next to the program still works too.
@@ -147,10 +152,10 @@ The translations, words and sentences in languages other than Dutch and English 
 | - | - |
 | `AssistantProvider.hpp` | interface, JSON contract and normalisation |
 | `AssistantWords.hpp` | the words by which the app recognises an instruction, per language |
-| `AssistantProcess.hpp` | starting a program and stopping it together with everything it started, on Windows and Linux |
+| `AssistantProcess.hpp` | starting a program and stopping it together with everything it started, per system |
 | `AssistantCli.hpp` | call, environment, time-out and temporary files |
 | `AssistantProviders.hpp` | adapters for Claude and Codex, and the list of providers |
-| `../../../resources/web/assistant/index.html` | what the panel shows (WebView2 or WebKitGTK), without network access |
+| `../../../resources/web/assistant/index.html` | what the panel shows (WebView2 or WebKit), without network access |
 | `AssistantProject.hpp` | the project data, checking proposals and carrying out changes |
 | `AssistantPanel.hpp` | the panel, the conversation, the queue (orient, arrange, slice) and restoring |
 
@@ -205,4 +210,6 @@ In the app, with a copy of a project and a separate `--datadir`:
   yours to change.
 - One layer has room for one pause or filament change. Opening another plate and adding a pause there takes two questions.
 - Stop cancels what had not started yet. Bambu Studio still finishes what it had already started.
+- If the app crashes during a question, the CLI can keep running on macOS until it has its answer. On Windows and Linux it
+  stops as well.
 - `Ctrl+W` (reset window layout) closes the panel. `Ctrl+Alt+K` opens it again.

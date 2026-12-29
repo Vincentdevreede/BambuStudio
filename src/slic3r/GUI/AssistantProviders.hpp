@@ -45,7 +45,14 @@ protected:
         return paths;
     }
 #else
-    Args locations() const override { return usual_places("codex"); }
+    Args locations() const override
+    {
+        Args paths = usual_places("codex");
+#ifdef __APPLE__
+        paths.push_back("/Applications/Codex.app/Contents/Resources/codex");
+#endif
+        return paths;
+    }
 #endif
 
     size_t checks() const override { return 2; }

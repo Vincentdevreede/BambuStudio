@@ -88,10 +88,7 @@
 #include <slic3r/GUI/CreatePresetsDialog.hpp>
 #include "libslic3r/Log.hpp"
 #include "libslic3r/Utils.hpp"
-#include "AssistantSession.hpp" // on every system, unlike the panel itself
-#ifdef ASSISTANT_PANEL
 #include "AssistantPanel.hpp"
-#endif
 
 
 namespace Slic3r {
@@ -743,15 +740,13 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
             }
             return;}
 #endif
-#ifdef ASSISTANT_PANEL
         // The topbar menus are popups, so their accelerators never fire by themselves. On Windows AltGr also
-        // counts as Ctrl+Alt, but types a letter on some keyboards.
+        // counts as Ctrl+Alt, but types a letter on some keyboards. On macOS this is Command+Option+K.
         bool alt_gr = false;
 #ifdef _WIN32
         alt_gr = (::GetKeyState(VK_RMENU) & 0x8000) != 0;
 #endif
         if (evt.ControlDown() && evt.AltDown() && !evt.ShiftDown() && key_code == 'K' && !alt_gr) { AssistantPanel::toggle(this); return; }
-#endif
         // on_action_slice_plate already switches to the Preview tab via select_view_3D("Preview").
         // Do NOT also SetSelection(tpPreview) here: that posts a second preview-enter event whose
         // do_reslice would run the version-policy guard a second time (double dialog on a blocked version).
@@ -886,9 +881,7 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
 
     wxGetApp().persist_window_geometry(this, true);
     wxGetApp().persist_window_geometry(&m_settings_dialog, true);
-#ifdef ASSISTANT_PANEL
     CallAfter([] { AssistantPanel::restore(); });
-#endif
 }
 
 #ifdef __WIN32__
@@ -1258,9 +1251,7 @@ void MainFrame::shutdown()
     }
 #endif // __APPLE__
 
-#ifdef ASSISTANT_PANEL
     AssistantPanel::shutdown();
-#endif
 
     // BBS: backup -- quiesce the worker before this frame is destroyed. Stops the periodic
     // timer, drops the UI callback and any queued Backup UI posts so the backup thread cannot
@@ -2193,10 +2184,13 @@ wxBoxSizer* MainFrame::create_side_tools()
     expand_program_holder = new ExpandButtonHolder(this);
     expand_program_holder->addExpandButton(expand_helio_id, "helio_icon_topbar");
     expand_program_holder->addExpandButton(expand_program_id, "expand_program");
-#ifdef ASSISTANT_PANEL
     expand_program_holder->addExpandButton(AssistantPanel::button_id(), "topbar_assistant");
-    expand_program_holder->SetExpandButtonTooltip(AssistantPanel::button_id(), _L("AI assistant") + " (Ctrl+Alt+K)");
+#ifdef __APPLE__
+    const wxString assistant_keys = L" (\x2325\x2318K)";
+#else
+    const wxString assistant_keys = " (Ctrl+Alt+K)";
 #endif
+    expand_program_holder->SetExpandButtonTooltip(AssistantPanel::button_id(), _L("AI assistant") + assistant_keys);
     expand_program_holder->Bind(wxEXPAND_LEFT_DOWN, [=](const wxCommandEvent& e) {
 
         if (e.GetInt() == expand_helio_id) {
@@ -2211,9 +2205,7 @@ wxBoxSizer* MainFrame::create_side_tools()
             ExpandCenterDialog dlg;
             dlg.ShowModal();
         }
-#ifdef ASSISTANT_PANEL
         if (e.GetInt() == AssistantPanel::button_id()) AssistantPanel::toggle(this);
-#endif
         });
 
     if (wxGetApp().app_config->get("helio_enable") == "true") {
@@ -2947,9 +2939,7 @@ void MainFrame::on_dpi_changed(const wxRect& suggested_rect)
     m_slice_option_btn->Rescale();
     m_print_option_btn->Rescale();
     expand_program_holder->msw_rescale();
-#ifdef ASSISTANT_PANEL
     AssistantPanel::show_state();
-#endif
 
     // update Plater
     wxGetApp().plater()->msw_rescale();
@@ -3056,10 +3046,8 @@ static const wxString sep_space = "";
 static wxMenu* generate_help_menu()
 {
     wxMenu* helpMenu = new wxMenu();
-#ifdef ASSISTANT_PANEL
     append_menu_item(helpMenu, wxID_ANY, _L("AI assistant") + "\tCtrl+Alt+K", _L("Show or hide the AI assistant (Claude or Codex)"),
         [](wxCommandEvent &) { AssistantPanel::toggle(wxGetApp().mainframe); });
-#endif
 #ifdef __WINDOWS__
     // shortcut key
     auto alt = GUI::shortkey_alt_prefix();

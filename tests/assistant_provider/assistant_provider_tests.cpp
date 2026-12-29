@@ -2,6 +2,9 @@
 #include <catch2/catch.hpp>
 #include "slic3r/GUI/AssistantProviders.hpp"
 #include <iostream>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 
 using namespace Slic3r::GUI;
 using Json = nlohmann::json;
@@ -87,6 +90,10 @@ static fs::path self_path()
     wchar_t path[MAX_PATH];
     GetModuleFileNameW(nullptr, path, MAX_PATH);
     return path;
+#elif defined(__APPLE__)
+    char     path[4096];
+    uint32_t size = sizeof(path);
+    return _NSGetExecutablePath(path, &size) == 0 ? fs::canonical(path) : fs::path();
 #else
     return fs::read_symlink("/proc/self/exe");
 #endif
@@ -619,9 +626,13 @@ static void check_child_is_gone(const FakeTool &tool)
 #else
     // An ended process can stay listed until the system has cleaned it up.
     auto alive = [&pid] {
+#ifdef __APPLE__
+        return kill(pid.get<int>(), 0) == 0;
+#else
         std::ifstream stream("/proc/" + std::to_string(pid.get<int>()) + "/stat");
         std::string   number, name, state;
         return bool(stream >> number >> name >> state) && state != "Z" && state != "X";
+#endif
     };
     for (int i = 0; i < 400 && alive(); ++i) AssistantProcess::pause(5);
     CHECK_FALSE(alive());
