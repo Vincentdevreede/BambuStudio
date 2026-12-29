@@ -85,6 +85,19 @@ public:
         return std::regex_match(name, pattern);
     }
 
+    // One of our folders that nobody uses any more: a day old, or on Linux, left by a process that no longer runs.
+    static bool is_leftover(const std::string &name, bool day_old)
+    {
+        if (!is_workspace_name(name)) return false;
+        if (day_old) return true;
+#ifdef _WIN32
+        return false;
+#else
+        const unsigned long owner = std::strtoul(name.c_str() + std::char_traits<char>::length(workspace_prefix), nullptr, 10);
+        return owner != AssistantProcess::id() && AssistantProcess::has_ended(owner);
+#endif
+    }
+
 protected:
     struct Output { int code = 1; std::string out, err; };
     using Args = std::vector<std::string>;
@@ -248,8 +261,10 @@ private:
         const auto old = fs::file_time_type::clock::now() - std::chrono::hours(24);
         for (fs::directory_iterator it(temp, error), end; !swept && !error && it != end; it.increment(error)) {
             std::error_code ignored;
-            if (is_workspace_name(AssistantProcess::text(it->path().filename())) && it->is_directory(ignored) && it->last_write_time(ignored) < old && !ignored)
-                fs::remove_all(it->path(), ignored);
+            const std::string name = AssistantProcess::text(it->path().filename());
+            if (!is_workspace_name(name) || !it->is_directory(ignored)) continue;
+            const bool day_old = it->last_write_time(ignored) < old && !ignored;
+            if (is_leftover(name, day_old)) fs::remove_all(it->path(), ignored);
         }
         swept = true;
         static std::atomic<unsigned> counter{0};

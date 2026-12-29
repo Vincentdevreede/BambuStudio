@@ -374,6 +374,19 @@ TEST_CASE("Only our own crash leftovers qualify for cleanup", "[assistant]")
     CHECK(CliAssistantProvider::is_workspace_name("bambu-assistant-12-345-0"));
     for (auto name : {"bambu-assistant-backup", "bambu-assistant-12-345", "bambu-assistant-12-345-0-x", "mijn bambu-assistant-1-2-3"})
         CHECK_FALSE(CliAssistantProvider::is_workspace_name(name));
+    CHECK(CliAssistantProvider::is_leftover("bambu-assistant-12-345-0", true));
+    CHECK_FALSE(CliAssistantProvider::is_leftover("bambu-assistant-backup", true));
+    const std::string own = "bambu-assistant-" + std::to_string(AssistantProcess::id()) + "-345-0";
+    CHECK_FALSE(CliAssistantProvider::is_leftover(own, false));
+#ifndef _WIN32
+    // A crash leaves the folder behind; once its process is gone, it need not wait a day.
+    const pid_t ended = fork();
+    if (ended == 0) _exit(0);
+    waitpid(ended, nullptr, 0);
+    CHECK(CliAssistantProvider::is_leftover("bambu-assistant-" + std::to_string(ended) + "-345-0", false));
+    CHECK_FALSE(CliAssistantProvider::is_leftover("bambu-assistant-1-345-0", false)); // runs, under another user
+    CHECK_FALSE(CliAssistantProvider::is_leftover("bambu-assistant-99999999999-345-0", false));
+#endif
 }
 
 TEST_CASE("Claude answers through the structured output", "[assistant]")

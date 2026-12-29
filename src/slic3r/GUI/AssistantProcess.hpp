@@ -212,6 +212,11 @@ private:
     }
 
     static bool same_name(const std::filesystem::path &a, const std::filesystem::path &b) { return a == b; }
+    // Whether no process with this number runs any more. A process of another user still counts as running.
+    static bool has_ended(unsigned long number)
+    {
+        return number > 1 && number <= 0x7fffffff && kill(pid_t(number), 0) != 0 && errno == ESRCH;
+    }
     static bool may_run(const std::filesystem::path &file)
     {
         std::error_code error;
