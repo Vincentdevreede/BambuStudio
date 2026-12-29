@@ -23,6 +23,9 @@ Op macOS zit het paneel er niet in; de rest van het programma werkt daar gewoon.
 Staat de CLI ergens anders, zet dan het volledige pad in `BambuStudio.conf` onder `assistant`, als
 `claude_path` of `codex_path`. Het oude bestand `codex-path.txt` naast het programma werkt ook nog.
 
+Houd de CLI's bijgewerkt, bijvoorbeeld met `codex update`. Een oudere Codex kent niet alle opties die de app meegeeft en wordt
+dan geweigerd met de melding dat deze versie niet wordt ondersteund. Codex 0.173 was te oud, 0.180 werkt.
+
 Voor elke vraag controleert de assistent de aanmelding. Bij een login met een API-key of een externe
 provider wordt niets verstuurd. Vragen tellen mee voor de limieten van je abonnement.
 
