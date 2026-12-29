@@ -1,7 +1,7 @@
 [Desktop Entry]
-Name=BambuStudio
+Name=Moso Studio AI
 GenericName=3D Printing Software
-Icon=BambuStudio
+Icon=MosoStudioAI
 Exec=bambu-studio %U
 Terminal=false
 Type=Application
