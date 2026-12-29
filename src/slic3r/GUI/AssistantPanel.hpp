@@ -6,6 +6,7 @@
 #include "AssistantSession.hpp"
 #include "AssistantProject.hpp"
 #include "GLCanvas3D.hpp"
+#include <wx/glcanvas.h>
 #include "WebViewSecurity.hpp"
 #include "Widgets/SwitchButton.hpp"
 #include "Widgets/WebView.hpp"
