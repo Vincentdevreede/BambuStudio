@@ -25191,6 +25191,8 @@ int Plater::save_project(bool saveAs)
     if (filename == "<cancel>")
         return wxID_CANCEL;
 
+    if (assistant_before_save) assistant_before_save();
+
     // we got the real file from here
     PERF_TRACE("save_project");
 

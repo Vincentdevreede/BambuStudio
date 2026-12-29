@@ -22239,6 +22239,10 @@ msgstr "Wysłanie udostępnia Twoje pytanie, to zdjęcie, tę rozmowę i dane mo
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Zdjęcie jest najpierw zmniejszane, a następnie wysyłane bez danych o lokalizacji i innych szczegółów, wyłącznie z tym pytaniem."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Obiekty z własną wartością ją zachowują: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

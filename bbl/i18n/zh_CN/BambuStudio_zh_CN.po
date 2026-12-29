@@ -22143,6 +22143,10 @@ msgstr "发送后，您的问题、此照片、此对话和模型数据将共享
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "照片会先缩小，再移除位置信息和其他详细信息，仅随此问题一起发送。"
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "有自己数值的对象保持不变：%s"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

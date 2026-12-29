@@ -22213,6 +22213,10 @@ msgstr "Με την αποστολή, η ερώτησή σας, αυτή η φω
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Η φωτογραφία πρώτα μικραίνει και αποστέλλεται χωρίς στοιχεία τοποθεσίας και άλλες λεπτομέρειες, μόνο με αυτή την ερώτηση."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Τα αντικείμενα με δική τους τιμή τη διατηρούν: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

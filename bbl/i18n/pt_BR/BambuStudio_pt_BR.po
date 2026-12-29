@@ -22219,6 +22219,10 @@ msgstr "Ao enviar, sua pergunta, esta foto, esta conversa e os dados do modelo s
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Primeiro, o tamanho da foto é reduzido. Depois, ela é enviada sem dados de localização nem outros detalhes, apenas com esta pergunta."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Objetos com valor próprio o mantêm: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
 

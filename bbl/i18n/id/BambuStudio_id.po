@@ -22192,6 +22192,10 @@ msgstr "Dengan mengirim, pertanyaan Anda, foto ini, percakapan ini, dan data mod
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Ukuran foto diperkecil terlebih dahulu, lalu foto dikirim tanpa data lokasi dan detail lainnya, hanya bersama pertanyaan ini."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Objek dengan nilainya sendiri tetap memakainya: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

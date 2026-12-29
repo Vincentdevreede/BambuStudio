@@ -22203,6 +22203,10 @@ msgstr "Versturen deelt je vraag, deze foto, dit gesprek en modelgegevens met %s
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "De foto wordt eerst verkleind en zonder locatie en andere details verstuurd, alleen bij deze vraag."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Objecten met een eigen waarde houden die: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

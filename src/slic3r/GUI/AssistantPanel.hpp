@@ -77,13 +77,15 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     bool                    m_applying = false, m_started = false, m_sliced = false;
     int                     m_quiet = 0; // times poll() found Bambu Studio idle
     ULONGLONG               m_started_at = 0;
-    Json                    m_last_slice; // to compare the next result with
+    Json                    m_last_slice; // to compare the next result of the same plate with
+    int                     m_last_slice_plate = -1;
 
     // A comparison slices the plate with each variant of the settings and then puts the settings back.
     SettingsChange          m_trial;         // what is being tried now
     Json                    m_trial_results = Json::array();
     DynamicPrintConfig      m_trial_config;  // the settings and the project as they have to stay while slicing
     size_t                  m_trial_step = 0;
+    bool                    m_backup_waits = false;
     std::vector<Step>       m_trials;        // of the last comparison
     int                     m_compare_id = 0;
     int                     m_slice_plate = 0; // the plate that is being sliced
@@ -120,6 +122,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     // ---- Conversation -------------------------------------------------------------------------
     bool idle() const { return m_provider->poll() == AssistantProvider::State::Idle; }
     bool working() const { return m_applying || !m_queue.empty(); }
+    bool comparing() const { return !m_queue.empty() && m_queue.front().type == "compare"; }
 
     void say(const wxString &text)
     {
@@ -196,7 +199,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_original["checks"]            = capture_checks(p, m_checks);
         m_original["process_profiles"]  = profiles(Preset::TYPE_PRINT);
         m_original["filament_profiles"] = profiles(Preset::TYPE_FILAMENT);
-        if (m_original.contains("slice")) m_last_slice = m_original["slice"];
+        if (m_original.contains("slice")) {
+            m_last_slice       = m_original["slice"];
+            m_last_slice_plate = p->get_partplate_list().get_curr_plate_index();
+        }
         m_requested_at        = p->get_active_snapshot_time();
         m_requested_layers    = layer_changes(p);
         m_requested_selection = p->get_selection().get_volume_idxs();
@@ -582,7 +588,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (!failure.empty()) {
             std::tie(m_undo_id, m_before, m_before_look, m_undo_base, m_undo_settings) = earlier;
             add_turn("app", "Not carried out. " + utf(failure));
-            return say(_L("Nothing was changed.") + " " + failure);
+            return say(failure == cancelled() ? failure : _L("Nothing was changed.") + " " + failure);
         }
         m_undo_settings = settings;
         for (const auto &step : steps) (step.runs_later() ? m_queue : m_applied).push_back(step);
@@ -708,16 +714,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     void stop_work(Plater *p)
     {
         if (m_queue.empty()) return;
-        const bool comparing = m_queue.front().type == "compare";
+        const bool compared = comparing();
         m_queue.clear();
         m_started = false;
-        if (comparing) {
+        if (compared) {
             const auto before = m_messages.size();
             finish_compare(p);
             if (m_messages.size() > before && m_messages.back()["kind"] == "note") return; // already told why
         } else
             report(p);
-        say(comparing ? _L("Stopped. Your own settings are back.") : _L("Stopped. Bambu Studio still finishes what it had already started."));
+        say(compared ? _L("Stopped. Your own settings are back.") : _L("Stopped. Bambu Studio still finishes what it had already started."));
     }
 
     void finish_slice(Plater *p, const Json &stats)
@@ -737,8 +743,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             return say(_L("Slicing failed. Bambu Studio shows the reason in the 3D view."));
         }
         const std::string text   = utf(stats_text(stats));
-        const std::string before = m_last_slice.is_object() && m_last_slice != stats ? utf(wxString::Format(_L("Before: %s."), stats_text(m_last_slice))) : std::string();
-        m_last_slice = stats;
+        const std::string before = m_last_slice.is_object() && m_last_slice_plate == m_slice_plate && m_last_slice != stats ? utf(wxString::Format(_L("Before: %s."), stats_text(m_last_slice))) : std::string();
+        m_last_slice       = stats;
+        m_last_slice_plate = m_slice_plate;
         std::string warnings;
         for (const auto &warning : slice_warnings(p)) warnings += "\n" + utf(wxString::Format(_L("Please note: %s"), utf(warning)));
         add_turn("app", "Sliced: " + text + ". " + before + warnings);
@@ -1126,8 +1133,15 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         poll_providers();
         remember_width();
         if (m_button_on != IsShown()) { // resetting the window layout also closes the panel
-            if (!IsShown()) halt();
+            if (!IsShown()) {
+                halt();
+                remember("open", "0");
+            }
             show_state();
+        }
+        if (m_backup_waits && !comparing()) {
+            m_backup_waits = false;
+            Slic3r::backup_soon();
         }
         if (!IsShown() && !m_applying) return;
         if (m_applying) return draw(p);
@@ -1178,6 +1192,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             if (alive && alive->working() && !alive->m_applying) alive->stop_work(wxGetApp().plater());
             event.Skip();
         });
+        // The settings of a variant do not belong in the project file. A backup can wait until the comparison is done.
+        assistant_before_save = [alive] {
+            if (alive && alive->comparing() && !alive->m_applying) alive->stop_work(wxGetApp().plater());
+        };
+        assistant_holds_backup = [alive] { return alive && alive->comparing() && (alive->m_backup_waits = true); };
         Bind(wxEVT_TIMER, [this](wxTimerEvent &) { poll(); }, m_timer.GetId());
         m_timer.Start(250);
     }

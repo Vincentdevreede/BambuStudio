@@ -22230,6 +22230,10 @@ msgstr "La trimitere, întrebarea dvs., această fotografie, această conversaț
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Fotografia este mai întâi micșorată, apoi trimisă fără date despre locație sau alte detalii, doar împreună cu această întrebare."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Obiectele cu valoare proprie o păstrează: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

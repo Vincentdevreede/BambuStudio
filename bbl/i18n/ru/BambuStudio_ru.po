@@ -22453,6 +22453,10 @@ msgstr "При отправке ваш вопрос, это фото, этот �
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Сначала размер фото уменьшается, затем оно отправляется без данных о местоположении и других сведений только вместе с этим вопросом."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Объекты с собственным значением сохраняют его: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

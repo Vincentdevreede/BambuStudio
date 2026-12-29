@@ -22196,6 +22196,10 @@ msgstr "Khi gửi, câu hỏi của bạn, ảnh này, cuộc trò chuyện này
 msgid "The photo is made smaller first and sent without location and other details, only with this question."
 msgstr "Ảnh được thu nhỏ trước, sau đó chỉ được gửi kèm câu hỏi này mà không có thông tin vị trí và các chi tiết khác."
 
+#, c-format
+msgid "Objects with their own value keep it: %s"
+msgstr "Các đối tượng có giá trị riêng sẽ giữ nguyên giá trị đó: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 
