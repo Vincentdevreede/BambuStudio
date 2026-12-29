@@ -243,7 +243,9 @@ private:
         if (pipe(report) != 0) return false;
         fcntl(report[0], F_SETFD, FD_CLOEXEC);
         fcntl(report[1], F_SETFD, FD_CLOEXEC);
+#ifdef __linux__
         const pid_t parent = getpid();
+#endif
         sigset_t    all, before;
         sigfillset(&all);
         pthread_sigmask(SIG_SETMASK, &all, &before); // no handler of the slicer may run in the child
@@ -251,7 +253,7 @@ private:
         if (child == 0) {
             setpgid(0, 0); // a group of its own, to stop everything it starts
 #ifdef __linux__
-            prctl(PR_SET_PDEATHSIG, SIGKILL); // also when the slicer crashes
+            prctl(PR_SET_PDEATHSIG, SIGKILL); // also when the slicer crashes; macOS has nothing like it
             if (getppid() != parent) _exit(127);
 #endif
             struct sigaction usual = {};
@@ -305,14 +307,20 @@ private:
     bool ended(int &code)
     {
         if (!m_child) return false;
+        int status = 0;
+#ifdef __APPLE__
+        const pid_t done = waitpid(m_child, &status, WNOHANG); // waitid() is not reliable there
+        if (done == 0 || (done < 0 && errno == EINTR)) return false;
+        kill(-m_child, SIGKILL); // what it left running
+#else
         siginfo_t info = {};
         if (waitid(P_PID, id_t(m_child), &info, WEXITED | WNOHANG | WNOWAIT) == 0 && info.si_pid == 0) return false;
         // Its number stays taken until it is waited for, so this cannot hit another process.
         kill(-m_child, SIGKILL);
-        int   status = 0;
         pid_t done;
         do done = waitpid(m_child, &status, 0);
         while (done < 0 && errno == EINTR);
+#endif
         code    = done != m_child ? 1 : WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
         m_child = 0;
         return true;
