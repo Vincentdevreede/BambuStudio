@@ -58,6 +58,7 @@ De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 | Profielen wisselen | procesprofiel en filamentprofielen die bij de printer passen |
 | Printbedden | objecten naar een ander of nieuw printbed verplaatsen, elke kopie een eigen printbed geven, een printbed toevoegen of openen |
 | Printplaat | het type kiezen dat bij de printer past |
+| Snijden | een object horizontaal, van links naar rechts of van voor naar achter doorsnijden, ook in meer dan twee stukken; met of zonder verbindingspennen, of alleen één kant bewaren |
 | Support op een bepaalde plek | support blokkeren of juist toevoegen bij een overhang, alleen daar support, en alle blokkeringen weer weghalen; per object |
 | Pauze of filamentwissel op een laag | op laagnummer of hoogte, en weer weghalen; een wissel kan alleen als het printbed verder één filament gebruikt |
 
@@ -168,6 +169,9 @@ In de app, met een kopie van een project en een aparte `--datadir`:
 
 - Objecten met snijverbindingen kunnen alleen worden gedraaid, verplaatst en ingesteld. Van een object met meerdere
   kopieën (instanties) kunnen geen losse onderdelen worden verwijderd.
+- Snijden kan alleen recht, langs een van de drie assen, en bij objecten met één exemplaar. De stukken liggen daarna los naast elkaar.
+  Pennen kunnen bij één snede tegelijk en alleen waar er ruimte voor is; de app kiest zelf plaats en dikte. Het snijden gaat via het
+  snijgereedschap van Bambu Studio. Is er op het model geschilderd, dan vraagt de app eerst om bevestiging.
 - Support op een plek gaat niet samen met draaien, schalen of oriënteren van hetzelfde object in één opdracht. De app ziet alleen
   overhangen die hij heeft gemeten; geschilderde support ziet en wijzigt hij niet.
 - Een gedraaid object kan soms alleen in alle richtingen evenveel worden geschaald.

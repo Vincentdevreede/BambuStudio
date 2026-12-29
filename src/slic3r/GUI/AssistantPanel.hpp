@@ -248,6 +248,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "value=remove: take away all blockers and enforcers of the object, those are the parts with support. The app turns support on by itself for add and only. "
             "Find out which overhangs question means by their height, place, size and below. If you are not sure, name the candidates by height and place and ask. "
             "Not in the same order as rotating, scaling, orienting or removing parts of that object. To turn support on or off everywhere, use set. "
+            "cut: cut objects straight through. setting is the direction: z for a horizontal cut (x is then the height in mm), x for a left and a right part (x is the distance in mm from the left side of the object), "
+            "y for a front and a back part (x is the distance from the front side); with x=0 the cut is through the middle. value=pins adds connector pins, value=lower keeps only the lower, left or front part, value=upper only the other part, otherwise both stay. "
+            "For more than two pieces, use several cuts in the same direction on the same object. The pieces are new objects without a number yet, so only set, filament and move go together with cut for the same object. "
+            "If an object does not fit the plate, you can propose to cut it. "
             "variant is 0, except to compare: then only use set with objects=[] and give the settings that belong together the same number (1 to 4). "
             "The app then slices the current settings and every variant, shows time and filament and puts everything back. Do not add the current settings yourself. "
             "Use this if question asks what is faster or more economical, or to compare variants. If the result is already in history, use that and do not compare again. "
@@ -300,7 +304,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         // A clear order is carried out at once, unless the user is in the middle of something else. A comparison
         // changes nothing, so the question alone is enough.
         const bool direct  = steps.front().type == "compare" || (reply.content["direct"] == true && !m_example);
-        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return asks_for(step.reason.empty() ? step.type : step.reason, m_question, topics(step), step.setting); });
+        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return !step.careful && asks_for(step.reason.empty() ? step.type : step.reason, m_question, topics(step), step.setting); });
         if (direct && ordered && p->IsShownOnScreen() && wxGetApp().mainframe->IsEnabled() && !wxGetMouseState().LeftIsDown() &&
             can_edit(p, false)) {
             std::set<int> all;
@@ -547,11 +551,19 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const wxWeakRef<AssistantPanel> alive(this);
         // Bambu Studio can show a dialog in here, and with that run our timer.
         m_applying      = true;
-        change_model(p, steps);
-        auto settings   = change_settings(p, steps);
+        const wxString failure  = change_model(p, steps);
+        const auto     settings = failure.empty() ? change_settings(p, steps) : SettingsChange();
+        if (!failure.empty()) {
+            for (int i = 0; i < 6 && next_undo(p) != m_undo_base && p->can_undo(); ++i) p->undo();
+            sync_plate(p);
+        }
         if (!alive) return;
         m_applying      = false;
         if (epoch != assistant_project_epoch) return follow_project();
+        if (!failure.empty()) {
+            add_turn("app", "Not carried out. " + utf(failure));
+            return say(_L("Nothing was changed.") + " " + failure);
+        }
         m_undo_settings = settings;
         for (const auto &step : steps) (step.runs_later() ? m_queue : m_applied).push_back(step);
         if (m_queue.empty() || m_queue.front().type == "slice") report(p);

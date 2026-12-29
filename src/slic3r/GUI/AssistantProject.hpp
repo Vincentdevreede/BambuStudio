@@ -10,6 +10,7 @@
 #include "Tab.hpp"
 #include "slic3r/Utils/UndoRedo.hpp"
 #include "libslic3r/ClipperUtils.hpp"
+#include "libslic3r/CutUtils.hpp"
 #include "libslic3r/Emboss.hpp"
 #include "libslic3r/GCode/GCodeProcessor.hpp"
 #include "libslic3r/Layer.hpp"
@@ -655,6 +656,10 @@ protected:
         Vec3d            amount = Vec3d::Zero();
         std::vector<Step> variant;             // settings to try out, for a comparison
         Overhang         overhang;             // to block or to support
+        int              axis = 2;             // to cut along, at amount.x() mm from the low side
+        std::vector<Vec3d> pins;               // centers on the cut, from the low corner of the object
+        double           pin_radius = 0, pin_height = 0;
+        bool             careful = false;      // never without asking first
         std::string      reason;               // the type of the order this step comes with, empty: its own
         wxString         title, detail;
         Json             filaments = Json::array();
@@ -735,6 +740,135 @@ protected:
             step.slot   = number[step.slot];
             step.detail = plate_text(step, count);
         }
+    }
+
+    // ---- Cutting ------------------------------------------------------------------------------
+    // The plane of a cut, without the place of the object. Its Z axis points along the axis of the cut.
+    static Transform3d cut_plane(const ModelObject &object, int axis, const Vec3d &center)
+    {
+        const Transform3d turn = axis == 0 ? Geometry::rotation_transform(Vec3d(0, PI / 2, 0)) : axis == 1 ? Geometry::rotation_transform(Vec3d(-PI / 2, 0, 0)) : Transform3d::Identity();
+        return Geometry::translation_transform(center - object.instances.front()->get_offset()) * turn;
+    }
+    static Vec3d cut_center(const BoundingBoxf3 &box, const Step &step)
+    {
+        Vec3d center = box.center();
+        center[step.axis] = box.min[step.axis] + step.amount.x();
+        return center;
+    }
+
+    // Finds room for one or two pins on the cut. They belong to the low side and stick into the other one.
+    static bool place_pins(const ModelObject &object, Step &step)
+    {
+        const BoundingBoxf3 box    = object.instance_bounding_box(0);
+        const Vec3d         center = cut_center(box, step);
+        const Transform3d   plane  = cut_plane(object, step.axis, center);
+        const Transform3d   view   = plane.inverse() * object.instances.front()->get_transformation().get_matrix_no_offset();
+        for (double radius : {4., 3., 2.5, 2., 1.5}) {
+            const double             height = std::max(4., 2 * radius);
+            // Just below the cut, just above it, and up to where the hole ends.
+            const std::vector<float> levels = {-0.5f, 0.05f, float(height / 2), float(height + 1)};
+            std::vector<ExPolygons>  cuts(levels.size());
+            for (const auto volume : object.volumes) {
+                if (!volume->is_model_part()) continue;
+                TriangleMesh mesh(volume->mesh());
+                mesh.transform(view * volume->get_matrix(), true);
+                const auto own = slice_mesh_ex(mesh.its, levels);
+                for (size_t i = 0; i < own.size(); ++i) append(cuts[i], own[i]);
+            }
+            ExPolygons room = union_ex(cuts[0]);
+            for (size_t i = 1; i < cuts.size(); ++i) room = intersection_ex(room, union_ex(cuts[i]));
+            room = offset_ex(room, -float(scale_(radius + 1.5)));
+            Points corners;
+            for (const auto &shape : room) append(corners, shape.contour.points);
+            if (corners.empty()) continue;
+            auto farthest = [&corners](const Point &from) {
+                return *std::max_element(corners.begin(), corners.end(), [&from](const Point &a, const Point &b) { return (a - from).cast<double>().squaredNorm() < (b - from).cast<double>().squaredNorm(); });
+            };
+            const Point middle = get_extents(room).center(), first = farthest(middle), second = farthest(first);
+            Points      places = {first, second};
+            if ((first - second).cast<double>().norm() < scale_(5 * radius))
+                places = {std::any_of(room.begin(), room.end(), [&middle](const ExPolygon &shape) { return shape.contains(middle); }) ? middle : first};
+            step.pin_radius = radius;
+            step.pin_height = height;
+            step.pins.clear();
+            for (const Point &place : places)
+                step.pins.push_back(plane * Vec3d(unscale<double>(place.x()), unscale<double>(place.y()), 0) + object.instances.front()->get_offset() - box.min);
+            return true;
+        }
+        return false;
+    }
+
+    // Replaces an object by its pieces, next to each other. The cuts are along the same axis.
+    // Returns whether that worked; if not, nothing has changed.
+    static bool cut_object(Plater *p, size_t index, std::vector<const Step *> steps)
+    {
+        wxBusyCursor        wait;
+        const ModelObject  *object = p->model().objects[index];
+        const BoundingBoxf3 box    = object->instance_bounding_box(0);
+        const int           axis   = steps.front()->axis;
+        // From high to low, so what is left keeps its place.
+        std::sort(steps.begin(), steps.end(), [](const Step *a, const Step *b) { return a->amount.x() > b->amount.x(); });
+        std::vector<std::unique_ptr<Cut>> cuts; // these own the pieces
+        ModelObjectPtrs                   pieces;
+        Model                             scratch;
+        const ModelObject                *rest = object;
+        CutObjectBase                     id;
+        for (const Step *step : steps) {
+            const bool  upper = step->value != "lower", lower = step->value != "upper";
+            const Vec3d center = cut_center(box, *step);
+            ModelObjectCutAttributes attributes = only_if(upper, ModelObjectCutAttribute::KeepUpper) | only_if(lower, ModelObjectCutAttribute::KeepLower);
+            if (step->pins.empty()) attributes = attributes | ModelObjectCutAttribute::InvalidateCutInfo;
+            else {
+                // Like the cut tool: the pins first become parts of the object, and the pieces remember that they belong together.
+                ModelObject *whole  = scratch.add_object(*rest);
+                Transform3d  turn   = cut_plane(*rest, axis, center);
+                turn.translation()  = Vec3d::Zero();
+                const Vec3d  along  = Vec3d::Unit(axis);
+                for (const Vec3d &pin : step->pins)
+                    whole->cut_connectors.emplace_back(box.min + pin - rest->instances.front()->get_offset() + along * step->pin_height / 2, turn, float(step->pin_radius), float(step->pin_height), 0.1f, 0.1f, CutConnectorAttributes());
+                whole->cut_id.init();
+                whole->cut_id.increase_check_sum(1);
+                whole->apply_cut_connectors(_u8L("Connector"));
+                rest = whole;
+            }
+            cuts.push_back(std::make_unique<Cut>(rest, 0, cut_plane(*rest, axis, center), attributes));
+            ModelObjectPtrs halves; // the upper one first
+            try {
+                halves = cuts.back()->perform_with_plane();
+            } catch (const std::exception &error) {
+                BOOST_LOG_TRIVIAL(error) << "AI assistant: the cut failed: " << error.what();
+            }
+            // With nothing on one side it was no cut.
+            if (halves.size() != size_t(upper) + size_t(lower)) return false;
+            append(pieces, halves);
+            if (step != steps.back()) {
+                rest = pieces.back();
+                pieces.pop_back();
+            }
+        }
+        // Without this the pieces would be in each other after they are put on the bed.
+        const double count = double(pieces.size());
+        Vec3d        shift = Vec3d::Unit(axis) * 5.;
+        double       start = -(count - 1) / 2;
+        if (axis == 2) {
+            const auto   bed   = p->get_partplate_list().get_curr_plate()->get_build_volume();
+            const Vec3d  size  = box.size() + Vec3d::Constant(5);
+            shift = Vec3d(size.x(), 0, 0);
+            for (const Vec3d &way : {Vec3d(size.x(), 0, 0), Vec3d(-size.x(), 0, 0), Vec3d(0, size.y(), 0), Vec3d(0, -size.y(), 0)}) {
+                const Vec3d low = box.min + way * (count - 1), high = box.max + way * (count - 1);
+                if (low.x() < bed.min.x() || low.y() < bed.min.y() || high.x() > bed.max.x() || high.y() > bed.max.y()) continue;
+                shift = way;
+                break;
+            }
+            start = 0;
+        }
+        for (size_t i = 0; i < pieces.size(); ++i) {
+            auto instance = pieces[i]->instances.front();
+            instance->set_offset(instance->get_offset() + shift * (start + (count - 1 - double(i))));
+            pieces[i]->invalidate_bounding_box();
+        }
+        p->apply_cut_object_to_model(index, pieces);
+        return true;
     }
 
     // Turns proposed actions into steps, built from the live project and never from the text of a
@@ -854,6 +988,44 @@ protected:
                         step.detail    = before.size() == 1 ? wxString::Format(L"filament %d \x2192 %d", *before.begin(), slot) : wxString::Format(_L("everything to filament %d"), slot);
                         step.filaments = Json::array({filaments[slot - 1]});
                     }
+                }
+            } else if (type == "cut") {
+                const std::string side = action["setting"], what = action["value"];
+                if ((side != "" && side != "x" && side != "y" && side != "z") || (what != "" && what != "pins" && what != "lower" && what != "upper")) return _L("It is not clear how to cut.");
+                for (int index : chosen) {
+                    const auto object = objects[index];
+                    if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
+                    if (object->instances.size() != 1) return _L("An object with several copies cannot be cut.");
+                    // The pieces are new objects, and the measures are those of the object as it is now.
+                    for (const auto &other : actions) {
+                        static const std::set<std::string> fits = {"set", "filament", "move", "cut"};
+                        const auto about = other["objects"].get<std::vector<int>>();
+                        if (std::find(about.begin(), about.end(), index) != about.end() && !fits.count(other["type"])) return _L("Cut in a separate order: another step in this proposal is about the same object.");
+                    }
+                    Step &step = add(index, -1);
+                    step.axis   = side == "x" ? 0 : side == "y" ? 1 : 2;
+                    step.value  = what;
+                    const double size = object->instance_bounding_box(0).size()[step.axis];
+                    step.amount = Vec3d(amount.x() == 0 ? size / 2 : amount.x(), 0, 0);
+                    if (step.amount.x() < 0.2 || step.amount.x() > size - 0.2) return wxString::Format(_L("%s is %s mm there, so it cannot be cut at %s mm."), object_name(index), number(size), number(step.amount.x()));
+                    for (const auto &other : steps) {
+                        if (&other == &step || other.type != "cut" || other.object != index) continue;
+                        if (other.axis != step.axis || !other.value.empty() || !what.empty()) return _L("Several cuts through one object have to run in the same direction, without pins and with all pieces kept.");
+                        if (std::abs(other.amount.x() - step.amount.x()) < 0.2) return _L("The proposal contains a step twice.");
+                    }
+                    step.detail = wxString::Format(step.axis == 0 ? _L("cut at %s mm from the left") : step.axis == 1 ? _L("cut at %s mm from the front") : _L("cut at a height of %s mm"), number(step.amount.x()));
+                    // The paint is put on the pieces again, but not always exactly. The cut tool asks about that as well.
+                    if (object->is_mm_painted() || object->is_fuzzy_skin_painted() || object->is_fdm_support_painted() || object->is_seam_painted()) {
+                        step.careful = true;
+                        step.detail += " (" + _L("Painting may change") + ")";
+                    }
+                    if (what == "pins") {
+                        if (!place_pins(*object, step)) return wxString::Format(_L("There is no room for connector pins in %s at that place."), object_name(index));
+                        step.detail += ", " + (step.pins.size() == 1 ? wxString(_L("with 1 connector pin")) : wxString::Format(_L("with %d connector pins"), int(step.pins.size())));
+                    } else if (what == "lower")
+                        step.detail += ", " + (step.axis == 0 ? _L("only the left part stays") : step.axis == 1 ? _L("only the front part stays") : _L("only the lower part stays"));
+                    else if (what == "upper")
+                        step.detail += ", " + (step.axis == 0 ? _L("only the right part stays") : step.axis == 1 ? _L("only the back part stays") : _L("only the upper part stays"));
                 }
             } else if (type == "support") {
                 const std::string what = action["value"];
@@ -1163,7 +1335,7 @@ protected:
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&needed](const Step &step) {
             return step.type == "set" && step.reason.empty() && std::any_of(needed.begin(), needed.end(), [&step](const Step &other) { return other.type == "set" && !other.reason.empty() && other.object == step.object && other.setting == step.setting; });
         }), steps.end());
-        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "pause", "swap", "bed", "copy", "plate", "orient", "arrange", "slice"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "pause", "swap", "bed", "cut", "copy", "plate", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
             return position >= 2 && position <= 7 ? 2 : position == 9 ? 8 : position; // changes keep the order in which they were proposed
@@ -1175,7 +1347,8 @@ protected:
     }
 
     // Carries out the steps that change the model at once, as one step of the undo history.
-    static void change_model(Plater *p, const std::vector<Step> &steps)
+    // Returns what went wrong. The project can be halfway then, so it has to be undone.
+    static wxString change_model(Plater *p, const std::vector<Step> &steps)
     {
         auto  list    = wxGetApp().obj_list();
         auto &objects = p->model().objects;
@@ -1195,7 +1368,7 @@ protected:
             } else
                 targets.push_back({&step, step.object >= 0 ? objects[step.object] : nullptr, step.part >= 0 ? objects[step.object]->volumes[step.part] : nullptr});
         }
-        if (items.empty() && targets.empty()) return;
+        if (items.empty() && targets.empty()) return {};
 
         list->cancel_item_editing(); // rows of the list can go
         Plater::TakeSnapshot snapshot(p, "AI-assistent");
@@ -1208,7 +1381,7 @@ protected:
         std::set<ModelObject *> changed, extended;
         bool                    colours = false;
         for (const auto &[step, object, part] : targets) {
-            if (step->type == "copy" || step->type == "plate") continue;
+            if (step->type == "copy" || step->type == "plate" || step->type == "cut") continue;
             changed.insert(object);
             if (step->type == "set") {
                 std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
@@ -1252,6 +1425,14 @@ protected:
         if (!indices.empty()) {
             p->changed_objects(indices);
             list->update_plate_values_for_items();
+        }
+
+        std::map<ModelObject *, std::vector<const Step *>> cuts;
+        for (const auto &target : targets)
+            if (target.step->type == "cut") cuts[target.object].push_back(target.step);
+        for (const auto &[object, own] : cuts) {
+            const wxString name = clean(object->name);
+            if (!cut_object(p, index_of(object), own)) return wxString::Format(_L("%s could not be cut."), name);
         }
 
         auto &plates   = p->get_partplate_list();
@@ -1305,6 +1486,7 @@ protected:
             p->select_plate(shown);
         }
         p->update();
+        return {};
     }
 
     // Settings, profiles and layer changes are not part of the undo history of Bambu Studio, so keep what changed.
