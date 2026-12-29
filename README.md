@@ -33,10 +33,10 @@ Mosu Studio AI is in **alpha**.
 | System | State |
 | - | - |
 | Windows | Alpha, tested |
-| Linux | Alpha, not tested yet |
+| Linux | Alpha, tested on Ubuntu 26 with Claude and Codex |
 | macOS | Alpha, not tested yet. We do not know if it works |
 
-Do you use Linux or macOS? Then it helps a lot if you try it and tell us what works and what does not.
+Do you use macOS or another version of Linux? Then it helps a lot if you try it and tell us what works and what does not. Use the latest version of Claude Code or Codex.
 
 There are no ready-made downloads yet, so you have to [build the app yourself](#build).
 
