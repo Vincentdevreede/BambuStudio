@@ -72,6 +72,12 @@ input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--go)}
 .card .top{padding-top:12px}
 .card .what{flex:1;min-width:0;padding:8px 0;line-height:1.35}
 .card .what b,.card .what span{display:block;overflow-wrap:anywhere}
+.try{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line)}
+.try .result{text-align:right;font-size:13px;line-height:1.4;white-space:nowrap}
+.try .result>*{display:block}
+.try .result b{color:var(--accent)}
+.try button,.try .gap{flex:none;width:76px;height:32px;padding:0;font-size:13px}
+.try .gone{visibility:hidden}
 .done{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:10px;background:var(--tint)}
 .done.odd{background:none;border:1px solid var(--warn)}
 .done div{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
@@ -175,12 +181,17 @@ function message(m) {
       el('div', {}, el('b', {}, m.title), el('span', { className: 'small' }, m.detail)),
       m.id && m.id === state.undo ? button('Herstel', () => send('undo')) : null);
   }
+  if (m.kind === 'compare') return el('div', { className: 'card' }, el('h2', {}, 'Vergelijking'), el('div', {}, ...m.rows.map(r =>
+    el('div', { className: 'try' }, el('div', { className: 'what' }, el('b', {}, r.title), el('span', { className: 'small' }, r.detail)),
+      el('div', { className: 'result' }, el(r.fastest ? 'b' : 'span', { title: r.fastest ? 'Snelst' : '' }, r.time), el(r.leanest ? 'b' : 'span', { title: r.leanest ? 'Minste filament' : '' }, r.grams)),
+      r.index < 0 || !r.ok ? el('span', { className: 'gap' }) : button('Gebruik', () => send('use', { id: m.id, index: r.index }), m.id === state.compare ? '' : 'gone')))),
+    el('p', {}, 'Vet is het snelst of het zuinigst. Je instellingen zijn niet gewijzigd.'));
   return el('div', { className: 'note' }, m.text);
 }
 
 function startView() {
   return el('div', { className: 'start' }, el('h2', {}, 'Wat wil je weten of aanpassen?'),
-    ...['Welke onderdelen heeft mijn selectie?', 'Hoe maak ik deze print sterker?', 'Schik alles en slice het printbed'].map(q => button(q, () => ask(q, true))));
+    ...['Is dit goed te printen?', 'Hoe maak ik deze print sterker?', 'Vergelijk laaghoogte 0,16 en 0,24 mm'].map(q => button(q, () => ask(q, true))));
 }
 
 function problemView(p) {
@@ -255,7 +266,7 @@ function openMenu(open) { menu = open; asking = null; drawMenu(); }
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? `Pas bij versturen krijgt ${s.name}: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met kleur, printinstellingen en slicestatistieken. Geen meshbestanden.`
+    ? `Pas bij versturen krijgt ${s.name}: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met kleur, printinstellingen, profielnamen en slicestatistieken. Geen meshbestanden.`
     : `Versturen deelt je vraag, dit gesprek en modelgegevens met ${s.name}.`;
   $('more').textContent = more ? 'Minder' : 'Wat precies?';
   $('more').setAttribute('aria-expanded', more);
@@ -280,7 +291,7 @@ function show(next) {
   if (!state || !state.proposal || !next.proposal || state.proposal.id !== next.proposal.id) off = new Set(!state && next.proposal ? recall('off' + next.proposal.id) : []);
   state = next;
   document.documentElement.classList.toggle('dark', next.dark);
-  if (changed(['messages', 'proposal', 'problem', 'running', 'undo'])) {
+  if (changed(['messages', 'proposal', 'problem', 'running', 'undo', 'compare'])) {
     const chat = $('chat'), before = chat.children.length;
     const views = next.messages.map(message);
     if (!views.length && !next.problem) views.push(startView());

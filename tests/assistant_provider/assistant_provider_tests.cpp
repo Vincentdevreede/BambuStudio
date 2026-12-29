@@ -115,8 +115,8 @@ template<class Provider> static AssistantReply ask(const FakeTool &tool, const s
     return reply;
 }
 
-static const std::string good_reply = R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[2,1],"setting":"","value":"","x":0,"y":0,"z":0}]})";
-static const Json        good_content = Json::parse(R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[1,2],"setting":"","value":"","x":0.0,"y":0.0,"z":0.0}]})");
+static const std::string good_reply = R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[2,1],"setting":"","value":"","x":0,"y":0,"z":0,"variant":0}]})";
+static const Json        good_content = Json::parse(R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[1,2],"setting":"","value":"","x":0.0,"y":0.0,"z":0.0,"variant":0}]})");
 static const Json        claude_login = {{"out", R"({"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"})"}};
 static const Json        codex_login  = {{"err", "Logged in using ChatGPT\n"}};
 static const Json        codex_features = {{"out", "apps                 stable             true\nshell_tool           stable             true\nnew_thing            stable             true\n"}};
@@ -197,17 +197,36 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     refused("/actions/0/x", "1");
     refused("/actions/0/x", 1e9);
     refused("/actions/0/value", 1);
+    refused("/actions/0/variant", 5);
+    refused("/actions/0/variant", -1);
+    refused("/actions/0/variant", "1");
+    refused("/actions/0/variant", 1.5);
     refused("/actions/0/value", std::string(200, 'x'));
     Json many = Json::parse(good_reply);
     for (int i = 0; i < 40; ++i) many["actions"].push_back(many["actions"][0]);
     CHECK_FALSE(normalize_assistant_reply(many).error.empty());
-    for (const char *key : {"type", "objects", "parts", "setting", "value", "x", "y", "z"}) {
+    for (const char *key : {"type", "objects", "parts", "setting", "value", "x", "y", "z", "variant"}) {
         INFO(key);
         Json missing = Json::parse(good_reply);
         missing["actions"][0].erase(key);
         CHECK_FALSE(normalize_assistant_reply(missing).error.empty());
     }
     for (const char *bad : {"null", "[]", R"({"answer":"x"})"}) CHECK_FALSE(normalize_assistant_reply(Json::parse(bad)).error.empty());
+}
+
+TEST_CASE("Layer changes and comparisons need their own kind of order", "[assistant]")
+{
+    for (const char *type : {"pause", "swap"}) {
+        CHECK(asks_for(type, "Pauzeer op laag 20"));
+        CHECK(asks_for(type, "Haal de pauze weg"));
+        CHECK(asks_for(type, "Wissel op 3 mm naar rood"));
+        CHECK_FALSE(asks_for(type, "Waarom stopt de printer?"));
+    }
+    CHECK(asks_for("compare", "Wat is sneller: 0,16 of 0,24?"));
+    CHECK(asks_for("compare", "Vergelijk 10% en 20% vulling"));
+    CHECK_FALSE(asks_for("compare", "Zet de vulling op 20%"));
+    CHECK(asks_for("profile", "Kies het profiel 0.16mm"));
+    CHECK_FALSE(asks_for("profile", "Haal de pauze weg"));
 }
 
 TEST_CASE("Only our own crash leftovers qualify for cleanup", "[assistant]")

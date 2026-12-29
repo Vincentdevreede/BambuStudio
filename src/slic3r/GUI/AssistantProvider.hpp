@@ -69,10 +69,10 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
-        R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"}},)"
-        R"("required":["type","objects","parts","setting","value","x","y","z"],"additionalProperties":false}}},)"
+        R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"}},)"
+        R"("required":["type","objects","parts","setting","value","x","y","z","variant"],"additionalProperties":false}}},)"
         R"("required":["answer","direct","actions"],"additionalProperties":false})";
 };
 
@@ -82,7 +82,9 @@ inline bool asks_for(const std::string &type, const std::string &question)
 {
     static const std::vector<std::string> remove_starts = {"verwijder", "schrap", "delete", "remove"};
     static const std::vector<std::string> remove_words  = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"};
+    static const std::vector<std::string> compare_starts = {"vergelijk", "compar", "sneller", "snelst", "zuinig", "verschil", "faster", "difference"};
     static const std::vector<std::string> change_words  = {
+        "pauzeer", "pauzeren", "wissel", "wisselen", "kies", "voeg", "toevoegen", "pause", "switch", "select", "add",
         "zet", "zetten", "stel", "instellen", "maak", "maken", "verander", "veranderen", "wijzig", "wijzigen", "pas", "aanpassen", "verhoog", "verhogen",
         "verlaag", "verlagen", "gebruik", "geef", "schakel", "activeer", "doe", "draai", "draaien", "roteer", "roteren", "kantel", "kantelen", "schaal",
         "schalen", "vergroot", "vergroten", "verklein", "verkleinen", "verplaats", "verplaatsen", "schuif", "schuiven", "leg", "leggen", "kopieer",
@@ -90,17 +92,18 @@ inline bool asks_for(const std::string &type, const std::string &question)
         "schik", "schikken", "orden", "ordenen", "verdeel", "slice", "slicen",
         "set", "make", "change", "increase", "decrease", "lower", "raise", "reduce", "use", "turn", "enable", "disable", "rotate", "scale", "resize",
         "move", "copy", "duplicate", "orient", "arrange"};
+    auto starts = [](const std::string &word, const std::vector<std::string> &list) {
+        return std::any_of(list.begin(), list.end(), [&word](const std::string &start) { return word.rfind(start, 0) == 0; });
+    };
+    auto listed = [](const std::string &word, const std::vector<std::string> &list) { return std::find(list.begin(), list.end(), word) != list.end(); };
     std::string word;
     for (char c : question + " ") {
         // Not tolower(): in some locales that damages the bytes of UTF-8.
         if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
         if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
-        if (type == "remove") {
-            for (const auto &start : remove_starts)
-                if (word.rfind(start, 0) == 0) return true;
-            if (std::find(remove_words.begin(), remove_words.end(), word) != remove_words.end()) return true;
-        } else if (std::find(change_words.begin(), change_words.end(), word) != change_words.end())
-            return true;
+        // A pause or filament change can be taken away as well.
+        if ((type == "remove" || type == "pause" || type == "swap") && (starts(word, remove_starts) || listed(word, remove_words))) return true;
+        if (type == "compare" ? starts(word, compare_starts) : type != "remove" && listed(word, change_words)) return true;
         word.clear();
     }
     return false;
@@ -136,14 +139,14 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap"};
     Json clean = Json::array();
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;
         Json row;
         for (const char *key : {"type", "setting", "value"}) {
             const auto field = action.find(key);
-            if (field == action.end() || !field->is_string() || field->get_ref<const std::string &>().size() > 80) return invalid;
+            if (field == action.end() || !field->is_string() || field->get_ref<const std::string &>().size() > 120) return invalid;
             row[key] = *field;
         }
         if (std::find(types.begin(), types.end(), row["type"].get<std::string>()) == types.end()) return invalid;
@@ -154,6 +157,9 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
             if (!std::isfinite(number) || std::abs(number) > 100000) return invalid;
             row[key] = number;
         }
+        const auto variant = action.find("variant");
+        if (variant == action.end() || !variant->is_number_integer() || *variant < 0 || *variant > 4) return invalid;
+        row["variant"] = variant->get<int>();
         for (const char *key : {"objects", "parts"}) {
             const auto field = action.find(key);
             if (field == action.end() || !field->is_array() || field->size() > 1000) return invalid;

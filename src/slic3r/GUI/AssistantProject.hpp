@@ -9,9 +9,13 @@
 #include "Selection.hpp"
 #include "Tab.hpp"
 #include "slic3r/Utils/UndoRedo.hpp"
+#include "libslic3r/ClipperUtils.hpp"
 #include "libslic3r/GCode/GCodeProcessor.hpp"
+#include "libslic3r/Layer.hpp"
 #include "libslic3r/LocalesUtils.hpp"
+#include "libslic3r/Print.hpp"
 #include "libslic3r/PrintConfig.hpp"
+#include "libslic3r/TriangleMeshSlicer.hpp"
 #include <map>
 #include <set>
 
@@ -30,7 +34,7 @@ protected:
     static std::string utf(const wxString &text) { return std::string(text.ToUTF8()); }
     // Names come from project files. Without line breaks and invisible or bidirectional characters
     // they cannot fake extra lines or hide what a confirmation is about.
-    static wxString clean(const std::string &name)
+    static wxString clean(const std::string &name, size_t limit = 60)
     {
         wxString text;
         for (wxUniChar c : utf(name)) {
@@ -39,7 +43,7 @@ protected:
                                 (code >= 0x2028 && code <= 0x202E) || (code >= 0x2060 && code <= 0x206F) || code == 0xFEFF;
             text += hidden ? wxUniChar('?') : c;
         }
-        return text.length() > 60 ? text.Left(60) + "..." : text;
+        return text.length() > limit ? text.Left(limit) + "..." : text;
     }
     static wxString parts_text(int count) { return wxString::Format(count == 1 ? "%d onderdeel" : "%d onderdelen", count); }
 
@@ -69,8 +73,12 @@ protected:
             const auto bed = plate->get_build_volume();
             state["plate"] = {{"number", plate->get_index() + 1}, {"count", p->get_partplate_list().get_plate_count()},
                               {"x_mm", {rounded(bed.min.x()), rounded(bed.max.x())}}, {"y_mm", {rounded(bed.min.y()), rounded(bed.max.y())}}, {"height_mm", rounded(bed.size().z())}};
-            if (const Json stats = slice_stats(p); !stats.is_null()) state["slice"] = stats;
+            if (const Json stats = slice_stats(p); !stats.is_null()) {
+                state["slice"]             = stats;
+                state["slice"]["warnings"] = slice_warnings(p);
+            }
         }
+        state["layer_changes"] = capture_layer_changes(p);
         state["settings"]  = capture_settings();
         state["filaments"] = capture_filaments(p);
         state["objects"] = capture_objects(p);
@@ -122,6 +130,129 @@ protected:
             objects.push_back(row);
         }
         return objects;
+    }
+
+    // Names of the profiles that fit the printer.
+    static std::vector<std::string> profiles(Preset::Type type)
+    {
+        std::vector<std::string> names;
+        const auto bundle = wxGetApp().preset_bundle;
+        for (const auto &preset : (type == Preset::TYPE_PRINT ? bundle->prints : bundle->filaments).get_presets())
+            if (preset.is_visible && preset.is_compatible && !preset.is_default && names.size() < 200) names.push_back(preset.name);
+        return names;
+    }
+
+    // A quick measurement of what is hard to print, without looking at supports: cuts through each object, and
+    // compares every cut with the one below it. Parts of an object are taken together.
+    static Json capture_checks(Plater *p)
+    {
+        Json      checks = Json::array();
+        const int angle  = print_config().opt_int("support_threshold_angle");
+        const double slope = std::tan((angle > 0 ? std::min(angle, 89) : 30) * PI / 180.), mm2 = SCALING_FACTOR * SCALING_FACTOR;
+        size_t    budget = 600000; // triangles; this runs while the user waits
+        int       index  = -1;
+        for (const auto object : p->model().objects) {
+            ++index;
+            size_t facets = 0;
+            for (const auto v : object->volumes)
+                if (v->is_model_part()) facets += v->mesh().facets_count();
+            if (object->instances.empty() || !facets) continue;
+            if (facets > budget) {
+                checks.push_back({{"object", index}, {"too_large", true}});
+                continue;
+            }
+            budget -= facets;
+            std::vector<TriangleMesh> parts;
+            BoundingBoxf3             box;
+            for (const auto v : object->volumes) {
+                if (!v->is_model_part()) continue;
+                parts.push_back(v->mesh());
+                parts.back().transform(object->instances.front()->get_matrix() * v->get_matrix(), true);
+                box.merge(parts.back().bounding_box());
+            }
+            const double       step = std::max(0.2, box.size().z() / 150);
+            std::vector<float> heights = {float(box.min.z() + 0.05)};
+            for (double z = box.min.z() + 1.5 * step; z < box.max.z(); z += step) heights.push_back(float(z));
+            std::vector<ExPolygons> cuts(heights.size());
+            for (const auto &part : parts) {
+                const auto own = slice_mesh_ex(part.its, heights);
+                for (size_t i = 0; i < own.size(); ++i) append(cuts[i], own[i]);
+            }
+            for (auto &cut : cuts) cut = union_ex(cut);
+            double                                 total = 0;
+            std::vector<std::pair<double, double>> hanging; // area and height
+            Json                                   floating = Json::array();
+            for (size_t i = 1; i < cuts.size(); ++i) {
+                double area = 0;
+                for (const auto &rest : opening_ex(diff_ex(cuts[i], offset_ex(cuts[i - 1], float(scale_(step / slope)))), float(scale_(0.2)))) area += rest.area() * mm2;
+                total += area;
+                if (area > 1) hanging.emplace_back(area, heights[i]);
+                for (const auto &island : cuts[i])
+                    if (floating.size() < 3 && island.area() * mm2 > 0.2 && intersection_ex(ExPolygons{island}, cuts[i - 1]).empty()) floating.push_back(rounded(heights[i]));
+            }
+            std::sort(hanging.rbegin(), hanging.rend());
+            double contact = 0;
+            for (const auto &region : cuts[0]) contact += region.area() * mm2;
+            Json row = {{"object", index}, {"bed_contact_mm2", rounded(contact)}, {"overhang_mm2", rounded(total)}, {"largest_overhangs", Json::array()}, {"starts_in_air_at_mm", floating}};
+            for (size_t i = 0; i < hanging.size() && i < 3; ++i) row["largest_overhangs"].push_back({{"z_mm", rounded(hanging[i].second)}, {"mm2", rounded(hanging[i].first)}});
+            checks.push_back(row);
+        }
+        return checks;
+    }
+
+    // ---- Pauses and filament changes at a layer ------------------------------------------------
+    static Json capture_layer_changes(Plater *p)
+    {
+        Json       changes = Json::array();
+        const auto items   = p->model().get_curr_plate_custom_gcodes().gcodes;
+        const auto tops    = items.empty() ? std::vector<double>() : layer_tops(p);
+        for (const auto &item : items) {
+            Json row = {{"type", item.type == CustomGCode::PausePrint ? "pause" : item.type == CustomGCode::ToolChange ? "swap" : "other"}};
+            if (item.type == CustomGCode::ToolChange) row["slot"] = item.extruder;
+            // Named after the layer it comes before, like in a proposal.
+            const size_t layer = std::lower_bound(tops.begin(), tops.end(), item.print_z - 0.01) - tops.begin();
+            if (layer > 0 && layer < tops.size()) {
+                row["before_layer"] = layer + 1;
+                row["after_mm"]     = rounded(tops[layer - 1]);
+            } else
+                row["layer_top_mm"] = rounded(item.print_z);
+            changes.push_back(row);
+        }
+        return changes;
+    }
+
+    // The top of every layer of the current plate, from the slice result or else calculated. Empty: not known without slicing.
+    static std::vector<double> layer_tops(Plater *p)
+    {
+        std::vector<double> tops;
+        auto plate = p->get_partplate_list().get_curr_plate();
+        if (plate->is_slice_result_valid() && !p->is_background_process_slicing() && plate->fff_print()) {
+            for (const PrintObject *object : plate->fff_print()->objects())
+                for (const Layer *layer : object->layers()) tops.push_back(layer->print_z);
+            std::sort(tops.begin(), tops.end());
+            tops.erase(std::unique(tops.begin(), tops.end(), [](double a, double b) { return b - a < 0.001; }), tops.end());
+        }
+        if (!tops.empty()) return tops;
+        double height = 0;
+        for (size_t i = 0; i < p->model().objects.size(); ++i) {
+            const auto object = p->model().objects[i];
+            if (object->instances.empty() || p->get_partplate_list().find_instance_belongs(int(i), 0) != plate->get_index()) continue;
+            if (object->config.has("layer_height") || object->config.has("raft_layers") || !object->layer_height_profile.empty() || !object->layer_config_ranges.empty()) return {};
+            height = std::max(height, object->instance_bounding_box(0).max.z());
+        }
+        const double layer = print_config().opt_float("layer_height"), first = print_config().opt_float("initial_layer_print_height");
+        if (print_config().opt_int("raft_layers") > 0 || layer < 0.01) return {};
+        for (double top = first; top < height + layer / 2 && tops.size() < 20000; top += layer) tops.push_back(top);
+        return tops;
+    }
+
+    static void set_layer_changes(Plater *p, int plate, const CustomGCode::Info &info)
+    {
+        p->model().plates_custom_gcodes[plate] = info;
+        if (auto changed = p->get_partplate_list().get_plate(plate)) changed->update_slice_result_valid_state(false);
+        p->set_plater_dirty(true);
+        wxGetApp().mainframe->update_slice_print_status(MainFrame::SlicePrintEventType::eEventSliceUpdate, true, false);
+        p->update();
     }
 
     static std::vector<ObjectLook> look(Plater *p)
@@ -299,10 +430,14 @@ protected:
         std::vector<int> objects;              // to orient, empty: all
         std::vector<size_t> ids;               // of these objects, because removing shifts every index
         Vec3d            amount = Vec3d::Zero();
+        std::vector<Step> variant;             // settings to try out, for a comparison
         wxString         title, detail;
         Json             filaments = Json::array();
         bool runs_later() const { return type == "orient" || type == "arrange" || type == "slice"; }
-        bool changes_model() const { return type != "slice" && (type != "set" || object >= 0); }
+        bool changes_layers() const { return type == "pause" || type == "swap"; }
+        // Outside the undo history of Bambu Studio.
+        bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || changes_layers(); }
+        bool changes_model() const { return type != "slice" && type != "compare" && !changes_settings(); }
     };
 
     static Transform3d around(const Vec3d &center, const Transform3d &change)
@@ -327,6 +462,12 @@ protected:
         const auto                  &objects   = p->model().objects;
         const Json                   state     = capture_objects(p), filaments = capture_filaments(p);
         std::map<int, std::set<int>> removed; // object -> parts, no parts: the whole object
+        std::map<int, Step>          variants;
+        const auto plate      = p->get_partplate_list().get_curr_plate();
+        const bool comparing  = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["variant"] != 0; });
+        const bool new_process = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "profile" && action["setting"] == "process"; });
+        const bool new_layers  = new_process || std::any_of(actions.begin(), actions.end(), [](const Json &action) {
+            return action["type"] == "set" && (action["setting"] == "layer_height" || action["setting"] == "initial_layer_print_height" || action["setting"] == "raft_layers"); });
         auto object_name = [&](int index) { return clean(objects[index]->name); };
 
         for (const auto &action : actions) {
@@ -341,8 +482,10 @@ protected:
                 for (int part : parts)
                     if (size_t(part) >= objects[chosen[0]]->volumes.size()) return "Een onderdeel bestaat niet.";
             }
-            if (chosen.empty() && type != "set" && type != "orient" && type != "arrange" && type != "slice") return "Het is niet duidelijk om welk object het gaat.";
-            if (type != "set" && type != "slice" && objects.empty()) return "Er staat geen object op het printbed.";
+            if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return "Vergelijken kan alleen met printinstellingen voor het hele project, en niet samen met andere wijzigingen.";
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap"};
+            if (chosen.empty() && !without_object.count(type)) return "Het is niet duidelijk om welk object het gaat.";
+            if (type != "set" && type != "slice" && type != "profile" && objects.empty()) return "Er staat geen object op het printbed.";
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -388,12 +531,23 @@ protected:
                 for (int index : targets) {
                     const bool        own    = index >= 0 && objects[index]->config.has(key);
                     const std::string before = own ? objects[index]->config.opt_serialize(key) : print_config().opt_serialize(key);
-                    if (before == option->serialize()) continue; // already so
+                    if (before == option->serialize() && !(new_process && index < 0)) continue; // already so
+                    if (comparing) {
+                        Step &variant = variants[action["variant"].get<int>()];
+                        Step  step;
+                        step.type    = type;
+                        step.setting = key;
+                        step.value   = option->serialize();
+                        variant.detail += (variant.detail.empty() ? "" : ", ") + setting_name(key) + " " + shown_value(key, step.value);
+                        variant.variant.push_back(step);
+                        continue;
+                    }
                     Step &step  = add(index, -1);
                     step.setting = key;
                     step.value   = option->serialize();
                     step.title   = setting_name(key) + (index >= 0 ? " (" + object_name(index) + ")" : wxString());
-                    step.detail  = shown_value(key, before) + L" \x2192 " + shown_value(key, step.value);
+                    // With another profile the old value says nothing.
+                    step.detail  = new_process && index < 0 ? shown_value(key, step.value) : shown_value(key, before) + L" \x2192 " + shown_value(key, step.value);
                 }
             } else if (type == "filament") {
                 const int slot = int(amount.x());
@@ -404,13 +558,83 @@ protected:
                     if (targets.empty() || objects[index]->volumes.size() == 1) targets = {-1};
                     for (int part : targets) {
                         if (part >= 0 && !objects[index]->volumes[part]->is_model_part() && !objects[index]->volumes[part]->is_modifier()) return "Dit onderdeel heeft geen filament.";
-                        const int before = part >= 0 ? state[index]["parts"][part]["slot"].get<int>() : objects[index]->config.has("extruder") ? objects[index]->config.opt_int("extruder") : 1;
+                        std::set<int> before;
+                        for (const auto &row : state[index]["parts"])
+                            if (part < 0 ? row["solid"].get<bool>() : row["index"] == part) before.insert(std::max(1, row["slot"].get<int>()));
+                        if (before == std::set<int>{slot}) continue; // already so
                         Step &step = add(index, part);
                         step.slot      = slot;
-                        step.detail    = wxString::Format(L"filament %d \x2192 %d", before, slot);
+                        step.detail    = before.size() == 1 ? wxString::Format(L"filament %d \x2192 %d", *before.begin(), slot) : wxString::Format("alles naar filament %d", slot);
                         step.filaments = Json::array({filaments[slot - 1]});
                     }
                 }
+            } else if (type == "profile") {
+                const bool        process = action["setting"] == "process";
+                std::string name = action["value"];
+                if (!process && action["setting"] != "filament") return "Alleen het procesprofiel en filamentprofielen kunnen worden gewisseld.";
+                const int slot = process ? 0 : int(amount.x());
+                if (!process && (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size())) return "Dat filament zit niet in het project.";
+                const auto names = profiles(process ? Preset::TYPE_PRINT : Preset::TYPE_FILAMENT);
+                if (std::find(names.begin(), names.end(), name) == names.end()) {
+                    // Providers make mistakes in what follows the @. The rest is enough if only one profile has it.
+                    auto short_name = [](const std::string &text) { return text.substr(0, text.find(" @")); };
+                    auto same       = [&](const std::string &other) { return short_name(other) == short_name(name); };
+                    if (std::count_if(names.begin(), names.end(), same) == 1) name = *std::find_if(names.begin(), names.end(), same);
+                }
+                if (std::find(names.begin(), names.end(), name) == names.end()) return "Het profiel " + clean(name) + " is er niet voor deze printer.";
+                const std::string before = process ? wxGetApp().preset_bundle->prints.get_edited_preset().name : wxGetApp().preset_bundle->filament_presets[slot - 1];
+                if (before == name) continue;
+                Step &step = add(-1, -1);
+                step.slot   = slot;
+                step.value  = name;
+                step.title  = process ? wxString("Procesprofiel") : wxString::Format("Filament %d", slot);
+                step.detail = clean(before) + L" \x2192 " + clean(name);
+                if (!process) step.filaments = Json::array({filaments[slot - 1]});
+            } else if (type == "pause" || type == "swap") {
+                const bool pause = type == "pause";
+                if (new_layers) return "Wijzig eerst de laaghoogte of het profiel, en vraag daarna pas om een pauze of filamentwissel.";
+                const auto                present = p->model().get_curr_plate_custom_gcodes().gcodes;
+                const std::vector<double> tops    = layer_tops(p);
+                // y is the number of a layer, z a height that has to be finished first.
+                size_t layer = 0;
+                const bool everywhere = amount.y() == 0 && amount.z() == 0;
+                if (!everywhere) {
+                    if (tops.empty()) return "De lagen zijn pas bekend na het slicen. Slice eerst en vraag het daarna opnieuw.";
+                    if (amount.y() > 0) layer = amount.y() == std::floor(amount.y()) ? size_t(amount.y()) - 1 : 0;
+                    else layer = std::upper_bound(tops.begin(), tops.end(), amount.z() + 0.001) - tops.begin();
+                    if (layer < 1 || layer >= tops.size()) return wxString::Format("Dat kan vanaf laag 2 tot en met laag %d.", int(tops.size()));
+                }
+                auto place = [&tops](size_t index) { return wxString::Format(L"v\x00F3\x00F3r laag %d, op ", int(index) + 1) + comma(utf(float_to_string_decimal_point(rounded(tops[index - 1])))) + " mm"; };
+                if (action["value"] == "remove") {
+                    const auto kind = pause ? CustomGCode::PausePrint : CustomGCode::ToolChange;
+                    const int  hits = int(std::count_if(present.begin(), present.end(), [&](const CustomGCode::Item &item) { return item.type == kind && (everywhere || std::abs(item.print_z - tops[layer]) < 0.01); }));
+                    if (!hits) return pause ? "Daar staat geen pauze." : "Daar staat geen filamentwissel.";
+                    Step &step = add(-1, -1);
+                    step.value  = "remove";
+                    step.amount = Vec3d(0, 0, everywhere ? 0 : tops[layer]);
+                    step.title  = pause ? "Pauze verwijderen" : "Filamentwissel verwijderen";
+                    step.detail = !everywhere ? place(layer) : hits == 1 ? wxString("de enige op dit printbed") : wxString::Format("alle %d op dit printbed", hits);
+                    continue;
+                }
+                if (everywhere) return "Het is niet duidelijk op welke laag of hoogte.";
+                if (plate->get_real_print_seq() == PrintSequence::ByObject) return "Bij printen per object kan dit niet.";
+                if (print_config().opt_bool("spiral_mode")) return "Bij spiraalvaas kan dit niet.";
+                if (std::any_of(present.begin(), present.end(), [&](const CustomGCode::Item &item) { return item.type != CustomGCode::PausePrint && item.type != CustomGCode::ToolChange && std::abs(item.print_z - tops[layer]) < 0.01; }))
+                    return "Op die laag staat al eigen G-code.";
+                const int slot = pause ? 0 : int(amount.x());
+                if (pause) {
+                    if (wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("machine_pause_gcode").empty()) return "Deze printer heeft geen pauze.";
+                } else {
+                    if (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size()) return "Dat filament zit niet in het project.";
+                    if (!CustomGCode::tool_changes_active(wxGetApp().preset_bundle->project_config) || plate->get_extruders_without_support().size() > 1)
+                        return L"Een filamentwissel op een laag kan alleen als de rest van het printbed met \x00E9\x00E9n filament wordt geprint.";
+                }
+                Step &step = add(-1, -1);
+                step.slot   = slot;
+                step.amount = Vec3d(0, 0, tops[layer]);
+                step.title  = pause ? wxString("Pauze") : wxString::Format("Wissel naar filament %d", slot);
+                step.detail = place(layer);
+                if (!pause) step.filaments = Json::array({filaments[slot - 1]});
             } else if (type == "rotate" || type == "scale" || type == "move") {
                 for (int index : chosen) {
                     const auto object = objects[index];
@@ -461,6 +685,13 @@ protected:
             if (steps.size() > 200) return L"Dit zijn te veel wijzigingen in \x00E9\x00E9n keer.";
         }
 
+        for (auto &[number, variant] : variants) {
+            variant.type  = "compare";
+            variant.title = wxString::Format("Variant %d", int(steps.size()) + 1);
+            steps.push_back(variant);
+        }
+        if (comparing) return {};
+
         for (const auto &[index, parts] : removed) {
             const auto &volumes = objects[index]->volumes;
             const auto  solids  = std::count_if(volumes.begin(), volumes.end(), [](const ModelVolume *v) { return v->is_model_part(); });
@@ -480,10 +711,10 @@ protected:
             }
         }
         // The app has a fixed order: remove, change, copy, orient, arrange, slice.
-        static const std::vector<std::string> order = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "rotate", "scale", "move", "pause", "swap", "copy", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
-            return position >= 1 && position <= 5 ? 1 : position; // changes keep the order in which they were proposed
+            return position >= 2 && position <= 6 ? 2 : position; // changes keep the order in which they were proposed
         };
         std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return rank(a) < rank(b); });
         for (const char *once : {"orient", "arrange", "slice"})
@@ -568,12 +799,15 @@ protected:
         p->update();
     }
 
-    // The settings of the process are not part of the undo history of Bambu Studio, so keep what changed.
+    // Settings, profiles and layer changes are not part of the undo history of Bambu Studio, so keep what changed.
     struct SettingsChange
     {
-        std::string        preset;
-        DynamicPrintConfig before, after; // only what changed, including what Bambu Studio changed along
-        bool               empty() const { return before.empty(); }
+        std::string              process_before, process;
+        DynamicPrintConfig       before, after;  // only what changed, including what Bambu Studio changed along
+        DynamicPrintConfig       edits, full;    // what the user had changed in the earlier profile, and all settings after the change
+        std::vector<std::string> filaments_before, filaments;
+        int                      plate = -1;     // with other layer changes
+        CustomGCode::Info        layers_before, layers;
     };
 
     static void load_settings(const DynamicPrintConfig &settings)
@@ -581,9 +815,40 @@ protected:
         if (auto tab = wxGetApp().get_tab(Preset::TYPE_PRINT)) tab->load_config(settings);
     }
 
-    static SettingsChange change_settings(const std::vector<Step> &steps)
+    // Like choosing the profile in the sidebar.
+    static void set_filament_profile(Plater *p, size_t index, const std::string &name)
     {
-        SettingsChange           change;
+        auto             bundle = wxGetApp().preset_bundle;
+        const std::string old   = bundle->filament_presets[index];
+        if (p->sidebar().is_multifilament()) {
+            bundle->set_filament_preset(index, name);
+            if (!p->on_filament_change(index)) return bundle->set_filament_preset(index, old);
+            p->sidebar().update_presets(Preset::TYPE_FILAMENT);
+        } else
+            wxGetApp().get_tab(Preset::TYPE_FILAMENT)->select_preset(name);
+        p->on_config_change(bundle->full_config());
+        p->update_project_dirty_from_presets();
+        bundle->export_selections(*wxGetApp().app_config);
+        if (wxGetApp().app_config->get("auto_calculate_flush") == "all") p->sidebar().auto_calc_flushing_volumes(int(index));
+        for (auto plate : p->get_partplate_list().get_plate_list()) plate->update_slice_result_valid_state(false);
+    }
+
+    static SettingsChange change_settings(Plater *p, const std::vector<Step> &steps)
+    {
+        SettingsChange change;
+        auto          &bundle = *wxGetApp().preset_bundle;
+        change.process_before = change.process = bundle.prints.get_edited_preset().name;
+        change.filaments_before = change.filaments = bundle.filament_presets;
+        if (std::none_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_settings(); })) return change;
+        for (const auto &step : steps) {
+            if (step.type != "profile" || step.slot) continue;
+            const auto &saved = bundle.prints.get_selected_preset().config;
+            for (const auto &key : saved.diff(print_config())) change.edits.set_key_value(key, print_config().option(key)->clone());
+            wxGetApp().get_tab(Preset::TYPE_PRINT)->select_preset(step.value); // asks what to do with changed settings
+            p->on_config_change(bundle.full_config());
+            change.process = bundle.prints.get_edited_preset().name;
+        }
+
         const DynamicPrintConfig before = print_config();
         DynamicPrintConfig       wanted;
         for (const auto &step : steps) {
@@ -592,28 +857,79 @@ protected:
             option->deserialize(step.value);
             wanted.set_key_value(step.setting, option.release());
         }
-        if (wanted.empty()) return change;
-        load_settings(wanted); // Bambu Studio can ask a question or adapt related settings here
-        change.preset = wxGetApp().preset_bundle->prints.get_edited_preset().name;
+        if (!wanted.empty()) load_settings(wanted); // Bambu Studio can ask a question or adapt related settings here
         for (const auto &key : before.diff(print_config())) {
             change.before.set_key_value(key, before.option(key)->clone());
             change.after.set_key_value(key, print_config().option(key)->clone());
+        }
+        change.full = print_config();
+
+        for (const auto &step : steps)
+            if (step.type == "profile" && step.slot && size_t(step.slot) <= bundle.filament_presets.size()) set_filament_profile(p, step.slot - 1, step.value);
+        change.filaments = bundle.filament_presets;
+
+        if (std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_layers(); })) {
+            change.plate         = p->model().curr_plate_index;
+            change.layers_before = p->model().get_curr_plate_custom_gcodes();
+            change.layers        = change.layers_before;
+            auto      &items     = change.layers.gcodes;
+            const auto colors    = p->get_extruder_colors_from_plater_config();
+            for (const auto &step : steps) {
+                if (!step.changes_layers()) continue;
+                const auto   kind = step.type == "pause" ? CustomGCode::PausePrint : CustomGCode::ToolChange;
+                const double z    = step.amount.z();
+                const bool   gone = step.value == "remove";
+                items.erase(std::remove_if(items.begin(), items.end(), [&](const CustomGCode::Item &item) {
+                    return gone ? item.type == kind && (z == 0 || std::abs(item.print_z - z) < 0.01) : std::abs(item.print_z - z) < 0.01; }), items.end());
+                if (!gone) items.push_back({z, kind, std::max(step.slot, 1), step.slot && size_t(step.slot) <= colors.size() ? colors[step.slot - 1] : std::string(), std::string()});
+            }
+            std::sort(items.begin(), items.end());
+            change.layers.mode = bundle.filament_presets.size() > 1 ? CustomGCode::MultiAsSingle : CustomGCode::SingleExtruder; // like the layer slider
+            set_layer_changes(p, change.plate, change.layers);
         }
         return change;
     }
 
     // Puts back what still has the value the assistant gave it. Returns whether that was everything.
-    static bool restore_settings(const SettingsChange &change)
+    static bool restore_settings(Plater *p, const SettingsChange &change)
     {
-        if (change.empty()) return true;
-        if (wxGetApp().preset_bundle->prints.get_edited_preset().name != change.preset) return false;
-        DynamicPrintConfig back;
-        for (const auto &key : change.before.keys())
-            if (*print_config().option(key) == *change.after.option(key)) back.set_key_value(key, change.before.option(key)->clone());
-        load_settings(back);
-        for (const auto &key : change.before.keys())
-            if (*print_config().option(key) != *change.before.option(key)) return false;
-        return true;
+        auto &bundle   = *wxGetApp().preset_bundle;
+        bool  complete = true;
+        const std::string process = bundle.prints.get_edited_preset().name;
+        if (change.process != change.process_before) {
+            if (process == change.process && print_config().diff(change.full).empty()) {
+                bundle.prints.discard_current_changes(); // these came from the assistant or are in edits
+                wxGetApp().get_tab(Preset::TYPE_PRINT)->select_preset(change.process_before, false, "", true, true);
+                if (!change.edits.empty()) load_settings(change.edits);
+                p->on_config_change(bundle.full_config());
+                complete = bundle.prints.get_edited_preset().name == change.process_before;
+            } else
+                complete = false;
+        } else if (!change.before.empty()) {
+            if (process == change.process) {
+                DynamicPrintConfig back;
+                for (const auto &key : change.before.keys())
+                    if (*print_config().option(key) == *change.after.option(key)) back.set_key_value(key, change.before.option(key)->clone());
+                load_settings(back);
+                for (const auto &key : change.before.keys())
+                    if (*print_config().option(key) != *change.before.option(key)) complete = false;
+            } else
+                complete = false;
+        }
+        if (change.filaments.size() == bundle.filament_presets.size() && change.filaments_before.size() == change.filaments.size()) {
+            for (size_t i = 0; i < change.filaments.size(); ++i) {
+                if (change.filaments[i] == change.filaments_before[i]) continue;
+                if (bundle.filament_presets[i] == change.filaments[i]) set_filament_profile(p, i, change.filaments_before[i]);
+                if (bundle.filament_presets[i] != change.filaments_before[i]) complete = false;
+            }
+        } else if (change.filaments != change.filaments_before)
+            complete = false;
+        if (change.plate >= 0) {
+            const auto now = p->model().plates_custom_gcodes.find(change.plate);
+            if (now != p->model().plates_custom_gcodes.end() && now->second == change.layers) set_layer_changes(p, change.plate, change.layers_before);
+            else complete = false;
+        }
+        return complete;
     }
 
     // What came out differently than proposed.
@@ -622,6 +938,10 @@ protected:
         wxString text;
         std::set<std::string> asked;
         for (const auto &step : steps) {
+            if (step.type == "profile") {
+                const std::string now = step.slot ? change.filaments[step.slot - 1] : change.process;
+                if (now != step.value) text += " Bambu Studio hield " + clean(now) + ".";
+            }
             if (step.type != "set" || step.object >= 0) continue;
             asked.insert(step.setting);
             const std::string now = print_config().opt_serialize(step.setting);
@@ -649,12 +969,36 @@ protected:
         return {{"seconds", std::round(stats.modes[0].time)}, {"grams", std::round(grams * 100) / 100}, {"filament_changes", stats.total_filament_changes},
                 {"tower_mm3", sum(stats.wipe_tower_volumes_per_extruder)}, {"flush_mm3", sum(stats.flush_per_filament)}, {"total_mm3", sum(stats.total_volumes_per_extruder)}};
     }
-    static wxString stats_text(const Json &stats)
+    // What Bambu Studio itself warns about in the slice result.
+    static std::vector<std::string> slice_warnings(Plater *p)
+    {
+        std::vector<std::string> warnings;
+        auto plate = p->get_partplate_list().get_curr_plate();
+        if (!plate || p->is_background_process_slicing() || !plate->is_slice_result_valid() || !plate->fff_print()) return warnings;
+        auto add = [&warnings](wxString text) {
+            text.Replace("\n", " ");
+            const std::string line = utf(clean(utf(text), 300));
+            // Without a space it is an internal code.
+            if (line.find(' ') != std::string::npos && warnings.size() < 6 && std::find(warnings.begin(), warnings.end(), line) == warnings.end()) warnings.push_back(line);
+        };
+        const Print *print = plate->fff_print();
+        for (int step = 0; step < int(psCount); ++step)
+            for (const auto &warning : print->step_state_with_warnings(PrintStep(step)).warnings)
+                if (warning.current) add(utf(warning.message));
+        for (const PrintObject *object : print->objects())
+            for (int step = 0; step < int(posCount); ++step)
+                for (const auto &warning : object->step_state_with_warnings(PrintObjectStep(step)).warnings)
+                    if (warning.current) add(utf(warning.message));
+        if (plate->get_slice_result())
+            for (auto warning : plate->get_slice_result()->warnings) add(p->get_slice_warning_string(warning));
+        return warnings;
+    }
+    static wxString time_text(const Json &stats)
     {
         const int minutes = int(std::lround(stats["seconds"].get<double>() / 60));
-        const wxString time = minutes < 60 ? wxString::Format("%d min", minutes) : wxString::Format("%d u", minutes / 60) + (minutes % 60 ? wxString::Format(" %d min", minutes % 60) : wxString());
-        return time + ", " + number(stats["grams"]) + " g filament";
+        return minutes < 60 ? wxString::Format("%d min", minutes) : wxString::Format("%d u", minutes / 60) + (minutes % 60 ? wxString::Format(" %d min", minutes % 60) : wxString());
     }
+    static wxString stats_text(const Json &stats) { return time_text(stats) + ", " + number(stats["grams"]) + " g filament"; }
 };
 
 }} // namespace Slic3r::GUI

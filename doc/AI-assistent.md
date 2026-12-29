@@ -53,10 +53,18 @@ De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 | Draaien, schalen, verplaatsen, kopiëren | hele objecten; tot 50 kopieën tegelijk |
 | Verwijderen | objecten, of solide onderdelen van een object |
 | Automatisch oriënteren en schikken | met de functies van Bambu Studio; schikken geldt voor het huidige printbed |
-| Slicen | toont tijd en filament, en vergelijkt met de vorige keer |
+| Slicen | toont tijd, filament en waarschuwingen, en vergelijkt met de vorige keer |
+| Varianten vergelijken | slicet de huidige instellingen en maximaal 4 varianten, en zet daarna alles terug; **Gebruik** kiest een variant |
+| Profielen wisselen | procesprofiel en filamentprofielen die bij de printer passen |
+| Pauze of filamentwissel op een laag | op laagnummer of hoogte, en weer weghalen; een wissel kan alleen als het printbed verder één filament gebruikt |
 
-Een opdracht kan meer acties bevatten. De volgorde ligt vast: verwijderen, wijzigen, kopiëren, oriënteren, schikken,
-slicen. In een voorstel kun je elke stap uitvinken. Stelt Bambu Studio zelf een vraag, bijvoorbeeld bij spiraalvaas,
+Bij de vraag of iets goed te printen is, krijgt de provider een snelle meting per object: het raakvlak met het printbed,
+vlakken die te ver uitsteken en delen die los in de lucht beginnen. De app snijdt daarvoor het model in maximaal 150
+plakken; modellen vanaf 600.000 driehoeken worden overgeslagen. Supports tellen niet mee. Na het slicen gaan ook de
+waarschuwingen van Bambu Studio mee.
+
+Een opdracht kan meer acties bevatten. De volgorde ligt vast: verwijderen, profiel kiezen, wijzigen, kopiëren, oriënteren,
+schikken, slicen. Vergelijken gaat apart, net als een pauze na een andere laaghoogte. In een voorstel kun je elke stap uitvinken. Stelt Bambu Studio zelf een vraag, bijvoorbeeld bij spiraalvaas,
 dan wacht de assistent op je antwoord en meldt daarna wat Bambu Studio nog meer heeft aangepast.
 
 Bewust niet mogelijk: een print starten, de printer bedienen, scripts of G-code wijzigen en bestanden openen.
@@ -65,7 +73,8 @@ Bewust niet mogelijk: een print starten, de printer bedienen, scripts of G-code 
 
 Alleen na Verstuur of Enter, en alleen met de gekozen provider: je vraag, het lopende gesprek en
 modelgegevens (namen, maten, posities, selectie, filamenten met naam en kleur, printer- en procesprofiel,
-printinstellingen, slicestatistieken). Geen meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
+printinstellingen, namen van beschikbare profielen, pauzes, een meting van overhang en bedcontact, en
+slicestatistieken met waarschuwingen). Geen meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
 vraag. Een ander project wist gesprek en voorstel.
 
 ## Veiligheid
@@ -73,7 +82,7 @@ vraag. Een ander project wist gesprek en voorstel.
 - De provider levert alleen tekst en voorgestelde acties. De app controleert die tegen het open project en laat
   Bambu Studio ze uitvoeren. Onbekende acties, instellingen, waarden, objecten en filamenten worden geweigerd.
 - Een duidelijke opdracht, zoals "verwijder het blauwe onderdeel", wordt meteen uitgevoerd; **Herstel** draait het terug,
-  ook de printinstellingen. Bij twijfel, bij een voorbeeldvraag of als je vraag zelf niet om die actie vraagt, moet je
+  ook printinstellingen, profielen en pauzes. Vergelijken wijzigt niets en start daarom ook zonder bevestiging. Bij twijfel, bij een voorbeeldvraag of als je vraag zelf niet om die actie vraagt, moet je
   eerst bevestigen.
 - Claude krijgt geen tools, MCP-servers of gebruikersinstellingen. Bij Codex worden shell, apps, plugins,
   browser, subagents en zoeken op internet uitgeschakeld; de sandbox blijft alleen-lezen.
@@ -115,7 +124,11 @@ In de app, met een kopie van een project en een aparte `--datadir`:
 6. Geef opdracht om in één keer een instelling te wijzigen, het object te draaien, te kopiëren, te schikken en te slicen.
    Klik in Voorbeeld op Herstel en controleer model en instellingen. Vraag daarna "Hoe maak ik deze print sterker?",
    vink een stap uit en voer de rest uit.
-7. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
+7. Vraag "Wat is sneller: laaghoogte 0,16 of 0,24?". Controleer dat de instellingen daarna zijn teruggezet, kies een
+   variant met **Gebruik** en klik op Herstel. Druk bij een groot model halverwege op Stop.
+8. Wissel van filament- en procesprofiel, met een eigen gewijzigde instelling, en klik op Herstel. Zet een pauze op een
+   hoogte, slice en controleer de laagschuif in Voorbeeld.
+9. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
 
 ## Grenzen
 
@@ -126,5 +139,6 @@ In de app, met een kopie van een project en een aparte `--datadir`:
   gewijzigd. Een voorstel blijft dan staan. Vanuit Voorbeeld schakelt de app zelf naar Voorbereiden als dat nodig is.
 - Herstel geldt voor de laatste opdracht, tot de volgende wijziging van het project. Selecteren, opslaan en slicen
   tellen niet als wijziging. Een instelling die je daarna zelf anders zet, blijft staan.
+- Sluit je Bambu Studio tijdens een vergelijking, dan staan de instellingen van een variant nog in het open project.
 - Stop breekt af wat nog moest beginnen. Wat Bambu Studio al had gestart, maakt het nog af.
 - `Ctrl+W` (vensterindeling herstellen) sluit het paneel. `Ctrl+Alt+K` opent het weer.

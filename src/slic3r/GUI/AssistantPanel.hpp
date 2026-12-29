@@ -59,6 +59,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     std::vector<Step>      m_steps;       // of the proposal
     int                    m_last_id = 0; // proposals and changes have an id, so a late click cannot hit another one
     size_t                 m_requested_at = 0;
+    CustomGCode::Info      m_requested_layers;
     Selection::IndicesList m_requested_selection;
 
     // The last applied change: what to take back, and the project before it to verify that.
@@ -75,6 +76,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     ULONGLONG               m_started_at = 0;
     Json                    m_last_slice; // to compare the next result with
 
+    // A comparison slices the plate with each variant of the settings and then puts the settings back.
+    SettingsChange          m_trial;         // what is being tried now
+    Json                    m_trial_results = Json::array();
+    std::vector<Step>       m_trials;        // of the last comparison
+    int                     m_compare_id = 0;
+
     static AppConfig &config() { return *wxGetApp().app_config; }
     // Takes a std::string on purpose: AppConfig::set() turns a string literal into a bool.
     static void remember(const std::string &key, const std::string &value) { config().set("assistant", key, value); }
@@ -85,6 +92,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (m_epoch == assistant_project_epoch) return;
         m_epoch      = assistant_project_epoch;
         m_undo_id    = 0;
+        m_compare_id = 0;
+        // Only if these are still exactly the settings of a trial, and not those of a new project.
+        if (!m_trial.full.empty() && wxGetApp().preset_bundle->prints.get_edited_preset().name == m_trial.process && print_config().diff(m_trial.full).empty())
+            restore_settings(wxGetApp().plater(), m_trial);
+        m_trial      = {};
         m_before     = nullptr;
         m_last_slice = nullptr;
         m_queue.clear();
@@ -152,8 +164,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         follow_project();
         m_proposal            = nullptr;
         m_original            = capture(p);
+        m_original["checks"]            = capture_checks(p);
+        m_original["process_profiles"]  = profiles(Preset::TYPE_PRINT);
+        m_original["filament_profiles"] = profiles(Preset::TYPE_FILAMENT);
         if (m_original.contains("slice")) m_last_slice = m_original["slice"];
         m_requested_at        = p->get_active_snapshot_time();
+        m_requested_layers    = p->model().get_curr_plate_custom_gcodes();
         m_requested_selection = p->get_selection().get_volume_idxs();
         // Names in a project can hold invalid UTF-8; replace it instead of failing.
         const std::string data = Json{{"history", m_conversation}, {"project", m_original}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace);
@@ -170,21 +186,33 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "filaments geeft per slot de naam en de kleur als hexcode. Bij een onderdeel is slot het eigen filament; slots zijn alle "
             "filamenten die het gebruikt, dus ook van beschildering. Noem kleuren bij hun gewone naam, niet als hexcode. "
             "settings zijn de printinstellingen die je kunt wijzigen; changed_settings is wat de gebruiker heeft aangepast, met de waarde uit het profiel. "
+            "checks is een snelle meting per object, los van supports: bed_contact_mm2 is het raakvlak met het printbed, largest_overhangs zijn vlakken die zonder support te ver uitsteken, "
+            "starts_in_air_at_mm zijn hoogtes waar iets los in de lucht begint. slice.warnings zijn waarschuwingen van Bambu Studio zelf en wegen zwaarder. "
+            "Vraagt question of iets goed te printen is, geef dan een duidelijk oordeel op basis van checks, slice.warnings, de maten en outside_plate, en stel zo nodig een verbetering voor. Verzin geen problemen. "
             "Met actions wijzigt de app het project. Gebruik actions als question daarom vraagt, of om een concrete verbetering voor te stellen. Anders []. "
             "Vul elk veld in; wat niet van toepassing is, is [], \"\" of 0. objects en parts zijn zero-based indices uit project. Types: "
             "remove: verwijder parts van 1 object, of met parts=[] hele objecten; alleen op uitdrukkelijk verzoek, en er blijft minstens 1 solide onderdeel over als je onderdelen verwijdert. "
             "set: setting is een sleutel uit settings en value de nieuwe waarde (een van options, een getal met punt, percentages als 20%, aan/uit als 1/0); "
             "objects=[] voor het hele project, of alleen voor die objecten als per_object true is. "
-            "filament: x is het slot, voor hele objecten of voor parts van 1 object. "
+            "filament: print hele objecten, of parts van 1 object, voortaan met een ander bestaand slot; x is dat slot. Dit verandert de kleur van het onderdeel, niet het materiaal van een slot. "
             "rotate: x, y, z in graden om de assen van het printbed. scale: x, y, z in procenten van de huidige maat (100 blijft gelijk). "
             "move: x (naar rechts) en y (naar achteren) in mm, relatief. copy: x is het aantal extra kopieen. "
             "orient: automatisch de beste ligging, objects=[] is alles. arrange: schik het huidige printbed. slice: slice het printbed. "
+            "profile met setting=process: kies een procesprofiel, value is een exacte naam uit process_profiles. "
+            "profile met setting=filament: geef slot x een ander materiaal, value is een exacte naam uit filament_profiles. Gebruik dit als question een materiaal noemt, zoals PLA Matte of PETG; "
+            "noemt question daarbij een kleur, dan is x het slot met die kleur. Onderdelen blijven dan op hun slot, dus voeg geen filament toe. "
+            "pause: de printer pauzeert, bijvoorbeeld om iets in te leggen; swap: vanaf daar verder met filament x (alleen als het printbed een filament gebruikt). Voor beide: y is het laagnummer waarvoor het gebeurt, of z de hoogte in mm die eerst af moet zijn. "
+            "Met value=remove haal je ze weg, met y en z 0 allemaal. Bestaande staan in layer_changes. "
+            "variant is 0, behalve om te vergelijken: gebruik dan alleen set met objects=[] en geef de instellingen die bij elkaar horen hetzelfde nummer (1 tot en met 4). "
+            "De app slicet dan de huidige instellingen en elke variant, toont tijd en filament en zet alles terug. Zet de huidige instellingen er niet zelf bij. "
+            "Gebruik dit als question vraagt wat sneller of zuiniger is, of om varianten te vergelijken. Staat het resultaat al in history, gebruik dat dan en vergelijk niet opnieuw. "
             "De app werkt altijd in de volgorde verwijderen, wijzigen, kopieren, orienteren, schikken, slicen en meldt daarna zelf printtijd en filament. "
             "Vraagt question om de printtijd terwijl slice ontbreekt, gebruik dan slice. "
             "direct=true als question zelf een opdracht is en duidelijk is wat er moet gebeuren; de app voert het dan meteen uit en de gebruiker kan het herstellen. "
             "direct=false bij een voorstel van jou, een vraag, of als je tussen mogelijkheden moest kiezen; dan bevestigt de gebruiker eerst. Is echt onduidelijk wat wordt bedoeld, vraag dan verduidelijking. "
+            "Zet elke wijziging die je in answer noemt ook in actions; vraagt question meer dan een wijziging, dan horen ze er allemaal in. "
             "Noem bij actions in answer kort wat je wijzigt en waarom. De app meldt zelf wat is uitgevoerd of dat bevestiging nodig is, dus schrijf daar niets over en zeg nooit dat iets al is uitgevoerd. "
-            "Printen, bestanden openen, supports of kleur schilderen, profielen of printer wisselen en gaten of vormen toevoegen kun je niet; zeg dat dan. "
+            "Printen, bestanden openen, supports of kleur schilderen, de printer wisselen en gaten of vormen toevoegen kun je niet; zeg dat dan. "
             "Maak nooit zelf een schatting van tijd of gewicht.", data, m_options);
         settle_choice();
         m_asked_at = GetTickCount64();
@@ -221,9 +249,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         m_proposal = {{"id", ++m_last_id}};
         m_steps    = steps;
-        // A clear order is carried out at once, unless the user is in the middle of something else.
+        // A clear order is carried out at once, unless the user is in the middle of something else. A comparison
+        // changes nothing, so the question alone is enough.
+        const bool direct  = steps.front().type == "compare" || (reply.content["direct"] == true && !m_example);
         const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return asks_for(step.type, m_question); });
-        if (reply.content["direct"] == true && !m_example && ordered && p->IsShownOnScreen() && wxGetApp().mainframe->IsEnabled() && !wxGetMouseState().LeftIsDown() &&
+        if (direct && ordered && p->IsShownOnScreen() && wxGetApp().mainframe->IsEnabled() && !wxGetMouseState().LeftIsDown() &&
             can_edit(p, false)) {
             std::set<int> all;
             for (size_t i = 0; i < steps.size(); ++i) all.insert(int(i));
@@ -383,10 +413,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     bool outdated(Plater *p, bool model, bool settings) const
     {
         if (model && (p->get_active_snapshot_time() != m_requested_at || m_original["objects"] != capture(p)["objects"] || m_original["filaments"] != capture_filaments(p))) return true;
-        return settings && m_original["settings"] != capture_settings();
+        return settings && (m_original["settings"] != capture_settings() || m_original["process"] != wxGetApp().preset_bundle->prints.get_edited_preset().name ||
+                            m_requested_layers != p->model().get_curr_plate_custom_gcodes() || m_original["filaments"] != capture_filaments(p));
     }
     static bool changes_model(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_model(); }); }
-    static bool changes_settings(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.type == "set"; }); }
+    static bool changes_settings(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_settings() || step.type == "set" || step.type == "compare"; }); }
+    static bool changes_layers(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_layers(); }); }
 
     // Goes from the preview to the prepare view when the model has to change.
     static bool make_ready(Plater *p, bool model)
@@ -423,11 +455,23 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             return say(changed_text);
         }
         // The proposal stays, so it can be confirmed later.
-        if (!make_ready(p, model)) return say("Dat kan nu niet. Sluit een geopend gereedschap en wacht tot het slicen klaar is. Bevestig daarna opnieuw.");
+        // The layer slider of the preview has its own copy of the layer changes.
+        if (!make_ready(p, model || changes_layers(steps))) return say("Dat kan nu niet. Sluit een geopend gereedschap en wacht tot het slicen klaar is. Bevestig daarna opnieuw.");
 
         m_proposal = nullptr;
         m_started  = false;
         m_quiet    = 0;
+        if (steps.front().type == "compare") {
+            Step now;
+            now.type        = "compare";
+            now.title       = "Nu";
+            now.detail      = "huidige instellingen";
+            m_trials        = steps;
+            m_trial_results = Json::array();
+            m_queue         = steps;
+            m_queue.insert(m_queue.begin(), now);
+            return;
+        }
         // Slicing changes nothing, so an earlier change can still be undone.
         if (!model && !changes_settings(steps)) {
             m_queue = steps;
@@ -444,7 +488,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         // Bambu Studio can show a dialog in here, and with that run our timer.
         m_applying      = true;
         change_model(p, steps);
-        auto settings   = change_settings(steps);
+        auto settings   = change_settings(p, steps);
         if (!alive) return;
         m_applying      = false;
         if (epoch != assistant_project_epoch) return follow_project();
@@ -491,8 +535,102 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_applied.clear();
     }
 
-    void finish_slice(const Json &stats)
+    // Puts the settings of the user back and tries the next variant. Returns whether slicing can start.
+    bool try_variant(Plater *p, const std::vector<Step> &variant)
     {
+        const unsigned epoch = m_epoch;
+        const wxWeakRef<AssistantPanel> alive(this);
+        m_applying = true;
+        const bool restored = restore_settings(p, m_trial);
+        if (!alive) return false;
+        m_trial = {};
+        if (restored && !variant.empty()) {
+            auto trial = change_settings(p, variant);
+            if (!alive) return false;
+            m_trial = trial;
+        }
+        m_applying = false;
+        if (epoch != assistant_project_epoch) {
+            follow_project();
+            return false;
+        }
+        if (!restored) {
+            m_queue.clear();
+            m_started = false;
+            say("De vergelijking is gestopt, omdat een instelling ondertussen is gewijzigd. Controleer de printinstellingen.");
+        }
+        return restored;
+    }
+
+    void finish_compare(Plater *p)
+    {
+        m_queue.clear();
+        m_started = false;
+        if (!try_variant(p, {}) || m_trial_results.size() < 2) return;
+        double fastest = 0, leanest = 0;
+        for (const auto &row : m_trial_results) {
+            if (row["stats"].is_null()) continue;
+            const double seconds = row["stats"]["seconds"], grams = row["stats"]["grams"];
+            if (!fastest || seconds < fastest) fastest = seconds;
+            if (!leanest || grams < leanest) leanest = grams;
+        }
+        Json        rows = Json::array();
+        std::string told = "Vergelijking (alles staat weer op de oude instellingen):";
+        for (size_t i = 0; i < m_trial_results.size(); ++i) {
+            const auto &row   = m_trial_results[i];
+            const auto &stats = row["stats"];
+            const bool  ok    = !stats.is_null();
+            rows.push_back({{"index", int(i) - 1}, {"title", row["title"]}, {"detail", row["detail"]}, {"time", ok ? utf(time_text(stats)) : "mislukt"}, {"grams", ok ? utf(number(stats["grams"]) + " g") : ""},
+                            {"fastest", ok && stats["seconds"] == fastest}, {"leanest", ok && stats["grams"] == leanest}, {"ok", ok}});
+            told += "\n" + row["title"].get<std::string>() + " (" + row["detail"].get<std::string>() + "): " + (ok ? utf(stats_text(stats)) : "slicen mislukt");
+        }
+        add_turn("app", told);
+        m_compare_id = ++m_last_id;
+        m_messages.push_back({{"kind", "compare"}, {"id", m_compare_id}, {"rows", rows}});
+    }
+
+    // Sets the settings of a variant for real.
+    void use_variant(Plater *p, size_t index)
+    {
+        if (!idle() || working() || index >= m_trials.size()) return;
+        Json actions = Json::array();
+        for (const auto &step : m_trials[index].variant)
+            actions.push_back({{"type", "set"}, {"objects", Json::array()}, {"parts", Json::array()}, {"setting", step.setting}, {"value", short_value(step.value)}, {"x", 0}, {"y", 0}, {"z", 0}, {"variant", 0}});
+        std::vector<Step> steps;
+        const wxString    refusal = plan(p, actions, steps);
+        if (!refusal.empty()) return say(refusal);
+        if (steps.empty()) return say("Alles staat al zo ingesteld.");
+        m_original     = capture(p);
+        m_requested_at = p->get_active_snapshot_time();
+        m_requested_layers = p->model().get_curr_plate_custom_gcodes();
+        m_steps        = steps;
+        std::set<int> all;
+        for (size_t i = 0; i < steps.size(); ++i) all.insert(int(i));
+        commit(all);
+    }
+
+    // Drops what still had to start.
+    void stop_work(Plater *p)
+    {
+        if (m_queue.empty()) return;
+        const bool comparing = m_queue.front().type == "compare";
+        m_queue.clear();
+        m_started = false;
+        if (comparing) finish_compare(p);
+        else report(p);
+        say(comparing ? "Gestopt. Je eigen instellingen staan weer terug." : "Gestopt. Wat Bambu Studio al had gestart, maakt het nog af.");
+    }
+
+    void finish_slice(Plater *p, const Json &stats)
+    {
+        if (m_queue.front().type == "compare") {
+            m_trial_results.push_back({{"title", utf(m_queue.front().title)}, {"detail", utf(m_queue.front().detail)}, {"stats", stats}});
+            m_queue.erase(m_queue.begin());
+            m_started = false;
+            m_quiet   = 0;
+            if (m_queue.empty()) finish_compare(p);
+            return;
+        }
         m_queue.clear();
         m_started = false;
         if (stats.is_null()) {
@@ -502,8 +640,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const std::string text   = utf(stats_text(stats));
         const std::string before = m_last_slice.is_object() && m_last_slice != stats ? "Hiervoor: " + utf(stats_text(m_last_slice)) + "." : std::string();
         m_last_slice = stats;
-        add_turn("app", "Gesliced: " + text + ". " + before);
-        m_messages.push_back({{"kind", "done"}, {"id", 0}, {"ok", true}, {"title", text}, {"detail", before.empty() ? "Het printbed is gesliced." : before}});
+        std::string warnings;
+        for (const auto &warning : slice_warnings(p)) warnings += "\nLet op: " + warning;
+        add_turn("app", "Gesliced: " + text + ". " + before + warnings);
+        m_messages.push_back({{"kind", "done"}, {"id", 0}, {"ok", true}, {"title", text}, {"detail", (before.empty() ? "Het printbed is gesliced." : before) + warnings}});
     }
 
     // Runs the queue. Bambu Studio does the work in the background and reports back through its own events,
@@ -519,7 +659,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         if (++m_quiet < 2) return;
         const Step step = m_queue.front();
-        if (step.type != "slice") {
+        if (step.type != "slice" && step.type != "compare") {
             if (!m_started) {
                 m_started = true;
                 m_quiet   = 0;
@@ -550,12 +690,13 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             return;
         }
         if (!m_started) {
+            if (step.type == "compare" && !try_variant(p, step.variant)) return;
             m_started    = true;
             m_sliced     = false;
             m_quiet      = 0;
             m_started_at = GetTickCount64();
             if (p->is_background_process_update_scheduled()) p->update(false, true); // so an old result does not count
-            if (const Json stats = slice_stats(p); !stats.is_null()) return finish_slice(stats);
+            if (const Json stats = slice_stats(p); !stats.is_null()) return finish_slice(p, stats);
             // The same as a click, including every question and check that Bambu Studio has for it.
             wxCommandEvent click(wxEVT_BUTTON, frame->m_slice_btn->GetId());
             click.SetEventObject(frame->m_slice_btn);
@@ -563,7 +704,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             return;
         }
         const Json stats = slice_stats(p);
-        if (!stats.is_null() || (m_sliced && m_quiet > 8) || GetTickCount64() - m_started_at > 15000) finish_slice(stats);
+        if (!stats.is_null() || (m_sliced && m_quiet > 8) || GetTickCount64() - m_started_at > 15000) finish_slice(p, stats);
     }
 
     void undo()
@@ -571,14 +712,14 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         auto p = wxGetApp().plater();
         if (!m_undo_id || !idle() || working()) return;
         const bool model = m_undo_step != m_undo_base;
-        if (!make_ready(p, model) || m_undo_step != next_undo(p) || (model && !p->can_undo()))
+        if (!make_ready(p, model || m_undo_settings.plate >= 0) || m_undo_step != next_undo(p) || (model && !p->can_undo()))
             return say("Herstellen kan nu niet. Sluit een geopend gereedschap en wacht tot het slicen klaar is, of gebruik Ctrl+Z in de 3D-weergave.");
         m_undo_id  = 0;
         m_proposal = nullptr;
         m_applying = true;
         const wxWeakRef<AssistantPanel> alive(this);
         for (int i = 0; i < 6 && next_undo(p) != m_undo_base && p->can_undo(); ++i) p->undo();
-        const bool settings = restore_settings(m_undo_settings);
+        const bool settings = restore_settings(p, m_undo_settings);
         if (!alive) return;
         m_applying = false;
         add_turn("app", "De gebruiker heeft de laatste wijziging ongedaan gemaakt.");
@@ -594,7 +735,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const auto  name   = std::string(assistant_providers()[m_choice].name);
         const bool  running = !idle() || working();
         Json state = {{"dark", wxGetApp().dark_mode()}, {"name", name}, {"messages", m_messages}, {"running", running}, {"draft", m_draft},
-                      {"undo", running ? 0 : m_undo_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
+                      {"undo", running ? 0 : m_undo_id}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
                       {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}};
 
         for (size_t i = 0; i < m_providers.size(); ++i) {
@@ -635,7 +776,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         state["selection"] = count ? utf(parts_text(count)) + " geselecteerd" : "Niets geselecteerd";
         state["object"]    = count && index >= 0 && size_t(index) < p->model().objects.size() ? utf(clean(p->model().objects[index]->name)) : "";
 
-        if (working()) state["working"] = m_queue.empty() ? "Wijzigen" : m_queue.front().type == "slice" ? "Slicen" : m_queue.front().type == "arrange" ? "Schikken" : "Ori\xC3\xABnteren";
+        if (working()) state["working"] = m_queue.empty() ? "Wijzigen" : m_queue.front().type == "compare" ? "Vergelijken, " + std::to_string(m_trial_results.size() + 1) + " van " + std::to_string(m_trials.size() + 1) : m_queue.front().type == "slice" ? "Slicen" : m_queue.front().type == "arrange" ? "Schikken" : "Ori\xC3\xABnteren";
 
         if (m_proposal.is_object()) {
             Json card = {{"id", m_proposal["id"]}, {"object", nullptr}, {"total", 0}, {"rows", Json::array()}};
@@ -679,15 +820,14 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             ask(utf(utf(text("text")).Trim().Trim(false)), flag("example"));
         else if (action == "stop") {
             interrupt();
-            if (!m_queue.empty()) {
-                m_queue.clear();
-                m_started = false;
-                report(p);
-                say("Gestopt. Wat Bambu Studio al had gestart, maakt het nog af.");
-            }
+            stop_work(p);
         }
-        else if (action == "new")
+        else if (action == "new") {
+            stop_work(p);
             reset_conversation();
+            m_compare_id = 0;
+        } else if (action == "use" && m_compare_id && message.contains("id") && message["id"] == m_compare_id && message.contains("index") && message["index"].is_number_unsigned())
+            use_variant(p, message["index"].get<size_t>());
         else if (action == "apply" && current && message.contains("rows") && message["rows"].is_array()) {
             std::set<int> rows;
             for (const auto &row : message["rows"])
