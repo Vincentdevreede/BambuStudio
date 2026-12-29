@@ -1,5 +1,5 @@
 # Assistant provider tests. They need neither libslic3r nor wxWidgets. The test program doubles as
-# the fake claude.exe / codex.exe, so no account or network is involved.
+# the fake claude and codex, so no account or network is involved.
 get_filename_component(_TEST_NAME ${CMAKE_CURRENT_LIST_DIR} NAME)
 
 add_executable(${_TEST_NAME}_tests ${_TEST_NAME}_tests.cpp)

@@ -1,5 +1,5 @@
 #pragma once
-// AI assistant docked next to the 3D view (Windows only). Included only by MainFrame.cpp.
+// AI assistant docked next to the 3D view (Windows and Linux). Included only by MainFrame.cpp.
 // The page resources/web/assistant/index.html draws the state from view() and reports clicks to handle().
 // The project itself is the work of AssistantProject.hpp.
 #include "AssistantProviders.hpp"
@@ -45,7 +45,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     bool                  m_first_use = false; // no provider was ever chosen, so a working one may be preselected
     std::unique_ptr<AssistantProvider> m_provider;
     size_t                m_choice   = 0;
-    ULONGLONG             m_asked_at = 0;
+    std::uint64_t         m_asked_at = 0;
 
     Json                  m_messages     = Json::array(); // what the page shows
     Json                  m_conversation = Json::array(); // what a provider gets: one chat, whichever provider answers
@@ -76,7 +76,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     std::vector<Step>       m_applied, m_queue;
     bool                    m_applying = false, m_started = false, m_sliced = false;
     int                     m_quiet = 0; // times poll() found Bambu Studio idle
-    ULONGLONG               m_started_at = 0;
+    std::uint64_t           m_started_at = 0;
     Json                    m_last_slice; // to compare the next result of the same plate with
     int                     m_last_slice_plate = -1;
 
@@ -288,7 +288,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "IMPORTANT: write answer entirely in the language of question, whatever the language of these instructions, of project and of history, and do not mix in words of another language except names from project. "
             "Only if that language is unclear, use the language of the app: " + utf(wxGetApp().current_language_code()) + ".", data, m_options, photo);
         settle_choice();
-        m_asked_at = GetTickCount64();
+        m_asked_at = assistant_ticks();
         m_question       = question;
         m_question_photo = photo_id;
         m_example        = example;
@@ -310,7 +310,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         const std::string answer = reply.content["answer"].get<std::string>();
         std::string       meta   = reply.model.empty() ? m_provider->name() : m_provider->name() + (", " + reply.model);
-        meta += utf(wxString::Format(", %.1f s", double(GetTickCount64() - m_asked_at) / 1000));
+        meta += utf(wxString::Format(", %.1f s", double(assistant_ticks() - m_asked_at) / 1000));
         m_messages.push_back({{"kind", "answer"}, {"text", answer}, {"by", m_provider->name()}, {"meta", meta}});
         add_turn(m_provider->name(), answer);
         const auto &actions = reply.content["actions"];
@@ -340,11 +340,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     static std::unique_ptr<AssistantProvider> create_provider(size_t choice)
     {
         const auto  &entry = assistant_providers()[choice];
-        std::wstring path  = utf(config().get("assistant", std::string(entry.id) + "_path")).ToStdWstring();
+        std::string  path  = config().get("assistant", std::string(entry.id) + "_path");
         if (path.empty() && std::string(entry.id) == "codex" && wxFileExists(legacy_codex_file())) {
             wxFile   file(legacy_codex_file());
             wxString text;
-            if (file.IsOpened() && file.Length() < 4096 && file.ReadAll(&text, wxConvUTF8)) path = text.Trim().ToStdWstring();
+            if (file.IsOpened() && file.Length() < 4096 && file.ReadAll(&text, wxConvUTF8)) path = utf(text.Trim());
         }
         return entry.create(path);
     }
@@ -760,7 +760,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         auto frame = wxGetApp().mainframe;
         if (p->is_any_job_running() || !frame->IsEnabled()) {
             m_quiet      = 0;
-            m_started_at = GetTickCount64();
+            m_started_at = assistant_ticks();
             return;
         }
         const Step step = m_queue.front();
@@ -817,7 +817,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_started    = true;
             m_sliced     = false;
             m_quiet      = 0;
-            m_started_at = GetTickCount64();
+            m_started_at = assistant_ticks();
             if (p->is_background_process_update_scheduled()) p->update(false, true); // so an old result does not count
             if (const Json stats = slice_stats(p); !stats.is_null()) return finish_slice(p, stats);
             // The same as a click, including every question and check that Bambu Studio has for it. The button can
@@ -833,7 +833,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             return;
         }
         const Json stats = slice_stats(p);
-        if (!stats.is_null() || (m_sliced && m_quiet > 8) || GetTickCount64() - m_started_at > 15000) finish_slice(p, stats);
+        if (!stats.is_null() || (m_sliced && m_quiet > 8) || assistant_ticks() - m_started_at > 15000) finish_slice(p, stats);
     }
 
     void undo()
@@ -1096,7 +1096,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (m_page_error) m_page_error->Destroy(); // of an earlier attempt
         m_page_error = nullptr;
         const wxWeakRef<AssistantPanel> alive(this);
-        const wxString url = "file:///" + utf(resources_dir()) + "/web/assistant/index.html";
+#ifdef _WIN32
+        const std::string root = "file:///";
+#else
+        const std::string root = "file://"; // the path starts with a slash
+#endif
+        const wxString url = utf(root + resources_dir()) + "/web/assistant/index.html";
         wxWebView *page = WebView::CreateWebView(this, url, "assistant");
         if (!alive) return;
         m_creating = false;
@@ -1117,7 +1122,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             const auto fault   = WebView::CreationFault(page);
             const bool missing = !page || (fault && *fault == WebViewWatcher::Fault::BackendUnavailable);
             if (page) page->Destroy();
-            m_page_error = new wxStaticText(this, wxID_ANY, missing ? _L("The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio.") :
+#ifdef _WIN32
+            const bool webview2 = missing;
+#else
+            const bool webview2 = false;
+#endif
+            m_page_error = new wxStaticText(this, wxID_ANY, webview2 ? _L("The assistant needs Microsoft Edge WebView2.\nInstall it and restart Bambu Studio.") :
                                                                       _L("The page of the assistant cannot be loaded.\nRestart Bambu Studio, or install it again."));
             GetSizer()->Add(m_page_error, 0, wxALL, FromDIP(16));
         }

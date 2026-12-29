@@ -2,6 +2,7 @@
 // What the assistant (AssistantPanel.hpp) knows about the project and what it can do with it. Everything a
 // provider proposes is checked here against the live project, and carried out with the operations that
 // Bambu Studio has itself. No provider code here. Included only through AssistantPanel.hpp.
+#include "AssistantProcess.hpp"
 #include "AssistantProvider.hpp"
 #include "GUI_Factories.hpp"
 #include "GUI_ObjectList.hpp"
@@ -207,8 +208,8 @@ protected:
     static Json capture_checks(Plater *p, Checks &known)
     {
         Json            checks = Json::array();
-        const ULONGLONG until  = GetTickCount64() + 1200;
-        const auto      hurry  = [until] { if (GetTickCount64() > until) throw TooSlow(); };
+        const std::uint64_t until  = assistant_ticks() + 1200;
+        const auto      hurry  = [until] { if (assistant_ticks() > until) throw TooSlow(); };
         bool            first  = true;
         Checks          now;
         int             index  = -1;
@@ -311,8 +312,8 @@ protected:
         Json row = {{"bed_contact_mm2", rounded(contact)}, {"overhang_mm2", rounded(total)}, {"overhangs", Json::array()}, {"starts_in_air_at_mm", floating}};
         // Sorting them into separate places can take much longer, so it has its own limit. The rest is known already.
         try {
-            const ULONGLONG until = GetTickCount64() + 600;
-            check.overhangs = separate_overhangs(cuts, loose, heights, float(scale_(step / slope + 0.5)), [until] { if (GetTickCount64() > until) throw TooSlow(); }, check.left_out);
+            const std::uint64_t until = assistant_ticks() + 600;
+            check.overhangs = separate_overhangs(cuts, loose, heights, float(scale_(step / slope + 0.5)), [until] { if (assistant_ticks() > until) throw TooSlow(); }, check.left_out);
         } catch (const TooSlow &) {
             check.overhangs.clear();
             row["overhangs_not_listed"] = true;
@@ -870,8 +871,8 @@ protected:
             finished = true;
         });
         std::unique_ptr<ProgressDialog> dialog; // only if it takes a while
-        for (const ULONGLONG begin = GetTickCount64(); !finished; wxMilliSleep(20)) {
-            if (!dialog && GetTickCount64() - begin > 700) {
+        for (const std::uint64_t begin = assistant_ticks(); !finished; wxMilliSleep(20)) {
+            if (!dialog && assistant_ticks() - begin > 700) {
                 dialog = std::make_unique<ProgressDialog>(_L("Cutting model object"), "", 100, wxGetTopLevelParent(p), wxPD_AUTO_HIDE | wxPD_APP_MODAL | wxPD_CAN_ABORT, true);
                 dialog->EnableYield(true); // or its button would not work
             }
