@@ -442,7 +442,7 @@ const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('imag
 document.addEventListener('paste', e => {
   const f = imageIn(e.clipboardData);
   if (f && !e.clipboardData.types.includes('text/plain')) { e.preventDefault(); addPhoto(f); } // Excel adds a picture to text
-  else if (!e.clipboardData.types.length) send('paste'); // WebKitGTK leaves a picture out, so the app reads it
+  else if (!e.clipboardData.types.length && window.webkit) send('paste'); // WebKitGTK leaves a picture out, so the app reads it
 });
 // The picture the app read from the clipboard, as PNG in base64.
 function pastePhoto(png) { addPhoto(new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))], { type: 'image/png' })); }
