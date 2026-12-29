@@ -1544,8 +1544,7 @@ void GUI_App::post_init()
             bool        sys_preset  = app_config->get("sync_system_preset") == "true";
             this->preset_updater->sync(http_url, language, network_ver, sys_preset ? preset_bundle : nullptr);
 
-            //BBS: check new version
-            this->check_new_version();
+            // No check for a new version: that would offer Bambu Studio itself, without the changes of this version.
 
             //BBS: pull the studio version policy, the startup check point waits for it
             VersionPolicyManager::inst().init([this] {
