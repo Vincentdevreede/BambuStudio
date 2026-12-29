@@ -22147,6 +22147,162 @@ msgstr "照片会先缩小，再移除位置信息和其他详细信息，仅随
 msgid "Objects with their own value keep it: %s"
 msgstr "有自己数值的对象保持不变：%s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s，高度 %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s 属于耗材丝，而不是对象。"
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s 不能在两个高度之间设置不同的值。"
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s 无法继续拆分。"
+
+#, c-format
+msgid "%s could not be split."
+msgstr "无法拆分 %s。"
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s 使用了可变层高。请先将其移除。"
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s 在该处没有高度范围。"
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s 必须在 %s 和 %s 之间（%s）。"
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s 高 %s mm。助手需要在此范围内的起点和终点。"
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "此耗材丝不使用 %s，因此助手不会更改它。"
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "有多个副本的对象无法拆分或合并。"
+
+msgid "At least two objects are needed to merge them."
+msgstr "至少需要两个对象才能合并。"
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "请先更改耗材丝预设或打印板，然后再要求更改耗材丝设置。"
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "请先更改对象，然后再要求设置高度范围。"
+
+msgid "Check before printing"
+msgstr "打印前检查"
+
+msgid "Check this project before I print it."
+msgstr "在我打印之前检查一下这个项目。"
+
+msgid "Faster"
+msgstr "更快"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "怎样才能尽快打印完？比较几个方案。"
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "怎样让这个打印件尽可能坚固？比较几个方案。"
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "怎样让这个打印件尽可能美观？比较几个方案。"
+
+msgid "It is not clear how to split."
+msgstr "不清楚要如何拆分。"
+
+msgid "It is not clear in which direction to mirror."
+msgstr "不清楚要沿哪个方向镜像。"
+
+msgid "Merge into one object"
+msgstr "合并为一个对象"
+
+msgid "Nicer"
+msgstr "更美观"
+
+msgid "Only one object or part can get this name."
+msgstr "只有一个对象或零件可以使用此名称。"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "仅在您发送时，%s 才会收到：您的问题、此对话（包括与另一个助手的对话）、名称、尺寸、位置、选择、耗材丝及其颜色、设置和价格、打印设置、预设名称、盘、暂停、悬垂和热床接触的测量数据，以及切片统计信息和警告。不包含网格文件。"
+
+msgid "Print goal"
+msgstr "打印目标"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "请单独要求拆分或合并：此方案中的另一个步骤涉及同一个对象。"
+
+msgid "Stronger"
+msgstr "更坚固"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "耗材丝预设 %s 有未保存的更改。请先保存或放弃这些更改。"
+
+msgid "The objects could not be merged."
+msgstr "无法合并这些对象。"
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "一次只能更改一个耗材丝预设的设置。"
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "这些对象位于不同的盘上。请先将它们移到同一个盘。"
+
+msgid "This name cannot be used."
+msgstr "无法使用此名称。"
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "也用于使用相同预设的耗材丝 %s"
+
+msgid "mirror front and back"
+msgstr "前后镜像"
+
+msgid "mirror left and right"
+msgstr "左右镜像"
+
+msgid "mirror top and bottom"
+msgstr "上下镜像"
+
+msgid "modifiers and support blockers are lost"
+msgstr "修改器和支撑屏蔽器会丢失"
+
+#, c-format
+msgid "new name: %s"
+msgstr "新名称：%s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "高度 %s mm 处没有单独设置"
+
+msgid "split into parts"
+msgstr "拆分为零件"
+
+msgid "split into separate objects"
+msgstr "拆分为单独的对象"
+
+msgid "this nozzle"
+msgstr "此喷嘴"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "请先更改层高或预设，然后再要求设置高度范围。"
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "绘制的支撑和接缝、高度范围以及可变层高会丢失"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "它们会使用相同的对象设置，包括高度范围"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

@@ -46,6 +46,8 @@ header h1{flex:1;font-size:15px}
 .start{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 .start h2{margin-bottom:4px;font-size:19px;line-height:1.25}
 .start button{height:auto;min-height:44px;padding:10px 12px;text-align:left}
+.start .goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.start .goals button{padding:10px 6px;text-align:center;overflow-wrap:anywhere}
 .start button:hover{border-color:var(--accent);background:var(--tint)}
 .user{align-self:flex-end;max-width:85%;padding:9px 12px;border-radius:12px 12px 3px 12px;background:var(--field);overflow-wrap:anywhere;white-space:pre-wrap}
 .user img{display:block;max-width:100%;height:auto;margin-bottom:6px;border-radius:6px}
@@ -218,7 +220,11 @@ function message(m) {
 
 function startView() {
   return el('div', { className: 'start' }, el('h2', {}, t('What do you want to know or change?')),
-    ...['Can this be printed well?', 'How do I make this print stronger?', 'Compare layer heights 0.16 and 0.24 mm'].map(q => t(q)).map(q => button(q, () => ask(q, true))),
+    button(t('Check before printing'), () => ask(t('Check this project before I print it.'), true)),
+    el('div', { className: 'goals', role: 'group', ariaLabel: t('Print goal') }, ...[
+      ['Faster', 'How can this be printed as fast as possible? Compare a few variants.'],
+      ['Stronger', 'How does this print become as strong as possible? Compare a few variants.'],
+      ['Nicer', 'How does this print look as good as possible? Compare a few variants.']].map(([name, q]) => button(t(name), () => ask(t(q), true)))),
     button(t('My print failed'), () => { failed = true; placeholder(); focusInput(); }));
 }
 function placeholder() { $('input').placeholder = photo ? t('What went wrong with this print?') : failed ? t('Describe what went wrong, or add a photo') : t('Ask %s', state.name); }

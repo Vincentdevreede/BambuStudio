@@ -22203,6 +22203,162 @@ msgstr "Fotoğraf önce küçültülür, ardından konum bilgileri ve diğer ayr
 msgid "Objects with their own value keep it: %s"
 msgstr "Kendi değeri olan nesneler bu değeri korur: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s, %s mm yükseklikte"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s bir nesneye değil, bir filamente aittir."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s iki yükseklik arasında farklı olamaz."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s daha fazla bölünemez."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s bölünemedi."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s değişken katman yüksekliğine sahip. Önce onu kaldır."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s için orada bir yükseklik aralığı yok."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s, %s ile %s arasında kalmalı (%s)."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s %s mm yüksekliğinde. Asistanın bunun içinde bir başlangıca ve bir bitişe ihtiyacı var."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s bu filamentle kullanılmıyor, bu yüzden asistan bunu değiştirmez."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Birden fazla kopyası olan bir nesne bölünemez veya birleştirilemez."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Birleştirmek için en az iki nesne gerekir."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Önce filament profilini veya tablayı değiştir, sonra filament ayarlarını iste."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Önce nesneyi değiştir, sonra bir yükseklik aralığı iste."
+
+msgid "Check before printing"
+msgstr "Yazdırmadan önce kontrol et"
+
+msgid "Check this project before I print it."
+msgstr "Yazdırmadan önce bu projeyi kontrol et."
+
+msgid "Faster"
+msgstr "Daha hızlı"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Bu en hızlı şekilde nasıl yazdırılır? Birkaç seçeneği karşılaştır."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Bu baskı olabildiğince sağlam nasıl olur? Birkaç seçeneği karşılaştır."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Bu baskı olabildiğince güzel nasıl olur? Birkaç seçeneği karşılaştır."
+
+msgid "It is not clear how to split."
+msgstr "Nasıl bölüneceği açık değil."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Hangi yönde aynalanacağı açık değil."
+
+msgid "Merge into one object"
+msgstr "Tek nesnede birleştir"
+
+msgid "Nicer"
+msgstr "Daha güzel"
+
+msgid "Only one object or part can get this name."
+msgstr "Bu adı yalnızca bir nesne veya parça alabilir."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Yalnızca gönderdiğinde %s şunları alır: sorduğun soru, bu konuşma (diğer ajanla olan dahil), adlar, boyutlar, konumlar, seçim, renkleri, ayarları ve fiyatlarıyla filamentler, yazdırma ayarları, profil adları, tablalar, duraklatmalar, çıkıntı ve tabla teması ölçümü ve uyarılarla birlikte dilimleme istatistikleri. Mesh dosyaları gönderilmez."
+
+msgid "Print goal"
+msgstr "Baskı hedefi"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Bölmeyi veya birleştirmeyi ayrı bir istekte yap: bu önerideki başka bir adım aynı nesneyle ilgili."
+
+msgid "Stronger"
+msgstr "Daha sağlam"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "%s filament profilinde kaydedilmemiş değişiklikler var. Önce onları kaydet veya geri al."
+
+msgid "The objects could not be merged."
+msgstr "Nesneler birleştirilemedi."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Aynı anda yalnızca bir filament profilinin ayarları değiştirilebilir."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Bu nesneler farklı tablalarda. Önce onları tek bir tablaya taşı."
+
+msgid "This name cannot be used."
+msgstr "Bu ad kullanılamaz."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "aynı profile sahip filament %s için de"
+
+msgid "mirror front and back"
+msgstr "önü ve arkayı aynala"
+
+msgid "mirror left and right"
+msgstr "solu ve sağı aynala"
+
+msgid "mirror top and bottom"
+msgstr "üstü ve altı aynala"
+
+msgid "modifiers and support blockers are lost"
+msgstr "değiştiriciler ve destek engelleyiciler kaybolur"
+
+#, c-format
+msgid "new name: %s"
+msgstr "yeni ad: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "%s mm yükseklikte kendi ayarı yok"
+
+msgid "split into parts"
+msgstr "parçalara böl"
+
+msgid "split into separate objects"
+msgstr "ayrı nesnelere böl"
+
+msgid "this nozzle"
+msgstr "bu nozul"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Önce katman yüksekliğini veya profili değiştir, sonra bir yükseklik aralığı iste."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "boyanmış destekler ve dikişler, yükseklik aralıkları ve değişken katman yüksekliği kaybolur"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "yükseklik aralıkları dahil aynı nesne ayarlarını alırlar"
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

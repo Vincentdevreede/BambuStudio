@@ -22193,6 +22193,162 @@ msgstr "La photo est d’abord réduite, puis envoyée sans données de localisa
 msgid "Objects with their own value keep it: %s"
 msgstr "Les objets ayant leur propre valeur la conservent : %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s à une hauteur de %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s concerne un filament et non un objet."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s ne peut pas varier entre deux hauteurs."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s ne peut pas être divisé davantage."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s n'a pas pu être divisé."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s a une hauteur de couche variable. Supprimez-la d'abord."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s n'a pas de plage de hauteur à cet endroit."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s doit rester entre %s et %s pour %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s mesure %s mm de haut. L'assistant a besoin d'un début et d'une fin dans cette hauteur."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s n'est pas utilisé avec ce filament, l'assistant ne le modifie donc pas."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Un objet avec plusieurs copies ne peut pas être divisé ou fusionné."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Il faut au moins deux objets pour les fusionner."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Modifiez d'abord le profil de filament ou le plateau, puis demandez les paramètres du filament."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Modifiez d'abord l'objet, puis demandez une plage de hauteur."
+
+msgid "Check before printing"
+msgstr "Vérifier avant d'imprimer"
+
+msgid "Check this project before I print it."
+msgstr "Vérifie ce projet avant que je l'imprime."
+
+msgid "Faster"
+msgstr "Plus rapide"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Comment imprimer ceci le plus vite possible ? Compare quelques variantes."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Comment rendre cette impression la plus solide possible ? Compare quelques variantes."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Comment rendre cette impression la plus belle possible ? Compare quelques variantes."
+
+msgid "It is not clear how to split."
+msgstr "La manière de diviser n'est pas claire."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Le sens du miroir n'est pas clair."
+
+msgid "Merge into one object"
+msgstr "Fusionner en un seul objet"
+
+msgid "Nicer"
+msgstr "Plus beau"
+
+msgid "Only one object or part can get this name."
+msgstr "Un seul objet ou une seule pièce peut recevoir ce nom."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Uniquement lors de l'envoi, %s reçoit : votre question, cette conversation (y compris avec l'autre agent), les noms, dimensions, positions, la sélection, les filaments avec leurs couleurs, réglages et prix, les paramètres d'impression, les noms de profils, les plaques, les pauses, une mesure des surplombs et du contact avec le plateau, ainsi que les statistiques de tranchage avec les avertissements. Aucun fichier de maillage."
+
+msgid "Print goal"
+msgstr "Objectif de l'impression"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Divisez ou fusionnez dans une demande séparée : une autre étape de cette proposition concerne le même objet."
+
+msgid "Stronger"
+msgstr "Plus solide"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Le profil de filament %s contient des modifications non enregistrées. Enregistrez-les ou annulez-les d'abord."
+
+msgid "The objects could not be merged."
+msgstr "Les objets n'ont pas pu être fusionnés."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Les paramètres d'un seul profil de filament peuvent être modifiés à la fois."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Ces objets sont sur des plaques différentes. Déplacez-les d'abord sur une même plaque."
+
+msgid "This name cannot be used."
+msgstr "Ce nom ne peut pas être utilisé."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "aussi pour le filament %s, avec le même profil"
+
+msgid "mirror front and back"
+msgstr "miroir avant et arrière"
+
+msgid "mirror left and right"
+msgstr "miroir gauche et droite"
+
+msgid "mirror top and bottom"
+msgstr "miroir haut et bas"
+
+msgid "modifiers and support blockers are lost"
+msgstr "les modificateurs et les bloqueurs de supports sont perdus"
+
+#, c-format
+msgid "new name: %s"
+msgstr "nouveau nom : %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "aucun paramètre propre à une hauteur de %s mm"
+
+msgid "split into parts"
+msgstr "diviser en pièces"
+
+msgid "split into separate objects"
+msgstr "diviser en objets séparés"
+
+msgid "this nozzle"
+msgstr "cette buse"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Modifiez d'abord la hauteur de couche ou le profil, puis demandez une plage de hauteur."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "les supports et coutures peints, les plages de hauteur et la hauteur de couche variable sont perdus"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "ils reçoivent les mêmes réglages d'objet, plages de hauteur comprises"
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

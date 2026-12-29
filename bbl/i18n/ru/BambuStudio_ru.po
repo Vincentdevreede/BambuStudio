@@ -22457,6 +22457,162 @@ msgstr "Сначала размер фото уменьшается, затем 
 msgid "Objects with their own value keep it: %s"
 msgstr "Объекты с собственным значением сохраняют его: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s на высоте %s мм"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s относится к филаменту, а не к объекту."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s не может отличаться между двумя высотами."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s больше нельзя разделить."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "Не удалось разделить: %s."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "У объекта %s переменная высота слоя. Сначала удалите её."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "У объекта %s там нет диапазона высот."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s должно оставаться между %s и %s для %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "Высота %s — %s мм. Ассистенту нужны начало и конец в этих пределах."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s не используется с этим филаментом, поэтому ассистент это не меняет."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Объект с несколькими копиями нельзя разделить или объединить."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Для объединения нужны как минимум два объекта."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Сначала смените профиль филамента или пластину, а потом запросите настройки филамента."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Сначала измените объект, а потом запросите диапазон высот."
+
+msgid "Check before printing"
+msgstr "Проверить перед печатью"
+
+msgid "Check this project before I print it."
+msgstr "Проверь этот проект, прежде чем я его напечатаю."
+
+msgid "Faster"
+msgstr "Быстрее"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Как напечатать это как можно быстрее? Сравни несколько вариантов."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Как сделать эту печать как можно прочнее? Сравни несколько вариантов."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Как сделать эту печать как можно красивее? Сравни несколько вариантов."
+
+msgid "It is not clear how to split."
+msgstr "Непонятно, как разделить."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Непонятно, в каком направлении отразить."
+
+msgid "Merge into one object"
+msgstr "Объединить в один объект"
+
+msgid "Nicer"
+msgstr "Красивее"
+
+msgid "Only one object or part can get this name."
+msgstr "Такое имя может получить только один объект или одна деталь."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Только при отправке %s получает: ваш вопрос, этот чат (в том числе с другим агентом), названия, размеры, положение, выделение, филаменты с цветами, настройками и ценой, настройки печати, названия профилей, пластины, паузы, результаты измерения нависаний и контакта с пластиной, а также статистику нарезки с предупреждениями. Файлы сеток не передаются."
+
+msgid "Print goal"
+msgstr "Цель печати"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Разделяйте или объединяйте отдельной командой: другой шаг этого предложения касается того же объекта."
+
+msgid "Stronger"
+msgstr "Прочнее"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "В профиле филамента %s есть несохранённые изменения. Сначала сохраните или отмените их."
+
+msgid "The objects could not be merged."
+msgstr "Не удалось объединить объекты."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Одновременно можно менять настройки только одного профиля филамента."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Эти объекты находятся на разных пластинах. Сначала переместите их на одну пластину."
+
+msgid "This name cannot be used."
+msgstr "Это имя нельзя использовать."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "также для филамента %s с тем же профилем"
+
+msgid "mirror front and back"
+msgstr "отразить перед и зад"
+
+msgid "mirror left and right"
+msgstr "отразить лево и право"
+
+msgid "mirror top and bottom"
+msgstr "отразить верх и низ"
+
+msgid "modifiers and support blockers are lost"
+msgstr "модификаторы и блокировщики поддержек будут потеряны"
+
+#, c-format
+msgid "new name: %s"
+msgstr "новое имя: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "без собственных настроек на высоте %s мм"
+
+msgid "split into parts"
+msgstr "разделить на детали"
+
+msgid "split into separate objects"
+msgstr "разделить на отдельные объекты"
+
+msgid "this nozzle"
+msgstr "этого сопла"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Сначала измените высоту слоя или профиль, а потом запросите диапазон высот."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "нарисованные поддержки и швы, диапазоны высот и переменная высота слоя будут потеряны"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "они получат одинаковые настройки объекта, включая диапазоны высот"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

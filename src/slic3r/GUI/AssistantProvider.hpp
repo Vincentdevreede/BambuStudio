@@ -88,7 +88,7 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"}},)"
         R"("required":["type","objects","parts","setting","value","x","y","z","variant"],"additionalProperties":false}}},)"
@@ -250,6 +250,10 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         {"cut",      {{"snijd", "snij", "snijden", "doorsnijden", "afsnijden", "zaag", "zagen", "doorzagen", "halveer", "halveren", "hak", "splits", "splitsen", "knip", "knippen", "losmaken", "opdelen", "scheid", "scheiden", "cut", "saw", "split", "halve", "chop", "separate"},
                       {"doormidden", "helften", "stukken", "snede", "snee", "onderste", "bovenste", "onderaan", "bovenaan", "onderkant", "bovenkant", "half", "halves", "pieces", "across", "bottom", "top"}}},
         {"support",  {{"ondersteun", "ondersteunen"}, {"support", "supports", "ondersteuning", "steun", "steunen", "blokkade", "blokkades", "supportblokken", "blockers", "enforcers"}}},
+        {"mirror",   {{"spiegel", "spiegelen", "mirror"}, {"spiegelbeeld", "gespiegeld", "mirrored"}}},
+        {"rename",   {{"hernoem", "hernoemen", "noem", "rename", "name", "call"}, {"naam", "name"}}},
+        {"split",    {{"splits", "splitsen", "opsplitsen", "scheid", "scheiden", "losmaken", "opdelen", "split", "separate"}, {}}}, // or how the sentence ends
+        {"merge",    {{"samenvoegen", "combineer", "combineren", "groepeer", "groeperen", "verenig", "merge", "combine", "assemble", "group", "join", "unite"}, {}}},
         {"pause",    {{"pauzeer", "pauzeren", "pause"}, {"pauze", "pauzes", "pauses"}}},
         {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}}; // and the colours
 
@@ -276,14 +280,29 @@ inline bool asks_for(const std::string &type, const std::string &question, const
             auto has = [&](const Words &list) { return std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return listed(word, list); }); };
             own = listed(sentence[0], no_or_only) || (has(no_or_only) && has(please)) || (sentence.size() > 2 && listed(sentence[0], {"ik", "i"}) && listed(sentence[1], {"wil", "want"}));
         }
+        // "Make them separate objects", but not "make the separate objects larger".
+        if (type == "split" || type == "merge") {
+            static const Words apart    = {"losse objecten", "aparte objecten", "afzonderlijke objecten", "losse onderdelen", "aparte onderdelen", "separate objects", "separate parts", "individual objects"};
+            static const Words together = {"een object", "een geheel", "\xC3\xA9\xC3\xA9n object", "\xC3\xA9\xC3\xA9n geheel", "one object", "a single object"};
+            std::string all;
+            for (const auto &word : sentence)
+                if (!listed(word, please) && word != "van") all += " " + word;
+            auto ends = [&all](const std::string &end) { return all.size() > end.size() && all.compare(all.size() - end.size() - 1, end.size() + 1, " " + end) == 0; };
+            const Words &closing = type == "split" ? apart : together;
+            about = std::any_of(closing.begin(), closing.end(), ends) || (type == "merge" && ends("samen") && listed("voeg", sentence));
+        }
         std::string before;
         const bool layers = type == "cut" && std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return starts(word, {"layer", "laag", "lagen", "shell", "surface", "oppervlak"}); });
         for (const auto &word : sentence) {
             // "The cable is cut" and "a separate part" order nothing.
             static const Words describes = {"is", "are", "was", "were", "the", "a", "an", "this", "that", "its"};
-            const bool described = listed(before, describes) && listed(word, {"cut", "separate", "split", "halve"});
+            const bool described = (listed(before, describes) && listed(word, {"cut", "separate", "split", "halve", "name", "group", "mirror", "call"})) ||
+                                   (listed(before, {"de", "een", "deze", "die", "den", "der", "dem", "einen"}) && word == "spiegel");
             before = word;
-            if (described) continue;
+            if (described) { // no verb here, but it can be what a verb is about: "change the name"
+                about |= order != orders.end() && listed(word, order->second.about);
+                continue;
+            }
             const bool away  = (starts(word, remove_starts) || listed(word, removes)) && !listed(word, done);
             const bool known = away || listed(word, general) || std::any_of(orders.begin(), orders.end(), [&](const auto &entry) { return listed(word, entry.second.verbs); });
             if (!verb && listed(word, asking)) return false; // "welke laaghoogte gebruik ik" orders nothing
@@ -353,7 +372,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range"};
     Json clean = Json::array();
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;

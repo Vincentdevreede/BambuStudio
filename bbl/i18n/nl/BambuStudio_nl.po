@@ -22207,6 +22207,162 @@ msgstr "De foto wordt eerst verkleind en zonder locatie en andere details verstu
 msgid "Objects with their own value keep it: %s"
 msgstr "Objecten met een eigen waarde houden die: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s op een hoogte van %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s hoort bij een filament en niet bij een object."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s kan niet verschillen tussen twee hoogtes."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s kan niet verder worden gesplitst."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s kon niet worden gesplitst."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s heeft een variabele laaghoogte. Verwijder die eerst."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s heeft daar geen hoogtebereik."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s moet tussen %s en %s blijven voor %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s is %s mm hoog. De assistent heeft een begin en een eind daarbinnen nodig."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s wordt niet gebruikt met dit filament, dus de assistent wijzigt het niet."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Een object met meerdere kopieën kan niet worden gesplitst of samengevoegd."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Er zijn minstens twee objecten nodig om samen te voegen."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Wijzig eerst het filamentprofiel of de printplaat, en vraag daarna naar de instellingen van het filament."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Wijzig eerst het object, en vraag daarna om een hoogtebereik."
+
+msgid "Check before printing"
+msgstr "Controleren vóór het printen"
+
+msgid "Check this project before I print it."
+msgstr "Controleer dit project voordat ik het print."
+
+msgid "Faster"
+msgstr "Sneller"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Hoe kan dit zo snel mogelijk worden geprint? Vergelijk een paar varianten."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Hoe wordt deze print zo sterk mogelijk? Vergelijk een paar varianten."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Hoe wordt deze print zo mooi mogelijk? Vergelijk een paar varianten."
+
+msgid "It is not clear how to split."
+msgstr "Het is niet duidelijk hoe er gesplitst moet worden."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Het is niet duidelijk in welke richting er gespiegeld moet worden."
+
+msgid "Merge into one object"
+msgstr "Samenvoegen tot één object"
+
+msgid "Nicer"
+msgstr "Mooier"
+
+msgid "Only one object or part can get this name."
+msgstr "Maar één object of onderdeel kan deze naam krijgen."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Pas bij versturen krijgt %s: je vraag, dit gesprek (ook met de andere agent), namen, maten, posities, selectie, filamenten met hun kleur, instellingen en prijs, printinstellingen, profielnamen, printbedden, pauzes, een meting van overhang en bedcontact, en slicestatistieken met waarschuwingen. Geen meshbestanden."
+
+msgid "Print goal"
+msgstr "Doel van de print"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Splits of voeg samen in een aparte opdracht: een andere stap in dit voorstel gaat over hetzelfde object."
+
+msgid "Stronger"
+msgstr "Sterker"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Het filamentprofiel %s heeft wijzigingen die niet zijn opgeslagen. Sla die eerst op of verwerp ze."
+
+msgid "The objects could not be merged."
+msgstr "De objecten konden niet worden samengevoegd."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "De instellingen van één filamentprofiel tegelijk kunnen worden gewijzigd."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Deze objecten staan op verschillende printbedden. Verplaats ze eerst naar één printbed."
+
+msgid "This name cannot be used."
+msgstr "Deze naam kan niet worden gebruikt."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "ook voor filament %s, met hetzelfde profiel"
+
+msgid "mirror front and back"
+msgstr "voor en achter spiegelen"
+
+msgid "mirror left and right"
+msgstr "links en rechts spiegelen"
+
+msgid "mirror top and bottom"
+msgstr "boven en onder spiegelen"
+
+msgid "modifiers and support blockers are lost"
+msgstr "modifiers en supportblokkers gaan verloren"
+
+#, c-format
+msgid "new name: %s"
+msgstr "nieuwe naam: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "geen eigen instellingen op een hoogte van %s mm"
+
+msgid "split into parts"
+msgstr "splitsen in onderdelen"
+
+msgid "split into separate objects"
+msgstr "splitsen in losse objecten"
+
+msgid "this nozzle"
+msgstr "deze nozzle"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Wijzig eerst de laaghoogte of het profiel, en vraag daarna om een hoogtebereik."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "geschilderde supports en naden, hoogtebereiken en een variabele laaghoogte gaan verloren"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "ze krijgen dezelfde objectinstellingen, ook de hoogtebereiken"
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

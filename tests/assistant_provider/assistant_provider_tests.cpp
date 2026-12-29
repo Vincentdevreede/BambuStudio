@@ -199,6 +199,34 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
     }
 }
 
+TEST_CASE("Mirroring, renaming, splitting and merging are orders of their own", "[assistant]")
+{
+    const std::vector<std::pair<const char *, const char *>> orders = {
+        {"mirror", "Spiegel de linker schoen"}, {"mirror", "Kun je de houder spiegelen?"}, {"mirror", "Maak een spiegelbeeld van het model"}, {"mirror", "Mirror the bracket"},
+        {"rename", "Hernoem de kubus naar Deksel"}, {"rename", "Noem dit onderdeel Handvat"}, {"rename", "Geef het object de naam Voet"}, {"rename", "Rename the cube to Lid"}, {"rename", "Change the name of this part to Handle"},
+        {"split", "Splits het model in losse objecten"}, {"split", "Maak van de poppetjes aparte objecten"}, {"split", "Split this into separate objects"}, {"split", "Could you separate the figures?"},
+        {"merge", "Voeg de twee objecten samen"}, {"merge", "Combineer het handvat en het deksel"}, {"merge", "Merge both objects"}, {"merge", "Make it a single object"}};
+    for (const auto &[type, order] : orders) {
+        INFO(type << ": " << order);
+        CHECK(asks_for(type, order));
+        CHECK_FALSE(asks_for("remove", order));
+    }
+    for (const char *other : {"Welke naam heeft dit onderdeel?", "The name is wrong.", "Is dit model gespiegeld?", "What is the name of the blue part?", "Zijn dit losse onderdelen?", "Why are these parts separate?",
+                              "Dit is een groep van drie poppetjes.", "This is a group of three figures.", "Het model bestaat uit losse delen.", "Ik heb ze gisteren samengevoegd.", "Can this be printed well?", "Verwijder het deksel"}) {
+        INFO(other);
+        for (const char *type : {"mirror", "rename", "split", "merge"}) CHECK_FALSE(asks_for(type, other));
+    }
+    // An order about something else is no permission for these.
+    for (const char *other : {"Set the infill of all objects to 30%", "Make the parts stronger", "Put them closer together", "Use a single wall", "Zet alle losse onderdelen op 30%", "Maak de losse objecten groter",
+                              "Maak de spiegel groter", "Zet ze dichter bij elkaar", "Maak de naad netjes", "Make the separate objects larger", "Drehe alle Teile um 90 Grad", "Mach die Teile stabiler", "Schneide es mit Verbindungsstiften durch",
+                              "Mach den Spiegel gr\xC3\xB6\xC3\x9F" "er", "Zwi\xC4\x99ksz rozdzielczo\xC5\x9B\xC4\x87", "Agrandis l'assemblage", "Imposta il fondo su 5 strati"}) {
+        INFO(other);
+        for (const char *type : {"mirror", "rename", "split", "merge"}) CHECK_FALSE(asks_for(type, other));
+    }
+    // Finer layers between two heights go by the words of the setting.
+    CHECK(asks_for("set", "Maak de lagen bovenaan fijner, 0,12", {"laag", "lagen"}, "layer_height"));
+}
+
 TEST_CASE("Support at a place and cutting are orders of their own", "[assistant]")
 {
     for (const char *order : {"Zet supports onder de kin.", "Kun je de schroefgaten vrijhouden van support?", "Alleen onder de vleugels supports genereren.",
@@ -271,6 +299,12 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
                 ++total;
                 recognised += ordered(type, order);
                 if (type != "remove") CHECK_FALSE(asks_for("remove", order));
+                // Nor does an order allow one of these when it is about something else. Cutting and splitting share words.
+                for (const char *other : {"mirror", "rename", "split", "merge"})
+                    if (type != other && !(type == "cut" && other == std::string("split"))) {
+                        INFO(other);
+                        CHECK_FALSE(asks_for(other, order));
+                    }
             }
         CHECK(recognised * 100 >= total * 90);
         for (const std::string question : sentences["questions"])

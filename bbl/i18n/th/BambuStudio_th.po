@@ -22197,6 +22197,162 @@ msgstr "รูปภาพจะถูกย่อขนาดก่อน แ�
 msgid "Objects with their own value keep it: %s"
 msgstr "วัตถุที่มีค่าของตัวเองจะคงค่านั้นไว้: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s ที่ความสูง %s มม."
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s เป็นของเส้นวัสดุ ไม่ใช่ของวัตถุ"
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s ไม่สามารถต่างกันระหว่างสองความสูงได้"
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s ไม่สามารถแยกต่อได้อีก"
+
+#, c-format
+msgid "%s could not be split."
+msgstr "ไม่สามารถแยก %s ได้"
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s มีความสูงเลเยอร์แบบแปรผัน โปรดลบออกก่อน"
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s ไม่มีช่วงความสูงตรงนั้น"
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s ต้องอยู่ระหว่าง %s ถึง %s สำหรับ %s"
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s สูง %s มม. ผู้ช่วยต้องการจุดเริ่มต้นและจุดสิ้นสุดภายในช่วงนั้น"
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s ไม่ได้ใช้กับเส้นวัสดุนี้ ผู้ช่วยจึงไม่เปลี่ยน"
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "วัตถุที่มีหลายสำเนาไม่สามารถแยกหรือรวมได้"
+
+msgid "At least two objects are needed to merge them."
+msgstr "ต้องมีวัตถุอย่างน้อยสองชิ้นจึงจะรวมได้"
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "เปลี่ยนโปรไฟล์เส้นวัสดุหรือแผ่นฐานก่อน แล้วค่อยขอการตั้งค่าของเส้นวัสดุ"
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "เปลี่ยนวัตถุก่อน แล้วค่อยขอช่วงความสูง"
+
+msgid "Check before printing"
+msgstr "ตรวจสอบก่อนพิมพ์"
+
+msgid "Check this project before I print it."
+msgstr "ช่วยตรวจสอบโปรเจกต์นี้ก่อนที่ฉันจะพิมพ์"
+
+msgid "Faster"
+msgstr "เร็วขึ้น"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "พิมพ์ชิ้นนี้ให้เร็วที่สุดได้อย่างไร เปรียบเทียบบางตัวเลือก"
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "ทำอย่างไรให้งานพิมพ์นี้แข็งแรงที่สุด เปรียบเทียบบางตัวเลือก"
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "ทำอย่างไรให้งานพิมพ์นี้สวยที่สุด เปรียบเทียบบางตัวเลือก"
+
+msgid "It is not clear how to split."
+msgstr "ไม่ชัดเจนว่าจะแยกอย่างไร"
+
+msgid "It is not clear in which direction to mirror."
+msgstr "ไม่ชัดเจนว่าจะกลับด้านในทิศทางใด"
+
+msgid "Merge into one object"
+msgstr "รวมเป็นวัตถุเดียว"
+
+msgid "Nicer"
+msgstr "สวยขึ้น"
+
+msgid "Only one object or part can get this name."
+msgstr "ใช้ชื่อนี้ได้กับวัตถุหรือชิ้นส่วนเพียงชิ้นเดียว"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "เฉพาะเมื่อคุณกดส่งเท่านั้น %s จะได้รับ: คำถามของคุณ การสนทนานี้ (รวมถึงกับเอเจนต์อีกตัว) ชื่อ ขนาด ตำแหน่ง รายการที่เลือก เส้นวัสดุพร้อมสี การตั้งค่า และราคา การตั้งค่าการพิมพ์ ชื่อโปรไฟล์ แผ่นฐาน การหยุดชั่วคราว ผลการวัดส่วนยื่นและพื้นที่สัมผัสฐานพิมพ์ และสถิติการตัดแบ่งพร้อมคำเตือน โดยไม่มีการส่งไฟล์เมช"
+
+msgid "Print goal"
+msgstr "เป้าหมายการพิมพ์"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "โปรดแยกหรือรวมในคำสั่งต่างหาก: ขั้นตอนอื่นในข้อเสนอนี้เกี่ยวกับวัตถุเดียวกัน"
+
+msgid "Stronger"
+msgstr "แข็งแรงขึ้น"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "โปรไฟล์เส้นวัสดุ %s มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก โปรดบันทึกหรือยกเลิกก่อน"
+
+msgid "The objects could not be merged."
+msgstr "ไม่สามารถรวมวัตถุได้"
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "เปลี่ยนการตั้งค่าของโปรไฟล์เส้นวัสดุได้ครั้งละหนึ่งโปรไฟล์"
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "วัตถุเหล่านี้อยู่คนละแผ่นฐาน โปรดย้ายมาไว้แผ่นเดียวกันก่อน"
+
+msgid "This name cannot be used."
+msgstr "ใช้ชื่อนี้ไม่ได้"
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "รวมถึงเส้นวัสดุ %s ที่ใช้โปรไฟล์เดียวกัน"
+
+msgid "mirror front and back"
+msgstr "กลับด้านหน้าและหลัง"
+
+msgid "mirror left and right"
+msgstr "กลับด้านซ้ายและขวา"
+
+msgid "mirror top and bottom"
+msgstr "กลับด้านบนและล่าง"
+
+msgid "modifiers and support blockers are lost"
+msgstr "ตัวปรับแต่งและตัวบล็อกส่วนรองรับจะหายไป"
+
+#, c-format
+msgid "new name: %s"
+msgstr "ชื่อใหม่: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "ไม่มีการตั้งค่าเฉพาะที่ความสูง %s มม."
+
+msgid "split into parts"
+msgstr "แยกเป็นชิ้นส่วน"
+
+msgid "split into separate objects"
+msgstr "แยกเป็นวัตถุต่างหาก"
+
+msgid "this nozzle"
+msgstr "หัวฉีดนี้"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "เปลี่ยนความสูงเลเยอร์หรือโปรไฟล์ก่อน แล้วค่อยขอช่วงความสูง"
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "ส่วนรองรับและตะเข็บที่ระบายไว้ ช่วงความสูง และความสูงเลเยอร์แบบแปรผันจะหายไป"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "ทั้งหมดจะได้การตั้งค่าวัตถุเดียวกัน รวมถึงช่วงความสูง"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

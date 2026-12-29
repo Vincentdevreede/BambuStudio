@@ -22281,6 +22281,162 @@ msgstr "Fotografie se nejprve zmenší a odešle se bez údajů o poloze a dalš
 msgid "Objects with their own value keep it: %s"
 msgstr "Objekty s vlastní hodnotou si ji ponechají: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s ve výšce %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s patří k filamentu, ne k objektu."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s se nemůže lišit mezi dvěma výškami."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s už nelze dále rozdělit."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s se nepodařilo rozdělit."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s má proměnnou výšku vrstvy. Nejprve ji odstraňte."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s tam nemá žádný výškový rozsah."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s musí zůstat mezi %s a %s pro %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s má výšku %s mm. Asistent potřebuje začátek a konec v tomto rozsahu."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s se s tímto filamentem nepoužívá, proto to asistent nemění."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Objekt s více kopiemi nelze rozdělit ani sloučit."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Ke sloučení jsou potřeba alespoň dva objekty."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Nejprve změňte profil filamentu nebo podložku a potom požádejte o nastavení filamentu."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Nejprve změňte objekt a potom požádejte o výškový rozsah."
+
+msgid "Check before printing"
+msgstr "Zkontrolovat před tiskem"
+
+msgid "Check this project before I print it."
+msgstr "Zkontroluj tento projekt, než ho vytisknu."
+
+msgid "Faster"
+msgstr "Rychleji"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Jak to vytisknout co nejrychleji? Porovnej několik variant."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Jak bude tento tisk co nejpevnější? Porovnej několik variant."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Jak bude tento tisk co nejhezčí? Porovnej několik variant."
+
+msgid "It is not clear how to split."
+msgstr "Není jasné, jak rozdělit."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Není jasné, kterým směrem zrcadlit."
+
+msgid "Merge into one object"
+msgstr "Sloučit do jednoho objektu"
+
+msgid "Nicer"
+msgstr "Hezčí"
+
+msgid "Only one object or part can get this name."
+msgstr "Tento název může dostat jen jeden objekt nebo díl."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Teprve po odeslání obdrží %s: váš dotaz, tuto konverzaci (i s druhým agentem), názvy, rozměry, pozice, výběr, filamenty s barvami, nastavením a cenou, nastavení tisku, názvy profilů, podložky, pauzy, měření převisů a kontaktu s podložkou a statistiky slicování s varováními. Žádné soubory sítě."
+
+msgid "Print goal"
+msgstr "Cíl tisku"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Rozdělte nebo slučte v samostatném pokynu: jiný krok tohoto návrhu se týká stejného objektu."
+
+msgid "Stronger"
+msgstr "Pevnější"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Profil filamentu %s má neuložené změny. Nejprve je uložte nebo zahoďte."
+
+msgid "The objects could not be merged."
+msgstr "Objekty se nepodařilo sloučit."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Najednou lze měnit nastavení jen jednoho profilu filamentu."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Tyto objekty jsou na různých podložkách. Nejprve je přesuňte na jednu podložku."
+
+msgid "This name cannot be used."
+msgstr "Tento název nelze použít."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "také pro filament %s se stejným profilem"
+
+msgid "mirror front and back"
+msgstr "zrcadlit předek a zadek"
+
+msgid "mirror left and right"
+msgstr "zrcadlit levou a pravou stranu"
+
+msgid "mirror top and bottom"
+msgstr "zrcadlit horní a dolní stranu"
+
+msgid "modifiers and support blockers are lost"
+msgstr "modifikátory a blokátory podpěr se ztratí"
+
+#, c-format
+msgid "new name: %s"
+msgstr "nový název: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "žádná vlastní nastavení ve výšce %s mm"
+
+msgid "split into parts"
+msgstr "rozdělit na díly"
+
+msgid "split into separate objects"
+msgstr "rozdělit na samostatné objekty"
+
+msgid "this nozzle"
+msgstr "tuto trysku"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Nejprve změňte výšku vrstvy nebo profil a potom požádejte o výškový rozsah."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "malované podpěry a švy, výškové rozsahy a proměnná výška vrstvy se ztratí"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "dostanou stejná nastavení objektu včetně výškových rozsahů"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

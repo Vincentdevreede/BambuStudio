@@ -22157,6 +22157,162 @@ msgstr "写真はあらかじめ縮小され、位置情報などの詳細情報
 msgid "Objects with their own value keep it: %s"
 msgstr "独自の値を持つオブジェクトはその値のままです：%s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s（高さ %s mm）"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s はオブジェクトではなくフィラメントの設定です。"
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s は高さの範囲ごとに変えることはできません。"
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s はこれ以上分割できません。"
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s を分割できませんでした。"
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s には可変積層ピッチが設定されています。先に解除してください。"
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s のその位置には高さ範囲がありません。"
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s は %s から %s の範囲にする必要があります（%s）。"
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s の高さは %s mm です。その範囲内の開始と終了が必要です。"
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s はこのフィラメントでは使用されないため、アシスタントは変更しません。"
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "複数のコピーがあるオブジェクトは分割も結合もできません。"
+
+msgid "At least two objects are needed to merge them."
+msgstr "結合するには 2 つ以上のオブジェクトが必要です。"
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "先にフィラメントプロファイルまたはプレートを変更し、その後でフィラメントの設定を依頼してください。"
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "先にオブジェクトを変更し、その後で高さ範囲を依頼してください。"
+
+msgid "Check before printing"
+msgstr "印刷前にチェック"
+
+msgid "Check this project before I print it."
+msgstr "印刷する前にこのプロジェクトをチェックして。"
+
+msgid "Faster"
+msgstr "より速く"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "できるだけ速く印刷するにはどうすればいい？いくつかの案を比較して。"
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "この造形をできるだけ丈夫にするにはどうすればいい？いくつかの案を比較して。"
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "この造形をできるだけきれいにするにはどうすればいい？いくつかの案を比較して。"
+
+msgid "It is not clear how to split."
+msgstr "どのように分割するかが不明です。"
+
+msgid "It is not clear in which direction to mirror."
+msgstr "どの方向に反転するかが不明です。"
+
+msgid "Merge into one object"
+msgstr "1 つのオブジェクトに結合"
+
+msgid "Nicer"
+msgstr "よりきれいに"
+
+msgid "Only one object or part can get this name."
+msgstr "この名前を付けられるオブジェクトまたは部品は 1 つだけです。"
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "送信したときにのみ、%s に次の情報が渡されます：質問、この会話（もう一方のエージェントとの会話を含む）、名前、サイズ、位置、選択内容、フィラメントとその色・設定・価格、造形設定、プロファイル名、プレート、一時停止、オーバーハングとベッドとの接触の測定値、スライスの統計情報と警告。メッシュファイルは含まれません。"
+
+msgid "Print goal"
+msgstr "印刷の目標"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "分割や結合は別の指示で行ってください。この提案の別の手順が同じオブジェクトを対象にしています。"
+
+msgid "Stronger"
+msgstr "より丈夫に"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "フィラメントプロファイル %s に保存されていない変更があります。先に保存するか破棄してください。"
+
+msgid "The objects could not be merged."
+msgstr "オブジェクトを結合できませんでした。"
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "一度に変更できるのは 1 つのフィラメントプロファイルの設定だけです。"
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "これらのオブジェクトは別々のプレートにあります。先に 1 つのプレートに移動してください。"
+
+msgid "This name cannot be used."
+msgstr "この名前は使用できません。"
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "同じプロファイルのフィラメント %s にも適用"
+
+msgid "mirror front and back"
+msgstr "前後に反転"
+
+msgid "mirror left and right"
+msgstr "左右に反転"
+
+msgid "mirror top and bottom"
+msgstr "上下に反転"
+
+msgid "modifiers and support blockers are lost"
+msgstr "モディファイアとサポートブロッカーは失われます"
+
+#, c-format
+msgid "new name: %s"
+msgstr "新しい名前：%s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "高さ %s mm の個別設定なし"
+
+msgid "split into parts"
+msgstr "部品に分割"
+
+msgid "split into separate objects"
+msgstr "個別のオブジェクトに分割"
+
+msgid "this nozzle"
+msgstr "このノズル"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "先に積層ピッチまたはプロファイルを変更し、その後で高さ範囲を依頼してください。"
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "ペイントしたサポートとシーム、高さ範囲、可変積層ピッチは失われます"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "高さ範囲を含め、同じオブジェクト設定になります"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

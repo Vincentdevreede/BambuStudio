@@ -92,6 +92,7 @@ protected:
         state["plate_type"]    = {{"value", bed_type(p)}, {"options", bed_types(p)}};
         state["settings"]  = capture_settings();
         state["filaments"] = capture_filaments(p);
+        state["filament_settings"] = capture_filament_settings(p);
         state["objects"] = capture_objects(p);
         for (auto &object : state["objects"])
             for (auto &part : object["parts"])
@@ -139,6 +140,12 @@ protected:
             row["plate"] = object->instances.empty() ? 0 : p->get_partplate_list().find_instance_belongs(i - 1, 0) + 1;
             for (const auto &key : setting_keys())
                 if (object->config.has(key)) row["settings"][key] = short_value(object->config.opt_serialize(key));
+            for (const auto &[range, config] : object->layer_config_ranges) {
+                Json own = {{"from_mm", rounded(range.first)}, {"to_mm", rounded(range.second)}, {"settings", Json::object()}};
+                for (const auto &key : setting_keys())
+                    if (config.has(key)) own["settings"][key] = short_value(config.opt_serialize(key));
+                row["ranges"].push_back(own);
+            }
             objects.push_back(row);
         }
         return objects;
@@ -581,6 +588,15 @@ protected:
     // names and everything about the printer itself.
     static const std::vector<std::string> &setting_keys()
     {
+        static const std::vector<std::string> keys = [] {
+            auto all = main_setting_keys();
+            append(all, more_setting_keys());
+            return all;
+        }();
+        return keys;
+    }
+    static const std::vector<std::string> &main_setting_keys()
+    {
         static const std::vector<std::string> keys = {
             "layer_height", "initial_layer_print_height", "wall_loops", "wall_generator", "wall_sequence", "seam_position", "only_one_wall_top",
             "detect_thin_wall", "top_shell_layers", "bottom_shell_layers", "sparse_infill_density", "sparse_infill_pattern", "top_surface_pattern",
@@ -592,6 +608,116 @@ protected:
             "initial_layer_speed", "bridge_speed", "travel_speed", "default_acceleration", "outer_wall_acceleration", "reduce_crossing_wall", "enable_arc_fitting"};
         return keys;
     }
+    // Needed less often. In a very large project the provider does not get these.
+    static const std::vector<std::string> &more_setting_keys()
+    {
+        static const std::vector<std::string> keys = {
+            "top_shell_thickness", "bottom_shell_thickness", "ensure_vertical_shell_thickness", "internal_solid_infill_pattern", "infill_wall_overlap",
+            "infill_combination", "minimum_sparse_infill_area", "is_infill_first", "fill_multiline", "bridge_flow", "thick_bridges", "bridge_no_support",
+            "max_bridge_length", "ironing_flow", "ironing_speed", "ironing_spacing", "fuzzy_skin_thickness", "fuzzy_skin_point_distance", "line_width",
+            "initial_layer_line_width", "outer_wall_line_width", "inner_wall_line_width", "top_surface_line_width", "sparse_infill_line_width",
+            "internal_solid_infill_line_width", "support_line_width", "support_base_pattern", "support_base_pattern_spacing", "support_interface_bottom_layers",
+            "support_interface_pattern", "support_interface_spacing", "support_bottom_z_distance", "support_object_first_layer_gap", "support_expansion",
+            "support_remove_small_overhang", "support_critical_regions_only", "support_speed", "support_interface_speed", "support_filament",
+            "support_interface_filament", "tree_support_branch_angle", "tree_support_branch_diameter", "tree_support_branch_distance", "tree_support_wall_count",
+            "independent_support_layer_height", "raft_contact_distance", "raft_first_layer_density", "skirt_distance", "skirt_height", "prime_tower_brim_width",
+            "flush_into_objects", "gap_infill_speed", "initial_layer_infill_speed", "small_perimeter_speed", "enable_overhang_speed",
+            "initial_layer_acceleration", "inner_wall_acceleration", "top_surface_acceleration", "seam_gap", "detect_overhang_wall",
+            "only_one_wall_first_layer", "initial_layer_flow_ratio", "resolution", "timelapse_type", "interface_shells", "precise_outer_wall",
+            "alternate_extra_wall", "embedding_wall_into_infill"};
+        return keys;
+    }
+
+    // The settings of a filament itself. They belong to its profile, so to every slot that uses that profile.
+    static std::vector<std::string> filament_keys(Plater *p)
+    {
+        std::vector<std::string> keys = {
+            "nozzle_temperature_initial_layer", "nozzle_temperature", "filament_flow_ratio", "filament_max_volumetric_speed", "fan_min_speed", "fan_max_speed",
+            "overhang_fan_speed", "enable_overhang_bridge_fan", "additional_cooling_fan_speed", "slow_down_for_layer_cooling", "slow_down_min_speed",
+            "filament_shrink", "filament_cost"};
+        // Only the temperatures of the plate in use, because every type has its own.
+        const auto &types = print_config_def.get("curr_bed_type")->enum_values;
+        const auto  found = std::find(types.begin(), types.end(), bed_type(p));
+        const auto  type  = found == types.end() ? btDefault : BedType(found - types.begin() + 1);
+        for (const std::string &key : {get_bed_temp_1st_layer_key(type), get_bed_temp_key(type)})
+            if (!key.empty()) keys.push_back(key);
+        if (const auto chamber = wxGetApp().preset_bundle->printers.get_edited_preset().config.option<ConfigOptionBool>("support_chamber_temp_control"); chamber && chamber->value) keys.push_back("chamber_temperatures");
+        return keys;
+    }
+    static bool is_temperature(const std::string &key) { return key.find("temp") != std::string::npos; }
+
+    // The profile in this slot, with the changes that were not saved yet.
+    static const Preset *filament_profile(int slot)
+    {
+        const auto bundle = wxGetApp().preset_bundle;
+        return slot >= 1 && size_t(slot) <= bundle->filament_presets.size() ? bundle->filaments.find_preset(bundle->filament_presets[slot - 1]) : nullptr;
+    }
+
+    // Between which values a setting of a filament can go without risk. The nozzle stays within what the filament
+    // is made for, and a bed that is much hotter than its profile says would soften the print.
+    static std::pair<double, double> safe_range(const Preset &profile, const std::string &key)
+    {
+        const auto *def = print_config_def.get(key);
+        double      low = def->min, high = def->max;
+        const auto  saved = wxGetApp().preset_bundle->filaments.find_preset(profile.name, false, true);
+        const auto &before = saved ? saved->config : profile.config;
+        auto        highest = [](const ConfigOption *option) {
+            double value = 0;
+            if (const auto floats = dynamic_cast<const ConfigOptionVector<double> *>(option))
+                for (double one : floats->values) value = std::max(value, std::isnan(one) ? 0. : one);
+            if (const auto ints = dynamic_cast<const ConfigOptionInts *>(option))
+                for (int one : ints->values) value = std::max(value, one == ConfigOptionIntsNullable::nil_value() ? 0. : double(one));
+            return value;
+        };
+        if (key.rfind("nozzle_temperature", 0) == 0) {
+            const double from = highest(profile.config.option("nozzle_temperature_range_low")), to = highest(profile.config.option("nozzle_temperature_range_high"));
+            const double usual = highest(before.option(key));
+            std::tie(low, high) = from > 0 && to >= from ? std::pair(from, to) : std::pair(std::max(low, usual - 15), std::min(high, usual + 15));
+        } else if (is_temperature(key)) {
+            const double usual = highest(before.option(key));
+            // 0 means that the filament does not suit this plate, or that the chamber is not heated.
+            low  = usual > 0 ? std::max(low, usual - 25) : 0;
+            high = usual > 0 ? std::min(high, usual + 15) : 0;
+        } else if (key == "filament_max_volumetric_speed") // below 0.5 Bambu Studio changes it itself
+            std::tie(low, high) = std::pair(0.5, std::min(high, std::max(0.5, 1.5 * highest(before.option(key)))));
+        else if (key == "filament_flow_ratio")
+            std::tie(low, high) = std::pair(0.5, 1.5);
+        else if (key == "filament_shrink")
+            std::tie(low, high) = std::pair(90., 110.);
+        return {low, high};
+    }
+
+    static Json capture_filament_settings(Plater *p)
+    {
+        Json       rows   = Json::array();
+        const auto bundle = wxGetApp().preset_bundle;
+        const auto keys   = filament_keys(p);
+        for (size_t i = 0; i < bundle->filament_presets.size(); ++i) {
+            const auto &name = bundle->filament_presets[i];
+            const auto  same = std::find_if(rows.begin(), rows.end(), [&name](const Json &row) { return row["profile"] == name; });
+            if (same != rows.end()) {
+                (*same)["slots"].push_back(i + 1);
+                continue;
+            }
+            const auto profile = filament_profile(int(i) + 1);
+            if (!profile) continue;
+            Json row = {{"profile", name}, {"slots", {i + 1}}, {"settings", Json::object()}};
+            for (const auto &key : keys) {
+                const auto *def = print_config_def.get(key);
+                if (!def || !profile->config.has(key)) continue;
+                Json one = {{"name", utf(setting_name(key))}, {"value", short_value(profile->config.opt_serialize(key))}};
+                if (base_type(*def) != coBool) {
+                    const auto [low, high] = safe_range(*profile, key);
+                    if (low > ConfigOptionDef::min_default) one["min"] = low;
+                    if (high < ConfigOptionDef::max_default) one["max"] = high;
+                    if (!def->sidetext.empty()) one["unit"] = def->sidetext;
+                }
+                row["settings"][key] = one;
+            }
+            rows.push_back(row);
+        }
+        return rows;
+    }
 
     static DynamicPrintConfig &print_config() { return wxGetApp().preset_bundle->prints.get_edited_preset().config; }
     static ConfigOptionType    base_type(const ConfigOptionDef &def) { return ConfigOptionType(def.type & ~coVectorType); }
@@ -600,6 +726,58 @@ protected:
     {
         static const std::vector<std::string> keys = SettingsFactory::get_options(false);
         return key != "spiral_mode" && std::find(keys.begin(), keys.end(), key) != keys.end();
+    }
+
+    // Settings that can be different between two heights of an object.
+    static bool per_range(const std::string &key)
+    {
+        static const std::vector<std::string> keys = PrintRegionConfig::defaults().keys();
+        return key == "layer_height" || std::find(keys.begin(), keys.end(), key) != keys.end();
+    }
+    // The layer heights that the nozzle can print.
+    static std::pair<double, double> layer_height_limits()
+    {
+        const auto &printer = wxGetApp().preset_bundle->printers.get_edited_preset().config;
+        auto first = [&printer](const char *key, double other) { // these can be nullable
+            const auto option = dynamic_cast<const ConfigOptionVector<double> *>(printer.option(key));
+            return option && !option->values.empty() && option->values.front() > 0 ? option->values.front() : other;
+        };
+        return {first("min_layer_height", 0.07), first("max_layer_height", 0.75 * first("nozzle_diameter", 0.4))};
+    }
+
+    // Gives an object a setting between two heights, or without a key takes away what it has there. Existing
+    // ranges are split where they overlap, because they cannot.
+    static void set_range(ModelObject &object, double from, double to, const std::string &key, const std::string &value, const DynamicPrintConfig &usual)
+    {
+        const double         least = 0.05; // less is a rounding difference
+        t_layer_config_ranges now;
+        auto                  add = [&](double low, double high, const ModelConfig &config) { if (high - low > least) now[{low, high}].assign_config(config); };
+        double                next = from;
+        auto                  fill = [&](double low, double high, const ModelConfig *old) {
+            if (key.empty()) return;
+            ModelConfig config;
+            if (old) config.assign_config(*old);
+            else config.assign_config(usual);
+            std::unique_ptr<ConfigOption> option(print_config().option(key)->clone());
+            option->deserialize(value);
+            config.set_key_value(key, option.release());
+            add(low, high, config);
+        };
+        for (const auto &[range, config] : object.layer_config_ranges) {
+            const double low = std::max(from, range.first), high = std::min(to, range.second);
+            ModelConfig own; // a file of another program can miss what Bambu Studio always expects
+            own.assign_config(usual);
+            own.apply(config.get(), true);
+            if (high - low <= least) { add(range.first, range.second, own); continue; }
+            add(range.first, low, own);
+            fill(next, low, nullptr);
+            fill(low, high, &own);
+            add(high, range.second, own);
+            next = high;
+        }
+        fill(next, to, nullptr);
+        object.layer_config_ranges.clear();
+        for (const auto &[range, config] : now) object.layer_config_ranges[range].assign_config(config);
     }
 
     // "200,200" (one value for each nozzle or variant) reads as "200".
@@ -628,7 +806,16 @@ protected:
     static wxString setting_name(const std::string &key)
     {
         const auto *def = print_config_def.get(key);
-        return def ? _L(def->label) : utf(key);
+        if (!def) return utf(key);
+        // On the settings page the heading tells what these are about.
+        static const std::map<std::string, const char *> others = {
+            {"fan_min_speed", L("Min fan speed threshold")}, {"fan_max_speed", L("Max fan speed threshold")}, {"additional_cooling_fan_speed", L("Auxiliary part cooling fan")}};
+        if (const auto other = others.find(key); other != others.end()) return _L(other->second);
+        auto ends = [&key](const std::string &end) { return key.size() > end.size() && key.compare(key.size() - end.size(), end.size(), end) == 0; };
+        if (is_temperature(key) && !def->full_label.empty()) return _L(def->full_label);
+        if (ends("_line_width")) return _L("Line width") + ": " + _L(def->label);
+        if (ends("_acceleration")) return _L("Acceleration") + ": " + _L(def->label);
+        return _L(def->label);
     }
 
     static Json capture_settings()
@@ -651,12 +838,12 @@ protected:
         return settings;
     }
 
-    // Turns the text of a provider into a valid value of this setting. Returns why not.
-    static wxString read_setting(const std::string &key, const std::string &text, std::unique_ptr<ConfigOption> &option)
+    // Turns the text of a provider into a valid value of this setting, of the project or of a filament. Returns why not.
+    static wxString read_setting(const std::string &key, const std::string &text, std::unique_ptr<ConfigOption> &option, const Preset *filament = nullptr)
     {
         const auto         *def     = print_config_def.get(key);
-        const ConfigOption *current = print_config().option(key);
-        if (!def || !current || std::find(setting_keys().begin(), setting_keys().end(), key) == setting_keys().end())
+        const ConfigOption *current = filament ? filament->config.option(key) : print_config().option(key);
+        if (!def || !current || (!filament && std::find(setting_keys().begin(), setting_keys().end(), key) == setting_keys().end()))
             return wxString::Format(_L("The assistant cannot change the setting %s."), clean(key));
         const wxString refusal = wxString::Format(_L("%s is not a valid value for %s."), clean(text), setting_name(key));
         std::string    value;
@@ -674,6 +861,13 @@ protected:
             if (!parse_assistant_number(text, number, percent)) return refusal;
             if ((percent && type != coPercent && type != coFloatOrPercent) || (type == coInt && number != std::floor(number))) return refusal;
             if (number < def->min || number > def->max) return refusal;
+            if ((key == "support_filament" || key == "support_interface_filament") && number > double(wxGetApp().preset_bundle->filament_presets.size())) return _L("That filament is not in the project.");
+            if (filament) {
+                const auto [low, high] = safe_range(*filament, key);
+                if (is_temperature(key) && high <= 0) return wxString::Format(_L("%s is not used with this filament, so the assistant does not change it."), setting_name(key));
+                if (number < low || number > high)
+                    return wxString::Format(_L("%s has to stay between %s and %s for %s."), setting_name(key), number_text(low), number_text(high), clean(filament->name));
+            }
             value = float_to_string_decimal_point(number) + (percent || type == coPercent ? "%" : "");
         } else
             return refusal;
@@ -695,7 +889,7 @@ protected:
     struct Step
     {
         std::string      type, setting, value; // value: as the settings store it
-        int              object = -1, part = -1, slot = 0;
+        int              object = -1, part = -1, slot = 0; // set with a slot: of the filament in it
         std::vector<int> objects;              // to orient, empty: all
         std::vector<size_t> ids;               // of these objects, because removing shifts every index
         Vec3d            amount = Vec3d::Zero();
@@ -720,13 +914,16 @@ protected:
     static std::vector<std::string> topics(const Step &step)
     {
         std::vector<std::string> words;
-        if (step.type != "set") return words;
+        if (step.type != "set" && step.type != "range") return words;
         static const std::vector<std::pair<std::string, std::vector<std::string>>> others = {
             {"infill", {"infill", "vulling", "opvulling"}}, {"wall", {"wand", "wanden", "muur", "muren", "walls"}}, {"support", {"support", "ondersteuning", "steun"}}, {"brim", {"brim", "rand"}},
             {"layer", {"laag", "lagen", "laagdikte"}}, {"speed", {"snelheid", "sneller", "langzamer", "trager", "speed", "faster", "slower"}}, {"shell", {"bovenlagen", "onderlagen", "toplagen", "bodemlagen"}},
-            {"seam", {"naad"}}, {"tower", {"toren", "spoeltoren", "tower"}}, {"spiral", {"vaas", "vaasmodus", "spiraalvaas", "vase"}}, {"ironing", {"strijken", "ironing"}}, {"raft", {"raft", "vlot"}}};
+            {"seam", {"naad"}}, {"tower", {"toren", "spoeltoren", "tower"}}, {"spiral", {"vaas", "vaasmodus", "spiraalvaas", "vase"}}, {"ironing", {"strijken", "ironing"}}, {"raft", {"raft", "vlot"}},
+            {"temp", {"temperatuur", "temperature", "heter", "warmer", "kouder", "koeler", "hotter", "cooler"}}, {"plate_temp", {"bed", "bedtemperatuur"}}, {"nozzle_temp", {"nozzletemperatuur", "printtemperatuur"}},
+            {"fan", {"ventilator", "ventilatoren", "koeling", "fan", "cooling"}}, {"flow", {"flow", "flowratio", "doorstroming"}}, {"line_width", {"lijnbreedte", "lijndikte", "width"}},
+            {"acceleration", {"versnelling", "acceleratie", "acceleration"}}, {"cost", {"prijs", "kosten", "price", "cost"}}, {"shrink", {"krimp", "shrinkage"}}, {"timelapse", {"timelapse"}}};
         for (const auto &[part, list] : others)
-            if (step.setting.find(part) != std::string::npos) words.insert(words.end(), list.begin(), list.end());
+            if (step.setting.find(part) != std::string::npos && !(part == "speed" && step.setting.find("fan") != std::string::npos)) words.insert(words.end(), list.begin(), list.end());
         static const std::set<std::string> common = {"voor", "alleen", "only", "type", "over", "with", "from", "naar", "print", "printen", "inschakelen", "enable", "object", "objects", "aantal", "number", "value",
             // The same kind of words in the other languages; verbs are left out by asks_for().
             "anzahl", "nombre", "número", "numero", "numărul", "antal", "počet", "liczba", "ilość", "кількість", "количество", "száma", "αριθμός", "sayısı", "jumlah",
@@ -751,12 +948,14 @@ protected:
     static Transform3d transform(const Step &step, const Vec3d &center)
     {
         if (step.type == "move") return Transform3d(Eigen::Translation3d(step.amount));
+        if (step.type == "mirror") return around(center, Transform3d(Eigen::Scaling(step.amount)));
         if (step.type == "scale") return around(center, Transform3d(Eigen::Scaling(Vec3d(step.amount / 100.))));
         const Vec3d turn = step.amount * PI / 180.;
         return around(center, Transform3d(Eigen::AngleAxisd(turn.z(), Vec3d::UnitZ()) * Eigen::AngleAxisd(turn.y(), Vec3d::UnitY()) * Eigen::AngleAxisd(turn.x(), Vec3d::UnitX())));
     }
     // For the user, so with a decimal comma.
     static wxString comma(wxString text) { if (!is_decimal_separator_point()) text.Replace(".", ","); return text; }
+    static wxString number_text(double value) { return comma(utf(float_to_string_decimal_point(rounded(value)))); }
     static wxString number(double value) { return comma(utf(float_to_string_decimal_point(std::round(value * 10) / 10))); }
 
     static wxString plate_text(const Step &step, int count)
@@ -967,6 +1166,13 @@ protected:
         return {};
     }
 
+    // What Bambu Studio does not take along when it splits an object into objects.
+    static bool loses(const ModelObject &object)
+    {
+        return !object.layer_config_ranges.empty() || !object.layer_height_profile.empty() || !object.brim_points.empty() ||
+               std::any_of(object.volumes.begin(), object.volumes.end(), [](const ModelVolume *volume) { return !volume->supported_facets.empty() || !volume->seam_facets.empty() || !volume->fuzzy_skin_facets.empty(); });
+    }
+
     // Which objects do not follow a setting of the whole project, because they keep a value of their own.
     static wxString keep_their_own(Plater *p, const Json &actions, const std::string &key, const std::string &value)
     {
@@ -975,7 +1181,8 @@ protected:
         const auto &objects = p->model().objects;
         for (size_t i = 0; i < objects.size(); ++i) {
             const auto differs = [&](const auto &config) { return config.has(key) && config.opt_serialize(key) != value; };
-            if (!differs(objects[i]->config) && std::none_of(objects[i]->volumes.begin(), objects[i]->volumes.end(), [&](const ModelVolume *volume) { return volume->is_model_part() && differs(volume->config); })) continue;
+            if (!differs(objects[i]->config) && std::none_of(objects[i]->layer_config_ranges.begin(), objects[i]->layer_config_ranges.end(), [&](const auto &range) { return differs(range.second); }) &&
+                std::none_of(objects[i]->volumes.begin(), objects[i]->volumes.end(), [&](const ModelVolume *volume) { return volume->is_model_part() && differs(volume->config); })) continue;
             const bool told = std::any_of(actions.begin(), actions.end(), [&](const Json &other) { // it gets this value as well, or goes
                 const auto about = other["objects"].get<std::vector<int>>();
                 return ((other["type"] == "set" && other["setting"] == key) || (other["type"] == "remove" && other["parts"].empty())) && std::find(about.begin(), about.end(), int(i)) != about.end();
@@ -1000,7 +1207,7 @@ protected:
         const bool comparing  = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["variant"] != 0; });
         const bool new_process = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "profile" && action["setting"] == "process"; });
         const bool new_layers  = new_process || std::any_of(actions.begin(), actions.end(), [](const Json &action) {
-            return action["type"] == "set" && (action["setting"] == "layer_height" || action["setting"] == "initial_layer_print_height" || action["setting"] == "raft_layers"); });
+            return (action["type"] == "range" && (action["setting"] == "layer_height" || action["setting"] == "")) || (action["type"] == "set" && (action["setting"] == "layer_height" || action["setting"] == "initial_layer_print_height" || action["setting"] == "raft_layers")); });
         const bool new_place   = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "plate" || (action["type"] == "copy" && action["value"] == "plates"); });
         auto       changes     = layer_changes(p).gcodes; // as they are after the steps so far
         auto object_name = [&](int index) { return clean(objects[index]->name); };
@@ -1011,7 +1218,7 @@ protected:
             const Vec3d       amount(action["x"], action["y"], action["z"]);
             for (int index : chosen)
                 if (size_t(index) >= objects.size()) return _L("An object does not exist.");
-            const bool on_parts = !parts.empty() && (type == "remove" || type == "filament"); // for support they are overhangs
+            const bool on_parts = !parts.empty() && (type == "remove" || type == "filament" || type == "rename"); // for support they are overhangs
             if (on_parts) {
                 if (chosen.size() != 1) return _L("Parts have to belong to one object.");
                 for (int part : parts)
@@ -1058,6 +1265,38 @@ protected:
             } else if (type == "set") {
                 const std::string             key = action["setting"];
                 std::unique_ptr<ConfigOption> option;
+                if (const auto keys = filament_keys(p); std::find(keys.begin(), keys.end(), key) != keys.end()) {
+                    if (!chosen.empty()) return wxString::Format(_L("%s belongs to a filament and not to an object."), setting_name(key));
+                    if (comparing) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
+                    const int  slot    = amount.x() == 0 && filaments.size() == 1 ? 1 : int(amount.x());
+                    const auto profile = slot == amount.x() || amount.x() == 0 ? filament_profile(slot) : nullptr;
+                    if (!profile) return _L("That filament is not in the project.");
+                    if (std::any_of(actions.begin(), actions.end(), [](const Json &other) { return (other["type"] == "profile" && other["setting"] == "filament") || other["type"] == "bed"; }))
+                        return _L("Change the filament profile or the plate first, and ask for the settings of the filament after that.");
+                    // Bambu Studio keeps unsaved changes of one filament profile at a time.
+                    const auto &edited = wxGetApp().preset_bundle->filaments;
+                    if (edited.current_is_dirty() && edited.get_edited_preset().name != profile->name)
+                        return wxString::Format(_L("The filament profile %s has changes that were not saved. Save or discard those first."), clean(edited.get_edited_preset().name));
+                    if (std::any_of(steps.begin(), steps.end(), [&](const Step &other) { return other.type == "set" && other.slot && filament_profile(other.slot)->name != profile->name; }))
+                        return _L("The settings of one filament profile can be changed at a time.");
+                    const wxString refusal = read_setting(key, action["value"], option, profile);
+                    if (!refusal.empty()) return refusal;
+                    const std::string before = profile->config.opt_serialize(key);
+                    if (before == option->serialize()) continue; // already so
+                    if (std::any_of(steps.begin(), steps.end(), [&](const Step &other) { return other.slot && other.type == "set" && other.setting == key; })) return _L("The proposal contains a step twice.");
+                    wxString also;
+                    for (size_t i = 0; i < filaments.size(); ++i)
+                        if (int(i) + 1 != slot && filaments[i]["name"] == profile->name) also += (also.empty() ? "" : ", ") + wxString::Format("%d", int(i) + 1);
+                    Step &step   = add(-1, -1);
+                    step.slot    = slot;
+                    step.setting = key;
+                    step.value   = option->serialize();
+                    step.title   = setting_name(key) + " (" + wxString::Format(_L("Filament %d"), slot) + ")";
+                    step.detail  = shown_value(key, before) + L" \x2192 " + shown_value(key, step.value);
+                    if (!also.empty()) step.detail += " (" + wxString::Format(_L("also for filament %s, with the same profile"), also) + ")";
+                    step.filaments = Json::array({filaments[slot - 1]});
+                    continue;
+                }
                 const wxString                refusal = read_setting(key, action["value"], option);
                 if (!refusal.empty()) return refusal;
                 if (!chosen.empty() && !per_object(key)) return wxString::Format(_L("%s always applies to the whole project."), setting_name(key));
@@ -1103,6 +1342,115 @@ protected:
                         step.slot      = slot;
                         step.detail    = before.size() == 1 ? wxString::Format(L"filament %d \x2192 %d", *before.begin(), slot) : wxString::Format(_L("everything to filament %d"), slot);
                         step.filaments = Json::array({filaments[slot - 1]});
+                    }
+                }
+            } else if (type == "range") {
+                const std::string key  = action["setting"], value = action["value"];
+                const bool        gone = key.empty() && value == "remove";
+                std::unique_ptr<ConfigOption> option;
+                if (!gone) {
+                    const wxString refusal = read_setting(key, value, option);
+                    if (!refusal.empty()) return refusal;
+                    if (!per_range(key)) return wxString::Format(_L("%s cannot be different between two heights."), setting_name(key));
+                }
+                for (int index : chosen) {
+                    const auto   object = objects[index];
+                    if (object->instances.empty()) return _L("An object does not exist.");
+                    const double size = object->instance_bounding_box(0).size().z();
+                    const double from = std::max(0., amount.y()), to = amount.z() <= 0 ? size : std::min(amount.z(), size);
+                    if (to - from < 0.2) return wxString::Format(_L("%s is %s mm high. The assistant needs a start and an end within that."), object_name(index), number_text(size));
+                    // A range also keeps the layer height that the object has at this moment.
+                    if (key != "layer_height" && (new_process || std::any_of(actions.begin(), actions.end(), [](const Json &other) { return other["type"] == "set" && other["setting"] == "layer_height"; })))
+                        return _L("Change the layer height or the profile first, and ask for a height range after that.");
+                    // The heights are those of the object as it is now.
+                    for (const auto &other : actions) {
+                        static const std::set<std::string> moves = {"rotate", "scale", "mirror", "orient", "remove", "cut", "split", "merge"};
+                        const auto about = other["objects"].get<std::vector<int>>();
+                        if (moves.count(other["type"]) && (std::find(about.begin(), about.end(), index) != about.end() || (about.empty() && other["type"] == "orient")))
+                            return _L("Change the object first, and ask for a height range after that.");
+                    }
+                    if (gone && std::none_of(object->layer_config_ranges.begin(), object->layer_config_ranges.end(), [&](const auto &own) { return own.first.first < to - 0.05 && own.first.second > from + 0.05; }))
+                        return wxString::Format(_L("%s has no height range there."), object_name(index));
+                    if (key == "layer_height") {
+                        const auto [low, high] = layer_height_limits();
+                        const double height    = option->getFloat();
+                        if (height < low - EPSILON || height > high + EPSILON) return wxString::Format(_L("%s has to stay between %s and %s for %s."), setting_name(key), number_text(low), number_text(high), _L("this nozzle"));
+                        // Bambu Studio only follows one of the two.
+                        if (!object->layer_height_profile.empty()) return wxString::Format(_L("%s has a variable layer height. Remove that first."), object_name(index));
+                    }
+                    Step &step   = add(index, -1);
+                    step.reason  = gone ? "" : "set"; // the same words order it
+                    step.careful = gone;
+                    step.setting = key;
+                    step.value   = gone ? std::string() : option->serialize();
+                    step.amount  = Vec3d(0, from, to);
+                    const wxString heights = number_text(from) + L" \x2013 " + number_text(to);
+                    step.detail  = gone ? wxString::Format(_L("no own settings at a height of %s mm"), heights) :
+                                          wxString::Format(_L("%s at a height of %s mm"), setting_name(key) + " " + shown_value(key, step.value), heights);
+                }
+            } else if (type == "rename") {
+                if (chosen.size() != 1 || parts.size() > 1) return _L("Only one object or part can get this name.");
+                const std::string name = action["value"];
+                const wxString    text = wxString(utf(name)).Trim().Trim(false);
+                if (text.empty() || text.length() > 60 || clean(utf(text)) != text || Plater::has_illegal_filename_characters(text)) return _L("This name cannot be used.");
+                const int  index = chosen[0], part = parts.empty() || objects[index]->volumes.size() == 1 ? -1 : parts[0]; // a single part goes by the name of its object
+                if (utf(text) == (part < 0 ? objects[index]->name : objects[index]->volumes[part]->name)) continue; // already so
+                Step &step  = add(index, part);
+                step.value  = utf(text);
+                step.detail = wxString::Format(_L("new name: %s"), text);
+            } else if (type == "split" || type == "merge") {
+                const bool merge = type == "merge";
+                if (merge && chosen.size() < 2) return _L("At least two objects are needed to merge them.");
+                std::set<int> homes;
+                for (int index : chosen) {
+                    const auto object = objects[index];
+                    if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
+                    if (object->instances.size() != 1) return _L("An object with several copies cannot be split or merged.");
+                    for (const auto &other : actions) {
+                        static const std::set<std::string> fits = {"set", "filament", "move", "rename", "mirror", "rotate", "scale"};
+                        const auto about = other["objects"].get<std::vector<int>>();
+                        if (&other != &action && std::find(about.begin(), about.end(), index) != about.end() && !fits.count(other["type"]))
+                            return _L("Split or merge in a separate order: another step in this proposal is about the same object.");
+                    }
+                    homes.insert(p->get_partplate_list().find_instance_belongs(index, 0));
+                }
+                if (merge) {
+                    if (homes.size() > 1) return _L("These objects are on different plates. Move them to one plate first.");
+                    Step &step   = add(-1, -1);
+                    step.objects = chosen;
+                    wxString names;
+                    for (int index : chosen) {
+                        step.ids.push_back(objects[index]->id().id);
+                        if (step.ids.size() <= 5) names += (names.empty() ? "" : ", ") + object_name(index);
+                    }
+                    if (step.ids.size() > 5) names += wxString::Format(" +%d", int(step.ids.size()) - 5);
+                    step.title  = _L("Merge into one object");
+                    step.detail = names;
+                    // One object has one set of these, so the others lose theirs.
+                    const auto own = [&](int index) { auto config = objects[index]->config.get(); config.erase("extruder"); return config; };
+                    if (std::any_of(chosen.begin(), chosen.end(), [&](int index) { return !objects[index]->layer_config_ranges.empty() || !objects[index]->layer_height_profile.empty() || own(index) != own(chosen[0]); })) {
+                        step.careful = true;
+                        step.detail += " (" + _L("they get the same object settings, height ranges included") + ")";
+                    }
+                    continue;
+                }
+                const bool to_parts = action["value"] == "parts";
+                if (!to_parts && action["value"] != "" && action["value"] != "objects") return _L("It is not clear how to split.");
+                for (int index : chosen) {
+                    const auto &volumes = objects[index]->volumes;
+                    const auto  solids  = std::count_if(volumes.begin(), volumes.end(), [](const ModelVolume *volume) { return volume->is_model_part(); });
+                    if (to_parts ? volumes.size() != 1 || !volumes.front()->is_splittable() : volumes.size() == 1 ? !volumes.front()->is_splittable() : solids < 2)
+                        return wxString::Format(_L("%s cannot be split any further."), object_name(index));
+                    Step &step  = add(index, -1);
+                    step.value  = to_parts ? "parts" : "objects";
+                    step.detail = to_parts ? _L("split into parts") : _L("split into separate objects");
+                    if (size_t(solids) != volumes.size()) { // Bambu Studio drops the others
+                        step.careful = true;
+                        step.detail += " (" + _L("modifiers and support blockers are lost") + ")";
+                    }
+                    if (!to_parts && loses(*objects[index])) {
+                        step.careful = true;
+                        step.detail += " (" + _L("painted supports and seams, height ranges and a variable layer height are lost") + ")";
                     }
                 }
             } else if (type == "cut") {
@@ -1223,7 +1571,7 @@ protected:
                     for (const auto &other : actions) {
                         const auto about = other["objects"].get<std::vector<int>>();
                         const bool same  = std::find(about.begin(), about.end(), index) != about.end() || (about.empty() && other["type"] == "orient");
-                        if (same && (other["type"] == "remove" || other["type"] == "rotate" || other["type"] == "scale" || other["type"] == "orient"))
+                        if (same && (other["type"] == "remove" || other["type"] == "rotate" || other["type"] == "scale" || other["type"] == "mirror" || other["type"] == "orient"))
                             return _L("Change the object first, and ask for support at a place after that.");
                     }
                     const auto check = checks.find(object->id().id);
@@ -1387,6 +1735,17 @@ protected:
                 if (there != changes.end()) changes.erase(there);
                 changes.push_back({tops[layer], pause ? CustomGCode::PausePrint : CustomGCode::ToolChange, slot, std::string(), std::string()});
                 if (!pause) step.filaments = Json::array({filaments[slot - 1]});
+            } else if (type == "mirror") {
+                const std::string side = action["setting"];
+                if (side != "x" && side != "y" && side != "z") return _L("It is not clear in which direction to mirror.");
+                for (int index : chosen) {
+                    if (objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
+                    if (objects[index]->instances.empty()) return _L("An object does not exist.");
+                    Step &step  = add(index, -1);
+                    step.axis   = side[0] - 'x';
+                    step.amount = Vec3d::Ones() - 2 * Vec3d::Unit(step.axis);
+                    step.detail = step.axis == 0 ? _L("mirror left and right") : step.axis == 1 ? _L("mirror front and back") : _L("mirror top and bottom");
+                }
             } else if (type == "rotate" || type == "scale" || type == "move") {
                 for (int index : chosen) {
                     const auto object = objects[index];
@@ -1492,10 +1851,10 @@ protected:
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&needed](const Step &step) {
             return step.type == "set" && step.reason.empty() && std::any_of(needed.begin(), needed.end(), [&step](const Step &other) { return other.type == "set" && !other.reason.empty() && other.object == step.object && other.setting == step.setting; });
         }), steps.end());
-        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "pause", "swap", "bed", "cut", "copy", "plate", "orient", "arrange", "slice"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
-            return position >= 2 && position <= 7 ? 2 : position == 9 ? 8 : position; // changes keep the order in which they were proposed
+            return position >= 2 && position <= 10 ? 2 : position == 12 ? 11 : position == 15 || position == 16 ? 14 : position; // changes keep the order in which they were proposed
         };
         std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return rank(a) < rank(b); });
         for (const char *once : {"orient", "arrange", "slice"})
@@ -1552,7 +1911,7 @@ protected:
         std::set<ModelObject *> changed, extended;
         bool                    colours = false;
         for (const auto &[step, object, part] : targets) {
-            if (step->type == "copy" || step->type == "plate" || step->type == "cut") continue;
+            if (step->type == "copy" || step->type == "plate" || step->type == "cut" || step->type == "split" || step->type == "merge") continue;
             changed.insert(object);
             if (step->type == "set") {
                 std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
@@ -1585,6 +1944,24 @@ protected:
                 ObjectVolumeID id;
                 id.object = object;
                 list->object_config_options_changed(id);
+            } else if (step->type == "range") {
+                const int index = int(index_of(object));
+                // The settings page of a range that is selected points into the ranges, so first select the object itself.
+                list->select_items(std::vector<ObjectVolumeID>{{object, nullptr}});
+                set_range(*object, step->amount.y(), step->amount.z(), step->setting, step->value, list->get_default_layer_config(index));
+                // The list shows the ranges below the object.
+                const auto item = list->GetModel()->GetItemById(index);
+                if (const auto old = list->GetModel()->GetLayerRootItem(item); old.IsOk()) list->GetModel()->Delete(old);
+                list->add_layer_root_item(item);
+            } else if (step->type == "rename") {
+                const auto item = list->GetModel()->GetItemById(int(index_of(object)));
+                if (part) part->name = step->value;
+                else object->name = step->value;
+                if (!part && object->volumes.size() == 1) object->volumes.front()->name = step->value;
+                if (!part || object->volumes.size() > 1) {
+                    const auto place = std::find(object->volumes.begin(), object->volumes.end(), part) - object->volumes.begin();
+                    list->GetModel()->SetName(utf(step->value), part ? list->GetModel()->GetVolumeItem(item, int(place)) : item);
+                }
             } else if (step->type == "support") {
                 const bool blocks = step->value == "block";
                 auto       volume = object->add_volume(support_block(*object, step->overhang, blocks, moved[object]), blocks ? ModelVolumeType::SUPPORT_BLOCKER : ModelVolumeType::SUPPORT_ENFORCER);
@@ -1640,6 +2017,23 @@ protected:
             if (support.values.empty()) continue;
             for (const auto piece : objects)
                 if (!others.count(piece->id().id)) inherit_support_change(support, *piece);
+        }
+
+        // With the functions of the object list, which work on what is selected there.
+        for (const auto &target : targets) {
+            const bool merge = target.step->type == "merge";
+            if (!merge && target.step->type != "split") continue;
+            const size_t                count = objects.size(), parts = merge ? 0 : target.object->volumes.size();
+            std::vector<ObjectVolumeID> selected;
+            for (const auto object : objects)
+                if (merge ? std::find(target.step->ids.begin(), target.step->ids.end(), object->id().id) != target.step->ids.end() : object == target.object) selected.push_back({object, nullptr});
+            const wxString name = merge ? wxString() : clean(target.object->name);
+            list->select_items(selected);
+            if (merge) list->merge(true);
+            else if (target.step->value == "parts") list->split(true);
+            else p->split_object(target.object, true);
+            const bool done = merge ? objects.size() == count - selected.size() + 1 : target.step->value == "parts" ? target.object->volumes.size() > parts : objects.size() > count;
+            if (!done) return merge ? _L("The objects could not be merged.") : wxString::Format(_L("%s could not be split."), name);
         }
 
         auto &plates   = p->get_partplate_list();
@@ -1707,6 +2101,8 @@ protected:
         std::vector<std::string> filaments_before, filaments;
         std::string              bed_before, bed;
         int                      bed_plate = -1; // with a type of its own, -1: that of the project
+        std::string              filament_open, filament; // the filament profile that was open for editing, and the one with other settings
+        DynamicPrintConfig       filament_before, filament_after;
         wxString                 skipped;        // what could not be done after all
         int                      plate = -1;     // with other layer changes
         CustomGCode::Info        layers_before, layers;
@@ -1743,6 +2139,25 @@ protected:
         for (auto plate : p->get_partplate_list().get_plate_list()) plate->update_slice_result_valid_state(false);
     }
 
+    // Shows this profile in the filament settings, as clicking the edit button of a filament does. No slot gets
+    // another profile by that.
+    static bool open_filament(Plater *p, const std::string &name)
+    {
+        const auto &filaments = wxGetApp().preset_bundle->filaments;
+        if (filaments.get_edited_preset().name == name) return true;
+        if (filaments.current_is_dirty()) return false;
+        p->sidebar().finish_param_edit();
+        if (auto tab = wxGetApp().get_tab(Preset::TYPE_FILAMENT)) tab->select_preset(name);
+        return filaments.get_edited_preset().name == name;
+    }
+    static void load_filament_settings(Plater *p, const DynamicPrintConfig &settings)
+    {
+        if (auto tab = wxGetApp().get_tab(Preset::TYPE_FILAMENT)) tab->load_config(settings);
+        p->on_config_change(wxGetApp().preset_bundle->full_config());
+        p->update_project_dirty_from_presets();
+        for (auto plate : p->get_partplate_list().get_plate_list()) plate->update_slice_result_valid_state(false);
+    }
+
     static bool set_bed_type(Plater *p, int index, const std::string &name)
     {
         if (index < 0) return p->sidebar().set_bed_type(name);
@@ -1776,7 +2191,7 @@ protected:
         const DynamicPrintConfig before = print_config();
         DynamicPrintConfig       wanted;
         for (const auto &step : steps) {
-            if (step.type != "set" || step.object >= 0) continue;
+            if (step.type != "set" || step.object >= 0 || step.slot) continue;
             std::unique_ptr<ConfigOption> option(before.option(step.setting)->clone());
             option->deserialize(step.value);
             wanted.set_key_value(step.setting, option.release());
@@ -1797,6 +2212,28 @@ protected:
         for (const auto &step : steps)
             if (step.type == "profile" && step.slot && size_t(step.slot) <= bundle.filament_presets.size()) set_filament_profile(p, step.slot - 1, step.value);
         change.filaments = bundle.filament_presets;
+
+        DynamicPrintConfig values;
+        for (const auto &step : steps) {
+            const auto profile = step.type == "set" && step.slot ? filament_profile(step.slot) : nullptr;
+            if (!profile) continue;
+            change.filament = profile->name;
+            std::unique_ptr<ConfigOption> option(profile->config.option(step.setting)->clone());
+            option->deserialize(step.value);
+            values.set_key_value(step.setting, option.release());
+        }
+        if (!values.empty()) {
+            change.filament_open = bundle.filaments.get_edited_preset().name;
+            if (open_filament(p, change.filament)) {
+                const DynamicPrintConfig old = bundle.filaments.get_edited_preset().config;
+                load_filament_settings(p, values);
+                const auto &now = bundle.filaments.get_edited_preset().config;
+                for (const auto &key : old.diff(now)) {
+                    change.filament_before.set_key_value(key, old.option(key)->clone());
+                    change.filament_after.set_key_value(key, now.option(key)->clone());
+                }
+            }
+        }
 
         change.bed_before = change.bed = bed_type(p);
         if (const auto plate = p->get_partplate_list().get_curr_plate(); plate->get_bed_type() != btDefault) change.bed_plate = plate->get_index();
@@ -1835,13 +2272,27 @@ protected:
         auto &bundle   = *wxGetApp().preset_bundle;
         bool  complete = true;
         const std::string process = bundle.prints.get_edited_preset().name;
+        // Before the profiles, because these are changes of a profile.
+        if (!change.filament_before.empty()) {
+            const auto &edited = bundle.filaments.get_edited_preset();
+            if (edited.name == change.filament) {
+                DynamicPrintConfig back;
+                for (const auto &key : change.filament_before.keys())
+                    if (*edited.config.option(key) == *change.filament_after.option(key)) back.set_key_value(key, change.filament_before.option(key)->clone());
+                load_filament_settings(p, back);
+                for (const auto &key : change.filament_before.keys())
+                    if (*edited.config.option(key) != *change.filament_before.option(key)) complete = false;
+            } else
+                complete = false;
+        }
+        if (!change.filament_open.empty() && bundle.filaments.find_preset(change.filament_open)) open_filament(p, change.filament_open);
         if (change.process != change.process_before) {
             if (process == change.process && print_config().diff(change.full).empty()) {
                 bundle.prints.discard_current_changes(); // these came from the assistant or are in edits
                 wxGetApp().get_tab(Preset::TYPE_PRINT)->select_preset(change.process_before, false, "", true, true);
                 if (!change.edits.empty()) load_settings(change.edits);
                 p->on_config_change(bundle.full_config());
-                complete = bundle.prints.get_edited_preset().name == change.process_before;
+                complete &= bundle.prints.get_edited_preset().name == change.process_before;
             } else
                 complete = false;
         } else if (!change.before.empty()) {
@@ -1888,8 +2339,9 @@ protected:
                 if (now != step.value) text += " " + wxString::Format(_L("Bambu Studio kept %s."), clean(now));
             }
             if (step.type != "set" || step.object >= 0) continue;
-            asked.insert(step.setting);
-            const std::string now = print_config().opt_serialize(step.setting);
+            if (!step.slot) asked.insert(step.setting);
+            const auto        profile = step.slot ? filament_profile(step.slot) : nullptr;
+            const std::string now     = profile ? profile->config.opt_serialize(step.setting) : print_config().opt_serialize(step.setting);
             if (now != step.value) text += " " + wxString::Format(_L("Bambu Studio set %s to %s."), setting_name(step.setting), shown_value(step.setting, now));
         }
         wxString along;
@@ -1911,7 +2363,9 @@ protected:
         double grams = 0;
         for (const auto &[slot, volume] : stats.total_volumes_per_extruder)
             if (slot < result.filament_densities.size()) grams += volume * result.filament_densities[slot] * 0.001;
-        return {{"seconds", std::round(stats.modes[0].time)}, {"grams", std::isfinite(grams) ? std::round(grams * 100) / 100 : 0.}, {"filament_changes", stats.total_filament_changes},
+        // As the preview shows it: from the price in the filament profile, without a currency.
+        const double cost = plate->fff_print() ? plate->fff_print()->print_statistics().total_cost : 0;
+        return {{"seconds", std::round(stats.modes[0].time)}, {"cost", std::isfinite(cost) ? rounded(cost) : 0.}, {"grams", std::isfinite(grams) ? std::round(grams * 100) / 100 : 0.}, {"filament_changes", stats.total_filament_changes},
                 {"tower_mm3", sum(stats.wipe_tower_volumes_per_extruder)}, {"flush_mm3", sum(stats.flush_per_filament)}, {"total_mm3", sum(stats.total_volumes_per_extruder)}};
     }
     // What Bambu Studio itself warns about in the slice result.
