@@ -2,11 +2,6 @@
 
 #include <functional>
 
-// The systems that have the panel. The rest of the program also runs without it.
-#if defined(_WIN32) || defined(__linux__)
-#define ASSISTANT_PANEL
-#endif
-
 namespace Slic3r { namespace GUI {
 // Counts how often the project was replaced (new, open, delete all). The assistant compares it to
 // drop a conversation, a running request or a proposal that belongs to the previous project.

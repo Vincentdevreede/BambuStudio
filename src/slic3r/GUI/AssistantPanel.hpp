@@ -1,5 +1,5 @@
 #pragma once
-// AI assistant docked next to the 3D view (Windows and Linux). Included only by MainFrame.cpp.
+// AI assistant docked next to the 3D view . Included only by MainFrame.cpp.
 // The page resources/web/assistant/index.html draws the state from view() and reports clicks to handle().
 // The project itself is the work of AssistantProject.hpp.
 #include "AssistantProviders.hpp"
@@ -1075,7 +1075,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_proposal = nullptr;
             add_turn("app", "The user has cancelled the proposal.");
             say(_L("Cancelled. Nothing was changed."));
-        } else if (action == "bad-photo")
+        }
+#ifdef __APPLE__
+        else if (action == "paste")
+            m_page->Paste(); // a page may not do this itself
+#endif
+        else if (action == "bad-photo")
             say(_L("This photo cannot be used. Choose a JPG or PNG."));
 #ifndef _WIN32
         else if (action == "paste")
@@ -1125,11 +1130,15 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_page_error = nullptr;
         const wxWeakRef<AssistantPanel> alive(this);
 #ifdef _WIN32
-        const std::string root = "file:///";
+        const wxString url = "file:///" + utf(resources_dir()) + "/web/assistant/index.html";
 #else
-        const std::string root = "file://"; // the path starts with a slash
+        // The path starts with a slash. macOS refuses an address with a space, as in the name of the app.
+        std::string root = "file://";
+        for (const char c : resources_dir())
+            if (std::strchr("/-._~", c) || (static_cast<unsigned char>(c) < 0x80 && std::isalnum(static_cast<unsigned char>(c)))) root += c;
+            else root += std::string("%") + "0123456789ABCDEF"[static_cast<unsigned char>(c) >> 4] + "0123456789ABCDEF"[c & 15];
+        const wxString url = utf(root) + "/web/assistant/index.html";
 #endif
-        const wxString url = utf(root + resources_dir()) + "/web/assistant/index.html";
         wxWebView *page = WebView::CreateWebView(this, url, "assistant");
         if (!alive) return;
         m_creating = false;

@@ -164,6 +164,7 @@ function translate(translations, language) {
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.textContent);
   for (const name of ['title', 'aria-label'])
     for (const e of document.querySelectorAll('[' + name + ']')) if (texts[e.getAttribute(name)]) e.setAttribute(name, t(e.getAttribute(name)));
+  macTitle();
 }
 
 let state = null, drawn = {}, off = new Set(), menu = false, more = false, asking = null, busySince = 0, restored = 0;
@@ -429,11 +430,20 @@ $('close').onclick = () => send('close');
 $('choice').onclick = () => openMenu(!menu);
 $('more').onclick = () => { more = !more; drawShared(); };
 document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target)) openMenu(false); });
+// On macOS the menu of the app has shortcuts for the 3D view, so editing the question goes through here.
+const mac = navigator.platform.startsWith('Mac');
+const macTitle = () => { if (mac) $('close').title = $('close').title.replace('Ctrl+Alt+K', '\u2325\u2318K'); };
+macTitle();
 document.addEventListener('keydown', e => {
+  const command = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey;
+  if (mac && command && !e.altKey) {
+    const edit = { c: 'copy', x: 'cut', a: 'selectAll', z: e.shiftKey ? 'redo' : 'undo', v: 'paste' }[e.key.toLowerCase()];
+    if (edit) { e.preventDefault(); edit === 'paste' ? send('paste') : document.execCommand(edit); }
+  }
   if (e.key === 'Escape' && menu) { openMenu(false); $('choice').focus(); }
-  if (e.ctrlKey && e.altKey && !e.getModifierState('AltGraph') && e.code === 'KeyK') { e.preventDefault(); send('close'); }
+  if (command && e.altKey && !e.getModifierState('AltGraph') && e.code === 'KeyK') { e.preventDefault(); send('close'); }
   // Browser shortcuts that make no sense in a panel.
-  if (e.key === 'F5' || (e.ctrlKey && !e.altKey && ['KeyR', 'KeyP', 'KeyF', 'KeyG'].includes(e.code))) e.preventDefault();
+  if (e.key === 'F5' || (command && !e.altKey && ['KeyR', 'KeyP', 'KeyF', 'KeyG'].includes(e.code))) e.preventDefault();
 });
 $('photo').onclick = () => $('file').click();
 $('file').onchange = () => { if ($('file').files[0]) addPhoto($('file').files[0]); $('file').value = ''; };
@@ -442,7 +452,7 @@ const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('imag
 document.addEventListener('paste', e => {
   const f = imageIn(e.clipboardData);
   if (f && !e.clipboardData.types.includes('text/plain')) { e.preventDefault(); addPhoto(f); } // Excel adds a picture to text
-  else if (!e.clipboardData.types.length && window.webkit) send('paste'); // WebKitGTK leaves a picture out, so the app reads it
+  else if (!e.clipboardData.types.length && window.webkit && !mac) send('paste'); // WebKitGTK leaves a picture out, so the app reads it
 });
 // The picture the app read from the clipboard, as PNG in base64.
 function pastePhoto(png) { addPhoto(new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))], { type: 'image/png' })); }
