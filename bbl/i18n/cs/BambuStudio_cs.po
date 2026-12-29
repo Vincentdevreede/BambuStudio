@@ -22238,6 +22238,17 @@ msgstr "zůstane pouze zadní část"
 msgid "only the upper part stays"
 msgstr "zůstane pouze horní část"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Nejprve upravte profil a poté požádejte o podpěry na požadovaném místě."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "Objekt %s má více převisů, než dokáže asistent zpracovat najednou. Vyberte ty nejdůležitější."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Objekt %s se nepodařilo oříznout."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

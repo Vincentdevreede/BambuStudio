@@ -22180,6 +22180,17 @@ msgstr "apenas a parte de trás é mantida"
 msgid "only the upper part stays"
 msgstr "apenas a parte superior é mantida"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Primeiro altere o perfil e depois solicite suporte no local desejado."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s tem mais saliências do que o assistente consegue processar de uma só vez. Escolha as mais importantes."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Não foi possível cortar %s."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
 

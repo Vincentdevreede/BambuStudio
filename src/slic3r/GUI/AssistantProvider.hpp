@@ -146,7 +146,7 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
     if (type == "remove") return away;
 
     // "No support in the hole" and "only support under the arm" need no verb.
-    if (type == "support") return any(words["place"].words) || ((away || any(words["general"].words) || any(words["place"].about)) && (any(words["support"].words) || any(names["support"].words)));
+    if (type == "support") return any(words["place"].words) || ((away || any(words["general"].words) || (!question && any(words["place"].about))) && (any(words["support"].words) || any(names["support"].words)));
 
     const auto &entry = words[type];
     if (any(entry.words)) return type != "swap" || any(entry.about) || any(words["colours"].words);
@@ -175,8 +175,11 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
 inline bool rules_out(const std::string &type, const std::string &sentence)
 {
     if (type == "compare") return false;
+    // "Take 5 mm off the bottom" is cutting, but "remove the 10 mm cube" is not.
+    const bool amount = type == "remove" && (assistant_names().any(sentence, assistant_names()["mm"].words) || std::any_of(assistant_words().begin(), assistant_words().end(), [&sentence](const AssistantWords &words) { return words.any(sentence, words["mm"].words); }));
+    if (amount && assistant_names().any(sentence, assistant_names()["cut"].about)) return true;
     for (const auto &words : assistant_words()) {
-        if (type == "remove" && words.any(sentence, words["keep"].words)) return true;
+        if (type == "remove" && (words.any(sentence, words["keep"].words) || (amount && words.any(sentence, words["cut"].about)))) return true;
         for (const auto &word : words["asking"].words)
             if (words.spaced && word.size() > 3 && word[0] != '^' && words.has(sentence, word.find(' ') < word.size() - 1 ? word : "^" + word)) return true;
     }
@@ -225,7 +228,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         {"slice",    {{"slice", "slicen", "slicet", "reslice"}, {}}},
         {"cut",      {{"snijd", "snij", "snijden", "doorsnijden", "afsnijden", "zaag", "zagen", "doorzagen", "halveer", "halveren", "hak", "splits", "splitsen", "knip", "knippen", "losmaken", "opdelen", "scheid", "scheiden", "cut", "saw", "split", "halve", "chop", "separate"},
                       {"doormidden", "helften", "stukken", "snede", "snee", "onderste", "bovenste", "onderaan", "bovenaan", "onderkant", "bovenkant", "half", "halves", "pieces", "across", "bottom", "top"}}},
-        {"support",  {{"blokkeer", "blokkeren", "ondersteun", "ondersteunen", "block"}, {"support", "supports", "ondersteuning", "steun", "steunen", "blokkade", "blokkades", "supportblokken", "blockers", "enforcers"}}},
+        {"support",  {{"ondersteun", "ondersteunen"}, {"support", "supports", "ondersteuning", "steun", "steunen", "blokkade", "blokkades", "supportblokken", "blockers", "enforcers"}}},
         {"pause",    {{"pauzeer", "pauzeren", "pause"}, {"pauze", "pauzes", "pauses"}}},
         {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}}; // and the colours
 
@@ -236,23 +239,29 @@ inline bool asks_for(const std::string &type, const std::string &question, const
     // "wand" also means "wanden", and "laag" the "laaghoogte".
     auto same = [](const std::string &a, const std::string &b) { return a == b || (std::min(a.size(), b.size()) >= 4 && (a.rfind(b, 0) == 0 || b.rfind(a, 0) == 0)); };
     static const Words no_or_only = {"geen", "alleen", "enkel", "nergens", "no", "only"}, please = {"graag", "aub", "alsjeblieft", "please"};
-    static const Words makes      = {"genereer", "genereren", "generate", "houd", "vrijhouden", "keep"}; // support
+    static const Words makes      = {"genereer", "genereren", "generate", "houd", "vrijhouden", "keep", "blokkeer", "blokkeren", "block"}; // support
     const bool takes_away = type == "pause" || type == "swap" || type == "support" || type == "cut";
     const auto order      = orders.find(type);
     const bool coloured   = type == "filament" || type == "swap";
 
     Words      sentence;
-    auto       ordered = [&]() {
+    auto       ordered = [&](bool asked) {
         if (type == "compare") return std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return starts(word, compares); });
         while (!sentence.empty() && listed(sentence[0], fillers)) sentence.erase(sentence.begin());
         if (sentence.empty() || listed(sentence[0], asking_first) || (sentence.size() > 1 && listed(sentence[0], may) && listed(sentence[1], subjects))) return false;
         bool verb = false, about = false, own = false, other = false;
         // "Geen support in het gat" is an order without a verb, "ik zie geen support" is not.
-        if (type == "support") {
+        if (type == "support" && !asked) {
             auto has = [&](const Words &list) { return std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return listed(word, list); }); };
             own = listed(sentence[0], no_or_only) || (has(no_or_only) && has(please)) || (sentence.size() > 2 && listed(sentence[0], {"ik", "i"}) && listed(sentence[1], {"wil", "want"}));
         }
+        std::string before;
         for (const auto &word : sentence) {
+            // "The cable is cut" and "a separate part" order nothing.
+            static const Words describes = {"is", "are", "was", "were", "the", "a", "an", "this", "that", "its"};
+            const bool described = listed(before, describes) && listed(word, {"cut", "separate", "split", "halve"});
+            before = word;
+            if (described) continue;
             const bool away  = (starts(word, remove_starts) || listed(word, removes)) && !listed(word, done);
             const bool known = away || listed(word, general) || std::any_of(orders.begin(), orders.end(), [&](const auto &entry) { return listed(word, entry.second.verbs); });
             if (!verb && listed(word, asking)) return false; // "welke laaghoogte gebruik ik" orders nothing
@@ -283,7 +292,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         const bool end = c == '\n' || c == '?' || c == '!' || c == ';' || (c == '.' && (i + 1 >= text.size() || text[i + 1] == '\n' || (text[i + 1] == ' ' && !(i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9'))));
         if (!end) continue;
         const bool out = rules_out(type, line);
-        if (!out && ordered()) return true;
+        if (!out && ordered(c == '?')) return true;
         for (const auto &words : assistant_words())
             if (!out && line != " " && asks_for(words, type, line, c == '?' || (c == ';' && words.language == "el"), topics, setting)) return true;
         sentence.clear();

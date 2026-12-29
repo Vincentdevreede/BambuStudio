@@ -22157,6 +22157,17 @@ msgstr "chỉ giữ lại phần phía sau"
 msgid "only the upper part stays"
 msgstr "chỉ giữ lại phần trên"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Hãy thay đổi hồ sơ trước, sau đó yêu cầu tạo cấu trúc đỡ tại vị trí mong muốn."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s có nhiều phần nhô ra hơn mức trợ lý có thể xử lý cùng lúc. Hãy chọn những phần quan trọng nhất."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Không thể cắt %s."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

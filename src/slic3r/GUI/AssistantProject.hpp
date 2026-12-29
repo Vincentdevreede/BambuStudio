@@ -176,8 +176,15 @@ protected:
     static bool steers_support(const ModelVolume *v) { return v->is_support_blocker() || v->is_support_enforcer(); }
 
     // A surface that sticks out too far: its outline seen from above, without the place of the object on the plate,
-    // and between which heights it is.
-    struct Overhang { ExPolygons outline; double from = 0, to = 0, area = 0; };
+    // and between which heights it is. A slope has another outline at every level.
+    struct Overhang
+    {
+        struct Level { double from, to; ExPolygons outline; };
+        std::vector<Level> levels;
+        ExPolygons         outline; // of all levels together
+        double             from = 0, to = 0, area = 0, gap = 0;
+        bool               on_model = false; // what is below it
+    };
     // Measurements of an object, kept until its shape, its orientation or the limit for overhangs changes.
     struct Check
     {
@@ -185,6 +192,7 @@ protected:
         int                   angle = 0;
         Json                  row;
         std::vector<Overhang> overhangs; // in the order of row
+        int                   left_out = 0; // smaller ones that are not in the list
     };
     using Checks = std::map<size_t, Check>; // by object id
     struct TooSlow {};
@@ -194,7 +202,6 @@ protected:
     static Json capture_checks(Plater *p, Checks &known)
     {
         Json            checks = Json::array();
-        const int       angle  = print_config().opt_int("support_threshold_angle");
         const ULONGLONG until  = GetTickCount64() + 1200;
         const auto      hurry  = [until] { if (GetTickCount64() > until) throw TooSlow(); };
         bool            first  = true;
@@ -204,6 +211,7 @@ protected:
             ++index;
             if (object->instances.empty()) continue;
             Check check;
+            const int angle = object->config.has("support_threshold_angle") ? object->config.opt_int("support_threshold_angle") : print_config().opt_int("support_threshold_angle");
             check.angle = angle;
             const Transform3d place = place_of(*object);
             size_t facets = 0;
@@ -222,9 +230,8 @@ protected:
                 const Json skipped = {{"not_measured", true}};
                 try {
                     hurry();
-                    check.row = facets > 600000 ? skipped : measure(check.shape, angle, hurry, check.overhangs);
+                    check.row = facets > 600000 ? skipped : measure(check.shape, angle, hurry, check);
                 } catch (const TooSlow &) {
-                    check.overhangs.clear();
                     if (first) check.row = skipped; // even alone it takes too long, so do not try again
                 }
                 first = false;
@@ -247,7 +254,7 @@ protected:
     }
 
     // Cuts through an object and compares every cut with the one below it. Parts of an object are taken together.
-    static Json measure(const std::vector<std::pair<std::shared_ptr<const TriangleMesh>, Transform3d>> &shape, int angle, const std::function<void()> &hurry, std::vector<Overhang> &overhangs)
+    static Json measure(const std::vector<std::pair<std::shared_ptr<const TriangleMesh>, Transform3d>> &shape, int angle, const std::function<void()> &hurry, Check &check)
     {
         const double slope = std::tan((angle > 0 ? std::min(angle, 89) : 30) * PI / 180.), mm2 = SCALING_FACTOR * SCALING_FACTOR;
         std::vector<TriangleMesh> parts;
@@ -272,24 +279,57 @@ protected:
         }
         double total    = 0;
         Json   floating = Json::array();
-        // Overhangs of cuts that follow each other and lie side by side are one surface.
-        struct Surface { Overhang overhang; ExPolygons last, now; BoundingBox box; size_t cut; };
-        std::vector<Surface> surfaces;
-        const float          reach = float(scale_(step / slope + 0.5));
+        std::vector<ExPolygons> loose(cuts.size()); // what sticks out too far at each cut
+        // On a slope that is a narrow strip at every cut, so only leave out what is much narrower than the allowed step.
+        const float             sliver = float(scale_(std::min(0.2, 0.12 * step / slope)));
         for (size_t i = 1; i < cuts.size(); ++i) {
             hurry();
-            for (const auto &rest : opening_ex(diff_ex(cuts[i], offset_ex(cuts[i - 1], float(scale_(step / slope)))), float(scale_(0.2)))) {
-                const double area = rest.area() * mm2;
-                total += area;
+            loose[i] = opening_ex(diff_ex(cuts[i], offset_ex(cuts[i - 1], float(scale_(step / slope)))), sliver);
+            total += area_of(loose[i]);
+            for (const auto &island : cuts[i]) {
+                if (floating.size() >= 3) break;
+                hurry();
+                if (island.area() * mm2 > 0.2 && intersection_ex(ExPolygons{island}, cuts[i - 1]).empty()) floating.push_back(rounded(heights[i]));
+            }
+        }
+        double contact = 0;
+        for (const auto &region : cuts[0]) contact += region.area() * mm2;
+        Json row = {{"bed_contact_mm2", rounded(contact)}, {"overhang_mm2", rounded(total)}, {"overhangs", Json::array()}, {"starts_in_air_at_mm", floating}};
+        // Sorting them into separate places can take much longer, so it has its own limit. The rest is known already.
+        try {
+            const ULONGLONG until = GetTickCount64() + 600;
+            check.overhangs = separate_overhangs(cuts, loose, heights, float(scale_(step / slope + 0.5)), [until] { if (GetTickCount64() > until) throw TooSlow(); }, check.left_out);
+        } catch (const TooSlow &) {
+            check.overhangs.clear();
+            row["overhangs_not_listed"] = true;
+        }
+        if (check.left_out) row["smaller_overhangs_not_listed"] = check.left_out;
+        for (const auto &overhang : check.overhangs) {
+            const auto extent = get_extents(overhang.outline);
+            row["overhangs"].push_back({{"index", row["overhangs"].size()}, {"mm2", rounded(overhang.area)}, {"from_mm", rounded(overhang.from)}, {"to_mm", rounded(overhang.to)},
+                {"x_mm", rounded(unscale<double>(extent.center().x()) - box.center().x())}, {"y_mm", rounded(unscale<double>(extent.center().y()) - box.center().y())},
+                {"size_mm", {rounded(unscale<double>(extent.size().x())), rounded(unscale<double>(extent.size().y()))}},
+                {"below", overhang.on_model ? "model" : "plate"}, {"gap_mm", rounded(overhang.gap)}});
+        }
+        return row;
+    }
+    // Overhangs of cuts that follow each other and lie side by side are one surface. The largest come first.
+    static std::vector<Overhang> separate_overhangs(const std::vector<ExPolygons> &cuts, const std::vector<ExPolygons> &loose, const std::vector<float> &heights, float reach, const std::function<void()> &hurry, int &left_out)
+    {
+        struct Surface { Overhang overhang; ExPolygons last, now; BoundingBox box; size_t cut; };
+        std::vector<Surface> surfaces;
+        for (size_t i = 1; i < cuts.size(); ++i)
+            for (const auto &rest : loose[i]) {
+                const double area = area_of({rest});
                 if (area < 0.2) continue;
                 hurry();
                 const ExPolygons  near_by = offset_ex(rest, reach);
                 const BoundingBox box     = get_extents(near_by);
-                Surface           found{{{rest}, heights[i - 1], heights[i], area}, {}, {rest}, get_extents(rest), i};
+                Surface           found{{{{heights[i - 1], heights[i], {rest}}}, {}, heights[i - 1], heights[i], area}, {}, {rest}, get_extents(rest), i};
                 surfaces.erase(std::remove_if(surfaces.begin(), surfaces.end(), [&](Surface &other) {
                     const auto &edge = other.cut == i ? other.last : other.now;
                     if (other.cut + 2 < i || edge.empty() || !other.box.overlap(box) || intersection_ex(near_by, edge).empty()) return false;
-                    append(found.overhang.outline, std::move(other.overhang.outline));
+                    append(found.overhang.levels, std::move(other.overhang.levels));
                     found.overhang.from = std::min(found.overhang.from, other.overhang.from);
                     found.overhang.area += other.overhang.area;
                     append(found.last, edge);
@@ -299,39 +339,40 @@ protected:
                 }), surfaces.end());
                 surfaces.push_back(std::move(found));
             }
-            for (const auto &island : cuts[i]) {
-                if (floating.size() >= 3) break;
-                hurry();
-                if (island.area() * mm2 > 0.2 && intersection_ex(ExPolygons{island}, cuts[i - 1]).empty()) floating.push_back(rounded(heights[i]));
-            }
-        }
         surfaces.erase(std::remove_if(surfaces.begin(), surfaces.end(), [](const Surface &surface) { return surface.overhang.area < 1; }), surfaces.end());
         std::sort(surfaces.begin(), surfaces.end(), [](const Surface &a, const Surface &b) { return a.overhang.area > b.overhang.area; });
-        if (surfaces.size() > 12) surfaces.resize(12);
-        double contact = 0;
-        for (const auto &region : cuts[0]) contact += region.area() * mm2;
-        Json row = {{"bed_contact_mm2", rounded(contact)}, {"overhang_mm2", rounded(total)}, {"overhangs", Json::array()}, {"starts_in_air_at_mm", floating}};
+        left_out = std::max(0, int(surfaces.size()) - 12);
+        if (left_out) surfaces.resize(12);
+        std::vector<Overhang> overhangs;
         for (auto &surface : surfaces) {
             Overhang &overhang = surface.overhang;
+            // One outline for each height.
+            std::map<double, Overhang::Level> levels;
+            for (auto &level : overhang.levels) {
+                auto &own = levels.emplace(level.from, Overhang::Level{level.from, level.to, {}}).first->second;
+                append(own.outline, std::move(level.outline));
+            }
+            overhang.levels.clear();
+            for (auto &entry : levels) {
+                append(overhang.outline, entry.second.outline);
+                overhang.levels.push_back(std::move(entry.second));
+            }
             hurry();
             overhang.outline = union_ex(overhang.outline);
-            const auto extent = get_extents(overhang.outline);
             // What a support would stand on, and how far below that is.
-            double under = -1;
+            double     under = -1;
+            ExPolygons open  = overhang.outline; // not covered yet
             for (size_t i = heights.size(); i-- > 0 && under < 0;) {
                 if (heights[i] >= overhang.from - 0.01) continue;
                 hurry();
-                double covered = 0;
-                for (const auto &part : intersection_ex(overhang.outline, cuts[i])) covered += part.area() * mm2;
-                if (covered > 0.4 * area_of(overhang.outline)) under = heights[i];
+                open = diff_ex(open, cuts[i]);
+                if (area_of(open) < 0.6 * area_of(overhang.outline)) under = heights[i];
             }
-            row["overhangs"].push_back({{"index", overhangs.size()}, {"mm2", rounded(overhang.area)}, {"from_mm", rounded(overhang.from)}, {"to_mm", rounded(overhang.to)},
-                {"x_mm", rounded(unscale<double>(extent.center().x()) - box.center().x())}, {"y_mm", rounded(unscale<double>(extent.center().y()) - box.center().y())},
-                {"size_mm", {rounded(unscale<double>(extent.size().x())), rounded(unscale<double>(extent.size().y()))}},
-                {"below", under < 0 ? "plate" : "model"}, {"gap_mm", rounded(overhang.from - std::max(under, 0.))}});
+            overhang.on_model = under >= 0;
+            overhang.gap      = overhang.from - std::max(under, 0.);
             overhangs.push_back(std::move(overhang));
         }
-        return row;
+        return overhangs;
     }
     static double area_of(const ExPolygons &shapes)
     {
@@ -344,13 +385,33 @@ protected:
     // blocker and adds it inside an enforcer.
     static TriangleMesh support_block(const ModelObject &object, const Overhang &overhang, bool blocks)
     {
-        const double margin = 0.5, from = overhang.from - margin, height = overhang.to + margin - from;
-        const auto   outline = union_ex(expolygons_simplify(offset_ex(overhang.outline, float(scale_(blocks ? 1. : 0.4))), scale_(0.05)));
-        indexed_triangle_set shape = Emboss::polygons2model(outline, Emboss::ProjectZ(height / SCALING_FACTOR));
-        if (its_volume(shape) < 0) its_flip_triangles(shape);
-        TriangleMesh mesh(std::move(shape));
-        mesh.transform(place_of(object).inverse() * Eigen::Translation3d(0, 0, from) * Eigen::Scaling(SCALING_FACTOR), true);
+        // Every level gets its own layer, so a block along a slope leaves out what is above or below it.
+        const double         margin = 0.5;
+        TriangleMesh         mesh;
+        for (const auto &level : overhang.levels) {
+            const auto outline = union_ex(expolygons_simplify(offset_ex(level.outline, float(scale_(blocks ? 1. : 0.4))), scale_(0.05)));
+            indexed_triangle_set shape = Emboss::polygons2model(outline, Emboss::ProjectZ((level.to - level.from + 2 * margin) / SCALING_FACTOR));
+            if (its_volume(shape) < 0) its_flip_triangles(shape);
+            TriangleMesh layer(std::move(shape));
+            layer.transform(Transform3d(Eigen::Translation3d(0, 0, level.from - margin) * Eigen::Scaling(SCALING_FACTOR)));
+            mesh.merge(layer);
+        }
+        mesh.transform(place_of(object).inverse(), true);
         return mesh;
+    }
+    // Enforcers that reach into an overhang. Bambu Studio lets those win from a blocker.
+    static std::vector<size_t> enforcers_at(const ModelObject &object, const Overhang &overhang)
+    {
+        std::vector<size_t> ids;
+        for (const auto volume : object.volumes) {
+            if (!volume->is_support_enforcer()) continue;
+            const auto        box = volume->mesh().transformed_bounding_box(place_of(object) * volume->get_matrix());
+            const BoundingBox flat(Point::new_scale(box.min.x(), box.min.y()), Point::new_scale(box.max.x(), box.max.y()));
+            if (std::any_of(overhang.levels.begin(), overhang.levels.end(), [&](const Overhang::Level &level) {
+                    return box.min.z() < level.to && box.max.z() > level.from && flat.overlap(get_extents(level.outline)); }))
+                ids.push_back(volume->id().id);
+        }
+        return ids;
     }
 
     // ---- Pauses and filament changes at a layer ------------------------------------------------
@@ -798,15 +859,65 @@ protected:
                 const std::string what = action["value"];
                 if (what != "block" && what != "add" && what != "only" && what != "remove") return _L("It is not clear what should happen with the support.");
                 if (chosen.size() != 1 && !parts.empty()) return _L("Overhangs have to belong to one object.");
+                if (new_process && what != "remove") return _L("Change the profile first, and ask for support at a place after that.");
                 for (int index : chosen) {
                     const auto object = objects[index];
                     if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
+                    // The value a setting has after this proposal.
+                    auto setting = [&](const std::string &key) {
+                        std::string value = short_value((object->config.has(key) ? object->config.opt_serialize(key) : print_config().opt_serialize(key)));
+                        bool        own   = object->config.has(key);
+                        for (const auto &other : actions) {
+                            if (other["type"] != "set" || other["setting"] != key) continue;
+                            const auto about = other["objects"].get<std::vector<int>>();
+                            const bool mine  = std::find(about.begin(), about.end(), index) != about.end();
+                            if (mine || (about.empty() && !own)) value = other["value"];
+                            own |= mine;
+                        }
+                        return value;
+                    };
+                    // A setting that has to change along with it, as a step of its own.
+                    auto also = [&](const std::string &key, const std::string &value) {
+                        if (std::any_of(steps.begin(), steps.end(), [&](const Step &step) { return step.type == "set" && !step.reason.empty() && step.object == index && step.setting == key; })) return;
+                        const std::string before = object->config.has(key) ? object->config.opt_serialize(key) : print_config().opt_serialize(key);
+                        Step &step   = add(index, -1);
+                        step.type    = "set";
+                        step.reason  = type;
+                        step.setting = key;
+                        step.value   = value;
+                        step.title   = setting_name(key) + " (" + object_name(index) + ")";
+                        step.detail  = shown_value(key, before) + L" \x2192 " + shown_value(key, value);
+                    };
+                    // Volumes that are on their way out already are not counted again.
+                    auto take_out = [&](std::vector<size_t> ids) {
+                        for (const auto &other : steps)
+                            if (other.type == "support" && other.value == "remove" && other.object == index)
+                                ids.erase(std::remove_if(ids.begin(), ids.end(), [&](size_t id) { return std::find(other.ids.begin(), other.ids.end(), id) != other.ids.end(); }), ids.end());
+                        if (ids.empty()) return;
+                        Step &step  = add(index, -1);
+                        step.value  = "remove";
+                        step.ids    = ids;
+                        step.detail = wxString::Format(_L("remove support blockers and enforcers (%d)"), int(ids.size()));
+                    };
+                    auto all_that = [&](const std::function<bool(const ModelVolume *)> &fits) {
+                        std::vector<size_t> ids;
+                        for (const auto volume : object->volumes)
+                            if (fits(volume)) ids.push_back(volume->id().id);
+                        return ids;
+                    };
+                    const std::string on = setting("enable_support"), kind = setting("support_type");
+                    const bool        enabled = on == "1" || on == "true";
                     if (what == "remove") {
-                        const int count = int(std::count_if(object->volumes.begin(), object->volumes.end(), steers_support));
-                        if (!count) return wxString::Format(_L("%s has no support blockers or enforcers."), object_name(index));
-                        Step &step = add(index, -1);
-                        step.value  = what;
-                        step.detail = wxString::Format(_L("remove support blockers and enforcers (%d)"), count);
+                        const auto ids = all_that(steers_support);
+                        if (ids.empty()) return wxString::Format(_L("%s has no support blockers or enforcers."), object_name(index));
+                        take_out(ids);
+                        // "Only support here" made it manual, and without enforcers that gives no support at all.
+                        const bool more = std::any_of(actions.begin(), actions.end(), [&](const Json &other) {
+                            const auto about = other["objects"].get<std::vector<int>>();
+                            return other["type"] == "support" && other["value"] != "remove" && std::find(about.begin(), about.end(), index) != about.end();
+                        });
+                        if (const auto end = kind.find("(manual)"); !more && enabled && end != std::string::npos && object->config.has("support_type") && !object->is_fdm_support_painted())
+                            also("support_type", kind.substr(0, end) + "(auto)");
                         continue;
                     }
                     // The measurement is about the object as it stands now.
@@ -819,43 +930,32 @@ protected:
                     const auto check = checks.find(object->id().id);
                     if (check == checks.end() || check->second.row.contains("not_measured")) return wxString::Format(_L("%s could not be measured, so its overhangs are not known."), object_name(index));
                     const auto &overhangs = check->second.overhangs;
+                    if (check->second.row.contains("overhangs_not_listed")) return wxString::Format(_L("%s could not be measured, so its overhangs are not known."), object_name(index));
+                    if (parts.empty() && check->second.left_out) return wxString::Format(_L("%s has more overhangs than the assistant can handle at once. Choose the most important ones."), object_name(index));
                     if (overhangs.empty()) return wxString::Format(_L("%s has no overhangs that need support."), object_name(index));
-                    // The value a setting has after this proposal.
-                    auto setting = [&](const std::string &key) {
-                        std::string value = short_value((object->config.has(key) ? object->config.opt_serialize(key) : print_config().opt_serialize(key)));
-                        for (const auto &other : actions) {
-                            const auto about = other["objects"].get<std::vector<int>>();
-                            if (other["type"] == "set" && other["setting"] == key && (about.empty() ? !object->config.has(key) : std::find(about.begin(), about.end(), index) != about.end())) value = other["value"];
-                        }
-                        return value;
-                    };
-                    const std::string on = setting("enable_support"), kind = setting("support_type");
-                    const bool        enabled = on == "1" || on == "true";
                     if (what == "block" && !enabled) return _L("Support is off, so there is nothing to block.");
                     if (what == "only" || (what == "add" && !enabled)) {
                         // Without automatic support Bambu Studio only follows the enforcers.
-                        auto also = [&](const std::string &key, const std::string &value) {
-                            if (std::any_of(steps.begin(), steps.end(), [&](const Step &step) { return step.type == "set" && step.object == index && step.setting == key && step.value == value; })) return;
-                            const std::string before = object->config.has(key) ? object->config.opt_serialize(key) : print_config().opt_serialize(key);
-                            Step &step   = add(index, -1);
-                            step.type    = "set";
-                            step.reason  = type;
-                            step.setting = key;
-                            step.value   = value;
-                            step.title   = setting_name(key) + " (" + object_name(index) + ")";
-                            step.detail  = shown_value(key, before) + L" \x2192 " + shown_value(key, value);
-                        };
                         if (!enabled) also("enable_support", "1");
                         if (const auto end = kind.find("(auto)"); end != std::string::npos) also("support_type", kind.substr(0, end) + "(manual)");
                     }
+                    if (what == "only") take_out(all_that([](const ModelVolume *volume) { return volume->is_support_enforcer(); }));
                     std::vector<int> places = parts;
                     if (places.empty())
                         for (size_t i = 0; i < overhangs.size(); ++i) places.push_back(int(i));
                     for (int place : places) {
                         if (size_t(place) >= overhangs.size()) return _L("An overhang does not exist.");
+                        const auto twin = std::find_if(steps.begin(), steps.end(), [&](const Step &step) { return step.type == "support" && step.object == index && step.value != "remove" && step.slot == place; });
+                        if (twin != steps.end() && (twin->value == "block") != (what == "block")) return _L("It is not clear what should happen with the support.");
+                        if (twin != steps.end()) continue;
+                        if (what == "block") take_out(enforcers_at(*object, overhangs[place]));
+                        // With support from the plate only, nothing would grow here.
+                        const std::string plate_only = setting("support_on_build_plate_only");
+                        if (what != "block" && overhangs[place].on_model && (plate_only == "1" || plate_only == "true")) also("support_on_build_plate_only", "0");
                         Step &step = add(index, -1);
                         step.value    = what == "block" ? "block" : "add";
                         step.overhang = overhangs[place];
+                        step.slot     = place;
                         const wxString heights = number(step.overhang.from) + L" \x2013 " + number(step.overhang.to);
                         step.detail   = wxString::Format(what == "block" ? _L("no support at a height of %s mm (%s)") : _L("support at a height of %s mm (%s)"), heights, number(step.overhang.area) + L" mm\u00B2");
                     }
@@ -1058,6 +1158,11 @@ protected:
             }
         }
         // The app has a fixed order: remove, change, copy, orient, arrange, slice.
+        // What has to change along with the support wins from the same setting elsewhere in the proposal.
+        const auto needed = steps;
+        steps.erase(std::remove_if(steps.begin(), steps.end(), [&needed](const Step &step) {
+            return step.type == "set" && step.reason.empty() && std::any_of(needed.begin(), needed.end(), [&step](const Step &other) { return other.type == "set" && !other.reason.empty() && other.object == step.object && other.setting == step.setting; });
+        }), steps.end());
         static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "pause", "swap", "bed", "copy", "plate", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
@@ -1086,12 +1191,13 @@ protected:
                 items.emplace_back(step.part >= 0 ? itVolume : itObject, step.object, step.part);
             else if (step.type == "support" && step.value == "remove") {
                 for (size_t i = 0; i < objects[step.object]->volumes.size(); ++i)
-                    if (steers_support(objects[step.object]->volumes[i])) items.emplace_back(itVolume, step.object, int(i));
+                    if (std::find(step.ids.begin(), step.ids.end(), objects[step.object]->volumes[i]->id().id) != step.ids.end()) items.emplace_back(itVolume, step.object, int(i));
             } else
                 targets.push_back({&step, step.object >= 0 ? objects[step.object] : nullptr, step.part >= 0 ? objects[step.object]->volumes[step.part] : nullptr});
         }
         if (items.empty() && targets.empty()) return;
 
+        list->cancel_item_editing(); // rows of the list can go
         Plater::TakeSnapshot snapshot(p, "AI-assistent");
         if (!items.empty()) {
             std::sort(items.begin(), items.end(), [](const ItemForDelete &a, const ItemForDelete &b) { return std::tie(a.obj_idx, a.sub_obj_idx) < std::tie(b.obj_idx, b.sub_obj_idx); });

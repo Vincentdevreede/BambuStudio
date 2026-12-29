@@ -21496,3 +21496,14 @@ msgstr ""
 
 msgid "only the upper part stays"
 msgstr ""
+
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr ""
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr ""
+
+#, c-format
+msgid "%s could not be cut."
+msgstr ""

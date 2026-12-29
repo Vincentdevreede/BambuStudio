@@ -22159,6 +22159,17 @@ msgstr "csak a hátsó rész marad meg"
 msgid "only the upper part stays"
 msgstr "csak a felső rész marad meg"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Először módosítsa a profilt, majd kérjen támaszt a kívánt helyre."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "A(z) %s objektumnak több túlnyúlása van, mint amennyit az asszisztens egyszerre kezelni tud. Válassza ki a legfontosabbakat."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "A(z) %s objektumot nem sikerült szétvágni."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

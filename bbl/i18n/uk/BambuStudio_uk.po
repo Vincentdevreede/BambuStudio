@@ -21890,6 +21890,17 @@ msgstr "залишається лише задня частина"
 msgid "only the upper part stays"
 msgstr "залишається лише верхня частина"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Спочатку змініть профіль, а потім попросіть додати підтримки в потрібному місці."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "Об'єкт %s має більше навісів, ніж помічник може обробити за один раз. Виберіть найважливіші."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Не вдалося розрізати об'єкт %s."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

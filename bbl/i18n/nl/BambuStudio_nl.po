@@ -22164,6 +22164,17 @@ msgstr "alleen het achterste deel blijft"
 msgid "only the upper part stays"
 msgstr "alleen het bovenste deel blijft"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Wijzig eerst het profiel en vraag daarna om support op een bepaalde plek."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s heeft meer overhangen dan de assistent in één keer aankan. Kies de belangrijkste."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "%s kon niet worden gesneden."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

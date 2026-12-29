@@ -22414,6 +22414,17 @@ msgstr "остаётся только задняя часть"
 msgid "only the upper part stays"
 msgstr "остаётся только верхняя часть"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Сначала измените профиль, затем запросите поддержку в нужном месте."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "У объекта %s больше свесов, чем помощник может обработать за один раз. Выберите самые важные."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Не удалось разрезать объект %s."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

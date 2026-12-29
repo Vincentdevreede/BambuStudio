@@ -22104,6 +22104,17 @@ msgstr "仅保留后侧部分"
 msgid "only the upper part stays"
 msgstr "仅保留上部"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "请先修改配置文件，然后再请求在指定位置添加支撑。"
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s 的悬垂部分数量超出了助手一次能处理的范围。请选择最重要的部分。"
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "无法剪切 %s。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

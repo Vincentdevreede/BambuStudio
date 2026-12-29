@@ -22148,6 +22148,17 @@ msgstr "endast den bakre delen behålls"
 msgid "only the upper part stays"
 msgstr "endast den övre delen behålls"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Ändra först profilen och begär sedan support på önskad plats."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s har fler överhäng än assistenten kan hantera på en gång. Välj de viktigaste."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Det gick inte att beskära %s."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

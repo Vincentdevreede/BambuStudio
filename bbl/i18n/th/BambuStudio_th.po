@@ -22154,6 +22154,17 @@ msgstr "เก็บเฉพาะส่วนด้านหลังไว้
 msgid "only the upper part stays"
 msgstr "เก็บเฉพาะส่วนบนไว้"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "โปรดแก้ไขโปรไฟล์ก่อน แล้วจึงขอโครงสร้างรองรับในตำแหน่งที่ต้องการ"
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s มีส่วนยื่นมากเกินกว่าที่ผู้ช่วยจะจัดการได้ในครั้งเดียว โปรดเลือกส่วนยื่นที่สำคัญที่สุด"
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "ไม่สามารถตัด %s ได้"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

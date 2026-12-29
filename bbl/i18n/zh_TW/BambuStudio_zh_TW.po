@@ -22098,6 +22098,17 @@ msgstr "僅保留後側部分"
 msgid "only the upper part stays"
 msgstr "僅保留上半部"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "請先修改設定檔，然後再要求於指定位置新增支撐。"
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s 的懸垂部分數量超出助手一次能處理的範圍。請選擇最重要的部分。"
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "無法切割 %s。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

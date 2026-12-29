@@ -197,6 +197,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
                 part.erase("offset");
             }
         }
+        // With many objects only the largest overhangs of each go along.
+        size_t rows = 0;
+        for (const auto &check : project["checks"])
+            if (check.contains("overhangs")) rows += check["overhangs"].size();
+        const size_t limit = std::max<size_t>(2, 120 / std::max<size_t>(1, project["checks"].size()));
+        for (auto &check : project["checks"]) {
+            if (rows <= 120 || !check.contains("overhangs") || check["overhangs"].size() <= limit) continue;
+            check["smaller_overhangs_not_listed"] = check.value("smaller_overhangs_not_listed", 0) + int(check["overhangs"].size() - limit);
+            check["overhangs"].erase(check["overhangs"].begin() + limit, check["overhangs"].end());
+        }
         // Names in a project can hold invalid UTF-8; replace it instead of failing.
         const std::string data = Json{{"history", m_conversation}, {"project", project}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace);
         if (data.size() > 80000) {
@@ -214,6 +224,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "settings are the print settings you can change; changed_settings is what the user has changed, with the value from the profile. "
             "checks is a quick measurement per object, without regard to supports: bed_contact_mm2 is the area touching the bed, overhangs are the surfaces that stick out too far without support, largest first: from_mm and to_mm are heights, "
             "x_mm (to the right) and y_mm (to the back) are counted from the middle of the object, below is what a support there would stand on: the plate, or the model itself, as in a hole or an opening; gap_mm is the free height under it. "
+            "smaller_overhangs_not_listed is how many more there are, overhangs_not_listed means that the separate places are not known. "
             "starts_in_air_at_mm are heights where something starts loose in the air; with not_measured there is no measurement, say so in that case. slice.warnings are warnings of Bambu Studio itself and weigh more. "
             "If question asks whether something can be printed well, give a clear verdict based on checks, slice.warnings, the sizes and outside_plate, and suggest an improvement if needed. Do not invent problems. "
             "With actions the app changes the project. Use actions if question asks for it, or to propose a concrete improvement. Otherwise []. "
@@ -461,7 +472,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
                             m_original["plate_type"]["value"] != bed_type(p));
     }
     static bool changes_model(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_model(); }); }
-    static bool changes_settings(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_settings() || step.type == "set" || step.type == "compare"; }); }
+    static bool changes_settings(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_settings() || step.type == "set" || step.type == "support" || step.type == "compare"; }); }
     static bool changes_layers(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_layers(); }); }
 
     // Goes from the preview to the prepare view when the model has to change.

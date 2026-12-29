@@ -22200,6 +22200,17 @@ msgstr "pozostaje tylko tylna część"
 msgid "only the upper part stays"
 msgstr "pozostaje tylko górna część"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Najpierw zmień profil, a następnie poproś o podporę w wybranym miejscu."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "Obiekt %s ma więcej nawisów, niż asystent może obsłużyć jednocześnie. Wybierz najważniejsze z nich."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Nie udało się przeciąć obiektu %s."
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

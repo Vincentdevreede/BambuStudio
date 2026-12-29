@@ -22191,6 +22191,17 @@ msgstr "se păstrează doar partea din spate"
 msgid "only the upper part stays"
 msgstr "se păstrează doar partea superioară"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Modificați mai întâi profilul, apoi solicitați suport în locul dorit."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s are mai multe console decât poate gestiona asistentul simultan. Alegeți-le pe cele mai importante."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Nu s-a putut tăia %s."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

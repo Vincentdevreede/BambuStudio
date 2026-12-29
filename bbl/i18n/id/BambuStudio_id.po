@@ -22153,6 +22153,17 @@ msgstr "hanya bagian belakang yang dipertahankan"
 msgid "only the upper part stays"
 msgstr "hanya bagian atas yang dipertahankan"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Ubah profil terlebih dahulu, lalu minta dukungan di lokasi yang diinginkan."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s memiliki lebih banyak bagian yang menggantung daripada yang dapat ditangani asisten sekaligus. Pilih yang paling penting."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "%s tidak dapat dipotong."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

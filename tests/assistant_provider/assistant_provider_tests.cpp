@@ -196,6 +196,18 @@ TEST_CASE("Support at a place and cutting are orders of their own", "[assistant]
         INFO(other);
         for (const char *type : {"support", "cut", "remove"}) CHECK_FALSE(asks_for(type, other));
     }
+    // Words of one language that look like a word of another one.
+    for (const char *other : {"Geen support nodig in het gat?", "No supports needed here?", "Alleen support onder de arm?", "Via Bambu Handy kan ik de print ook starten.", "Het blokje staat te ver naar links.",
+                              "The block looks too small.", "This block is heavy.", "Der Block steht zu weit links.", "The parts are separate.", "The coupling fits well.", "The irises are blue.", "The cable is cut.",
+                              "I like the division of the colours.", "La pieza est\xC3\xA1 fuera de la placa.", "Il blocco \xC3\xA8 troppo piccolo."}) {
+        INFO(other);
+        for (const char *type : {"support", "cut", "remove"}) CHECK_FALSE(asks_for(type, other));
+    }
+    // An amount to take off is a cut, but a size in a name is not.
+    for (const char *order : {"Verwijder het 10 mm blokje", "Haal de kubus van 20 mm weg", "Delete the 5 mm pin"}) {
+        INFO(order);
+        CHECK(asks_for("remove", order));
+    }
 }
 
 // The sentences come from sentences.json. Not every order has to be recognised, the user confirms the others,

@@ -22160,6 +22160,17 @@ msgstr "yalnızca arka parça kalır"
 msgid "only the upper part stays"
 msgstr "yalnızca üst parça kalır"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Önce profili değiştirin, ardından istediğiniz konumda destek talep edin."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s nesnesinde asistanın tek seferde işleyebileceğinden daha fazla çıkıntı var. En önemlilerini seçin."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "%s kesilemedi."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

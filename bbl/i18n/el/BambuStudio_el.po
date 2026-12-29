@@ -22174,6 +22174,17 @@ msgstr "διατηρείται μόνο το πίσω τμήμα"
 msgid "only the upper part stays"
 msgstr "διατηρείται μόνο το πάνω τμήμα"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "Αλλάξτε πρώτα το προφίλ και μετά ζητήστε υποστήριξη στο επιθυμητό σημείο."
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "Το %s έχει περισσότερες προεξοχές από όσες μπορεί να διαχειριστεί ο βοηθός ταυτόχρονα. Επιλέξτε τις σημαντικότερες."
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "Δεν ήταν δυνατή η κοπή του %s."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

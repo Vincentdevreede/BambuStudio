@@ -22114,6 +22114,17 @@ msgstr "後ろ側のパーツのみ残す"
 msgid "only the upper part stays"
 msgstr "上側のパーツのみ残す"
 
+msgid "Change the profile first, and ask for support at a place after that."
+msgstr "先にプロファイルを変更してから、希望の位置にサポートを指定してください。"
+
+#, c-format
+msgid "%s has more overhangs than the assistant can handle at once. Choose the most important ones."
+msgstr "%s にはアシスタントが一度に処理できる数を超えるオーバーハングがあります。特に重要なものを選択してください。"
+
+#, c-format
+msgid "%s could not be cut."
+msgstr "%s をカットできませんでした。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 
