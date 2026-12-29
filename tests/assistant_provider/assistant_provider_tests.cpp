@@ -1,21 +1,24 @@
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 #include "slic3r/GUI/AssistantProviders.hpp"
+#include <iostream>
 
 using namespace Slic3r::GUI;
 using Json = nlohmann::json;
 namespace fs = std::filesystem;
 
 // ---------------------------------------------------------------------------------------------
-// Fake command line tool: a copy of this program named claude.exe or codex.exe. It behaves as
+// Fake command line tool: a copy of this program named claude or codex. It behaves as
 // described in scenario.json next to it and records every call in calls.json.
 // ---------------------------------------------------------------------------------------------
-static std::string utf8(const std::wstring &wide)
-{
-    std::string text(WideCharToMultiByte(CP_UTF8, 0, wide.data(), int(wide.size()), nullptr, 0, nullptr, nullptr), '\0');
-    WideCharToMultiByte(CP_UTF8, 0, wide.data(), int(wide.size()), &text[0], int(text.size()), nullptr, nullptr);
-    return text;
-}
+#ifdef _WIN32
+static char **environment_list() { return std::getenv("PATH") ? _environ : _environ; } // filled at the first use
+static void   set_variable(const std::string &name, const std::string &value) { _putenv_s(name.c_str(), value.c_str()); }
+#else
+extern char **environ;
+static char **environment_list() { return environ; }
+static void   set_variable(const std::string &name, const std::string &value) { value.empty() ? unsetenv(name.c_str()) : setenv(name.c_str(), value.c_str(), 1); }
+#endif
 
 static Json load(const fs::path &path)
 {
@@ -25,18 +28,39 @@ static Json load(const fs::path &path)
 
 static void store(const fs::path &path, const Json &json) { std::ofstream(path) << json.dump(); }
 
-static int fake_cli(const fs::path &self, int argc, wchar_t **argv)
+// A process of a process, which has to stop along with the tool.
+static unsigned long start_long_child()
+{
+#ifdef _WIN32
+    STARTUPINFOW        startup{sizeof(startup)};
+    PROCESS_INFORMATION process{};
+    std::wstring        command = L"ping.exe -n 60 127.0.0.1";
+    CreateProcessW(nullptr, &command[0], nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
+    return process.dwProcessId;
+#else
+    const pid_t child = fork();
+    if (child == 0) {
+        execl("/bin/sleep", "sleep", "60", (char *) nullptr);
+        _exit(127);
+    }
+    return (unsigned long)(child);
+#endif
+}
+
+static int fake_cli(const fs::path &self, const std::vector<std::string> &args)
 {
     const fs::path folder   = self.parent_path();
     const Json     scenario = load(folder / "scenario.json");
-    Json           call     = {{"args", Json::array()}, {"env", Json::array()}, {"cwd", utf8(fs::current_path().wstring())}};
-    for (int i = 1; i < argc; ++i) call["args"].push_back(utf8(argv[i]));
-    wchar_t *block = GetEnvironmentStringsW();
-    for (wchar_t *entry = block; *entry; entry += wcslen(entry) + 1) {
-        const std::wstring text(entry);
-        if (text[0] != L'=') call["env"].push_back(utf8(text.substr(0, text.find(L'='))));
+    Json           call     = {{"args", args}, {"env", Json::array()}, {"cwd", AssistantProcess::text(fs::current_path())}, {"files", 0}};
+    for (char **entry = environment_list(); *entry; ++entry) {
+        const std::string text(*entry);
+        if (text[0] != '=') call["env"].push_back(text.substr(0, text.find('=')));
     }
-    const std::string first = argc > 1 ? utf8(argv[1]) : "";
+#ifndef _WIN32
+    for (int file = 3; file < 256; ++file)
+        if (fcntl(file, F_GETFD) != -1) call["files"] = call["files"].get<int>() + 1;
+#endif
+    const std::string first = args.empty() ? "" : args[0];
     const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : first == "debug" ? "models" : "ask";
     if (step == "ask") call["stdin"] = std::string(std::istreambuf_iterator<char>(std::cin), {});
     Json calls = load(folder / "calls.json");
@@ -46,45 +70,45 @@ static int fake_cli(const fs::path &self, int argc, wchar_t **argv)
 
     const Json act = scenario.value(step, Json::object());
     if (act.value("spawn_child", false)) {
-        STARTUPINFOW        startup{sizeof(startup)};
-        PROCESS_INFORMATION process{};
-        std::wstring        command = L"ping.exe -n 60 127.0.0.1";
-        CreateProcessW(nullptr, &command[0], nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &startup, &process);
-        store(folder / "child.json", process.dwProcessId);
+        store(folder / "child.json", start_long_child());
     }
-    Sleep(act.value("sleep", 0));
+    AssistantProcess::pause(act.value("sleep", 0));
     std::cout << act.value("out", "");
     std::cerr << act.value("err", "");
-    for (int i = 1; i + 1 < argc; ++i)
-        if (std::wstring(argv[i]) == L"-o" && act.contains("reply")) std::ofstream(fs::path(argv[i + 1])) << act["reply"].get<std::string>();
+    for (size_t i = 0; i + 1 < args.size(); ++i)
+        if (args[i] == "-o" && act.contains("reply")) std::ofstream(AssistantProcess::path(args[i + 1])) << act["reply"].get<std::string>();
     return act.value("code", 0);
 }
 
 // ---------------------------------------------------------------------------------------------
 static fs::path self_path()
 {
+#ifdef _WIN32
     wchar_t path[MAX_PATH];
     GetModuleFileNameW(nullptr, path, MAX_PATH);
     return path;
+#else
+    return fs::read_symlink("/proc/self/exe");
+#endif
 }
 
 static size_t workspaces()
 {
-    const std::wstring prefix = L"bambu-assistant-" + std::to_wstring(GetCurrentProcessId()) + L"-";
-    size_t             count  = 0;
+    const std::string prefix = "bambu-assistant-" + std::to_string(AssistantProcess::id()) + "-";
+    size_t            count  = 0;
     for (const auto &entry : fs::directory_iterator(fs::temp_directory_path()))
-        if (entry.path().filename().wstring().rfind(prefix, 0) == 0) ++count;
+        if (AssistantProcess::text(entry.path().filename()).rfind(prefix, 0) == 0) ++count;
     return count;
 }
 
 struct FakeTool
 {
     fs::path folder, exe;
-    FakeTool(const wchar_t *name, const Json &scenario)
+    FakeTool(const std::string &name, const Json &scenario)
     {
         static int number = 0;
-        folder = fs::temp_directory_path() / (L"assistant tests " + std::to_wstring(GetCurrentProcessId()) + L"-" + std::to_wstring(number++));
-        exe    = folder / name;
+        folder = fs::temp_directory_path() / ("assistant tests " + std::to_string(AssistantProcess::id()) + "-" + std::to_string(number++));
+        exe    = folder / (name + AssistantProcess::suffix);
         fs::create_directories(folder);
         fs::copy_file(self_path(), exe);
         store(folder / "scenario.json", scenario);
@@ -99,15 +123,15 @@ struct FakeTool
 
 static AssistantReply wait(AssistantProvider &provider)
 {
-    const ULONGLONG begin = GetTickCount64();
-    while (provider.poll() == AssistantProvider::State::Running && GetTickCount64() - begin < 20000) Sleep(5);
+    const std::uint64_t begin = assistant_ticks();
+    while (provider.poll() == AssistantProvider::State::Running && assistant_ticks() - begin < 20000) AssistantProcess::pause(5);
     REQUIRE(provider.poll() == AssistantProvider::State::Finished);
     return provider.take();
 }
 
 template<class Provider> static AssistantReply ask(const FakeTool &tool, const std::string &data = "{}", const AssistantOptions &options = {})
 {
-    Provider provider(tool.exe.wstring());
+    Provider provider(AssistantProcess::text(tool.exe));
     provider.start("Instructies", data, options);
     AssistantReply reply = wait(provider);
     CHECK(provider.poll() == AssistantProvider::State::Idle);
@@ -346,14 +370,14 @@ TEST_CASE("Layer changes and comparisons need their own kind of order", "[assist
 
 TEST_CASE("Only our own crash leftovers qualify for cleanup", "[assistant]")
 {
-    CHECK(CliAssistantProvider::is_workspace_name(L"bambu-assistant-12-345-0"));
-    for (auto name : {L"bambu-assistant-backup", L"bambu-assistant-12-345", L"bambu-assistant-12-345-0-x", L"mijn bambu-assistant-1-2-3"})
+    CHECK(CliAssistantProvider::is_workspace_name("bambu-assistant-12-345-0"));
+    for (auto name : {"bambu-assistant-backup", "bambu-assistant-12-345", "bambu-assistant-12-345-0-x", "mijn bambu-assistant-1-2-3"})
         CHECK_FALSE(CliAssistantProvider::is_workspace_name(name));
 }
 
 TEST_CASE("Claude answers through the structured output", "[assistant]")
 {
-    FakeTool          tool(L"claude.exe", claude_ok());
+    FakeTool          tool("claude", claude_ok());
     const std::string data  = "{\"naam\":\"\\\" & del /q * | \xC3\xA9 %PATH%\"}";
     const auto        reply = ask<ClaudeCliProvider>(tool, data);
     CHECK(reply.error == "");
@@ -375,7 +399,7 @@ TEST_CASE("Claude answers through the structured output", "[assistant]")
 
 TEST_CASE("Codex answers through its reply file with every known tool disabled", "[assistant]")
 {
-    FakeTool   tool(L"codex.exe", codex({{"reply", good_reply}, {"out", "log"}}));
+    FakeTool   tool("codex", codex({{"reply", good_reply}, {"out", "log"}}));
     const auto reply = ask<CodexCliProvider>(tool, "{\"a\":1}");
     CHECK(reply.error == "");
     CHECK(reply.content == good_content);
@@ -406,8 +430,8 @@ TEST_CASE("A photo goes along with one question", "[assistant]")
     {
         // The result is one line of a stream, between lines about other things.
         const std::string stream = "{\"type\":\"system\"}\n{\"type\":\"result\",\"is_error\":false,\"structured_output\":" + good_reply + "}\nno json\n";
-        FakeTool          tool(L"claude.exe", claude({{"out", stream}}));
-        ClaudeCliProvider provider(tool.exe.wstring());
+        FakeTool          tool("claude", claude({{"out", stream}}));
+        ClaudeCliProvider provider(AssistantProcess::text(tool.exe));
         const auto        reply = ask_with(provider, photo);
         CHECK(reply.error == "");
         CHECK(reply.content == good_content);
@@ -421,8 +445,8 @@ TEST_CASE("A photo goes along with one question", "[assistant]")
         CHECK(tool.calls()[3]["stdin"] == "{\"question\":1}");
     }
     {
-        FakeTool         tool(L"codex.exe", codex({{"reply", good_reply}}));
-        CodexCliProvider provider(tool.exe.wstring());
+        FakeTool         tool("codex", codex({{"reply", good_reply}}));
+        CodexCliProvider provider(AssistantProcess::text(tool.exe));
         CHECK(ask_with(provider, photo).content == good_content);
         const Json args = tool.calls()[2]["args"];
         const auto image = std::find(args.begin(), args.end(), "--image");
@@ -434,19 +458,26 @@ TEST_CASE("A photo goes along with one question", "[assistant]")
     }
 }
 
+#ifdef _WIN32
+static const char *home_variable = "USERPROFILE";
+#else
+static const char *home_variable = "HOME";
+#endif
+
 TEST_CASE("Secrets in the environment stay out of the tools", "[assistant]")
 {
-    const std::vector<const wchar_t *> secrets = {L"ANTHROPIC_API_KEY", L"ANTHROPIC_AUTH_TOKEN", L"CLAUDE_CODE_OAUTH_TOKEN", L"OPENAI_API_KEY",
-                                                  L"CODEX_API_KEY", L"BAMBU_STUDIO_MCP_TOKEN", L"GITHUB_TOKEN"};
-    for (auto key : secrets) SetEnvironmentVariableW(key, L"geheim");
-    FakeTool claude_tool(L"claude.exe", claude_ok()), codex_tool(L"codex.exe", codex({{"reply", good_reply}}));
+    const std::vector<std::string> secrets = {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "OPENAI_API_KEY",
+                                                  "CODEX_API_KEY", "BAMBU_STUDIO_MCP_TOKEN", "GITHUB_TOKEN"};
+    for (auto key : secrets) set_variable(key, "geheim");
+    FakeTool claude_tool("claude", claude_ok()), codex_tool("codex", codex({{"reply", good_reply}}));
     ask<ClaudeCliProvider>(claude_tool);
     ask<CodexCliProvider>(codex_tool);
-    for (auto key : secrets) SetEnvironmentVariableW(key, nullptr);
+    for (auto key : secrets) set_variable(key, "");
     for (const Json &calls : {claude_tool.calls(), codex_tool.calls()})
         for (const Json &call : calls) {
-            for (auto key : secrets) CHECK_FALSE(contains(call["env"], utf8(key)));
-            CHECK(contains(call["env"], "USERPROFILE"));
+            for (auto key : secrets) CHECK_FALSE(contains(call["env"], key));
+            CHECK(contains(call["env"], home_variable));
+            CHECK(call["files"] == 0); // nothing the slicer has open goes along
             CHECK(call["cwd"].get<std::string>().find("bambu-assistant-") != std::string::npos);
         }
 }
@@ -456,7 +487,7 @@ TEST_CASE("Nothing is sent without a subscription login", "[assistant]")
     auto claude_refuses = [](const char *status, const char *expected) {
         Json scenario = claude_ok();
         scenario["login"] = {{"out", status}, {"code", 1}};
-        FakeTool tool(L"claude.exe", scenario);
+        FakeTool tool("claude", scenario);
         CHECK_THAT(ask<ClaudeCliProvider>(tool).error, Catch::Contains(expected));
         CHECK(tool.calls().size() == 1);
     };
@@ -469,7 +500,7 @@ TEST_CASE("Nothing is sent without a subscription login", "[assistant]")
         Json scenario = codex({{"reply", good_reply}});
         scenario["login"] = login;
         scenario["features"] = features;
-        FakeTool tool(L"codex.exe", scenario);
+        FakeTool tool("codex", scenario);
         CHECK_THAT(ask<CodexCliProvider>(tool).error, Catch::Contains(expected));
         CHECK(tool.calls().size() == calls);
     };
@@ -485,21 +516,21 @@ TEST_CASE("Model and effort reach the tool, and only plain names do", "[assistan
         return it == args.end() ? std::string("-") : (it + 1)->get<std::string>();
     };
     const AssistantOptions options{"gpt-6-luna", "high"};
-    FakeTool claude_tool(L"claude.exe", claude_ok()), codex_tool(L"codex.exe", codex({{"reply", good_reply}, {"err", "Codex v1\nmodel: gpt-6-luna\r\nuser\nmodel: nep\n"}}));
+    FakeTool claude_tool("claude", claude_ok()), codex_tool("codex", codex({{"reply", good_reply}, {"err", "Codex v1\nmodel: gpt-6-luna\r\nuser\nmodel: nep\n"}}));
     CHECK(ask<ClaudeCliProvider>(claude_tool, "{}", options).error == "");
     CHECK(ask<CodexCliProvider>(codex_tool, "{}", options).model == "gpt-6-luna");
     for (const Json &args : {claude_tool.calls()[1]["args"], codex_tool.calls()[2]["args"]}) {
         CHECK(value_of(args, "--model") == "gpt-6-luna");
         CHECK(value_of(args, "--effort") == "high");
     }
-    FakeTool plain(L"claude.exe", claude({{"out", R"({"is_error":false,"modelUsage":{"claude-opus-5-6":{}},"structured_output":)" + good_reply + "}"}}));
+    FakeTool plain("claude", claude({{"out", R"({"is_error":false,"modelUsage":{"claude-opus-5-6":{}},"structured_output":)" + good_reply + "}"}}));
     CHECK(ask<ClaudeCliProvider>(plain).model == "claude-opus-5-6");
     CHECK(value_of(plain.calls()[1]["args"], "--model") == "-");
-    FakeTool headless(L"codex.exe", codex({{"reply", good_reply}, {"err", "user\nmodel: nep\n"}}));
+    FakeTool headless("codex", codex({{"reply", good_reply}, {"err", "user\nmodel: nep\n"}}));
     CHECK(ask<CodexCliProvider>(headless).model == "");
     CHECK_FALSE(is_assistant_option(std::string("a\0b", 3)));
     for (const char *bad : {"--dangerously-skip-permissions", "-m", "a b", "a\"b", "\xC3\xA9"}) {
-        FakeTool tool(L"claude.exe", claude_ok());
+        FakeTool tool("claude", claude_ok());
         CHECK(ask<ClaudeCliProvider>(tool, "{}", {bad, ""}).error == "Invalid model choice.");
         CHECK(ask<ClaudeCliProvider>(tool, "{}", {"", bad}).error == "Invalid model choice.");
         CHECK_FALSE(tool.calls().is_array());
@@ -508,7 +539,7 @@ TEST_CASE("Model and effort reach the tool, and only plain names do", "[assistan
 
 template<class Provider> static AssistantReply probe(const FakeTool &tool, std::vector<AssistantModel> &models)
 {
-    Provider provider(tool.exe.wstring());
+    Provider provider(AssistantProcess::text(tool.exe));
     provider.probe();
     AssistantReply reply = wait(provider);
     models = provider.models();
@@ -520,7 +551,7 @@ template<class Provider> static AssistantReply probe(const FakeTool &tool, std::
 TEST_CASE("A probe reports readiness and models without asking anything", "[assistant]")
 {
     std::vector<AssistantModel> models;
-    CHECK(probe<ClaudeCliProvider>(FakeTool(L"claude.exe", claude_ok()), models).error == "");
+    CHECK(probe<ClaudeCliProvider>(FakeTool("claude", claude_ok()), models).error == "");
     CHECK(std::count_if(models.begin(), models.end(), [](const AssistantModel &m) { return !m.warning.empty(); }) == 1);
 
     Json scenario = codex({});
@@ -528,29 +559,29 @@ TEST_CASE("A probe reports readiness and models without asking anything", "[assi
         {"slug":"a-1","display_name":"A 1","visibility":"list","supported_reasoning_levels":[{"effort":"ultra"},{"effort":"high"},{"effort":"low"}]},
         {"slug":"geheim","display_name":"X","visibility":"hide"},{"slug":"--fout","visibility":"list"},{"slug":7,"visibility":"list"},"kapot",
         {"slug":"b","visibility":"list","supported_reasoning_levels":"kapot"}]})"}};
-    CHECK(probe<CodexCliProvider>(FakeTool(L"codex.exe", scenario), models).error == "");
+    CHECK(probe<CodexCliProvider>(FakeTool("codex", scenario), models).error == "");
     REQUIRE(models.size() == 2);
     CHECK(models[0].label == "A 1");
     CHECK(models[0].efforts == std::vector<std::string>{"low", "high"});
     CHECK(models[1].label == "b");
 
     scenario["models"] = {{"out", "geen json"}, {"code", 1}};
-    CHECK(probe<CodexCliProvider>(FakeTool(L"codex.exe", scenario), models).error == "");
+    CHECK(probe<CodexCliProvider>(FakeTool("codex", scenario), models).error == "");
     CHECK(models.empty());
     scenario["login"] = {{"err", "Not logged in"}, {"code", 1}};
-    CHECK(probe<CodexCliProvider>(FakeTool(L"codex.exe", scenario), models).problem == AssistantProblem::NotSignedIn);
+    CHECK(probe<CodexCliProvider>(FakeTool("codex", scenario), models).problem == AssistantProblem::NotSignedIn);
 }
 
 TEST_CASE("Failures become readable messages", "[assistant]")
 {
-    auto claude_error = [](const Json &act) { return ask<ClaudeCliProvider>(FakeTool(L"claude.exe", claude(act))).error; };
+    auto claude_error = [](const Json &act) { return ask<ClaudeCliProvider>(FakeTool("claude", claude(act))).error; };
     CHECK_THAT(claude_error({{"out", "geen json"}}), Catch::Contains("No valid answer"));
     CHECK_THAT(claude_error({{"out", R"({"is_error":false,"result":"tekst"})"}}), Catch::Contains("No valid answer"));
     CHECK_THAT(claude_error({{"out", R"({"is_error":true,"subtype":"success","result":"You've hit your session limit"})"}, {"code", 1}}), Catch::Contains("usage limit"));
     CHECK_THAT(claude_error({{"out", R"({"is_error":true,"api_error":"no_credential","result":"Not logged in"})"}, {"code", 1}}), Catch::Contains("Not signed in"));
     CHECK_THAT(claude_error({{"err", "error: unknown option '--restricted'"}, {"code", 1}}), Catch::Contains("Update the CLI"));
 
-    auto codex_error = [](const Json &act) { return ask<CodexCliProvider>(FakeTool(L"codex.exe", codex(act))).error; };
+    auto codex_error = [](const Json &act) { return ask<CodexCliProvider>(FakeTool("codex", codex(act))).error; };
     CHECK_THAT(codex_error({{"err", "ERROR: The 'x' model is not supported when using Codex"}, {"code", 1}}), Catch::Contains("Choose another model"));
     CHECK_THAT(codex_error({{"reply", "geen json"}}), Catch::Contains("No valid answer"));
     CHECK_THAT(codex_error(Json::object()), Catch::Contains("No valid answer"));
@@ -561,15 +592,15 @@ TEST_CASE("Failures become readable messages", "[assistant]")
 
 TEST_CASE("A missing tool is reported", "[assistant]")
 {
-    const std::wstring path = CliAssistantProvider::environment(L"PATH"), profile = CliAssistantProvider::environment(L"USERPROFILE");
-    SetEnvironmentVariableW(L"PATH", L".;relatief");
-    SetEnvironmentVariableW(L"USERPROFILE", L"C:\\bestaat-niet");
-    FakeTool          wrong(L"other.exe", claude_ok());
-    ClaudeCliProvider provider(wrong.exe.wstring()); // exists, but is not claude.exe
+    const std::string path = AssistantProcess::variable("PATH"), home = AssistantProcess::variable(home_variable);
+    set_variable("PATH", std::string(".") + AssistantProcess::path_separator + "relatief");
+    set_variable(home_variable, AssistantProcess::text(fs::temp_directory_path() / "bestaat-niet"));
+    FakeTool          wrong("other", claude_ok());
+    ClaudeCliProvider provider(AssistantProcess::text(wrong.exe)); // exists, but is not claude
     provider.start("i", "{}", {});
     const AssistantReply reply = provider.take();
-    SetEnvironmentVariableW(L"PATH", path.c_str());
-    SetEnvironmentVariableW(L"USERPROFILE", profile.c_str());
+    set_variable("PATH", path);
+    set_variable(home_variable, home);
     CHECK_THAT(reply.error, Catch::Contains("Claude CLI not found"));
     CHECK(reply.problem == AssistantProblem::NotInstalled);
     CHECK(provider.poll() == AssistantProvider::State::Idle);
@@ -580,10 +611,21 @@ static void check_child_is_gone(const FakeTool &tool)
 {
     const Json pid = load(tool.folder / "child.json");
     REQUIRE(pid.is_number());
+#ifdef _WIN32
     HANDLE child = OpenProcess(SYNCHRONIZE, FALSE, pid.get<DWORD>());
     if (!child) return;
     CHECK(WaitForSingleObject(child, 2000) == WAIT_OBJECT_0);
     CloseHandle(child);
+#else
+    // An ended process can stay listed until the system has cleaned it up.
+    auto alive = [&pid] {
+        std::ifstream stream("/proc/" + std::to_string(pid.get<int>()) + "/stat");
+        std::string   number, name, state;
+        return bool(stream >> number >> name >> state) && state != "Z" && state != "X";
+    };
+    for (int i = 0; i < 400 && alive(); ++i) AssistantProcess::pause(5);
+    CHECK_FALSE(alive());
+#endif
 }
 
 TEST_CASE("Texts can be translated without a value taking over a later place", "[assistant]")
@@ -596,13 +638,13 @@ TEST_CASE("Texts can be translated without a value taking over a later place", "
 
 TEST_CASE("Cancel and time-out stop the whole process tree", "[assistant]")
 {
-    FakeTool          tool(L"claude.exe", claude({{"sleep", 30000}, {"spawn_child", true}}));
-    ClaudeCliProvider provider(tool.exe.wstring());
+    FakeTool          tool("claude", claude({{"sleep", 30000}, {"spawn_child", true}}));
+    ClaudeCliProvider provider(AssistantProcess::text(tool.exe));
     provider.start("i", "{}", {});
     auto wait_for_child = [&] {
         for (int i = 0; i < 1000 && !load(tool.folder / "child.json").is_number(); ++i) {
             CHECK(provider.poll() == AssistantProvider::State::Running);
-            Sleep(5);
+            AssistantProcess::pause(5);
         }
     };
     wait_for_child();
@@ -628,14 +670,14 @@ TEST_CASE("Live question", "[.][live]")
         INFO(entry.name);
         auto provider = entry.create({});
         provider->probe();
-        while (provider->poll() == AssistantProvider::State::Running) Sleep(20);
+        while (provider->poll() == AssistantProvider::State::Running) AssistantProcess::pause(20);
         const auto status = provider->take();
         CHECK(status.error == "");
         std::cout << entry.name << " modellen:";
         for (const auto &model : provider->models()) std::cout << " " << model.id << "(" << model.efforts.size() << ")";
         std::cout << "\n";
         provider->start("Antwoord kort in het Nederlands.", R"({"question":"Stel voor om deel 1 van object 0 te verwijderen."})", {{}, "low"});
-        while (provider->poll() == AssistantProvider::State::Running) Sleep(50);
+        while (provider->poll() == AssistantProvider::State::Running) AssistantProcess::pause(50);
         const auto reply = provider->take();
         std::cout << entry.name << ": " << reply.model << " " << reply.error << reply.content.dump() << "\n";
         CHECK(reply.error == "");
@@ -643,9 +685,19 @@ TEST_CASE("Live question", "[.][live]")
     }
 }
 
-int wmain(int argc, wchar_t **argv)
+static int run(const std::vector<std::string> &args, const std::function<int()> &tests)
 {
     const fs::path self = self_path();
-    if (self.filename() == L"claude.exe" || self.filename() == L"codex.exe") return fake_cli(self, argc, argv);
-    return Catch::Session().run(argc, argv);
+    return self.stem() == "claude" || self.stem() == "codex" ? fake_cli(self, args) : tests();
+}
+
+#ifdef _WIN32
+int wmain(int argc, wchar_t **argv)
+#else
+int main(int argc, char **argv)
+#endif
+{
+    std::vector<std::string> args;
+    for (int i = 1; i < argc; ++i) args.push_back(AssistantProcess::text(argv[i]));
+    return run(args, [&] { return Catch::Session().run(argc, argv); });
 }

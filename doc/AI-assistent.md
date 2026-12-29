@@ -1,4 +1,4 @@
-# AI-assistent in Bambu Studio (Windows)
+# AI-assistent in Bambu Studio (Windows en Linux)
 
 De assistent is een paneel rechts naast de 3D-weergave in **Voorbereiden** en **Voorbeeld**. Openen en
 sluiten gaat met de knop met sterretjes naast **Slice printbed** (groen als het paneel openstaat), met `Ctrl+Alt+K`
@@ -9,12 +9,16 @@ paneel open stond, worden onthouden.
 
 Installeer minstens een van de twee CLI's en meld je aan met je eigen abonnement:
 
-| Provider | Aanmelden | Waar de app zoekt |
-| - | - | - |
-| Claude (Claude Code) | `claude auth login` | `%USERPROFILE%\.local\bin`, daarna `PATH` |
-| Codex | `codex login` met ChatGPT | de Store-app van Codex, daarna `PATH` |
+| Provider | Aanmelden | Waar de app zoekt op Windows | Op Linux |
+| - | - | - | - |
+| Claude (Claude Code) | `claude auth login` | `%USERPROFILE%\.local\bin`, daarna `PATH` | `PATH`, daarna de gebruikelijke mappen |
+| Codex | `codex login` met ChatGPT | de Store-app van Codex, daarna `PATH` | `PATH`, daarna de gebruikelijke mappen |
 
-Het paneel gebruikt Microsoft Edge WebView2, net als de andere webschermen van Bambu Studio.
+De gebruikelijke mappen op Linux zijn onder andere `~/.local/bin`, `/usr/local/bin`, `/usr/bin`, en de mappen van npm, nvm en
+Homebrew. Een app die je vanaf het bureaublad start, krijgt namelijk niet altijd het `PATH` van je terminal.
+
+Het paneel gebruikt op Windows Microsoft Edge WebView2 en op Linux WebKitGTK, net als de andere webschermen van Bambu Studio.
+Op macOS zit het paneel er niet in; de rest van het programma werkt daar gewoon.
 
 Staat de CLI ergens anders, zet dan het volledige pad in `BambuStudio.conf` onder `assistant`, als
 `claude_path` of `codex_path`. Het oude bestand `codex-path.txt` naast het programma werkt ook nog.
@@ -137,9 +141,10 @@ De vertalingen, woorden en zinnen buiten het Nederlands en Engels zijn nog niet 
 | - | - |
 | `AssistantProvider.hpp` | interface, JSON-contract en normalisatie |
 | `AssistantWords.hpp` | de woorden waaraan de app een opdracht herkent, per taal |
-| `AssistantCli.hpp` | proces, omgeving, time-out en tijdelijke bestanden |
+| `AssistantProcess.hpp` | een programma starten en met alles wat het startte weer stoppen, op Windows en Linux |
+| `AssistantCli.hpp` | aanroep, omgeving, time-out en tijdelijke bestanden |
 | `AssistantProviders.hpp` | adapters voor Claude en Codex, en de lijst met providers |
-| `../../../resources/web/assistant/index.html` | de weergave van het paneel (WebView2), zonder netwerktoegang |
+| `../../../resources/web/assistant/index.html` | de weergave van het paneel (WebView2 of WebKitGTK), zonder netwerktoegang |
 | `AssistantProject.hpp` | de projectgegevens, de controle van voorstellen en het uitvoeren van wijzigingen |
 | `AssistantPanel.hpp` | het paneel, het gesprek, de wachtrij (oriënteren, schikken, slicen) en het herstel |
 

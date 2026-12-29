@@ -1,7 +1,9 @@
 #pragma once
 // The supported assistants. A new provider needs an adapter and one line in assistant_providers().
 #include "AssistantCli.hpp"
+#ifdef _WIN32
 #include <appmodel.h>
+#endif
 #include <functional>
 #include <memory>
 
@@ -15,13 +17,14 @@ public:
     std::vector<AssistantModel> models() const override { return m_models; }
 
 protected:
-    std::wstring executable() const override { return L"codex.exe"; }
-    Args         environment_keys() const override { return {L"CODEX_HOME"}; }
+    std::string  executable() const override { return "codex"; }
+    Args         environment_keys() const override { return {"CODEX_HOME"}; }
     std::string  install_hint() const override
     {
         return assistant_text("Install Codex and run 'codex login' in a terminal with your ChatGPT subscription.");
     }
 
+#ifdef _WIN32
     // The Store package changes its folder with every update, so ask Windows where it lives now.
     Args locations() const override
     {
@@ -37,16 +40,19 @@ protected:
             wchar_t folder[MAX_PATH];
             UINT32  size = MAX_PATH;
             if (GetPackagePathByFullName(names[i], &size, folder) == ERROR_SUCCESS)
-                paths.push_back(std::wstring(folder) + L"\\app\\resources\\codex.exe");
+                paths.push_back(AssistantProcess::text(std::filesystem::path(folder) / "app" / "resources" / "codex.exe"));
         }
         return paths;
     }
+#else
+    Args locations() const override { return usual_places("codex"); }
+#endif
 
     size_t checks() const override { return 2; }
     size_t probe_checks() const override { return 3; }
     Args   check_args(size_t index) const override
     {
-        return index == 0 ? Args{L"login", L"status"} : index == 1 ? Args{L"features", L"list"} : Args{L"debug", L"models"};
+        return index == 0 ? Args{"login", "status"} : index == 1 ? Args{"features", "list"} : Args{"debug", "models"};
     }
 
     AssistantReply check(size_t index, const Output &result) override
@@ -75,27 +81,27 @@ protected:
         std::istringstream lines(result.out);
         for (std::string line; std::getline(lines, line);) {
             const std::string feature = line.substr(0, line.find(' '));
-            if (std::find(unwanted.begin(), unwanted.end(), feature) != unwanted.end()) m_disable.push_back(widen(feature));
+            if (std::find(unwanted.begin(), unwanted.end(), feature) != unwanted.end()) m_disable.push_back(feature);
         }
         // Fail closed: without this list the tools would stay available to the model.
-        if (result.code != 0 || std::find(m_disable.begin(), m_disable.end(), L"shell_tool") == m_disable.end())
+        if (result.code != 0 || std::find(m_disable.begin(), m_disable.end(), "shell_tool") == m_disable.end())
             return unsupported();
         return {};
     }
 
     Args ask_args() const override
     {
-        Args args{L"exec"};
-        if (!photo().empty()) args.insert(args.end(), {L"--image", L"photo.jpg"}); // in the workspace, where it runs; a comma in a full path would split it
-        args.insert(args.end(), {L"--ignore-user-config", L"--ignore-rules", L"--ephemeral", L"--skip-git-repo-check", L"--sandbox", L"read-only",
-                  L"--web-search", L"disabled", L"--no-subagents", L"--output-schema", file(L"schema.json"), L"-o", file(L"reply.json")});
+        Args args{"exec"};
+        if (!photo().empty()) args.insert(args.end(), {"--image", "photo.jpg"}); // in the workspace, where it runs; a comma in a full path would split it
+        args.insert(args.end(), {"--ignore-user-config", "--ignore-rules", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only",
+                  "--web-search", "disabled", "--no-subagents", "--output-schema", file("schema.json"), "-o", file("reply.json")});
         for (const auto &feature : m_disable) {
-            args.push_back(L"--disable");
+            args.push_back("--disable");
             args.push_back(feature);
         }
-        if (!options().model.empty()) args.insert(args.end(), {L"--model", widen(options().model)});
-        if (!options().effort.empty()) args.insert(args.end(), {L"--effort", widen(options().effort)});
-        args.push_back(L"-");
+        if (!options().model.empty()) args.insert(args.end(), {"--model", options().model});
+        if (!options().effort.empty()) args.insert(args.end(), {"--effort", options().effort});
+        args.push_back("-");
         return args;
     }
 
@@ -104,7 +110,7 @@ protected:
     AssistantReply answer(const Output &result) const override
     {
         if (result.code != 0) return describe_failure(result);
-        AssistantReply reply = normalize_assistant_reply(parse(read(file(L"reply.json"))));
+        AssistantReply reply = normalize_assistant_reply(parse(read(file("reply.json"))));
         // The header of the log names the model, before any text of the request.
         std::istringstream lines(result.err);
         for (std::string line; reply.model.empty() && std::getline(lines, line);) {
@@ -154,16 +160,25 @@ public:
     }
 
 protected:
-    std::wstring executable() const override { return L"claude.exe"; }
-    Args         environment_keys() const override { return {L"CLAUDE_CONFIG_DIR", L"CLAUDE_CODE_GIT_BASH_PATH"}; }
-    Args         locations() const override { return {environment(L"USERPROFILE") + L"\\.local\\bin\\claude.exe"}; }
+    std::string  executable() const override { return "claude"; }
+    Args         environment_keys() const override { return {"CLAUDE_CONFIG_DIR", "CLAUDE_CODE_GIT_BASH_PATH"}; }
+#ifdef _WIN32
+    Args         locations() const override { return {AssistantProcess::variable("USERPROFILE") + "\\.local\\bin\\claude.exe"}; }
+#else
+    Args         locations() const override
+    {
+        Args paths = usual_places("claude");
+        paths.push_back(AssistantProcess::variable("HOME") + "/.claude/local/claude");
+        return paths;
+    }
+#endif
     std::string  install_hint() const override
     {
         return assistant_text("Install Claude Code and run 'claude auth login' in a terminal with your Claude subscription.");
     }
 
     size_t checks() const override { return 1; }
-    Args   check_args(size_t) const override { return {L"auth", L"status"}; }
+    Args   check_args(size_t) const override { return {"auth", "status"}; }
 
     AssistantReply check(size_t, const Output &result) override
     {
@@ -182,13 +197,13 @@ protected:
     Args ask_args() const override
     {
         // A photo can only go along in the format for streams.
-        Args args{L"-p"};
-        if (photo().empty()) args.insert(args.end(), {L"--output-format", L"json"});
-        else args.insert(args.end(), {L"--verbose", L"--input-format", L"stream-json", L"--output-format", L"stream-json"});
-        args.insert(args.end(), {L"--json-schema", widen(contract), L"--tools", L"", L"--restricted", L"--safe-mode",
-                L"--strict-mcp-config", L"--disable-slash-commands", L"--no-session-persistence", L"--system-prompt", widen(instructions())});
-        if (!options().model.empty()) args.insert(args.end(), {L"--model", widen(options().model)});
-        if (!options().effort.empty()) args.insert(args.end(), {L"--effort", widen(options().effort)});
+        Args args{"-p"};
+        if (photo().empty()) args.insert(args.end(), {"--output-format", "json"});
+        else args.insert(args.end(), {"--verbose", "--input-format", "stream-json", "--output-format", "stream-json"});
+        args.insert(args.end(), {"--json-schema", contract, "--tools", "", "--restricted", "--safe-mode",
+                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt", instructions()});
+        if (!options().model.empty()) args.insert(args.end(), {"--model", options().model});
+        if (!options().effort.empty()) args.insert(args.end(), {"--effort", options().effort});
         return args;
     }
 
@@ -228,14 +243,14 @@ struct AssistantProviderEntry
 {
     const char *id; // stored in the configuration
     const char *name;
-    std::function<std::unique_ptr<AssistantProvider>(std::wstring configured_path)> create;
+    std::function<std::unique_ptr<AssistantProvider>(std::string configured_path)> create;
 };
 
 inline const std::vector<AssistantProviderEntry> &assistant_providers()
 {
     static const std::vector<AssistantProviderEntry> entries = {
-        {"claude", "Claude", [](std::wstring path) { return std::make_unique<ClaudeCliProvider>(std::move(path)); }},
-        {"codex", "Codex", [](std::wstring path) { return std::make_unique<CodexCliProvider>(std::move(path)); }},
+        {"claude", "Claude", [](std::string path) { return std::make_unique<ClaudeCliProvider>(std::move(path)); }},
+        {"codex", "Codex", [](std::string path) { return std::make_unique<CodexCliProvider>(std::move(path)); }},
     };
     return entries;
 }
