@@ -135,15 +135,35 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
         INFO(order);
         CHECK(asks_for("remove", order));
     }
-    for (const char *order : {"Zet de infill op 30%", "Draai de bloem een kwartslag", "kun je alles schikken?", "Ori\xC3\xABnteer de bloem", "Slice dit", "make it 20% bigger"}) {
-        INFO(order);
-        CHECK(asks_for("set", order));
+    const std::vector<std::string> infill = {"infill", "vulling"};
+    const std::vector<std::pair<const char *, const char *>> orders = {
+        {"set", "Zet de infill op 30%"}, {"set", "Maak de vulling 0.2 mm. Dank je"}, {"rotate", "Draai de bloem een kwartslag"}, {"rotate", "Zet hem op zijn kop"},
+        {"arrange", "kun je alles schikken?"}, {"arrange", "Zet alles netjes neer"}, {"orient", "Ori\xC3\xABnteer de bloem"}, {"slice", "Slice dit"}, {"slice", "Hoi, kun je dit slicen?"},
+        {"scale", "make it 20% bigger"}, {"scale", "Maak de bloem 30 mm hoog"}, {"move", "Schuif het hart naar links"}, {"copy", "Maak 2 kopie\xC3\xABn"}, {"copy", "Dupliceer het hart"},
+        {"filament", "Maak het blad rood"}, {"bed", "Gebruik de gladde PEI-plaat"}, {"profile", "Gebruik PLA Matte"}, {"plate", "Zet de kopie op een nieuw printbed"},
+        {"slice", "Wat is dit? Slice het maar."}};
+    for (const auto &[type, order] : orders) {
+        INFO(type << ": " << order);
+        CHECK(asks_for(type, order, type == std::string("set") ? infill : std::vector<std::string>()));
         CHECK_FALSE(asks_for("remove", order)); // changing something is no permission to remove
+    }
+    // An order for one thing is no permission for another.
+    const std::vector<std::pair<const char *, const char *>> different = {
+        {"set", "Draai de bloem een kwartslag"}, {"set", "Zet de laaghoogte op 0,16"}, {"slice", "Zet de infill op 30%"}, {"scale", "Verplaats de bloem"}, {"rotate", "Maak 2 kopie\xC3\xABn"},
+        {"copy", "Draai de bloem"}, {"arrange", "Slice dit"}, {"filament", "Zet de infill op 30%"}, {"bed", "Maak het blad rood"}, {"remove", "Haal de support weg"}, {"unknown", "Zet de infill op 30%"}};
+    for (const auto &[type, order] : different) {
+        INFO(type << ": " << order);
+        CHECK_FALSE(asks_for(type, order, type == std::string("set") ? infill : std::vector<std::string>()));
+    }
+    // Asking about something is no order.
+    for (const char *asked : {"Welke infill gebruik ik?", "Hoeveel infill moet ik gebruiken?", "Is het slim om de infill te verhogen?", "Moet ik de infill verlagen?", "Kan ik de infill verhogen?", "Should I increase the infill?", "What if I set the infill to 10%?"}) {
+        INFO(asked);
+        CHECK_FALSE(asks_for("set", asked, infill));
     }
     for (const char *other : {"", "Welke kleur heeft elk onderdeel?", "Hoeveel wegen de onderdelen?", "Beweegt het hart?", "Hoe lang duurt deze print?", "Wat maakt deze print sterker?"}) {
         INFO(other);
         CHECK_FALSE(asks_for("remove", other));
-        CHECK_FALSE(asks_for("set", other));
+        CHECK_FALSE(asks_for("set", other, infill));
     }
 }
 
@@ -216,12 +236,15 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
 
 TEST_CASE("Layer changes and comparisons need their own kind of order", "[assistant]")
 {
-    for (const char *type : {"pause", "swap"}) {
-        CHECK(asks_for(type, "Pauzeer op laag 20"));
-        CHECK(asks_for(type, "Haal de pauze weg"));
-        CHECK(asks_for(type, "Wissel op 3 mm naar rood"));
-        CHECK_FALSE(asks_for(type, "Waarom stopt de printer?"));
-    }
+    CHECK(asks_for("pause", "Pauzeer op laag 20"));
+    CHECK(asks_for("pause", "Zet een pauze als 3 mm klaar is"));
+    CHECK(asks_for("pause", "Haal de pauze weg"));
+    CHECK_FALSE(asks_for("pause", "Wissel op 3 mm naar rood"));
+    CHECK_FALSE(asks_for("pause", "Waarom stopt de printer?"));
+    CHECK(asks_for("swap", "Wissel op 3 mm naar rood"));
+    CHECK(asks_for("swap", "Verwijder de filamentwissel"));
+    CHECK_FALSE(asks_for("swap", "Haal de pauze weg"));
+    CHECK_FALSE(asks_for("remove", "Haal de pauze weg"));
     CHECK(asks_for("compare", "Wat is sneller: 0,16 of 0,24?"));
     CHECK(asks_for("compare", "Vergelijk 10% en 20% vulling"));
     CHECK_FALSE(asks_for("compare", "Zet de vulling op 20%"));

@@ -351,7 +351,7 @@ $('more').onclick = () => { more = !more; drawShared(); };
 document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target)) openMenu(false); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && menu) { openMenu(false); $('choice').focus(); }
-  if (e.ctrlKey && e.altKey && e.code === 'KeyK') { e.preventDefault(); send('close'); }
+  if (e.ctrlKey && e.altKey && !e.getModifierState('AltGraph') && e.code === 'KeyK') { e.preventDefault(); send('close'); }
   // Browser shortcuts that make no sense in a panel.
   if (e.key === 'F5' || (e.ctrlKey && !e.altKey && ['KeyR', 'KeyP', 'KeyF', 'KeyG'].includes(e.code))) e.preventDefault();
 });

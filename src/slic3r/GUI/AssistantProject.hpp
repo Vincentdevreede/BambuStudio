@@ -16,7 +16,9 @@
 #include "libslic3r/Print.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/TriangleMeshSlicer.hpp"
+#include <functional>
 #include <map>
+#include <memory>
 #include <set>
 
 namespace Slic3r { namespace GUI {
@@ -73,6 +75,8 @@ protected:
             const auto bed = plate->get_build_volume();
             state["plate"] = {{"number", plate->get_index() + 1}, {"count", p->get_partplate_list().get_plate_count()},
                               {"x_mm", {rounded(bed.min.x()), rounded(bed.max.x())}}, {"y_mm", {rounded(bed.min.y()), rounded(bed.max.y())}}, {"height_mm", rounded(bed.size().z())}};
+            if (plate_has_own(plate, "print_sequence")) state["plate"]["own_settings"]["print_sequence"] = plate->get_print_seq() == PrintSequence::ByObject ? "by object" : "by layer";
+            if (plate_has_own(plate, "spiral_mode")) state["plate"]["own_settings"]["spiral_mode"] = plate->get_spiral_vase_mode();
             if (const Json stats = slice_stats(p); !stats.is_null()) {
                 state["slice"]             = stats;
                 state["slice"]["warnings"] = slice_warnings(p);
@@ -148,7 +152,18 @@ protected:
         const auto &keys = print_config_def.get("curr_bed_type")->enum_values;
         return size_t(type) >= 1 && size_t(type) <= keys.size() ? keys[size_t(type) - 1] : std::string();
     }
-    static std::string bed_type(Plater *p) { return p->sidebar().get_cur_combox_bed_types().empty() ? std::string() : bed_key(p->sidebar().get_cur_select_bed_type()); }
+    // The type a plate is sliced for: its own, or else that of the project.
+    static std::string bed_type(Plater *p, int index = -1)
+    {
+        auto      &plates = p->get_partplate_list();
+        const auto plate  = plates.get_plate(index < 0 ? plates.get_curr_plate_index() : index);
+        return plate ? bed_key(plate->get_bed_type(true)) : std::string();
+    }
+    // Settings that a plate has for itself win from those of the project.
+    static bool plate_has_own(const PartPlate *plate, const std::string &key)
+    {
+        return (key == "print_sequence" && plate->get_print_seq() != PrintSequence::ByDefault) || (key == "spiral_mode" && plate->has_spiral_mode_config());
+    }
     static std::vector<std::string> bed_types(Plater *p)
     {
         std::vector<std::string> keys;
@@ -156,62 +171,111 @@ protected:
         return keys;
     }
 
-    // A quick measurement of what is hard to print, without looking at supports: cuts through each object, and
-    // compares every cut with the one below it. Parts of an object are taken together.
-    static Json capture_checks(Plater *p)
+    // Measurements of an object, kept until its shape, its orientation or the limit for overhangs changes.
+    struct Check
     {
-        Json      checks = Json::array();
-        const int angle  = print_config().opt_int("support_threshold_angle");
-        const double slope = std::tan((angle > 0 ? std::min(angle, 89) : 30) * PI / 180.), mm2 = SCALING_FACTOR * SCALING_FACTOR;
-        size_t    budget = 600000; // triangles; this runs while the user waits
-        int       index  = -1;
+        std::vector<std::pair<std::shared_ptr<const TriangleMesh>, Transform3d>> shape;
+        int  angle = 0;
+        Json row;
+    };
+    using Checks = std::map<size_t, Check>; // by object id
+    struct TooSlow {};
+
+    // A quick measurement of what is hard to print, without looking at supports. The window waits for it, so
+    // it stops after a moment; what is left is measured at the next question.
+    static Json capture_checks(Plater *p, Checks &known)
+    {
+        Json            checks = Json::array();
+        const int       angle  = print_config().opt_int("support_threshold_angle");
+        const ULONGLONG until  = GetTickCount64() + 1200;
+        const auto      hurry  = [until] { if (GetTickCount64() > until) throw TooSlow(); };
+        bool            first  = true;
+        Checks          now;
+        int             index  = -1;
         for (const auto object : p->model().objects) {
             ++index;
+            if (object->instances.empty()) continue;
+            Check check;
+            check.angle = angle;
+            // The place on the plate makes no difference.
+            Transform3d place = object->instances.front()->get_matrix();
+            place.translation().x() = place.translation().y() = 0;
             size_t facets = 0;
-            for (const auto v : object->volumes)
-                if (v->is_model_part()) facets += v->mesh().facets_count();
-            if (object->instances.empty() || !facets) continue;
-            if (facets > budget) {
-                checks.push_back({{"object", index}, {"too_large", true}});
-                continue;
-            }
-            budget -= facets;
-            std::vector<TriangleMesh> parts;
-            BoundingBoxf3             box;
             for (const auto v : object->volumes) {
                 if (!v->is_model_part()) continue;
-                parts.push_back(v->mesh());
-                parts.back().transform(object->instances.front()->get_matrix() * v->get_matrix(), true);
-                box.merge(parts.back().bounding_box());
+                check.shape.emplace_back(v->get_mesh_shared_ptr(), place * v->get_matrix());
+                facets += v->mesh().facets_count();
             }
-            const double       step = std::max(0.2, box.size().z() / 150);
-            std::vector<float> heights = {float(box.min.z() + 0.05)};
-            for (double z = box.min.z() + 1.5 * step; z < box.max.z(); z += step) heights.push_back(float(z));
-            std::vector<ExPolygons> cuts(heights.size());
-            for (const auto &part : parts) {
-                const auto own = slice_mesh_ex(part.its, heights);
-                for (size_t i = 0; i < own.size(); ++i) append(cuts[i], own[i]);
+            if (!facets) continue;
+            const auto old  = known.find(object->id().id);
+            const bool same = old != known.end() && old->second.angle == angle &&
+                std::equal(check.shape.begin(), check.shape.end(), old->second.shape.begin(), old->second.shape.end(),
+                           [](const auto &a, const auto &b) { return a.first == b.first && a.second.matrix() == b.second.matrix(); });
+            if (same) check.row = old->second.row;
+            else {
+                const Json skipped = {{"not_measured", true}};
+                try {
+                    hurry();
+                    check.row = facets > 600000 ? skipped : measure(check.shape, angle, hurry);
+                } catch (const TooSlow &) {
+                    if (first) check.row = skipped; // even alone it takes too long, so do not try again
+                }
+                first = false;
             }
-            for (auto &cut : cuts) cut = union_ex(cut);
-            double                                 total = 0;
-            std::vector<std::pair<double, double>> hanging; // area and height
-            Json                                   floating = Json::array();
-            for (size_t i = 1; i < cuts.size(); ++i) {
-                double area = 0;
-                for (const auto &rest : opening_ex(diff_ex(cuts[i], offset_ex(cuts[i - 1], float(scale_(step / slope)))), float(scale_(0.2)))) area += rest.area() * mm2;
-                total += area;
-                if (area > 1) hanging.emplace_back(area, heights[i]);
-                for (const auto &island : cuts[i])
-                    if (floating.size() < 3 && island.area() * mm2 > 0.2 && intersection_ex(ExPolygons{island}, cuts[i - 1]).empty()) floating.push_back(rounded(heights[i]));
-            }
-            std::sort(hanging.rbegin(), hanging.rend());
-            double contact = 0;
-            for (const auto &region : cuts[0]) contact += region.area() * mm2;
-            Json row = {{"object", index}, {"bed_contact_mm2", rounded(contact)}, {"overhang_mm2", rounded(total)}, {"largest_overhangs", Json::array()}, {"starts_in_air_at_mm", floating}};
-            for (size_t i = 0; i < hanging.size() && i < 3; ++i) row["largest_overhangs"].push_back({{"z_mm", rounded(hanging[i].second)}, {"mm2", rounded(hanging[i].first)}});
+            Json row = check.row.is_null() ? Json{{"not_measured", true}} : check.row;
+            row["object"] = index;
             checks.push_back(row);
+            if (!check.row.is_null()) now[object->id().id] = check;
         }
+        known = now;
         return checks;
+    }
+
+    // Cuts through an object and compares every cut with the one below it. Parts of an object are taken together.
+    static Json measure(const std::vector<std::pair<std::shared_ptr<const TriangleMesh>, Transform3d>> &shape, int angle, const std::function<void()> &hurry)
+    {
+        const double slope = std::tan((angle > 0 ? std::min(angle, 89) : 30) * PI / 180.), mm2 = SCALING_FACTOR * SCALING_FACTOR;
+        std::vector<TriangleMesh> parts;
+        BoundingBoxf3             box;
+        for (const auto &[mesh, matrix] : shape) {
+            parts.push_back(*mesh);
+            parts.back().transform(matrix, true);
+            box.merge(parts.back().bounding_box());
+            hurry();
+        }
+        const double       step = std::max(0.2, box.size().z() / 150);
+        std::vector<float> heights = {float(box.min.z() + 0.05)};
+        for (double z = box.min.z() + 1.5 * step; z < box.max.z(); z += step) heights.push_back(float(z));
+        std::vector<ExPolygons> cuts(heights.size());
+        for (const auto &part : parts) {
+            const auto own = slice_mesh_ex(part.its, heights, hurry);
+            for (size_t i = 0; i < own.size(); ++i) append(cuts[i], own[i]);
+        }
+        for (auto &cut : cuts) {
+            hurry();
+            cut = union_ex(cut);
+        }
+        double                                 total = 0;
+        std::vector<std::pair<double, double>> hanging; // area and height
+        Json                                   floating = Json::array();
+        for (size_t i = 1; i < cuts.size(); ++i) {
+            hurry();
+            double area = 0;
+            for (const auto &rest : opening_ex(diff_ex(cuts[i], offset_ex(cuts[i - 1], float(scale_(step / slope)))), float(scale_(0.2)))) area += rest.area() * mm2;
+            total += area;
+            if (area > 1) hanging.emplace_back(area, heights[i]);
+            for (const auto &island : cuts[i]) {
+                if (floating.size() >= 3) break;
+                hurry();
+                if (island.area() * mm2 > 0.2 && intersection_ex(ExPolygons{island}, cuts[i - 1]).empty()) floating.push_back(rounded(heights[i]));
+            }
+        }
+        std::sort(hanging.rbegin(), hanging.rend());
+        double contact = 0;
+        for (const auto &region : cuts[0]) contact += region.area() * mm2;
+        Json row = {{"bed_contact_mm2", rounded(contact)}, {"overhang_mm2", rounded(total)}, {"largest_overhangs", Json::array()}, {"starts_in_air_at_mm", floating}};
+        for (size_t i = 0; i < hanging.size() && i < 3; ++i) row["largest_overhangs"].push_back({{"z_mm", rounded(hanging[i].second)}, {"mm2", rounded(hanging[i].first)}});
+        return row;
     }
 
     // ---- Pauses and filament changes at a layer ------------------------------------------------
@@ -463,6 +527,28 @@ protected:
         bool changes_model() const { return type != "slice" && type != "compare" && !changes_settings(); }
     };
 
+    // Words a user can use for what this step is about. Never from the project, only from Bambu Studio itself.
+    static std::vector<std::string> topics(const Step &step)
+    {
+        std::vector<std::string> words;
+        if (step.type != "set") return words;
+        static const std::vector<std::pair<std::string, std::vector<std::string>>> others = {
+            {"infill", {"infill", "vulling", "opvulling"}}, {"wall", {"wand", "wanden", "muur", "muren", "walls"}}, {"support", {"support", "ondersteuning", "steun"}}, {"brim", {"brim", "rand"}},
+            {"layer", {"laag", "lagen", "laagdikte"}}, {"speed", {"snelheid", "sneller", "langzamer", "trager", "speed", "faster", "slower"}}, {"shell", {"bovenlagen", "onderlagen", "toplagen", "bodemlagen"}},
+            {"seam", {"naad"}}, {"tower", {"toren", "spoeltoren", "tower"}}, {"spiral", {"vaas", "vaasmodus", "spiraalvaas", "vase"}}, {"ironing", {"strijken", "ironing"}}, {"raft", {"raft", "vlot"}}};
+        for (const auto &[part, list] : others)
+            if (step.setting.find(part) != std::string::npos) words.insert(words.end(), list.begin(), list.end());
+        static const std::set<std::string> common = {"voor", "alleen", "only", "type", "over", "with", "from", "naar", "print", "printen", "inschakelen", "enable", "object", "objects", "aantal", "number", "value"};
+        const auto *def = print_config_def.get(step.setting);
+        std::string word;
+        for (char c : step.setting + " " + utf(setting_name(step.setting).Lower()) + " " + (def ? utf(utf(def->label).Lower()) : std::string()) + " " + utf(shown_value(step.setting, step.value).Lower()) + " ") {
+            if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
+            if (word.size() >= 4 && !common.count(word)) words.push_back(word);
+            word.clear();
+        }
+        return words;
+    }
+
     static Transform3d around(const Vec3d &center, const Transform3d &change)
     {
         return Eigen::Translation3d(center) * change * Eigen::Translation3d(-center) * Transform3d::Identity();
@@ -477,6 +563,34 @@ protected:
     // For the user, so with a decimal comma.
     static wxString comma(wxString text) { text.Replace(".", ","); return text; }
     static wxString number(double value) { return comma(utf(float_to_string_decimal_point(std::round(value * 10) / 10))); }
+
+    static wxString plate_text(const Step &step, int count)
+    {
+        if (step.type == "copy") {
+            const int copies = int(step.amount.x());
+            wxString  text   = wxString::Format(copies == 1 ? L"%d kopie erbij" : L"%d kopie\x00EBn erbij", copies);
+            if (step.slot) text += copies == 1 ? wxString::Format(", op nieuw printbed %d", step.slot) : wxString::Format(", elk op een eigen printbed (%d tot en met %d)", step.slot, step.slot + copies - 1);
+            return text;
+        }
+        return (step.object >= 0 ? "naar " : "") + wxString::Format(step.slot > count ? "nieuw printbed %d" : "printbed %d", step.slot);
+    }
+    // New plates follow the existing ones, also when the user leaves out some of the steps.
+    static void renumber_plates(Plater *p, std::vector<Step> &steps)
+    {
+        const int          count = p->get_partplate_list().get_plate_count();
+        std::map<int, int> number;
+        for (const auto &step : steps)
+            if (step.type == "copy" || step.type == "plate")
+                for (int i = 0; i < (step.type == "copy" ? int(step.amount.x()) : 1); ++i)
+                    if (step.slot > count) number[step.slot + i] = 0;
+        int next = count;
+        for (auto &entry : number) entry.second = ++next;
+        for (auto &step : steps) {
+            if ((step.type != "copy" && step.type != "plate") || step.slot <= count) continue;
+            step.slot   = number[step.slot];
+            step.detail = plate_text(step, count);
+        }
+    }
 
     // Turns proposed actions into steps, built from the live project and never from the text of a
     // provider. Returns why the proposal is refused.
@@ -493,6 +607,8 @@ protected:
         const bool new_process = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "profile" && action["setting"] == "process"; });
         const bool new_layers  = new_process || std::any_of(actions.begin(), actions.end(), [](const Json &action) {
             return action["type"] == "set" && (action["setting"] == "layer_height" || action["setting"] == "initial_layer_print_height" || action["setting"] == "raft_layers"); });
+        const bool new_place   = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "plate" || (action["type"] == "copy" && action["value"] == "plates"); });
+        auto       changes     = layer_changes(p).gcodes; // as they are after the steps so far
         auto object_name = [&](int index) { return clean(objects[index]->name); };
 
         for (const auto &action : actions) {
@@ -528,7 +644,7 @@ protected:
                     const auto object = objects[index];
                     if (object->is_cut()) return "Objecten met snijverbindingen worden niet ondersteund.";
                     if (parts.empty()) {
-                        if (!removed.count(index)) add(index, -1).detail = object->volumes.size() > 1 ? "heel object, " + parts_text(int(object->volumes.size())) : wxString("heel object");
+                        if (!removed.count(index) || !removed[index].empty()) add(index, -1).detail = object->volumes.size() > 1 ? "heel object, " + parts_text(int(object->volumes.size())) : wxString("heel object");
                         removed[index].clear();
                         continue;
                     }
@@ -551,6 +667,7 @@ protected:
                 const wxString                refusal = read_setting(key, action["value"], option);
                 if (!refusal.empty()) return refusal;
                 if (!chosen.empty() && !per_object(key)) return setting_name(key) + " geldt altijd voor het hele project.";
+                if (chosen.empty() && plate_has_own(plate, key)) return "Dit printbed heeft een eigen instelling voor " + setting_name(key) + ". Wijzig die bij de instellingen van het printbed.";
                 std::vector<int> targets = chosen;
                 if (targets.empty()) targets.push_back(-1);
                 for (int index : targets) {
@@ -616,13 +733,18 @@ protected:
                 step.detail = clean(before) + L" \x2192 " + clean(name);
                 if (!process) step.filaments = Json::array({filaments[slot - 1]});
             } else if (type == "bed") {
-                const std::string name = action["value"], before = bed_type(p);
+                // Another plate can be opened in the same order.
+                int target = plate->get_index();
+                for (const auto &other : actions)
+                    if (other["type"] == "plate") target = int(other["x"].get<double>()) - 1;
+                const bool        exists = target >= 0 && target < p->get_partplate_list().get_plate_count();
+                const std::string name = action["value"], before = exists ? bed_type(p, target) : bed_key(wxGetApp().preset_bundle->project_config.opt_enum<BedType>("curr_bed_type"));
                 const auto        names = bed_types(p);
                 if (std::find(names.begin(), names.end(), name) == names.end()) return "De printplaat " + clean(name) + " past niet bij deze printer.";
                 if (before == name) continue;
                 Step &step = add(-1, -1);
                 step.value  = name;
-                step.title  = "Printplaat";
+                step.title  = exists && p->get_partplate_list().get_plate(target)->get_bed_type() != btDefault ? wxString::Format("Printplaat van printbed %d", target + 1) : wxString("Printplaat");
                 step.detail = shown_value("curr_bed_type", before) + L" \x2192 " + shown_value("curr_bed_type", name);
             } else if (type == "plate") {
                 const int  count  = p->get_partplate_list().get_plate_count();
@@ -631,24 +753,23 @@ protected:
                 if (target > int(PartPlateList::MAX_PLATES_COUNT)) return "Er kunnen niet meer printbedden bij.";
                 last_plate = std::max(last_plate, target);
                 if (target <= count && p->get_partplate_list().is_locked(target - 1)) return "Dat printbed is vergrendeld.";
-                const wxString place = wxString::Format(target > count ? "nieuw printbed %d" : "printbed %d", target);
                 if (chosen.empty()) {
                     if (target <= count && target == plate->get_index() + 1) continue;
                     Step &step = add(-1, -1);
                     step.slot   = target;
                     step.title  = target > count ? "Printbed toevoegen" : "Naar printbed";
-                    step.detail = place;
+                    step.detail = plate_text(step, count);
                 }
                 for (int index : chosen) {
                     if (objects[index]->instances.empty() || p->get_partplate_list().find_instance_belongs(index, 0) == target - 1) continue;
                     Step &step = add(index, -1);
                     step.slot   = target;
-                    step.detail = "naar " + place;
+                    step.detail = plate_text(step, count);
                 }
             } else if (type == "pause" || type == "swap") {
                 const bool pause = type == "pause";
                 if (new_layers) return "Wijzig eerst de laaghoogte of het profiel, en vraag daarna pas om een pauze of filamentwissel.";
-                const auto                present = layer_changes(p).gcodes;
+                if (new_place) return "Open eerst het printbed, en vraag daarna pas om een pauze of filamentwissel.";
                 const std::vector<double> tops    = layer_tops(p);
                 // y is the number of a layer, z a height that has to be finished first.
                 size_t layer = 0;
@@ -662,7 +783,9 @@ protected:
                 auto place = [&tops](size_t index) { return wxString::Format(L"v\x00F3\x00F3r laag %d, op ", int(index) + 1) + comma(utf(float_to_string_decimal_point(rounded(tops[index - 1])))) + " mm"; };
                 if (action["value"] == "remove") {
                     const auto kind = pause ? CustomGCode::PausePrint : CustomGCode::ToolChange;
-                    const int  hits = int(std::count_if(present.begin(), present.end(), [&](const CustomGCode::Item &item) { return item.type == kind && (everywhere || std::abs(item.print_z - tops[layer]) < 0.01); }));
+                    const auto rest = std::remove_if(changes.begin(), changes.end(), [&](const CustomGCode::Item &item) { return item.type == kind && (everywhere || std::abs(item.print_z - tops[layer]) < 0.01); });
+                    const int  hits = int(changes.end() - rest);
+                    changes.erase(rest, changes.end());
                     if (!hits) return pause ? "Daar staat geen pauze." : "Daar staat geen filamentwissel.";
                     Step &step = add(-1, -1);
                     step.value  = "remove";
@@ -673,10 +796,16 @@ protected:
                 }
                 if (everywhere) return "Het is niet duidelijk op welke laag of hoogte.";
                 if (plate->get_real_print_seq() == PrintSequence::ByObject) return "Bij printen per object kan dit niet.";
-                if (print_config().opt_bool("spiral_mode")) return "Bij spiraalvaas kan dit niet.";
-                if (std::any_of(present.begin(), present.end(), [&](const CustomGCode::Item &item) { return item.type != CustomGCode::PausePrint && item.type != CustomGCode::ToolChange && std::abs(item.print_z - tops[layer]) < 0.01; }))
-                    return "Op die laag staat al eigen G-code.";
+                if (plate->get_spiral_vase_mode()) return "Bij spiraalvaas kan dit niet.";
                 const int slot = pause ? 0 : int(amount.x());
+                // A layer has room for one change.
+                const auto there = std::find_if(changes.begin(), changes.end(), [&](const CustomGCode::Item &item) { return std::abs(item.print_z - tops[layer]) < 0.01; });
+                if (there != changes.end()) {
+                    if (there->type != CustomGCode::PausePrint && there->type != CustomGCode::ToolChange) return "Op die laag staat al eigen G-code.";
+                    if ((there->type == CustomGCode::PausePrint) != pause)
+                        return pause ? "Op die laag staat al een filamentwissel. Kies een andere laag, of haal die eerst weg." : "Op die laag staat al een pauze. Kies een andere laag, of haal die eerst weg.";
+                    if (pause || there->extruder == slot) continue; // already so
+                }
                 if (pause) {
                     if (wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_string("machine_pause_gcode").empty()) return "Deze printer heeft geen pauze.";
                 } else {
@@ -689,6 +818,9 @@ protected:
                 step.amount = Vec3d(0, 0, tops[layer]);
                 step.title  = pause ? wxString("Pauze") : wxString::Format("Wissel naar filament %d", slot);
                 step.detail = place(layer);
+                if (there != changes.end()) step.detail += wxString::Format(", in plaats van filament %d", there->extruder);
+                if (there != changes.end()) changes.erase(there);
+                changes.push_back({tops[layer], pause ? CustomGCode::PausePrint : CustomGCode::ToolChange, slot, std::string(), std::string()});
                 if (!pause) step.filaments = Json::array({filaments[slot - 1]});
             } else if (type == "rotate" || type == "scale" || type == "move") {
                 for (int index : chosen) {
@@ -722,19 +854,22 @@ protected:
                 for (int index : chosen) {
                     if (objects[index]->is_cut()) return "Objecten met snijverbindingen worden niet ondersteund.";
                     Step &step  = add(index, -1);
-                    step.detail = wxString::Format(copies == 1 ? L"%d kopie erbij" : L"%d kopie\x00EBn erbij", copies);
-                    if (action["value"] != "plates") continue;
-                    step.slot   = last_plate + 1;
-                    last_plate += copies;
-                    new_plate   = last_plate + 1;
-                    if (last_plate > int(PartPlateList::MAX_PLATES_COUNT)) return "Er kunnen niet zoveel printbedden bij.";
-                    step.detail += copies == 1 ? wxString::Format(", op nieuw printbed %d", step.slot) : wxString::Format(", elk op een eigen printbed (%d tot en met %d)", step.slot, last_plate);
+                    if (action["value"] == "plates") {
+                        step.slot   = last_plate + 1;
+                        last_plate += copies;
+                        new_plate   = last_plate + 1;
+                        if (last_plate > int(PartPlateList::MAX_PLATES_COUNT)) return "Er kunnen niet zoveel printbedden bij.";
+                    }
+                    step.detail = plate_text(step, 0);
                 }
             } else {
                 Step &step = add(-1, -1);
                 step.objects = chosen;
                 if (type == "orient") {
                     for (int index : step.objects) step.ids.push_back(objects[index]->id().id);
+                    // Bambu Studio would orient all the others instead.
+                    if (!step.objects.empty() && std::none_of(step.objects.begin(), step.objects.end(), [&](int index) { return objects[index]->printable; }))
+                        return L"Wat op niet printbaar staat, kan niet automatisch worden geori\x00EBnteerd.";
                     step.title = L"Automatisch ori\x00EBnteren";
                     if (step.objects.size() == 1) step.detail = object_name(step.objects[0]);
                     else step.detail = step.objects.empty() ? wxString("alle objecten") : wxString::Format("%d objecten", int(step.objects.size()));
@@ -776,7 +911,7 @@ protected:
         static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "rotate", "scale", "move", "pause", "swap", "bed", "copy", "plate", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
-            return position >= 2 && position <= 6 ? 2 : position; // changes keep the order in which they were proposed
+            return position >= 2 && position <= 6 ? 2 : position == 8 ? 7 : position; // changes keep the order in which they were proposed
         };
         std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return rank(a) < rank(b); });
         for (const char *once : {"orient", "arrange", "slice"})
@@ -819,7 +954,10 @@ protected:
             if (step->type == "set") {
                 std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
                 option->deserialize(step->value);
-                object->config.set_key_value(step->setting, option.release());
+                DynamicPrintConfig values;
+                values.set_key_value(step->setting, option.release());
+                add_linked(values);
+                for (const auto &key : values.keys()) object->config.set_key_value(key, values.option(key)->clone());
                 ObjectVolumeID id;
                 id.object = object;
                 list->object_config_options_changed(id);
@@ -867,9 +1005,13 @@ protected:
             list->notify_instance_updated(index);
             p->changed_objects({size_t(index)});
         };
+        const int opened = plates.get_curr_plate_index();
         for (const auto &target : targets) {
             if (target.step->type != "copy") continue;
             const size_t first = objects.size();
+            // Copies land on the current plate.
+            const int home = plates.find_instance_belongs(int(index_of(target.object)), 0);
+            if (home >= 0 && home < plates.get_plate_count() && home != plates.get_curr_plate_index()) plates.select_plate(home);
             auto &selection = p->get_view3D_canvas3D()->get_selection();
             selection.clear();
             selection.add_object(unsigned(index_of(target.object)));
@@ -892,6 +1034,7 @@ protected:
             while (shown >= plates.get_plate_count()) plates.add_plate(); // can move all others, so before looking at positions
             if (target.object) to_plate(target.object, target.object, shown);
         }
+        if (shown < 0 && plates.get_curr_plate_index() != opened) shown = opened;
         if (shown >= 0) {
             list->reload_all_plates();
             p->select_plate(shown);
@@ -907,9 +1050,19 @@ protected:
         DynamicPrintConfig       edits, full;    // what the user had changed in the earlier profile, and all settings after the change
         std::vector<std::string> filaments_before, filaments;
         std::string              bed_before, bed;
+        int                      bed_plate = -1; // with a type of its own, -1: that of the project
+        wxString                 skipped;        // what could not be done after all
         int                      plate = -1;     // with other layer changes
         CustomGCode::Info        layers_before, layers;
     };
+
+    // Settings that the settings page changes along with others, see Tab::on_value_change().
+    static void add_linked(DynamicPrintConfig &settings)
+    {
+        if (const auto density = settings.option<ConfigOptionPercent>("sparse_infill_density"))
+            for (const char *key : {"skin_infill_density", "skeleton_infill_density"}) settings.set_key_value(key, new ConfigOptionPercent(density->value));
+        if (settings.has("enable_support") && settings.opt_bool("enable_support")) settings.set_key_value("detect_overhang_wall", new ConfigOptionBool(true));
+    }
 
     static void load_settings(const DynamicPrintConfig &settings)
     {
@@ -932,6 +1085,20 @@ protected:
         bundle->export_selections(*wxGetApp().app_config);
         if (wxGetApp().app_config->get("auto_calculate_flush") == "all") p->sidebar().auto_calc_flushing_volumes(int(index));
         for (auto plate : p->get_partplate_list().get_plate_list()) plate->update_slice_result_valid_state(false);
+    }
+
+    static bool set_bed_type(Plater *p, int index, const std::string &name)
+    {
+        if (index < 0) return p->sidebar().set_bed_type(name);
+        const auto &keys  = print_config_def.get("curr_bed_type")->enum_values;
+        const auto  found = std::find(keys.begin(), keys.end(), name);
+        const auto  plate = p->get_partplate_list().get_plate(index);
+        if (!plate || found == keys.end()) return false;
+        plate->set_bed_type(BedType(found - keys.begin() + 1));
+        p->update_project_dirty_from_presets();
+        p->set_plater_dirty(true);
+        p->update();
+        return true;
     }
 
     static SettingsChange change_settings(Plater *p, const std::vector<Step> &steps)
@@ -958,7 +1125,13 @@ protected:
             option->deserialize(step.value);
             wanted.set_key_value(step.setting, option.release());
         }
-        if (!wanted.empty()) load_settings(wanted); // Bambu Studio can ask a question or adapt related settings here
+        if (!wanted.empty()) {
+            add_linked(wanted);
+            load_settings(wanted); // Bambu Studio can ask a question or adapt related settings here
+            // Some printers need the tower, so the settings page has questions about this one.
+            if (wanted.has("enable_prime_tower") && *wanted.option("enable_prime_tower") != *before.option("enable_prime_tower"))
+                wxGetApp().get_tab(Preset::TYPE_PRINT)->on_value_change("enable_prime_tower", boost::any(wanted.opt_bool("enable_prime_tower")));
+        }
         for (const auto &key : before.diff(print_config())) {
             change.before.set_key_value(key, before.option(key)->clone());
             change.after.set_key_value(key, print_config().option(key)->clone());
@@ -970,8 +1143,9 @@ protected:
         change.filaments = bundle.filament_presets;
 
         change.bed_before = change.bed = bed_type(p);
+        if (const auto plate = p->get_partplate_list().get_curr_plate(); plate->get_bed_type() != btDefault) change.bed_plate = plate->get_index();
         for (const auto &step : steps)
-            if (step.type == "bed" && p->sidebar().set_bed_type(step.value)) change.bed = bed_type(p);
+            if (step.type == "bed" && set_bed_type(p, change.bed_plate, step.value)) change.bed = bed_type(p);
 
         if (std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_layers(); })) {
             change.plate         = sync_plate(p);
@@ -984,8 +1158,12 @@ protected:
                 const auto   kind = step.type == "pause" ? CustomGCode::PausePrint : CustomGCode::ToolChange;
                 const double z    = step.amount.z();
                 const bool   gone = step.value == "remove";
-                items.erase(std::remove_if(items.begin(), items.end(), [&](const CustomGCode::Item &item) {
-                    return gone ? item.type == kind && (z == 0 || std::abs(item.print_z - z) < 0.01) : std::abs(item.print_z - z) < 0.01; }), items.end());
+                // The user can have left out the step that takes away the other one.
+                if (!gone && std::any_of(items.begin(), items.end(), [&](const CustomGCode::Item &item) { return item.type != kind && std::abs(item.print_z - z) < 0.01; })) {
+                    change.skipped += " " + step.title + " is niet toegevoegd: op die laag staat al iets anders.";
+                    continue;
+                }
+                items.erase(std::remove_if(items.begin(), items.end(), [&](const CustomGCode::Item &item) { return item.type == kind && (z == 0 || std::abs(item.print_z - z) < 0.01); }), items.end());
                 if (!gone) items.push_back({z, kind, std::max(step.slot, 1), step.slot && size_t(step.slot) <= colors.size() ? colors[step.slot - 1] : std::string(), std::string()});
             }
             std::sort(items.begin(), items.end());
@@ -1030,8 +1208,10 @@ protected:
         } else if (change.filaments != change.filaments_before)
             complete = false;
         if (change.bed != change.bed_before) {
-            if (bed_type(p) == change.bed) p->sidebar().set_bed_type(change.bed_before);
-            if (bed_type(p) != change.bed_before) complete = false;
+            const bool own = change.bed_plate >= 0;
+            auto now = [&] { return own ? bed_type(p, change.bed_plate) : bed_key(wxGetApp().preset_bundle->project_config.opt_enum<BedType>("curr_bed_type")); };
+            if (now() == change.bed) set_bed_type(p, change.bed_plate, change.bed_before);
+            if (now() != change.bed_before) complete = false;
         }
         if (change.plate >= 0) {
             const auto now = p->model().plates_custom_gcodes.find(change.plate);
@@ -1044,7 +1224,7 @@ protected:
     // What came out differently than proposed.
     static wxString differences(const std::vector<Step> &steps, const SettingsChange &change)
     {
-        wxString text;
+        wxString text = change.skipped;
         std::set<std::string> asked;
         for (const auto &step : steps) {
             if (step.type == "profile") {
@@ -1075,7 +1255,7 @@ protected:
         double grams = 0;
         for (const auto &[slot, volume] : stats.total_volumes_per_extruder)
             if (slot < result.filament_densities.size()) grams += volume * result.filament_densities[slot] * 0.001;
-        return {{"seconds", std::round(stats.modes[0].time)}, {"grams", std::round(grams * 100) / 100}, {"filament_changes", stats.total_filament_changes},
+        return {{"seconds", std::round(stats.modes[0].time)}, {"grams", std::isfinite(grams) ? std::round(grams * 100) / 100 : 0.}, {"filament_changes", stats.total_filament_changes},
                 {"tower_mm3", sum(stats.wipe_tower_volumes_per_extruder)}, {"flush_mm3", sum(stats.flush_per_filament)}, {"total_mm3", sum(stats.total_volumes_per_extruder)}};
     }
     // What Bambu Studio itself warns about in the slice result.

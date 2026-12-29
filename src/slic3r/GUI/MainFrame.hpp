@@ -218,12 +218,6 @@ class MainFrame : public DPIFrame
 
     ESettingsLayout m_layout{ ESettingsLayout::Unknown };
 
-    enum SliceSelectType
-    {
-        eSliceAll = 0,
-        eSlicePlate = 1,
-    };
-
     //jump to editor under preview only mode
     bool preview_only_to_editor = false;
 
@@ -267,6 +261,12 @@ public:
         eEventParamUpdate = 2,
         eEventSliceUpdate = 3,
         eEventPrintUpdate = 4
+    };
+
+    enum SliceSelectType
+    {
+        eSliceAll = 0,
+        eSlicePlate = 1,
     };
 
     // BBS GUI refactor

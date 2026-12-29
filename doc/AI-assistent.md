@@ -62,7 +62,8 @@ De time-out is 3 minuten, bij hoge effort 6 minuten en daarboven 12 minuten.
 
 Bij de vraag of iets goed te printen is, krijgt de provider een snelle meting per object: het raakvlak met het printbed,
 vlakken die te ver uitsteken en delen die los in de lucht beginnen. De app snijdt daarvoor het model in maximaal 150
-plakken; modellen vanaf 600.000 driehoeken worden overgeslagen. Supports tellen niet mee. Na het slicen gaan ook de
+plakken; modellen vanaf 600.000 driehoeken worden overgeslagen. De meting wordt bewaard en duurt per vraag hooguit ongeveer
+een seconde; wat dan nog niet gemeten is, volgt bij de volgende vraag. Supports tellen niet mee. Na het slicen gaan ook de
 waarschuwingen van Bambu Studio mee.
 
 Een opdracht kan meer acties bevatten. De volgorde ligt vast: verwijderen, profiel kiezen, wijzigen, kopiëren, oriënteren,
@@ -85,7 +86,9 @@ vraag. Een ander project wist gesprek en voorstel.
   Bambu Studio ze uitvoeren. Onbekende acties, instellingen, waarden, objecten en filamenten worden geweigerd.
 - Een duidelijke opdracht, zoals "verwijder het blauwe onderdeel", wordt meteen uitgevoerd; **Herstel** draait het terug,
   ook printinstellingen, profielen en pauzes. Vergelijken wijzigt niets en start daarom ook zonder bevestiging. Bij twijfel, bij een voorbeeldvraag of als je vraag zelf niet om die actie vraagt, moet je
-  eerst bevestigen.
+  eerst bevestigen. De app kijkt daarvoor per zin naar een werkwoord dat bij de actie past, of naar een algemeen werkwoord
+  zoals "zet" met het onderwerp erbij. "Zet de infill op 30%" geeft dus geen toestemming om de wanden te wijzigen, en
+  "Moet ik de infill verhogen?" is geen opdracht. Dit werkt in het Nederlands en Engels; in andere talen bevestig je altijd.
 - Claude krijgt geen tools, MCP-servers of gebruikersinstellingen. Bij Codex worden shell, apps, plugins,
   browser, subagents en zoeken op internet uitgeschakeld; de sandbox blijft alleen-lezen.
 - Het proces krijgt een vaste lijst omgevingsvariabelen, dus geen API-keys of tokens van andere programma's.
@@ -141,7 +144,11 @@ In de app, met een kopie van een project en een aparte `--datadir`:
   gewijzigd. Een voorstel blijft dan staan. Vanuit Voorbeeld schakelt de app zelf naar Voorbereiden als dat nodig is.
 - Herstel geldt voor de laatste opdracht, tot de volgende wijziging van het project. Selecteren, opslaan en slicen
   tellen niet als wijziging. Een instelling die je daarna zelf anders zet, blijft staan.
-- Wijzig je tijdens een vergelijking zelf iets, dan stopt die. Jouw wijziging blijft staan.
-- Slicen, schikken en vergelijken gelden voor het huidige printbed.
+- Wijzig je tijdens een vergelijking zelf iets, open je een ander printbed of sluit je het paneel, dan stopt die. Jouw
+  wijziging blijft staan.
+- Slicen, schikken en vergelijken gelden voor het huidige printbed, ook als de knop op **Alles slicen** staat.
+- Heeft een printbed een eigen printplaat, dan wijzigt de assistent die. Een eigen printvolgorde of spiraalvaas van een
+  printbed wijzig je zelf.
+- Op één laag past één pauze of filamentwissel. Een ander printbed openen en daar een pauze zetten gaat in twee vragen.
 - Stop breekt af wat nog moest beginnen. Wat Bambu Studio al had gestart, maakt het nog af.
 - `Ctrl+W` (vensterindeling herstellen) sluit het paneel. `Ctrl+Alt+K` opent het weer.

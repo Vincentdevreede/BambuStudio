@@ -743,8 +743,9 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
             return;}
 #endif
 #ifdef _WIN32
-        // The topbar menus are popups, so their accelerators never fire by themselves.
-        if (evt.ControlDown() && evt.AltDown() && !evt.ShiftDown() && key_code == 'K') { AssistantPanel::toggle(this); return; }
+        // The topbar menus are popups, so their accelerators never fire by themselves. AltGr also counts as
+        // Ctrl+Alt, but types a letter on some keyboards.
+        if (evt.ControlDown() && evt.AltDown() && !evt.ShiftDown() && key_code == 'K' && !(::GetKeyState(VK_RMENU) & 0x8000)) { AssistantPanel::toggle(this); return; }
 #endif
         // on_action_slice_plate already switches to the Preview tab via select_view_3D("Preview").
         // Do NOT also SetSelection(tpPreview) here: that posts a second preview-enter event whose
@@ -1251,6 +1252,10 @@ void MainFrame::shutdown()
         m_sync_dialog_pending_activate = false;
     }
 #endif // __APPLE__
+
+#ifdef _WIN32
+    AssistantPanel::shutdown();
+#endif
 
     // BBS: backup -- quiesce the worker before this frame is destroyed. Stops the periodic
     // timer, drops the UI callback and any queued Backup UI posts so the backup thread cannot

@@ -34,6 +34,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     };
 
     wxWebView            *m_page = nullptr;    // created when the panel is first opened
+    wxStaticText         *m_page_error = nullptr; // shown instead of the page
     bool                  m_creating = false, m_page_ready = false, m_focus = false;
     std::string           m_drawn;             // the state the page shows
     wxTimer               m_timer;
@@ -83,6 +84,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     size_t                  m_trial_step = 0;
     std::vector<Step>       m_trials;        // of the last comparison
     int                     m_compare_id = 0;
+    int                     m_slice_plate = 0; // the plate that is being sliced
+    Checks                  m_checks;
+    std::string             m_failed;        // why the last question failed, while the login is being checked
 
     static AppConfig &config() { return *wxGetApp().app_config; }
     // Takes a std::string on purpose: AppConfig::set() turns a string literal into a bool.
@@ -102,6 +106,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_before     = nullptr;
         m_last_slice = nullptr;
         m_queue.clear();
+        m_applied.clear();
+        m_steps.clear();
+        m_undo_settings = {};
         m_started = false;
         const bool used = !m_messages.empty();
         reset_conversation();
@@ -150,6 +157,13 @@ class AssistantPanel final : public wxPanel, private AssistantProject
 
     void put_back(const std::string &text) { m_draft = {{"id", ++m_last_id}, {"text", text}}; }
 
+    // Nothing goes on out of sight.
+    void halt()
+    {
+        interrupt();
+        if (!m_applying) stop_work(wxGetApp().plater());
+    }
+
     void interrupt()
     {
         if (idle()) return;
@@ -164,9 +178,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (question.empty() || question.size() > 8000) return;
         if (!p || p->is_loading_project() || !idle() || working()) return put_back(question);
         follow_project();
+        m_failed.clear();
         m_proposal            = nullptr;
         m_original            = capture(p);
-        m_original["checks"]            = capture_checks(p);
+        m_original["checks"]            = capture_checks(p, m_checks);
         m_original["process_profiles"]  = profiles(Preset::TYPE_PRINT);
         m_original["filament_profiles"] = profiles(Preset::TYPE_FILAMENT);
         if (m_original.contains("slice")) m_last_slice = m_original["slice"];
@@ -189,7 +204,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "filamenten die het gebruikt, dus ook van beschildering. Noem kleuren bij hun gewone naam, niet als hexcode. "
             "settings zijn de printinstellingen die je kunt wijzigen; changed_settings is wat de gebruiker heeft aangepast, met de waarde uit het profiel. "
             "checks is een snelle meting per object, los van supports: bed_contact_mm2 is het raakvlak met het printbed, largest_overhangs zijn vlakken die zonder support te ver uitsteken, "
-            "starts_in_air_at_mm zijn hoogtes waar iets los in de lucht begint. slice.warnings zijn waarschuwingen van Bambu Studio zelf en wegen zwaarder. "
+            "starts_in_air_at_mm zijn hoogtes waar iets los in de lucht begint; bij not_measured is er geen meting, zeg dat dan. slice.warnings zijn waarschuwingen van Bambu Studio zelf en wegen zwaarder. "
             "Vraagt question of iets goed te printen is, geef dan een duidelijk oordeel op basis van checks, slice.warnings, de maten en outside_plate, en stel zo nodig een verbetering voor. Verzin geen problemen. "
             "Met actions wijzigt de app het project. Gebruik actions als question daarom vraagt, of om een concrete verbetering voor te stellen. Anders []. "
             "Vul elk veld in; wat niet van toepassing is, is [], \"\" of 0. objects en parts zijn zero-based indices uit project. Types: "
@@ -205,7 +220,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "noemt question daarbij een kleur, dan is x het slot met die kleur. Onderdelen blijven dan op hun slot, dus voeg geen filament toe. "
             "plate: verplaats objects naar printbed x, met x=0 naar een nieuw printbed; objects=[] opent alleen dat printbed of voegt een leeg toe. Het gekozen printbed is daarna het huidige, dus ook voor arrange en slice in dezelfde opdracht. plate.number is het huidige printbed en bij elk object staat plate. "
             "Bij meer nieuwe printbedden tegelijk nummer je door na plate.count. "
-            "bed: het type printplaat, value is een van plate_type.options. "
+            "bed: het type printplaat, value is een van plate_type.options. plate.own_settings gaan voor de gelijknamige settings en kun je niet wijzigen. "
             "pause: de printer pauzeert, bijvoorbeeld om iets in te leggen; swap: vanaf daar verder met filament x (alleen als het printbed een filament gebruikt). Voor beide: y is het laagnummer waarvoor het gebeurt, of z de hoogte in mm die eerst af moet zijn. "
             "Met value=remove haal je ze weg, met y en z 0 allemaal. Bestaande staan in layer_changes. "
             "variant is 0, behalve om te vergelijken: gebruik dan alleen set met objects=[] en geef de instellingen die bij elkaar horen hetzelfde nummer (1 tot en met 4). "
@@ -232,9 +247,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const AssistantReply reply = m_provider->take();
         if (!reply.error.empty()) {
             take_back_question();
-            if (reply.problem == AssistantProblem::NotInstalled || reply.problem == AssistantProblem::NotSignedIn)
-                check_provider(m_choice); // shows the reason with a way out
-            else
+            if (reply.problem == AssistantProblem::NotInstalled || reply.problem == AssistantProblem::NotSignedIn) {
+                m_failed = reply.error;
+                check_provider(m_choice); // shows the reason with a way out, or else we tell it
+            } else
                 say(utf(reply.error));
             return;
         }
@@ -257,7 +273,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         // A clear order is carried out at once, unless the user is in the middle of something else. A comparison
         // changes nothing, so the question alone is enough.
         const bool direct  = steps.front().type == "compare" || (reply.content["direct"] == true && !m_example);
-        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return asks_for(step.type, m_question); });
+        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return asks_for(step.type, m_question, topics(step)); });
         if (direct && ordered && p->IsShownOnScreen() && wxGetApp().mainframe->IsEnabled() && !wxGetMouseState().LeftIsDown() &&
             can_edit(p, false)) {
             std::set<int> all;
@@ -299,7 +315,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             provider.models = provider.probe->models();
             provider.known  = true;
             provider.probe.reset();
-            if (i == m_choice) check_options();
+            if (i == m_choice) {
+                check_options();
+                // The login looks fine from here, but the question still failed on it.
+                if (provider.ready() && !m_failed.empty()) say(utf(m_failed));
+                m_failed.clear();
+            }
             if (provider.choose_when_ready && provider.ready() && i != m_choice) pick(i);
         }
         // Nothing has been asked or chosen yet: start with a provider that works.
@@ -318,6 +339,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     void choose(size_t choice)
     {
         if (m_provider) interrupt();
+        m_failed.clear();
         m_provider = create_provider(choice);
         m_choice   = choice;
         auto stored = [this](const char *option) {
@@ -455,6 +477,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         for (size_t i = 0; i < m_steps.size(); ++i)
             if (chosen.count(int(i))) steps.push_back(m_steps[i]);
         if (steps.empty()) return;
+        renumber_plates(p, steps);
         const bool model = changes_model(steps);
         if (outdated(p, model, changes_settings(steps))) {
             m_proposal = nullptr;
@@ -467,12 +490,15 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_proposal = nullptr;
         m_started  = false;
         m_quiet    = 0;
+        m_applied.clear();
         if (steps.front().type == "compare") {
             Step now;
             now.type        = "compare";
             now.title       = "Nu";
             now.detail      = "huidige instellingen";
             m_trials        = steps;
+            m_compare_id    = 0; // the buttons of an earlier comparison are about other variants
+            m_slice_plate   = p->get_partplate_list().get_curr_plate_index();
             m_trial_results = Json::array();
             m_queue         = steps;
             m_queue.insert(m_queue.begin(), now);
@@ -490,7 +516,6 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_before_look   = look(p);
         m_undo_base     = next_undo(p);
         m_undo_settings = {};
-        m_applied.clear();
         const unsigned epoch = m_epoch;
         const wxWeakRef<AssistantPanel> alive(this);
         // Bambu Studio can show a dialog in here, and with that run our timer.
@@ -698,6 +723,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             if (m_queue.empty() || m_queue.front().type == "slice") report(p);
             return;
         }
+        // The result is about the plate that was open at the start.
+        const int plate = p->get_partplate_list().get_curr_plate_index();
+        if (plate != m_slice_plate && (m_started || step.type == "compare")) {
+            m_queue.clear();
+            m_started = false;
+            if (step.type == "slice") return say("Er is een ander printbed geopend, dus de printtijd staat hier niet.");
+            if (try_variant(p, {})) say("De vergelijking is gestopt, omdat er een ander printbed is geopend. Je eigen instellingen staan weer terug.");
+            return;
+        }
+        m_slice_plate = plate;
         // The result would no longer belong to this variant.
         if (step.type == "compare" && m_started && (!print_config().diff(m_trial_config).empty() || next_undo(p) != m_trial_step)) {
             m_queue.clear();
@@ -718,10 +753,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_started_at = GetTickCount64();
             if (p->is_background_process_update_scheduled()) p->update(false, true); // so an old result does not count
             if (const Json stats = slice_stats(p); !stats.is_null()) return finish_slice(p, stats);
-            // The same as a click, including every question and check that Bambu Studio has for it.
-            wxCommandEvent click(wxEVT_BUTTON, frame->m_slice_btn->GetId());
-            click.SetEventObject(frame->m_slice_btn);
-            wxPostEvent(frame->m_slice_btn, click);
+            // The same as a click, including every question and check that Bambu Studio has for it. The button can
+            // be set to slice all plates, but this is about the current one.
+            frame->CallAfter([frame] {
+                const int chosen = frame->m_slice_select;
+                frame->m_slice_select = MainFrame::eSlicePlate;
+                wxCommandEvent click(wxEVT_BUTTON, frame->m_slice_btn->GetId());
+                click.SetEventObject(frame->m_slice_btn);
+                frame->m_slice_btn->GetEventHandler()->ProcessEvent(click);
+                frame->m_slice_select = chosen;
+            });
             return;
         }
         const Json stats = slice_stats(p);
@@ -899,6 +940,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     {
         if (m_page || m_creating) return;
         m_creating = true;
+        if (m_page_error) m_page_error->Destroy(); // of an earlier attempt
+        m_page_error = nullptr;
         const wxWeakRef<AssistantPanel> alive(this);
         const wxString url = "file:///" + utf(resources_dir()) + "/web/assistant/index.html";
         wxWebView *page = WebView::CreateWebView(this, url, "assistant");
@@ -918,8 +961,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             });
             GetSizer()->Add(page, 1, wxEXPAND);
         } else {
+            const auto fault   = WebView::CreationFault(page);
+            const bool missing = !page || (fault && *fault == WebViewWatcher::Fault::BackendUnavailable);
             if (page) page->Destroy();
-            GetSizer()->Add(new wxStaticText(this, wxID_ANY, "De assistent heeft Microsoft Edge WebView2 nodig.\nInstalleer dat en start Bambu Studio opnieuw."), 0, wxALL, FromDIP(16));
+            m_page_error = new wxStaticText(this, wxID_ANY, missing ? "De assistent heeft Microsoft Edge WebView2 nodig.\nInstalleer dat en start Bambu Studio opnieuw." :
+                                                                      "De pagina van de assistent kan niet worden geladen.\nStart Bambu Studio opnieuw, of installeer het opnieuw.");
+            GetSizer()->Add(m_page_error, 0, wxALL, FromDIP(16));
         }
         Layout();
     }
@@ -932,7 +979,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         follow_project();
         poll_providers();
         remember_width();
-        if (m_button_on != IsShown()) show_state(); // resetting the window layout also closes the panel
+        if (m_button_on != IsShown()) { // resetting the window layout also closes the panel
+            if (!IsShown()) halt();
+            show_state();
+        }
+        if (!IsShown() && !m_applying) return;
         if (m_applying) return draw(p);
         work(p);
         if (m_undo_id && m_undo_step != next_undo(p)) m_undo_id = 0;
@@ -989,7 +1040,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         auto aui = manager();
         if (!aui || m_creating) return;
         m_restore = false;
-        if (!show) interrupt();
+        if (!show) halt();
         for (size_t i = 0; i < m_providers.size(); ++i) {
             if (show)
                 check_provider(i);
@@ -1024,6 +1075,15 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     }
 
 public:
+    // The window goes away, also to be built again in another language. A comparison may not leave its settings.
+    static void shutdown()
+    {
+        auto panel = instance(false);
+        if (!panel) return;
+        panel->m_timer.Stop();
+        panel->halt();
+    }
+
     ~AssistantPanel() override
     {
         m_timer.Stop();

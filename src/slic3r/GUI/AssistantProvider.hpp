@@ -7,6 +7,7 @@
 #include <cmath>
 #include <cstring>
 #include <locale>
+#include <map>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -77,34 +78,92 @@ public:
 };
 
 // Whether the question itself orders an action of this type. Actions are only carried out without a
-// confirmation if this holds, so a name in a project cannot talk a provider into it.
-inline bool asks_for(const std::string &type, const std::string &question)
+// confirmation if this holds, so a name in a project cannot talk a provider into it. Every type has its own
+// verbs. A general verb such as "zet" or "make" only counts together with a word for what it is about;
+// topics adds such words, for example the name of the setting. When in doubt the user just has to confirm.
+inline bool asks_for(const std::string &type, const std::string &question, const std::vector<std::string> &topics = {})
 {
-    static const std::vector<std::string> remove_starts = {"verwijder", "schrap", "delete", "remove"};
-    static const std::vector<std::string> remove_words  = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"};
-    static const std::vector<std::string> compare_starts = {"vergelijk", "compar", "sneller", "snelst", "zuinig", "verschil", "faster", "difference"};
-    static const std::vector<std::string> change_words  = {
-        "open", "ga", "pauzeer", "pauzeren", "wissel", "wisselen", "kies", "voeg", "toevoegen", "pause", "switch", "select", "add",
+    using Words = std::vector<std::string>;
+    struct Order { Words verbs, about; };
+    static const Words general = {
         "zet", "zetten", "stel", "instellen", "maak", "maken", "verander", "veranderen", "wijzig", "wijzigen", "pas", "aanpassen", "verhoog", "verhogen",
-        "verlaag", "verlagen", "gebruik", "geef", "schakel", "activeer", "doe", "draai", "draaien", "roteer", "roteren", "kantel", "kantelen", "schaal",
-        "schalen", "vergroot", "vergroten", "verklein", "verkleinen", "verplaats", "verplaatsen", "schuif", "schuiven", "leg", "leggen", "kopieer",
-        "kopi\xC3\xABren", "kopieren", "dupliceer", "dupliceren", "orienteer", "ori\xC3\xABnteer", "orienteren", "ori\xC3\xABnteren", "rangschik", "rangschikken",
-        "schik", "schikken", "orden", "ordenen", "verdeel", "slice", "slicen",
-        "set", "make", "change", "increase", "decrease", "lower", "raise", "reduce", "use", "turn", "enable", "disable", "rotate", "scale", "resize",
-        "move", "copy", "duplicate", "orient", "arrange"};
-    auto starts = [](const std::string &word, const std::vector<std::string> &list) {
+        "verlaag", "verlagen", "vergroot", "vergroten", "verklein", "verkleinen", "gebruik", "gebruiken", "geef", "schakel", "activeer", "doe", "kies",
+        "voeg", "toevoegen", "wissel", "wisselen", "leg", "leggen", "ga", "open", "set", "make", "change", "increase", "decrease", "lower", "raise",
+        "reduce", "use", "turn", "enable", "disable", "switch", "select", "add", "put", "give", "go"};
+    static const Words removes   = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"};
+    static const Words remove_starts = {"verwijder", "schrap", "delete", "remove"};
+    static const Words compares  = {"vergelijk", "compar", "sneller", "snelst", "zuinig", "verschil", "faster", "difference"};
+    static const Words asking    = {"welk", "welke", "wat", "waar", "waarom", "waardoor", "wanneer", "hoe", "hoeveel", "hoelang", "wie",
+                                    "which", "what", "where", "why", "when", "how", "who"};
+    static const Words asking_first = {"is", "zijn", "was", "heeft", "hebben", "moet", "moeten", "does", "did", "are", "has", "have", "should"};
+    static const Words may       = {"kan", "mag", "zou", "zal", "can", "may", "do", "shall"};
+    static const Words subjects  = {"ik", "we", "wij", "dit", "dat", "het", "er", "i", "this", "that", "it", "the"};
+    static const Words fillers   = {"en", "maar", "ok", "oke", "dus", "hoi", "hallo", "and", "but", "so", "hi", "hey"};
+    static const Words colours   = {"kleur", "color", "colour", "rood", "rode", "blauw", "groen", "geel", "gele", "zwart", "wit", "witte", "grijs", "grijze", "oranje",
+                                    "paars", "paarse", "roze", "bruin", "red", "blue", "green", "yellow", "black", "white", "grey", "gray", "orange", "purple", "pink", "brown"};
+    static const std::map<std::string, Order> orders = {
+        {"set",      {{}, {}}},
+        {"filament", {{"kleur", "verf"}, {"filament", "slot"}}}, // and the colours
+        {"profile",  {{}, {"profiel", "profile", "procesprofiel", "preset", "materiaal", "material", "filament", "pla", "petg", "abs", "asa", "tpu", "pa", "pc", "pva", "matte", "basic", "silk", "standard"}}},
+        {"bed",      {{}, {"plaat", "printplaat", "bouwplaat", "plate", "pei"}}},
+        {"plate",    {{}, {"printbed", "printbedden", "bed", "plate", "plates", "plaat"}}}, // and the verbs of move
+        {"rotate",   {{"draai", "draaien", "roteer", "roteren", "kantel", "kantelen", "rotate", "flip"}, {"kwartslag", "graden", "degrees", "ondersteboven", "kop", "rechtop", "plat", "upside", "upright", "flat"}}},
+        {"scale",    {{"schaal", "schalen", "scale", "resize", "enlarge", "shrink"}, {"groter", "kleiner", "hoger", "lager", "breder", "smaller", "langer", "hoog", "breed", "lang", "maat", "formaat", "bigger", "larger", "taller", "wider", "size"}}},
+        {"move",     {{"verplaats", "verplaatsen", "schuif", "schuiven", "move"}, {"links", "rechts", "voren", "achteren", "midden", "left", "right", "front", "back", "middle", "center", "centre"}}},
+        {"copy",     {{"kopieer", "kopi\xC3\xABren", "kopieren", "dupliceer", "dupliceren", "copy", "duplicate"}, {"kopie", "kopie\xC3\xABn", "kopieen", "exemplaar", "exemplaren", "copies"}}},
+        {"orient",   {{"orienteer", "ori\xC3\xABnteer", "orienteren", "ori\xC3\xABnteren", "orient"}, {"ligging", "orientatie", "ori\xC3\xABntatie", "plat", "orientation", "flat"}}},
+        {"arrange",  {{"schik", "schikken", "rangschik", "rangschikken", "orden", "ordenen", "verdeel", "verdelen", "arrange"}, {"geschikt", "netjes", "arranged"}}},
+        {"slice",    {{"slice", "slicen", "slicet", "reslice"}, {}}},
+        {"pause",    {{"pauzeer", "pauzeren", "pause"}, {"pauze", "pauzes", "pauses"}}},
+        {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}}; // and the colours
+
+    auto listed = [](const std::string &word, const Words &list) { return std::find(list.begin(), list.end(), word) != list.end(); };
+    auto starts = [](const std::string &word, const Words &list) {
         return std::any_of(list.begin(), list.end(), [&word](const std::string &start) { return word.rfind(start, 0) == 0; });
     };
-    auto listed = [](const std::string &word, const std::vector<std::string> &list) { return std::find(list.begin(), list.end(), word) != list.end(); };
+    auto lower = [](char c) { return c >= 'A' && c <= 'Z' ? char(c + 'a' - 'A') : c; }; // not tolower(): in some locales that damages the bytes of UTF-8
+    // "wand" also means "wanden", and "laag" the "laaghoogte".
+    auto same = [](const std::string &a, const std::string &b) { return a == b || (std::min(a.size(), b.size()) >= 4 && (a.rfind(b, 0) == 0 || b.rfind(a, 0) == 0)); };
+    const bool takes_away = type == "pause" || type == "swap";
+    const auto order      = orders.find(type);
+    const bool coloured   = type == "filament" || type == "swap";
+
+    Words      sentence;
+    auto       ordered = [&]() {
+        if (type == "compare") return std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return starts(word, compares); });
+        while (!sentence.empty() && listed(sentence[0], fillers)) sentence.erase(sentence.begin());
+        if (sentence.empty() || listed(sentence[0], asking_first) || (sentence.size() > 1 && listed(sentence[0], may) && listed(sentence[1], subjects))) return false;
+        bool verb = false, about = false, own = false, other = false;
+        for (const auto &word : sentence) {
+            const bool away  = starts(word, remove_starts) || listed(word, removes);
+            const bool known = away || listed(word, general) || std::any_of(orders.begin(), orders.end(), [&](const auto &entry) { return listed(word, entry.second.verbs); });
+            if (!verb && listed(word, asking)) return false; // "welke laaghoogte gebruik ik" orders nothing
+            verb |= known;
+            if (type == "remove") {
+                own |= away;
+                // Taking away one of these is not about an object.
+                other |= starts(word, {"pauz", "paus", "filamentwissel", "kleurwissel", "support", "ondersteuning", "brim", "skirt", "raft", "instelling", "setting"});
+                continue;
+            }
+            if (order == orders.end()) continue;
+            if (listed(word, order->second.verbs)) return true;
+            own |= listed(word, general) || (takes_away && away) || (type == "plate" && listed(word, orders.at("move").verbs));
+            if (known) continue;
+            about |= listed(word, order->second.about) || (coloured && listed(word, colours)) || std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) { return same(word, topic); });
+        }
+        return type == "remove" ? own && !other : own && about;
+    };
     std::string word;
-    for (char c : question + " ") {
-        // Not tolower(): in some locales that damages the bytes of UTF-8.
-        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+    for (size_t i = 0; i <= question.size(); ++i) {
+        const char c = i < question.size() ? lower(question[i]) : '\n';
         if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
-        // A pause or filament change can be taken away as well.
-        if ((type == "remove" || type == "pause" || type == "swap") && (starts(word, remove_starts) || listed(word, remove_words))) return true;
-        if (type == "compare" ? starts(word, compare_starts) : type != "remove" && listed(word, change_words)) return true;
+        if (!word.empty()) sentence.push_back(word);
         word.clear();
+        // The point in "0.2 mm" does not end a sentence.
+        const bool end = c == '\n' || c == '?' || c == '!' || c == ';' || (c == '.' && (i + 1 >= question.size() || question[i + 1] == ' ' || question[i + 1] == '\n'));
+        if (!end) continue;
+        if (ordered()) return true;
+        sentence.clear();
     }
     return false;
 }
