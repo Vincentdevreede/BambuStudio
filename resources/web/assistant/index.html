@@ -143,7 +143,9 @@ textarea::placeholder{color:var(--muted)}
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const send = (action, extra) => window.wx.postMessage(JSON.stringify({ action, ...extra }));
+// WebKitGTK names the app window.wx only in a page that loads after the app starts listening; an earlier page finds it here.
+const host = () => window.wx || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.wx);
+const send = (action, extra) => host().postMessage(JSON.stringify({ action, ...extra }));
 // Builds an element. Text always becomes a text node.
 const el = (tag, props = {}, ...children) => {
   const e = Object.assign(document.createElement(tag), props);
@@ -456,7 +458,7 @@ fit();
 // The app may not be listening yet, so ask until the first state arrives.
 (function ready() {
   if (state) return;
-  if (window.wx && window.wx.postMessage) send('ready');
+  if (host() && host().postMessage) send('ready');
   setTimeout(ready, 150);
 })();
 </script>
