@@ -204,11 +204,11 @@ TEST_CASE("Support at a place and cutting are orders of their own", "[assistant]
         for (const char *type : {"support", "cut", "remove"}) CHECK_FALSE(asks_for(type, other));
     }
     // An amount to take off is a cut, but a size in a name is not.
-    for (const char *order : {"Verwijder het 10 mm blokje", "Haal de kubus van 20 mm weg", "Delete the 5 mm pin"}) {
+    for (const char *order : {"Verwijder het 10 mm blokje", "Haal de kubus van 20 mm weg", "Delete the 5 mm pin", "Remove the left hammer", "Entferne die linke Klammer", "ลบลูกบาศก์ 10 มม."}) {
         INFO(order);
         CHECK(asks_for("remove", order));
     }
-    for (const char *order : {"Remove 5 mm from the left side", "Verwijder 5 mm van de linkerkant", "Entferne 5 mm von der linken Seite", "Haal 3 mm van de achterkant weg"}) {
+    for (const char *order : {"Remove 5 mm from the left side", "Verwijder 5 mm van de linkerkant", "Entferne 5 mm von der linken Seite", "ลบ 5 มม. จากด้านซ้าย", "左側から5mm削除して", "Haal 3 mm van de achterkant weg"}) {
         INFO(order);
         CHECK_FALSE(asks_for("remove", order));
     }

@@ -191,7 +191,13 @@ inline bool rules_out(const std::string &type, const std::string &sentence)
 {
     if (type == "compare") return false;
     // "Take 5 mm off the bottom" is cutting, but "remove the 10 mm cube" is not.
-    const bool amount = type == "remove" && (assistant_names().any(sentence, assistant_names()["mm"].words) || std::any_of(assistant_words().begin(), assistant_words().end(), [&sentence](const AssistantWords &words) { return words.any(sentence, words["mm"].words); }));
+    // Next to a script without spaces it is "5mm", but the letters in "hammer" are no amount.
+    auto millimetres = [&sentence]() {
+        for (size_t at = sentence.find(" mm"); at != std::string::npos; at = sentence.find(" mm", at + 1))
+            if (at + 3 < sentence.size() && (sentence[at + 3] == ' ' || (unsigned char) sentence[at + 3] >= 128)) return true;
+        return false;
+    };
+    const bool amount = type == "remove" && (millimetres() || assistant_names().any(sentence, assistant_names()["mm"].words) || std::any_of(assistant_words().begin(), assistant_words().end(), [&sentence](const AssistantWords &words) { return words.any(sentence, words["mm"].words); }));
     if (amount && (assistant_names().any(sentence, assistant_names()["cut"].about) || assistant_names().any(sentence, assistant_names()["side"].words))) return true;
     for (const auto &words : assistant_words()) {
         if (type == "remove" && (words.any(sentence, words["keep"].words) || (amount && (words.any(sentence, words["cut"].about) || words.any(sentence, words["side"].words))))) return true;
@@ -306,7 +312,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         word.clear();
         // The point in "0.2 mm" and in "the 2. plate", as some languages write it, does not end a sentence.
         const bool end = c == '\n' || c == '?' || c == '!' || c == ';' || (c == '.' && (i + 1 >= text.size() || text[i + 1] == '\n' || (text[i + 1] == ' ' && !(i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9'))));
-        if (!end) continue;
+        if (!end || (c == '.' && i >= 6 && text.compare(i - 6, 6, "\xE0\xB8\xA1\xE0\xB8\xA1") == 0)) continue; // "mm." in Thai
         const bool out = rules_out(type, line);
         if (!out && ordered(c == '?')) return true;
         for (const auto &words : assistant_words())

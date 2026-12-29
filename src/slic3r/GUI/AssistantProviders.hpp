@@ -86,7 +86,7 @@ protected:
     Args ask_args() const override
     {
         Args args{L"exec"};
-        if (!photo().empty()) args.insert(args.end(), {L"--image", file(L"photo.jpg")}); // takes every name up to the next option
+        if (!photo().empty()) args.insert(args.end(), {L"--image", L"photo.jpg"}); // in the workspace, where it runs; a comma in a full path would split it
         args.insert(args.end(), {L"--ignore-user-config", L"--ignore-rules", L"--ephemeral", L"--skip-git-repo-check", L"--sandbox", L"read-only",
                   L"--web-search", L"disabled", L"--no-subagents", L"--output-schema", file(L"schema.json"), L"-o", file(L"reply.json")});
         for (const auto &feature : m_disable) {

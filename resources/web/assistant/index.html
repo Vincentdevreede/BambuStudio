@@ -48,7 +48,7 @@ header h1{flex:1;font-size:15px}
 .start button{height:auto;min-height:44px;padding:10px 12px;text-align:left}
 .start button:hover{border-color:var(--accent);background:var(--tint)}
 .user{align-self:flex-end;max-width:85%;padding:9px 12px;border-radius:12px 12px 3px 12px;background:var(--field);overflow-wrap:anywhere;white-space:pre-wrap}
-.user img{display:block;max-width:100%;max-height:180px;margin-bottom:6px;border-radius:6px}
+.user img{display:block;max-width:100%;height:auto;margin-bottom:6px;border-radius:6px}
 .answer{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .answer ul,.answer ol{margin:0;padding-left:20px}
 .answer li+li{margin-top:3px}
@@ -166,7 +166,7 @@ function translate(translations, language) {
 
 let state = null, drawn = {}, off = new Set(), menu = false, more = false, asking = null, busySince = 0, restored = 0;
 // A photo is known by a number. The one that waits to be sent, the last one that was sent, and small versions for the conversation.
-let photo = null, sent = null, failed = false;
+let photo = null, sent = null, failed = false, reading = 0, afterReading = null;
 
 // The little markdown the providers use: **bold**, `code` and lists.
 function inline(text) {
@@ -193,8 +193,8 @@ function rich(text) {
 
 function message(m) {
   if (m.kind === 'user') {
-    const small = m.photo ? recall('photo' + m.photo)[0] : null;
-    return el('div', { className: 'user' }, small ? el('img', { src: small, alt: t('Photo') }) : m.photo ? el('div', { className: 'small' }, t('Photo')) : null, m.text);
+    const [src, width, height] = m.photo ? recall('small' + m.photo) : [];
+    return el('div', { className: 'user' }, src ? el('img', { src, width, height, alt: t('Photo') }) : m.photo ? el('div', { className: 'small' }, t('Photo')) : null, m.text);
   }
   if (m.kind === 'answer') return el('div', { className: 'answer', title: m.meta }, ...rich(m.text));
   if (m.kind === 'switch') return el('div', { className: 'switch' }, t('Continuing with %s', m.by));
@@ -337,44 +337,52 @@ function show(next) {
   $('send').hidden = next.running;
   if (next.draft.id !== restored) {
     restored = next.draft.id;
-    if (!first && !$('input').value) { $('input').value = next.draft.text; keep(); }
-    if (!first && !photo && next.draft.photo && sent && sent.id === next.draft.photo) setPhoto(sent);
+    // Text and photo belong together, so neither joins what is there already.
+    if (!first && !$('input').value && !photo && !afterReading) {
+      $('input').value = next.draft.text;
+      keep();
+      if (next.draft.photo && sent && sent.id === next.draft.photo) setPhoto(sent);
+    }
     fit();
   }
+  // Photos of a conversation that is gone.
+  const used = new Set(next.messages.map(m => m.photo).filter(Boolean));
+  if (sent && !next.running && !used.has(sent.id) && Date.now() - sent.at > 5000) keepSent(null);
+  for (const key of Object.keys(sessionStorage)) if (key.startsWith('small') && !used.has(+key.slice(5)) && !(sent && 'small' + sent.id === key)) sessionStorage.removeItem(key);
 }
 function focusInput() { $('input').focus(); }
 
 // An example is always confirmed: a click on it is not yet an order to remove something.
 function ask(text, example = false) {
-  text = text.trim();
-  if (!text || !state || state.running) return false;
+  if (!state || state.running) return false;
+  if (reading) { afterReading = () => ask(text, example); return false; } // the photo is almost there
+  text = text.trim() || (photo ? t('What went wrong with this print?') : '');
+  if (!text) return false;
   openMenu(false);
-  send('ask', { text, example });
+  if (photo) store('small' + photo.id, photo.small);
+  send('ask', { text, example, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
+  keepSent(photo ? { ...photo, at: Date.now() } : null);
+  failed = false;
+  setPhoto(null);
   return true;
 }
 function submit() {
-  if (!state || state.running) return;
-  const text = $('input').value.trim() || (photo ? t('What went wrong with this print?') : '');
-  if (!text) return;
-  openMenu(false);
-  if (photo) store('photo' + photo.id, [photo.small]);
-  send('ask', { text, example: false, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
-  sent = photo;
-  failed = false;
-  $('input').value = '';
-  setPhoto(null);
-  keep();
-  fit();
+  if (reading) { afterReading = submit; return; }
+  if (ask($('input').value)) { $('input').value = ''; keep(); fit(); }
 }
+function keepSent(next) { sent = next; store('sent', [sent]); }
 
 function setPhoto(next) {
   photo = next;
+  store('waiting', [photo]);
   $('preview').hidden = !photo;
-  $('preview').firstChild.src = photo ? photo.small : '';
+  $('preview').firstChild.src = photo ? photo.small[0] : '';
   if (state) { placeholder(); drawShared(); }
 }
 // Draws the photo again at a smaller size. That also leaves out the location and other details that a camera adds.
 async function addPhoto(file) {
+  const turn = reading = Date.now() + Math.random(); // only the last one counts
+  let next = null;
   try {
     const image = await createImageBitmap(file);
     const draw = size => {
@@ -385,10 +393,18 @@ async function addPhoto(file) {
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       return canvas.toDataURL('image/jpeg', .85);
     };
-    setPhoto({ id: Date.now(), data: draw(1280), small: draw(360) });
+    const shown = Math.min(1, 240 / image.width, 180 / image.height); // its size in the conversation
+    next = { id: Date.now(), data: draw(1280), small: [draw(360), Math.max(1, Math.round(image.width * shown)), Math.max(1, Math.round(image.height * shown))] };
     image.close();
-    focusInput();
-  } catch (e) { send('bad-photo'); }
+  } catch (e) { }
+  if (turn !== reading) return;
+  const then = afterReading;
+  reading = 0;
+  afterReading = null;
+  if (!next) return send('bad-photo');
+  setPhoto(next);
+  focusInput();
+  if (then) then();
 }
 function fit() {
   const i = $('input');
@@ -406,7 +422,7 @@ $('input').addEventListener('keydown', e => {
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');
-$('new').onclick = () => { openMenu(false); send('new'); focusInput(); };
+$('new').onclick = () => { openMenu(false); keepSent(null); failed = false; if (state) placeholder(); send('new'); focusInput(); };
 $('close').onclick = () => send('close');
 $('choice').onclick = () => openMenu(!menu);
 $('more').onclick = () => { more = !more; drawShared(); };
@@ -421,12 +437,14 @@ $('photo').onclick = () => $('file').click();
 $('file').onchange = () => { if ($('file').files[0]) addPhoto($('file').files[0]); $('file').value = ''; };
 $('preview').lastChild.onclick = () => { setPhoto(null); focusInput(); };
 const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('image/')) : null;
-document.addEventListener('paste', e => { const f = imageIn(e.clipboardData); if (f) { e.preventDefault(); addPhoto(f); } });
+document.addEventListener('paste', e => { const f = imageIn(e.clipboardData); if (f && !e.clipboardData.types.includes('text/plain')) { e.preventDefault(); addPhoto(f); } }); // Excel adds a picture to text
 const over = on => document.querySelector('.box').classList.toggle('drop', on);
 document.addEventListener('dragover', e => { e.preventDefault(); over(e.dataTransfer.types.includes('Files')); });
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); });
 document.addEventListener('drop', e => { e.preventDefault(); over(false); if (e.dataTransfer.files.length) imageIn(e.dataTransfer) ? addPhoto(imageIn(e.dataTransfer)) : send('bad-photo'); });
 $('input').value = recall('draft')[0] || '';
+sent = recall('sent')[0] || null;
+setPhoto(recall('waiting')[0] || null);
 fit();
 // The app may not be listening yet, so ask until the first state arrives.
 (function ready() {

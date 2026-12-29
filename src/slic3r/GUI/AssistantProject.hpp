@@ -411,9 +411,18 @@ protected:
         std::vector<float> heights;
         for (const auto &level : overhang.levels) heights.push_back(float((level.from + level.to) / 2));
         const auto shapes = slice_mesh_ex(mesh.its, heights);
-        for (size_t i = 0; i < shapes.size(); ++i)
-            if (area_of(intersection_ex(shapes[i], overhang.levels[i].outline)) > 0.1 * area_of(overhang.levels[i].outline)) return true;
+        for (size_t i = 0; i < shapes.size(); ++i) {
+            // A small enforcer under a large overhang counts, one that only touches the edge does not.
+            const double shared = area_of(intersection_ex(shapes[i], overhang.levels[i].outline));
+            if (shared > 5 || shared > 0.1 * area_of(overhang.levels[i].outline) || (shared > 0 && shared > 0.25 * area_of(shapes[i]))) return true;
+        }
         return false;
+    }
+    // Objects of which the assistant made the support manual, for "only support here".
+    static std::set<size_t> &made_manual()
+    {
+        static std::set<size_t> ids;
+        return ids;
     }
 
     // ---- Pauses and filament changes at a layer ------------------------------------------------
@@ -825,7 +834,10 @@ protected:
         });
         std::unique_ptr<ProgressDialog> dialog; // only if it takes a while
         for (const ULONGLONG begin = GetTickCount64(); !finished; wxMilliSleep(20)) {
-            if (!dialog && GetTickCount64() - begin > 700) dialog = std::make_unique<ProgressDialog>(_L("Cutting model object"), "", 100, wxGetTopLevelParent(p), wxPD_AUTO_HIDE | wxPD_APP_MODAL | wxPD_CAN_ABORT, true);
+            if (!dialog && GetTickCount64() - begin > 700) {
+                dialog = std::make_unique<ProgressDialog>(_L("Cutting model object"), "", 100, wxGetTopLevelParent(p), wxPD_AUTO_HIDE | wxPD_APP_MODAL | wxPD_CAN_ABORT, true);
+                dialog->EnableYield(true); // or its button would not work
+            }
             if (dialog && !dialog->Update(std::clamp(percent.load(), 0, 99))) canceled = true;
         }
         worker.join();
@@ -1135,7 +1147,7 @@ protected:
                         });
                         const bool enforced = std::any_of(object->volumes.begin(), object->volumes.end(), [](const ModelVolume *volume) { return volume->is_support_enforcer(); });
                         const bool usual    = print_config().opt_serialize("support_type").find("(manual)") != std::string::npos; // then the project wants it that way
-                        if (const auto end = kind.find("(manual)"); !more && enforced && !usual && enabled && end != std::string::npos && object->config.has("support_type") && !object->is_fdm_support_painted())
+                        if (const auto end = kind.find("(manual)"); !more && (enforced || made_manual().count(object->id().id)) && !usual && enabled && end != std::string::npos && object->config.has("support_type") && !object->is_fdm_support_painted())
                             also("support_type", kind.substr(0, end) + "(auto)");
                         continue;
                     }
@@ -1418,6 +1430,12 @@ protected:
         auto  index_of = [&objects](const ModelObject *object) { return size_t(std::find(objects.begin(), objects.end(), object) - objects.begin()); };
 
         // Removing comes first and shifts every index, so remember what the others are about.
+        for (const auto &step : steps)
+            if (step.type == "set" && step.setting == "support_type" && step.object >= 0) {
+                const size_t id = objects[step.object]->id().id;
+                if (!step.reason.empty() && step.value.find("(manual)") != std::string::npos) made_manual().insert(id);
+                else made_manual().erase(id);
+            }
         struct Target { const Step *step; ModelObject *object; ModelVolume *part; };
         std::vector<Target>        targets;
         std::vector<ItemForDelete> items;
