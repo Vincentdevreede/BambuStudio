@@ -98,6 +98,28 @@ public:
 #endif
     }
 
+#ifndef _WIN32
+    // The program folders of the system, such as /usr/local/bin, /usr/bin and /bin. They are not written out here: the
+    // AppImage build replaces every "/usr" in the program with "././". The C library names them, and keeps its own text.
+    static std::vector<std::string> system_folders()
+    {
+        std::string named(confstr(_CS_PATH, nullptr, 0), '\0');
+        if (named.empty() || confstr(_CS_PATH, &named[0], named.size()) == 0) return {"/bin"};
+        named.pop_back(); // the closing zero
+        std::vector<std::string> local, shared, base;
+        std::istringstream       folders(named);
+        for (std::string folder; std::getline(folders, folder, ':');) {
+            const std::filesystem::path path(folder);
+            if (folder.empty() || !path.is_absolute()) continue;
+            if (path.parent_path() == path.root_path()) { base.push_back(folder); continue; } // /bin
+            if (path.filename() == "bin") local.push_back(AssistantProcess::text(path.parent_path() / "local" / "bin"));
+            shared.push_back(folder);
+        }
+        for (const auto &list : {shared, base}) local.insert(local.end(), list.begin(), list.end());
+        return local;
+    }
+#endif
+
 protected:
     struct Output { int code = 1; std::string out, err; };
     using Args = std::vector<std::string>;
@@ -148,10 +170,10 @@ protected:
     static Args usual_places(const std::string &tool)
     {
         const std::string home = AssistantProcess::variable("HOME");
-        Args              paths;
-        for (const std::string &folder : {home + "/.local/bin", home + "/.npm-global/bin", home + "/.volta/bin", home + "/.bun/bin", std::string("/usr/local/bin"),
-                                          std::string("/usr/bin"), std::string("/home/linuxbrew/.linuxbrew/bin"), std::string("/opt/homebrew/bin")})
-            paths.push_back(folder + "/" + tool);
+        Args              folders = {home + "/.local/bin", home + "/.npm-global/bin", home + "/.volta/bin", home + "/.bun/bin"}, paths;
+        for (const auto &folder : system_folders()) folders.push_back(folder);
+        for (const char *folder : {"/home/linuxbrew/.linuxbrew/bin", "/opt/homebrew/bin"}) folders.push_back(folder);
+        for (const auto &folder : folders) paths.push_back(folder + "/" + tool);
         // nvm keeps the tools of npm with every version of Node.js; the newest file first.
         std::vector<std::pair<std::filesystem::file_time_type, std::string>> versions;
         std::error_code error;
@@ -322,7 +344,8 @@ private:
         values["PATH"] = root + "\\System32;" + root;
 #else
         // A tool from npm is a script for the Node.js next to it.
-        values["PATH"] = m_exe.parent_path().string() + ":/usr/local/bin:/usr/bin:/bin";
+        values["PATH"] = m_exe.parent_path().string();
+        for (const auto &folder : system_folders()) values["PATH"] += ":" + folder;
 #endif
         return values;
     }

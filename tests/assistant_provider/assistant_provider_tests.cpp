@@ -657,6 +657,13 @@ TEST_CASE("A tool is found without the PATH of a terminal", "[assistant]")
     REQUIRE(claude_tool.calls().is_array());
     CHECK(claude_tool.calls()[0]["path"].get<std::string>().rfind(AssistantProcess::text(local) + ":", 0) == 0);
 }
+
+TEST_CASE("The system folders do not depend on text in the program", "[assistant]")
+{
+    // The AppImage replaces "/usr" in the program, so these come from the C library, which glibc gives as /bin:/usr/bin.
+    const std::vector<std::string> expected = {"/usr/local/bin", "/usr/bin", "/bin"};
+    CHECK(CliAssistantProvider::system_folders() == expected);
+}
 #endif
 
 static void check_child_is_gone(const FakeTool &tool)
