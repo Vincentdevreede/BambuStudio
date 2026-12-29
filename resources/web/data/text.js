@@ -1,7 +1,7 @@
 var LangText={
 	"en": {
-		"t1": "Welcome to Moso Studio AI",
-		"t2": "Moso Studio AI will be setup in several steps. Let's start!",
+		"t1": "Welcome to Mosu Studio AI",
+		"t2": "Mosu Studio AI will be setup in several steps. Let's start!",
 		"t3": "User Agreement",
 		"t4": "Disagree",
 		"t5": "Agree",
@@ -270,8 +270,8 @@ var LangText={
 		"t407": "Decline"
 	},
 	"zh_CN": {
-		"t1": "欢迎使用Moso Studio AI",
-		"t2": "Moso Studio AI需要几步安装步骤，让我们开始吧！",
+		"t1": "欢迎使用Mosu Studio AI",
+		"t2": "Mosu Studio AI需要几步安装步骤，让我们开始吧！",
 		"t3": "用户使用协议",
 		"t4": "拒绝",
 		"t5": "同意",
@@ -557,7 +557,7 @@ var LangText={
 		"t407": "拒绝"
 	},
 	"ja_JP": {
-		"t1": "Moso Studio AIへようこそ",
+		"t1": "Mosu Studio AIへようこそ",
 		"t2": "セットアップ",
 		"t3": "利用規約",
 		"t4": "同意しない",
@@ -726,8 +726,8 @@ var LangText={
 		"wk21": "今すぐ探索"
 	},
 	"it_IT": {
-		"t1": "Benvenuti in Moso Studio AI",
-		"t2": "Moso Studio AI verrà impostato in diversi passaggi. Iniziamo!",
+		"t1": "Benvenuti in Mosu Studio AI",
+		"t2": "Mosu Studio AI verrà impostato in diversi passaggi. Iniziamo!",
 		"t3": "Accordo dell'utente",
 		"t4": "Non accetto",
 		"t5": "Accetto",
@@ -895,8 +895,8 @@ var LangText={
 		"wk21": "Esplora ora"
 	},
 	"fr_FR": {
-		"t1": "Bienvenue chez Moso Studio AI",
-		"t2": "Moso Studio AI sera configuré en plusieurs étapes. Commençons !",
+		"t1": "Bienvenue chez Mosu Studio AI",
+		"t2": "Mosu Studio AI sera configuré en plusieurs étapes. Commençons !",
 		"t3": "Contrat d'utilisateur",
 		"t4": "Désaccord",
 		"t5": "Accord",
@@ -1064,8 +1064,8 @@ var LangText={
 		"wk21": "Explorer maintenant"
 	},
 	"de_DE": {
-		"t1": "Willkommen bei Moso Studio AI",
-		"t2": "Moso Studio AI wird in mehreren Schritten eingerichtet. Lass uns anfangen!",
+		"t1": "Willkommen bei Mosu Studio AI",
+		"t2": "Mosu Studio AI wird in mehreren Schritten eingerichtet. Lass uns anfangen!",
 		"t3": "Nutzervereinbarung",
 		"t4": "Nicht einverstanden",
 		"t5": "Einverstanden",
@@ -1233,8 +1233,8 @@ var LangText={
 		"wk21": "Jetzt erkunden"
 	},
 	"hu_HU": {
-		"t1": "Üdvözöljük a Moso Studio AI-ban",
-		"t2": "A Moso Studio AI-t több lépésben állítjuk be. Kezdjük!",
+		"t1": "Üdvözöljük a Mosu Studio AI-ban",
+		"t2": "A Mosu Studio AI-t több lépésben állítjuk be. Kezdjük!",
 		"t3": "Felhasználási feltételek",
 		"t4": "Nem értek egyet",
 		"t5": "Egyetértek",
@@ -1402,8 +1402,8 @@ var LangText={
 		"wk21": "Fedezd fel most"
 	},
 	"es_ES": {
-		"t1": "Bienvenido a Moso Studio AI",
-		"t2": "Moso Studio AI se configurará en varios pasos. ¡Comencemos!",
+		"t1": "Bienvenido a Mosu Studio AI",
+		"t2": "Mosu Studio AI se configurará en varios pasos. ¡Comencemos!",
 		"t3": "Acuerdo de usuario",
 		"t4": "No estoy de acuerdo",
 		"t5": "Estoy de acuerdo",
@@ -1571,8 +1571,8 @@ var LangText={
 		"wk21": "Explorar ahora"
 	},
 	"sv_SE": {
-		"t1": "Välkommen till Moso Studio AI",
-		"t2": "Moso Studio AI kommer att ställas in i flera steg. Låt oss börja!",
+		"t1": "Välkommen till Mosu Studio AI",
+		"t2": "Mosu Studio AI kommer att ställas in i flera steg. Låt oss börja!",
 		"t3": "Användaravtal",
 		"t4": "Oenig",
 		"t5": "Enig",
@@ -1740,8 +1740,8 @@ var LangText={
 		"wk21": "Utforska nu"
 	},
 	"cs_CZ": {
-		"t1": "Vítejte v Moso Studio AI",
-		"t2": "Moso Studio AI bude nastaveno několika kroky. Začněme!",
+		"t1": "Vítejte v Mosu Studio AI",
+		"t2": "Mosu Studio AI bude nastaveno několika kroky. Začněme!",
 		"t3": "Uživatelská dohoda",
 		"t4": "Nesouhlasím",
 		"t5": "Souhlasím",
@@ -1888,8 +1888,8 @@ var LangText={
 		"wk21": "Prozkoumat nyní"
 	},
 	"nl_NL": {
-		"t1": "Welkom bij Moso Studio AI",
-		"t2": "Moso Studio AI wordt in verschillende stappen opgezet. Laten we beginnen!",
+		"t1": "Welkom bij Mosu Studio AI",
+		"t2": "Mosu Studio AI wordt in verschillende stappen opgezet. Laten we beginnen!",
 		"t3": "Gebruikersovereenkomst",
 		"t4": "Oneens",
 		"t5": "Akkoord",
@@ -2057,8 +2057,8 @@ var LangText={
 		"wk21": "Nu verkennen"
 	},
 	"uk_UA": {
-		"t1": "Вітаємо в Moso Studio AI!",
-		"t2": "Для налаштування Moso Studio AI необхідно пройти кілька етапів. Почнімо!",
+		"t1": "Вітаємо в Mosu Studio AI!",
+		"t2": "Для налаштування Mosu Studio AI необхідно пройти кілька етапів. Почнімо!",
 		"t3": "Угода користувача",
 		"t4": "Відмовитися",
 		"t5": "Прийняти",
@@ -2205,8 +2205,8 @@ var LangText={
 		"wk21": "Досліджуйте зараз"
 	},
 	"ru_RU": {
-		"t1": "Приветствуем в Moso Studio AI!",
-		"t2": "Для настройка Moso Studio AI необходимо пройти несколько этапов. Давайте начнём!",
+		"t1": "Приветствуем в Mosu Studio AI!",
+		"t2": "Для настройка Mosu Studio AI необходимо пройти несколько этапов. Давайте начнём!",
 		"t3": "Пользовательское соглашение",
 		"t4": "Отказаться",
 		"t5": "Принять",
@@ -2353,8 +2353,8 @@ var LangText={
 		"wk21": "Исследуйте сейчас"
 	},
 	"tr_TR": {
-		"t1": "Moso Studio AI'ya Hoş Geldiniz",
-		"t2": "Moso Studio AI birkaç adımda kurulacaktır. Hadi başlayalım!",
+		"t1": "Mosu Studio AI'ya Hoş Geldiniz",
+		"t2": "Mosu Studio AI birkaç adımda kurulacaktır. Hadi başlayalım!",
 		"t3": "Kullanıcı Sözleşmesi",
 		"t4": "Reddet",
 		"t5": "Onayla",
@@ -2501,8 +2501,8 @@ var LangText={
 		"wk21": "Şimdi Keşfet"
 	},
 	"pt_BR": {
-		"t1": "Bem-vindo ao Moso Studio AI",
-		"t2": "Moso Studio AI será configurado em algumas etapas. Vamos começar!",
+		"t1": "Bem-vindo ao Mosu Studio AI",
+		"t2": "Mosu Studio AI será configurado em algumas etapas. Vamos começar!",
 		"t3": "Termos de Uso",
 		"t4": "Discordo",
 		"t5": "Concordo",
@@ -2670,8 +2670,8 @@ var LangText={
 		"wk21": "Explore Agora"
 	},
 	"ko_KR": {
-		"t1": "Moso Studio AI에 오신 것을 환영합니다",
-		"t2": "Moso Studio AI는 몇 단계로 설정됩니다. 시작해 봅시다!",
+		"t1": "Mosu Studio AI에 오신 것을 환영합니다",
+		"t2": "Mosu Studio AI는 몇 단계로 설정됩니다. 시작해 봅시다!",
 		"t3": "사용자 계약",
 		"t4": "동의하지 않음",
 		"t5": "동의함",
@@ -2839,8 +2839,8 @@ var LangText={
 		"wk21": "지금 탐색"
 	},
 	"pl_PL": {
-		"t1": "Witamy w Moso Studio AI",
-		"t2": "Konfiguracja Moso Studio AI będzie realizowana w kilka etapach. Zaczynajmy!",
+		"t1": "Witamy w Mosu Studio AI",
+		"t2": "Konfiguracja Mosu Studio AI będzie realizowana w kilka etapach. Zaczynajmy!",
 		"t3": "Umowa Użytkownika",
 		"t4": "Nie zgadzam się",
 		"t5": "Zgadzam się",

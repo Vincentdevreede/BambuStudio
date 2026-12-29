@@ -63,7 +63,7 @@ echo -n "Creating Appimage for distribution..."
     chmod +x ../build_appimage.sh
     ../build_appimage.sh
     popd
-    mv package/MosoStudioAI_ubu64.AppImage MosoStudioAI_ubu64.AppImage
+    mv package/MosuStudioAI_ubu64.AppImage MosuStudioAI_ubu64.AppImage
 #} &> $ROOT/Build.log # Capture all command output
 echo "done"
 fi

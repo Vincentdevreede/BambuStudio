@@ -3,7 +3,7 @@ APPIMAGETOOLURL="https://github.com/AppImage/appimagetool/releases/download/cont
 
 
 # The name that users see; the program inside keeps its internal name.
-APP_NAME="MosoStudioAI"
+APP_NAME="MosuStudioAI"
 APP_IMAGE="${APP_NAME}_ubu64.AppImage"
 
 wget ${APPIMAGETOOLURL} -O ../appimagetool.AppImage
@@ -25,7 +25,7 @@ done
 
 cat <<EOF > ${APP_NAME}.desktop
 [Desktop Entry]
-Name=Moso Studio AI
+Name=Mosu Studio AI
 GenericName=3D Printing Software
 Comment=A cutting-edge, feature-rich slicing software.
 Exec=AppRun %U

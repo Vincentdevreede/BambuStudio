@@ -1,8 +1,8 @@
-<p align="center"><img src="resources/images/BambuStudio_192px.png" width="120" alt="Moso Studio AI logo"></p>
+<p align="center"><img src="resources/images/BambuStudio_192px.png" width="120" alt="Mosu Studio AI logo"></p>
 
-# Moso Studio AI
+# Mosu Studio AI
 
-Moso Studio AI is a modified version of [Bambu Studio](https://github.com/bambulab/BambuStudio) with an AI assistant next to the 3D view. Ask a question about your project or tell the assistant what to change. It uses your own Claude or Codex command line tool.
+Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambulab/BambuStudio) with an AI assistant next to the 3D view. Ask a question about your project or tell the assistant what to change. It uses your own Claude or Codex command line tool.
 
 > [!WARNING]
 > **Alpha version.** Things can still go wrong, so keep a copy of your projects.
@@ -28,7 +28,7 @@ The assistant cannot start a print, control the printer, change G-code or open f
 
 ## Status
 
-Moso Studio AI is in **alpha**.
+Mosu Studio AI is in **alpha**.
 
 | System | State |
 | - | - |
@@ -76,11 +76,11 @@ Then follow the guide of Bambu Studio for your system:
 - It does not offer updates of Bambu Studio. Printer profiles are still updated.
 - Project files and G-code keep the internal name `BambuStudio`, so you can exchange them with Bambu Studio.
 
-Please do not report problems with Moso Studio AI to Bambu Lab. For everything else the app can do, see the [Bambu Studio wiki](https://github.com/bambulab/BambuStudio/wiki).
+Please do not report problems with Mosu Studio AI to Bambu Lab. For everything else the app can do, see the [Bambu Studio wiki](https://github.com/bambulab/BambuStudio/wiki).
 
 ## License
 
-Moso Studio AI is licensed under the [GNU Affero General Public License, version 3](LICENSE), like the software it is based on:
+Mosu Studio AI is licensed under the [GNU Affero General Public License, version 3](LICENSE), like the software it is based on:
 
 - [Bambu Studio](https://github.com/bambulab/BambuStudio) by Bambu Lab, based on PrusaSlicer.
 - [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) by Prusa Research, based on Slic3r.
