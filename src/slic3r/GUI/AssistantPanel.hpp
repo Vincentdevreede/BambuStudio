@@ -5,12 +5,15 @@
 #include "AssistantProviders.hpp"
 #include "AssistantSession.hpp"
 #include "AssistantProject.hpp"
+#include "GLCanvas3D.hpp"
 #include "WebViewSecurity.hpp"
 #include "Widgets/SwitchButton.hpp"
 #include "Widgets/WebView.hpp"
 #include "libslic3r/AppConfig.hpp"
 #include <wx/aui/framemanager.h>
 #include <wx/base64.h>
+#include <wx/clipboard.h>
+#include <wx/mstream.h>
 #include <wx/panel.h>
 #include <wx/sizer.h>
 #include <wx/stattext.h>
@@ -170,6 +173,26 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const std::string    bytes(static_cast<const char *>(buffer.GetData()), buffer.GetDataLen());
         return bytes.size() > 100 && bytes.compare(0, 3, "\xFF\xD8\xFF") == 0 ? bytes : std::string();
     }
+
+#ifndef _WIN32
+    // WebKitGTK does not give the page a picture from the clipboard, so the panel reads it and hands it over.
+    // The page then treats it like a chosen file: it is made smaller and saved again as JPEG.
+    void paste_photo()
+    {
+        wxBitmapDataObject picture;
+        if (!m_page || !wxTheClipboard->Open()) return;
+        const bool found = wxTheClipboard->IsSupported(wxDF_BITMAP) && wxTheClipboard->GetData(picture);
+        wxTheClipboard->Close();
+        if (!found || !picture.GetBitmap().IsOk()) return;
+        wxImage image = picture.GetBitmap().ConvertToImage();
+        const double scale = std::min(1.0, 1280.0 / std::max(image.GetWidth(), image.GetHeight())); // what the page keeps
+        if (scale < 1) image.Rescale(std::max(1, int(image.GetWidth() * scale)), std::max(1, int(image.GetHeight() * scale)), wxIMAGE_QUALITY_HIGH);
+        wxMemoryOutputStream png;
+        if (!image.SaveFile(png, wxBITMAP_TYPE_PNG)) return;
+        const wxString encoded = wxBase64Encode(png.GetOutputStreamBuffer()->GetBufferStart(), png.GetSize());
+        WebView::RunScript(m_page, "pastePhoto('" + encoded + "')"); // base64 has no quotes
+    }
+#endif
 
     // Nothing goes on out of sight.
     void halt()
@@ -1053,6 +1076,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             say(_L("Cancelled. Nothing was changed."));
         } else if (action == "bad-photo")
             say(_L("This photo cannot be used. Choose a JPG or PNG."));
+#ifndef _WIN32
+        else if (action == "paste")
+            paste_photo();
+#endif
         else if (action == "undo")
             undo();
         else if (action == "model")
@@ -1223,6 +1250,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             else
                 m_providers[i].probe.reset();
         }
+#ifndef _WIN32
+        // GTK leaves the window without focus when the focused page disappears, and then Ctrl+Alt+K no longer arrives.
+        if (wxWindow *focused = wxWindow::FindFocus(); !show && focused && IsDescendant(focused))
+            if (GLCanvas3D *canvas = wxGetApp().plater()->get_current_canvas3D()) canvas->get_wxglcanvas()->SetFocus();
+#endif
         aui->GetPane(this).Show(show);
         aui->Update();
         show_state();

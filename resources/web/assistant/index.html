@@ -437,7 +437,13 @@ $('photo').onclick = () => $('file').click();
 $('file').onchange = () => { if ($('file').files[0]) addPhoto($('file').files[0]); $('file').value = ''; };
 $('preview').lastChild.onclick = () => { setPhoto(null); focusInput(); };
 const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('image/')) : null;
-document.addEventListener('paste', e => { const f = imageIn(e.clipboardData); if (f && !e.clipboardData.types.includes('text/plain')) { e.preventDefault(); addPhoto(f); } }); // Excel adds a picture to text
+document.addEventListener('paste', e => {
+  const f = imageIn(e.clipboardData);
+  if (f && !e.clipboardData.types.includes('text/plain')) { e.preventDefault(); addPhoto(f); } // Excel adds a picture to text
+  else if (!e.clipboardData.types.length) send('paste'); // WebKitGTK leaves a picture out, so the app reads it
+});
+// The picture the app read from the clipboard, as PNG in base64.
+function pastePhoto(png) { addPhoto(new Blob([Uint8Array.from(atob(png), c => c.charCodeAt(0))], { type: 'image/png' })); }
 const over = on => document.querySelector('.box').classList.toggle('drop', on);
 const files = e => e.dataTransfer.types.includes('Files'); // text goes into the input by itself
 document.addEventListener('dragover', e => { if (files(e)) e.preventDefault(); over(files(e)); });
