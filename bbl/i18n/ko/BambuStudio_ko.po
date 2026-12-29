@@ -22204,6 +22204,162 @@ msgstr "%s는 Bambu Lab의 Bambu Studio를 수정한 버전입니다."
 msgid "Objects with their own value keep it: %s"
 msgstr "자체 값이 있는 개체는 그 값을 유지합니다: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s (높이 %s mm)"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s: 객체가 아니라 필라멘트의 설정입니다."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s: 두 높이 사이에서 다르게 설정할 수 없습니다."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s: 더 이상 분리할 수 없습니다."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s: 분리하지 못했습니다."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s: 가변 레이어 높이가 설정되어 있습니다. 먼저 제거하세요."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s: 그 위치에 높이 범위가 없습니다."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s: %s에서 %s 사이여야 합니다(%s)."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s의 높이는 %s mm입니다. 그 안에 있는 시작과 끝이 필요합니다."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s: 이 필라멘트에서는 사용되지 않으므로 어시스턴트가 변경하지 않습니다."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "복사본이 여러 개인 객체는 분리하거나 병합할 수 없습니다."
+
+msgid "At least two objects are needed to merge them."
+msgstr "병합하려면 객체가 두 개 이상 필요합니다."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "먼저 필라멘트 프로필이나 플레이트를 변경한 다음 필라멘트 설정을 요청하세요."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "먼저 객체를 변경한 다음 높이 범위를 요청하세요."
+
+msgid "Check before printing"
+msgstr "출력 전 점검"
+
+msgid "Check this project before I print it."
+msgstr "출력하기 전에 이 프로젝트를 점검해 줘."
+
+msgid "Faster"
+msgstr "더 빠르게"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "이것을 최대한 빨리 출력하려면 어떻게 해야 해? 몇 가지 안을 비교해 줘."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "이 출력물을 최대한 튼튼하게 하려면 어떻게 해야 해? 몇 가지 안을 비교해 줘."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "이 출력물을 최대한 예쁘게 하려면 어떻게 해야 해? 몇 가지 안을 비교해 줘."
+
+msgid "It is not clear how to split."
+msgstr "어떻게 분리할지 명확하지 않습니다."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "어느 방향으로 반전할지 명확하지 않습니다."
+
+msgid "Merge into one object"
+msgstr "하나의 객체로 병합"
+
+msgid "Nicer"
+msgstr "더 예쁘게"
+
+msgid "Only one object or part can get this name."
+msgstr "이 이름은 하나의 객체나 부품에만 지정할 수 있습니다."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "메시지를 보낼 때만 %s에 다음 정보가 전달됩니다: 질문, 이 대화(다른 에이전트와의 대화 포함), 이름, 크기, 위치, 선택 항목, 필라멘트의 색상·설정·가격, 출력 설정, 프로필 이름, 플레이트, 일시정지, 오버행 및 베드 접촉 측정값, 경고를 포함한 슬라이싱 통계. 메시 파일은 전달되지 않습니다."
+
+msgid "Print goal"
+msgstr "출력 목표"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "분리나 병합은 별도로 요청하세요. 이 제안의 다른 단계가 같은 객체에 관한 것입니다."
+
+msgid "Stronger"
+msgstr "더 튼튼하게"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "필라멘트 프로필 %s에 저장되지 않은 변경 사항이 있습니다. 먼저 저장하거나 취소하세요."
+
+msgid "The objects could not be merged."
+msgstr "객체를 병합하지 못했습니다."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "한 번에 하나의 필라멘트 프로필 설정만 변경할 수 있습니다."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "이 객체들은 서로 다른 플레이트에 있습니다. 먼저 한 플레이트로 옮기세요."
+
+msgid "This name cannot be used."
+msgstr "이 이름은 사용할 수 없습니다."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "같은 프로필을 쓰는 필라멘트 %s에도 적용"
+
+msgid "mirror front and back"
+msgstr "앞뒤로 반전"
+
+msgid "mirror left and right"
+msgstr "좌우로 반전"
+
+msgid "mirror top and bottom"
+msgstr "위아래로 반전"
+
+msgid "modifiers and support blockers are lost"
+msgstr "수정자와 서포트 차단기가 사라집니다"
+
+#, c-format
+msgid "new name: %s"
+msgstr "새 이름: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "높이 %s mm에 개별 설정 없음"
+
+msgid "split into parts"
+msgstr "부품으로 분리"
+
+msgid "split into separate objects"
+msgstr "별도 객체로 분리"
+
+msgid "this nozzle"
+msgstr "이 노즐"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "먼저 레이어 높이나 프로필을 변경한 다음 높이 범위를 요청하세요."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "칠한 서포트와 솔기, 높이 범위, 가변 레이어 높이가 사라집니다"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "높이 범위를 포함해 같은 객체 설정이 적용됩니다"
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

@@ -22204,6 +22204,162 @@ msgstr "%s là phiên bản sửa đổi của Bambu Studio do Bambu Lab phát t
 msgid "Objects with their own value keep it: %s"
 msgstr "Các đối tượng có giá trị riêng sẽ giữ nguyên giá trị đó: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s ở độ cao %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s thuộc về sợi nhựa chứ không phải vật thể."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s không thể khác nhau giữa hai độ cao."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s không thể tách thêm nữa."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "Không thể tách %s."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s có chiều cao lớp thay đổi. Hãy xóa nó trước."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s không có khoảng độ cao ở đó."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s phải nằm trong khoảng từ %s đến %s đối với %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s cao %s mm. Trợ lý cần điểm đầu và điểm cuối nằm trong đó."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s không được dùng với sợi nhựa này, nên trợ lý không thay đổi."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Không thể tách hoặc gộp vật thể có nhiều bản sao."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Cần ít nhất hai vật thể để gộp."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Hãy đổi hồ sơ sợi nhựa hoặc tấm in trước, rồi yêu cầu cài đặt của sợi nhựa."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Hãy thay đổi vật thể trước, rồi yêu cầu khoảng độ cao."
+
+msgid "Check before printing"
+msgstr "Kiểm tra trước khi in"
+
+msgid "Check this project before I print it."
+msgstr "Hãy kiểm tra dự án này trước khi tôi in."
+
+msgid "Faster"
+msgstr "Nhanh hơn"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Làm sao để in nhanh nhất có thể? Hãy so sánh vài phương án."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Làm sao để bản in này chắc nhất có thể? Hãy so sánh vài phương án."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Làm sao để bản in này đẹp nhất có thể? Hãy so sánh vài phương án."
+
+msgid "It is not clear how to split."
+msgstr "Chưa rõ cần tách như thế nào."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Chưa rõ cần lật gương theo hướng nào."
+
+msgid "Merge into one object"
+msgstr "Gộp thành một vật thể"
+
+msgid "Nicer"
+msgstr "Đẹp hơn"
+
+msgid "Only one object or part can get this name."
+msgstr "Chỉ một vật thể hoặc một phần có thể nhận tên này."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Chỉ khi bạn gửi, %s mới nhận được: câu hỏi của bạn, cuộc trò chuyện này (kể cả với tác nhân còn lại), tên, kích thước, vị trí, lựa chọn, sợi nhựa kèm màu sắc, cài đặt và giá, cài đặt in, tên hồ sơ, tấm in, các lệnh tạm dừng, số đo phần nhô và diện tích tiếp xúc bàn in, cùng số liệu cắt lớp kèm cảnh báo. Không có tệp lưới."
+
+msgid "Print goal"
+msgstr "Mục tiêu in"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Hãy tách hoặc gộp trong một yêu cầu riêng: một bước khác trong đề xuất này liên quan đến cùng vật thể."
+
+msgid "Stronger"
+msgstr "Chắc hơn"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Hồ sơ sợi nhựa %s có thay đổi chưa lưu. Hãy lưu hoặc bỏ chúng trước."
+
+msgid "The objects could not be merged."
+msgstr "Không thể gộp các vật thể."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Mỗi lần chỉ có thể thay đổi cài đặt của một hồ sơ sợi nhựa."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Các vật thể này nằm trên những tấm in khác nhau. Hãy chuyển chúng về một tấm in trước."
+
+msgid "This name cannot be used."
+msgstr "Không thể dùng tên này."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "cũng cho sợi nhựa %s, có cùng hồ sơ"
+
+msgid "mirror front and back"
+msgstr "lật gương trước và sau"
+
+msgid "mirror left and right"
+msgstr "lật gương trái và phải"
+
+msgid "mirror top and bottom"
+msgstr "lật gương trên và dưới"
+
+msgid "modifiers and support blockers are lost"
+msgstr "các vùng điều chỉnh và vùng chặn hỗ trợ sẽ bị mất"
+
+#, c-format
+msgid "new name: %s"
+msgstr "tên mới: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "không có cài đặt riêng ở độ cao %s mm"
+
+msgid "split into parts"
+msgstr "tách thành các phần"
+
+msgid "split into separate objects"
+msgstr "tách thành các vật thể riêng biệt"
+
+msgid "this nozzle"
+msgstr "đầu phun này"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Hãy đổi chiều cao lớp hoặc hồ sơ trước, rồi yêu cầu khoảng độ cao."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "phần hỗ trợ và đường nối đã vẽ, khoảng độ cao và chiều cao lớp thay đổi sẽ bị mất"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "chúng nhận cùng cài đặt vật thể, kể cả khoảng độ cao"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

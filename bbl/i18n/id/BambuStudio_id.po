@@ -22200,6 +22200,162 @@ msgstr "%s adalah versi modifikasi dari Bambu Studio buatan Bambu Lab."
 msgid "Objects with their own value keep it: %s"
 msgstr "Objek dengan nilainya sendiri tetap memakainya: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s pada ketinggian %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s adalah milik filamen, bukan objek."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s tidak dapat berbeda di antara dua ketinggian."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s tidak dapat dipisah lagi."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s tidak dapat dipisah."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s memiliki tinggi lapisan variabel. Hapus itu terlebih dahulu."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s tidak memiliki rentang ketinggian di sana."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s harus tetap antara %s dan %s untuk %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s setinggi %s mm. Asisten memerlukan awal dan akhir di dalamnya."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s tidak digunakan dengan filamen ini, jadi asisten tidak mengubahnya."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Objek dengan beberapa salinan tidak dapat dipisah atau digabung."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Diperlukan minimal dua objek untuk menggabungkannya."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Ubah profil filamen atau pelat terlebih dahulu, lalu minta pengaturan filamen."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Ubah objek terlebih dahulu, lalu minta rentang ketinggian."
+
+msgid "Check before printing"
+msgstr "Periksa sebelum mencetak"
+
+msgid "Check this project before I print it."
+msgstr "Periksa proyek ini sebelum saya mencetaknya."
+
+msgid "Faster"
+msgstr "Lebih cepat"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Bagaimana ini bisa dicetak secepat mungkin? Bandingkan beberapa varian."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Bagaimana agar cetakan ini sekuat mungkin? Bandingkan beberapa varian."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Bagaimana agar cetakan ini sebagus mungkin? Bandingkan beberapa varian."
+
+msgid "It is not clear how to split."
+msgstr "Tidak jelas bagaimana cara memisahkannya."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Tidak jelas ke arah mana harus dicerminkan."
+
+msgid "Merge into one object"
+msgstr "Gabungkan menjadi satu objek"
+
+msgid "Nicer"
+msgstr "Lebih bagus"
+
+msgid "Only one object or part can get this name."
+msgstr "Hanya satu objek atau bagian yang dapat diberi nama ini."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Hanya saat Anda mengirim, %s menerima: pertanyaan Anda, percakapan ini (juga dengan agen lainnya), nama, ukuran, posisi, pilihan, filamen beserta warna, pengaturan, dan harganya, pengaturan cetak, nama profil, pelat, jeda, pengukuran overhang dan kontak dengan pelat, serta statistik pemotongan beserta peringatan. Tidak ada file mesh."
+
+msgid "Print goal"
+msgstr "Tujuan cetak"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Pisahkan atau gabungkan dalam perintah terpisah: langkah lain dalam usulan ini menyangkut objek yang sama."
+
+msgid "Stronger"
+msgstr "Lebih kuat"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Profil filamen %s memiliki perubahan yang belum disimpan. Simpan atau buang terlebih dahulu."
+
+msgid "The objects could not be merged."
+msgstr "Objek tidak dapat digabungkan."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Hanya pengaturan satu profil filamen yang dapat diubah sekaligus."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Objek-objek ini berada di pelat yang berbeda. Pindahkan ke satu pelat terlebih dahulu."
+
+msgid "This name cannot be used."
+msgstr "Nama ini tidak dapat digunakan."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "juga untuk filamen %s, dengan profil yang sama"
+
+msgid "mirror front and back"
+msgstr "cerminkan depan dan belakang"
+
+msgid "mirror left and right"
+msgstr "cerminkan kiri dan kanan"
+
+msgid "mirror top and bottom"
+msgstr "cerminkan atas dan bawah"
+
+msgid "modifiers and support blockers are lost"
+msgstr "pengubah dan pemblokir penyangga akan hilang"
+
+#, c-format
+msgid "new name: %s"
+msgstr "nama baru: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "tanpa pengaturan sendiri pada ketinggian %s mm"
+
+msgid "split into parts"
+msgstr "pisahkan menjadi bagian"
+
+msgid "split into separate objects"
+msgstr "pisahkan menjadi objek terpisah"
+
+msgid "this nozzle"
+msgstr "nozel ini"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Ubah tinggi lapisan atau profil terlebih dahulu, lalu minta rentang ketinggian."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "penyangga dan jahitan yang dilukis, rentang ketinggian, dan tinggi lapisan variabel akan hilang"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "semuanya mendapat pengaturan objek yang sama, termasuk rentang ketinggian"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

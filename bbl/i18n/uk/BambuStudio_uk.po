@@ -21937,6 +21937,162 @@ msgstr "%s — це змінена версія Bambu Studio від Bambu Lab."
 msgid "Objects with their own value keep it: %s"
 msgstr "Об'єкти з власним значенням зберігають його: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s на висоті %s мм"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s стосується філаменту, а не об’єкта."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s не може відрізнятися між двома висотами."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s більше не можна розділити."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "Не вдалося розділити: %s."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "Об’єкт %s має змінну висоту шару. Спочатку видаліть її."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "Об’єкт %s не має там діапазону висот."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s має залишатися між %s і %s для %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "Висота %s — %s мм. Асистенту потрібні початок і кінець у цих межах."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s не використовується з цим філаментом, тому асистент цього не змінює."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Об’єкт із кількома копіями не можна розділити або об’єднати."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Для об’єднання потрібно щонайменше два об’єкти."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Спочатку змініть профіль філаменту або пластину, а потім запитайте налаштування філаменту."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Спочатку змініть об’єкт, а потім запитайте діапазон висот."
+
+msgid "Check before printing"
+msgstr "Перевірити перед друком"
+
+msgid "Check this project before I print it."
+msgstr "Перевір цей проєкт, перш ніж я його надрукую."
+
+msgid "Faster"
+msgstr "Швидше"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Як надрукувати це якнайшвидше? Порівняй кілька варіантів."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Як зробити цей друк якнайміцнішим? Порівняй кілька варіантів."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Як зробити цей друк якнайкрасивішим? Порівняй кілька варіантів."
+
+msgid "It is not clear how to split."
+msgstr "Незрозуміло, як розділити."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Незрозуміло, у якому напрямку віддзеркалити."
+
+msgid "Merge into one object"
+msgstr "Об’єднати в один об’єкт"
+
+msgid "Nicer"
+msgstr "Красивіше"
+
+msgid "Only one object or part can get this name."
+msgstr "Таку назву може отримати лише один об’єкт або одна деталь."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Лише після надсилання %s отримує: ваше запитання, цю розмову (також з іншим агентом), назви, розміри, позиції, вибір, філаменти з кольорами, налаштуваннями та ціною, параметри друку, назви профілів, пластини, паузи, вимірювання звисів і контакту зі столом, а також статистику нарізки з попередженнями. Без файлів сітки."
+
+msgid "Print goal"
+msgstr "Мета друку"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Розділяйте або об’єднуйте окремою командою: інший крок цієї пропозиції стосується того самого об’єкта."
+
+msgid "Stronger"
+msgstr "Міцніше"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Профіль філаменту %s має незбережені зміни. Спочатку збережіть або відхиліть їх."
+
+msgid "The objects could not be merged."
+msgstr "Не вдалося об’єднати об’єкти."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Одночасно можна змінювати налаштування лише одного профілю філаменту."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Ці об’єкти на різних пластинах. Спочатку перемістіть їх на одну пластину."
+
+msgid "This name cannot be used."
+msgstr "Цю назву не можна використати."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "також для філаменту %s з тим самим профілем"
+
+msgid "mirror front and back"
+msgstr "віддзеркалити перед і зад"
+
+msgid "mirror left and right"
+msgstr "віддзеркалити ліворуч і праворуч"
+
+msgid "mirror top and bottom"
+msgstr "віддзеркалити верх і низ"
+
+msgid "modifiers and support blockers are lost"
+msgstr "модифікатори та блокувальники підтримок буде втрачено"
+
+#, c-format
+msgid "new name: %s"
+msgstr "нова назва: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "без власних налаштувань на висоті %s мм"
+
+msgid "split into parts"
+msgstr "розділити на деталі"
+
+msgid "split into separate objects"
+msgstr "розділити на окремі об’єкти"
+
+msgid "this nozzle"
+msgstr "цього сопла"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Спочатку змініть висоту шару або профіль, а потім запитайте діапазон висот."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "намальовані підтримки та шви, діапазони висот і змінну висоту шару буде втрачено"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "вони отримають однакові налаштування об’єкта, включно з діапазонами висот"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

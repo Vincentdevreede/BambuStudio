@@ -96,6 +96,10 @@ rotate: dreh rotier kipp / grad_ kopf hochkant flach
 scale: skalier vergrößer verkleiner / größer kleiner höher breiter länger hoch_ breit_ lang_ größe prozent hälfte doppelt
 move: verschieb schieb beweg rück / links rechts vorne hinten mitte
 copy: kopier duplizier verdoppel verviel klon / kopie duplikat exemplar stück
+mirror: ^spiegel_ spiegle_ spiegeln_ / spiegelbild
+rename: umbenenn umzubenenn benenn nenn_ nenne_ / name_ namen_
+split: ^teil_ ^teile_ bitte_teile_ aufteil zerleg trenne_ trennen_ trennst_ aufspalt / einzelne_objekte$ einzelne_teile$
+merge: zusammenfüg zusammenfass verbinde_ verbinden_ vereinig kombinier gruppier verschmelz / objekte_zusammen$ teile_zusammen$ alles_zusammen$ sie_zusammen$
 orient: orientier ausricht richt / ausrichtung orientierung druckausrichtung
 arrange: anordn ordne verteil arrangier sortier räum aufräum platzier / ordentlich
 slice: slic schneide
@@ -126,6 +130,10 @@ rotate: tourn pivot retourn bascul incline inclinez coucher_ couchez_ couche_le 
 scale: agrandi rédui redimension échelle rétréci / grand petit haut_ large taille hauteur échelle haut moitié double
 move: déplac décal boug gliss pouss recentr centrer centre_ avanc recul rapproch éloign / gauche droite devant arrière centre avant_
 copy: copie_ copier copiez dupliqu clone cloner / copie duplicat exemplaire identique encore_un encore_une
+mirror: symétrise / en_miroir un_miroir symétrie
+rename: renomm nomme_ nommez_ appelle_ appelez_ rebaptis / nom_
+split: sépare_ séparez_ séparer_ divise_ divisez_ diviser_ éclate_ éclater_ scinde_ scinder_ décompose_ décomposez_ décomposer_ / objets_séparés$ objets_distincts$ pièces_séparées$
+merge: fusionn assemble_ assemblez_ assembler_ combine_ combinez_ combiner_ regroup joindre_ joins_ réunis_ réunir_ / un_seul_objet$
 orient: orient / orientation sens_d_impression
 arrange: arrang dispos organis range_ ranger rangez répart réorganis réarrang / disposition proprement
 slice: tranch slic découpe découpez découper / découpage
@@ -155,6 +163,10 @@ rotate: gir rot_ rota_ rotar rote inclin volte tumb voltea dale_la_vuelta dar_la
 scale: escal agrand ampl reduc encog redimension / grande pequeñ alto_ ancho altura tamaño menor mayor mitad doble
 move: muev mov despla desliz corre_ correr acerca centra_ centrar aleja / izquierda derecha delante atrás centro
 copy: copia_ copiar copie dupli clon / copia duplicado unidad igual_ iguales otro_ otra_
+mirror: refleja_ reflejar_ refleje_ / en_espejo un_espejo simetría
+rename: renombra renombre cambia_el_nombre llama_ llámalo llámala nombra_ / nombre_
+split: separa_ separar_ separe_ divide_ dividir_ divida_ descompon desglos / objetos_separados$ objetos_distintos$ piezas_separadas$
+merge: fusiona_ fusionar_ fusione_ une_los une_las une_el une_la une_ambos une_todo une_estos une_estas unir_ combina_ combinar_ combine_ agrupa_ agrupar_ agrupe_ ensambla_ ensamblar_ ^junta_ juntar_ / un_solo_objeto$
 orient: orient / orientación mejor_posición
 arrange: organi orden distribu dispon coloca_todo acomod acomód / distribución ordenad quepan quepa
 slice: lamin slic rebana corta_la_placa
@@ -184,6 +196,10 @@ rotate: ruot gira_ girare girala giralo capovolg inclin ribalt appogg / gradi te
 scale: scala_ scalare scalalo ridimension ingrand rimpicciol ingrandisci / grande piccol alto_ alta_ largo dimension altezza metà doppio percento larga portare_il larghezza
 move: spost muov centra_ centrare trascin avvicin allontan / sinistra destra avanti indietro centro
 copy: copia_ copiare duplic clona / copia copie duplicat altra_ altro_ uguale uguali di_questi
+mirror: specchia_ specchiare_ ^specchi_ rifletti_ riflettere_ / a_specchio speculare
+rename: rinomin chiama_ chiamalo_ chiamala_ nomina_ / nome_
+split: separa_ separare_ dividi_ dividere_ scomponi_ scomporre_ suddividi_ suddividere_ / oggetti_separati$ oggetti_distinti$ parti_separate$
+merge: unisci_ unire_ uniscili_ fondi_ fondere_ combina_ combinare_ raggruppa_ raggruppare_ assembla_ assemblare_ accorpa_ / un_solo_oggetto$ un_unico_oggetto$
 orient: orient / orientamento posizione_migliore
 arrange: dispon organizz ordina sistem distribu riordin / ordinat disposizione
 slice: slic affett
@@ -213,6 +229,10 @@ rotate: gir rotac rode_ inclin vir_ vire vira_ virar tomb deita rotacion / graus
 scale: escal ampli redimension aument reduz encolh / maior menor alto_ altura largura tamanho grande metade dobro deixo_maior
 move: mov desloc arrast empurr joga centraliz / esquerda direita frente trás centro
 copy: copi duplic clon / cópia copia_ copias unidades igual_ mais_um
+mirror: espelhe_ espelhar_ espelha_ refletir_ reflita_ / em_espelho
+rename: renome chama_ chame_ nomei / nome_
+split: separe_ separar_ separa_ divida_ dividir_ divide_ desmembr decompor_ decomponha_ / objetos_separados$ objetos_distintos$ peças_separadas$
+merge: una_os una_as una_o_ una_todos una_todas una_estes una_estas unir_ unifique_ unificar_ mescle_ mesclar_ combine_ combinar_ junte_ juntar_ agrupe_ agrupar_ funda_ fundir_ / um_só_objeto$ um_único_objeto$
 orient: orient / orientação melhor_posição
 arrange: organi arrum dispo distribu arranj orden ajeit reorganiz / organizad distribuição
 slice: fati slic
@@ -242,6 +262,10 @@ rotate: rotera vrid vänd snurra luta tippa lägg_ned / grader upp_och_ner platt
 scale: skala förstora förminska krymp / större mindre högre bredare hög_ högt bred_ storlek procent hälften dubbla
 move: flytta skjut förflytta centrer dra_ placera / vänster höger framåt bakåt mitten mitt_på
 copy: kopiera duplicera klona / kopi exemplar dubblett likadan stycken
+mirror: spegla_ spegelvänd / spegelbild
+rename: byt_namn döp_ döpa_ ^kalla_ namnge / namn_ namnet_
+split: separera_ dela_upp dela_ sära_ uppdela_ / separata_objekt$ enskilda_objekt$ separata_delar$
+merge: slå_ihop slå_samman sätt_ihop sammanfoga förena_ gruppera_ kombinera_ foga_ihop / till_ett_objekt$
 orient: orientera rikta autoorient / orientering bästa_läge utskriftsläge
 arrange: ordna arrangera placera fördela organisera sortera sprid städa_upp / prydligt snyggt
 slice: slic skiva_ bered_ skär
@@ -272,6 +296,10 @@ rotate: rot_ rote roti întoarc răsuc înclin răstoarn culcă cu_susul / grade
 scale: scal mărește mări micșor redimension / mare_ mic_ înalt înălțime lățime dimensiun jumătate dublu
 move: mut_ mută mutaț mutați mute deplas gliseaz muți centra trage trageți apropi / stânga dreapta față spate centru mijloc
 copy: copiaz copia_ duplic clon multiplic copiez copiezi copii / copie copii duplicat bucăți la_fel
+mirror: oglindește_ oglindești_ oglindi_ oglindiți_ / în_oglindă
+rename: redenum numește_ denumește_ / nume_ numele_
+split: separă_ separați_ separi_ separa_ împarte_ împărți_ împărțiți_ descompune_ / obiecte_separate$ obiecte_distincte$
+merge: unește_ uniți_ unești_ uni_ combină_ combina_ combinați_ îmbină_ grupează_ grupa_ grupați_ contopește_ / singur_obiect$
 orient: orient / orientare cea_mai_bună_poziție
 arrange: aranj ordon organiz distribui așaz așeaz așez / ordonat ordine
 slice: felia slic secțion feli
@@ -301,6 +329,10 @@ rotate: otoč otáč rotuj natoč převrať překlop nakloň obrať pootoč poot
 scale: škáluj zvětš zmenš změň_velikost / větší menší vyšší výšk_na velikost měřítk vysok širok
 move: posuň posun přesuň přesun přisuň / doleva doprava dopředu dozadu střed vlevo vpravo
 copy: zkopír kopíruj duplik naklonuj klonuj / kopi duplikát kus_ kusy kusů další_
+mirror: zrcadli_ zrcadlit_ ozrcadl / zrcadlově
+rename: přejmenu pojmenu nazvi_ nazvěte_ / název_ jméno_
+split: rozděl_ rozdělit_ rozdělte_ rozlož_ oddělit_ odděl_ rozpoj_ / samostatné_objekty$ jednotlivé_díly$
+merge: spoj_ spojit_ spojte_ sluč_ slouč_ sloučit_ slučte_ sjednoť_ sjednotit_ seskup_ seskupit_ zkombinuj_ / jednoho_objektu$
 orient: orientuj zorientuj natoč_automat zorientovat orientovat co_nejlíp / orientac tiskly tisklo
 arrange: uspořád rozmíst srovnej rozlož seřaď zarovnej poskládej přesklád přerovn / uspořádán
 slice: slic nařež nakrájej rozřež naslic
@@ -331,6 +363,10 @@ rotate: obróć obroc obrać obróc odwróć przekręć przechyl połóż_na prz
 scale: skaluj przeskaluj powiększ pomniejsz zmniejsz zwiększ / większ mniejsz wyższ rozmiar wysoko szeroko szerokoś procent
 move: przesuń przesun przenieś przenies przestaw / lewo prawo przodu tyłu środ
 copy: skopiuj kopiuj zduplik duplikuj sklonuj powiel / kopi duplikat egzemplarz takich sztuk
+mirror: odbij_ odbić_ / lustrzan
+rename: zmień_nazwę nazwij_ przemianuj zmienić_nazwę / nazwę_
+split: rozdziel_ rozdzielić_ podziel_ podzielić_ rozłóż_ rozbij_ / osobne_obiekty$ oddzielne_obiekty$
+merge: połącz_ połączyć_ scal_ scalić_ zgrupuj_ zgrupować_ złóż_ / jeden_obiekt$
 orient: zorientuj orientuj zorientow orientow / orientacj najlepsz
 arrange: rozmieść ułóż rozłóż uporządkuj rozstaw poukładaj rozplanuj rozłoży poukład / równo
 slice: potnij pokrój slic tnij pociąć potnijcie / cięci
@@ -361,6 +397,10 @@ rotate: поверни повернути поверніть оберн обер
 scale: масштаб збільш зменш / більш менш висот розмір заввишки ширин відсот
 move: перемі пересун зсунь посунь зруш зсун перенес / ліворуч праворуч вліво вправо вперед назад центр
 copy: копіюй скопіюй скопіюв дублю продублю клону / копі дублікат екземпляр таких штук коліщат
+mirror: віддзеркал / дзеркально
+rename: переймен назви_ назвіть_ назвати_ / назву_ ім_
+split: розділи_ розділити_ розділіть_ роз_єднай роз_єднати розбий_ розбийте_ розбити_ поділи_ поділити_ / окремі_об_єкти$
+merge: об_єднай об_єднати з_єднай_ з_єднайте_ з_єднати_ злити_ згрупуй_ згрупувати_ / один_об_єкт$
 orient: орієнту зорієнту автоорієнт / орієнтац положення автоорієнт
 arrange: розміст розстав впорядкуй розклад упорядкуй розташу розкласти / рівно акуратно
 slice: наріж нарізати поріж слайс / нарізк
@@ -392,6 +432,10 @@ rotate: поверн поворач вращай переверн накло р�
 scale: масштаб отмасштаб увелич уменьш / больше меньше высот размер ширин поменьше побольше процент
 move: перемест сдвин передвин подвин перетащи смест перенес / влево вправо вперёд вперед назад центр
 copy: копируй скопир дублир продублир клонир / копи дубликат экземпляр таких штук
+mirror: отрази_ отразить_ отразите_ отзеркал / зеркально
+rename: переимен назови_ назовите_ назвать_ / имя_ название_
+split: раздели_ разделить_ разделите_ разъедини разбить_ разбей_ разбейте_ / отдельные_объекты$
+merge: объедини_ объединить_ объедините_ соедини_ соединить_ соедините_ сгруппируй_ сгруппировать_ слей_ слить_ скомбинируй_ / один_объект$
 orient: ориентир сориентир автоориент / ориентац положен автоориент лучше_для_печати
 arrange: расстав располож размест упорядоч разлож распредел / ровно аккуратно
 slice: нареж нарезать порежь слайс / нарезк
@@ -422,6 +466,10 @@ rotate: forgas forgat fordít dönts dönt_ billent fektes / fok fejjel forgatá
 scale: méretez átméretez nagyít kicsinyít / nagyobb kisebb magas méret széles százalék kisebbre nagyobbra
 move: mozgas mozgat told_ tolja csúsz helyezd_át vidd tedd_a arrébb / balra jobbra előre hátra közép
 copy: másol másold duplikál klónoz sokszoroz / másolat példány ilyen_ hiányzó darab_kell
+mirror: tükrözd_ tükrözni_ tükrözze_ tükrözzük_ / tükörkép
+rename: nevezd átnevez nevezze_ hívd_ / nevét_ nevet_
+split: válaszd_szét szétválaszt bontsd_ szétbontani_ oszd_fel oszd_szét / külön_objektumokra$
+merge: egyesítsd_ egyesíteni_ egyesítse_ olvaszd_össze összeolvasztani_ kapcsold_össze csoportosítsd_ csoportosítani_ illeszd_össze / egyetlen_objektummá$
 orient: tájol orientál / tájolás helyzet
 arrange: rendez elrendez oszd pakold rendezze / rendezett szépen
 slice: szelet slic
@@ -451,6 +499,10 @@ rotate: περίστρεψ περιστρέψ γύρισ γυρίσ γύρνα �
 scale: κλιμάκωσ μεγάλωσ μεγαλώσ μίκρυν μικρύν σμίκρυν μεγέθυν / μεγαλύτερ μικρότερ ύψος ψηλ μέγεθος πλάτος
 move: μετακίνησ μετακινήσ μετάφερ μεταφέρ σπρώξ μετατόπ μετατοπ μετέφερ / αριστερά δεξιά μπροστά πίσω κέντρο
 copy: αντίγραψ αντιγράψ κλωνοποί διπλασίασ / αντίγραφ διπλότυπ τεμάχια τέτοια τέτοιους
+mirror: καθρέφτισ καθρεφτίσ αντικατόπτρισ / κατοπτρικ
+rename: μετονόμασ μετονομάσ ονόμασ ονομάσ / όνομα_
+split: χώρισε_ χωρίσεις_ χωρίσετε_ διαχώρισε_ διαχωρίσεις_ διαίρεσε_ διαιρέσεις_ / ξεχωριστά_αντικείμενα$
+merge: ένωσε_ ενώσεις_ ενώσετε_ συγχώνευσε_ συγχωνεύσεις_ συνδύασε_ συνδυάσεις_ ομαδοποίησε_ ομαδοποιήσεις_ / ένα_αντικείμενο$
 orient: προσανατόλισ προσανατολίσ / προσανατολισμ καλύτερη_θέση
 arrange: τακτοποί διάταξ διατάξ οργάνωσ κατάνειμ στοίχισ άπλωσ απλώσ τοποθετήστ σε_τάξη χωράνε / διάταξη τακτοποιημέν
 slice: τεμάχισ τεμαχίσ κόψε κόψτε slic / τεμαχισμ
@@ -482,6 +534,10 @@ rotate: döndür çevir yatır eğ_ eğin / derece baş_aşağı ters_ düz_
 scale: ölçekle büyüt küçült / büyük küçük yüksek boyut genişlik yüzde genişliğ yüksekliğ
 move: taşı kaydır it_ hareket_ettir ilerlet geriye / sola sağa öne arkaya orta
 copy: kopyala çoğalt klonla / kopya tane adet
+mirror: aynala_ aynalay yansıt_ / aynalı
+rename: yeniden_adlandır adlandır / adını_ ismini_
+split: ayır_ ayırın_ ayırır_ böl_ bölün_ bölebilir_ parçala_
+merge: birleştir_ birleştirin_ birleştirir_ birleştirebilir_ grupla_ gruplay kaynaştır_
 orient: yönlendir / yönelim yön_ en_iyi_baskı en_uygun baskı_yönü iyi_konum
 arrange: düzenle yerleştir diz_ dizin sırala hizala dağıt / düzgün düzenli
 slice: dilimle slic
@@ -512,6 +568,10 @@ rotate: 回転 回し 回す ひっくり返 裏返 傾け 倒し 寝かせ / �
 scale: 拡大 縮小 スケール 大きく 小さく / 大き 小さ 高さ サイズ 倍 幅
 move: 移動 動か ずらし ずらす 寄せ 持ってい / 左 右 手前 奥 中央 真ん中
 copy: コピー 複製 / 部 つ
+mirror: 反転 ミラー 鏡像
+rename: 名前を変 名前を付 名前をつけ リネーム 改名 / 名前
+split: 分割 分離 分けて ばらして バラして
+merge: 結合 統合 一つにまとめ 1つにまとめ ひとつにまとめ 合体 グループ化 くっつけ
 orient: 自動方向 自動向き 方向を最適 向きを最適 向きを自動 / 方向 向き
 arrange: 配置 並べ 整列 整理 レイアウト / きれい
 slice: スライス
@@ -543,6 +603,10 @@ rotate: 회전 돌려 돌리 뒤집 기울 눕혀 눕히 틀어 / 거꾸로 방�
 scale: 확대 축소 키워 키우 스케일 줄여 / 크게 작게 높이 크기 배 너비
 move: 이동 옮겨 옮기 움직 밀어 / 왼쪽 오른쪽 앞 뒤 가운데 중앙
 copy: 복사 복제 / 사본 개 복사본
+mirror: 대칭 미러 반전
+rename: 이름을_바 이름_변경 이름을_변경 이름_바 이름을_지 / 이름
+split: 분리 나눠 나누 쪼개 분할
+merge: 합쳐 합치 병합 결합 묶어 그룹화 / 하나의_객체로
 orient: 자동_방향 방향을_자동 방향_최적 방향을_맞 방향을_최적 / 방향
 arrange: 정렬 배치 배열 정리 / 깔끔
 slice: 슬라이스 슬라이싱
@@ -574,6 +638,10 @@ rotate: 旋转 转 翻转 翻 倾斜 倒 平放 躺 顺时针 逆时针 放平 /
 scale: 缩放 放大 缩小 弄小 弄大 小一点 大一点 / 大 小 高 尺寸 倍 宽
 move: 移动 移到 挪 平移 移 靠 / 左 右 前 后 中间 中央
 copy: 复制 克隆 拷贝 加够 / 副本 份 一样 同样 个副本
+mirror: 镜像 翻转成镜
+rename: 重命名 改名 命名 / 名字 名称
+split: 拆分 分离 拆成 拆开 分割 / 成单独的对象$
+merge: 合并 组合起来 组合成 组合在一起 合成一 拼合 编组 / 成一个对象$
 orient: 自动朝向 朝向 定向 摆正 换个朝向 / 朝向 方向 最适合打印
 arrange: 排列 摆放 布局 整理 排 摆 自动摆 / 整齐
 slice: 切片 切一 切当前 再切
@@ -605,6 +673,10 @@ rotate: 旋轉 轉 翻轉 翻 傾斜 倒 平放 躺 順時針 逆時針 躺平 �
 scale: 縮放 放大 縮小 縮成 弄小 弄大 小一點 大一點 / 大 小 高 尺寸 倍 寬
 move: 移動 移到 挪 平移 移 靠 / 左 右 前 後 中間 中央
 copy: 複製 克隆 拷貝 加夠 / 副本 複本 份 一樣 同樣 總共
+mirror: 鏡像 鏡射
+rename: 重新命名 改名 命名 / 名字 名稱
+split: 拆分 分離 拆成 拆開 分割 / 成單獨的物件$
+merge: 合併 組合起來 組合成 組合在一起 合成一 拼合 組成群組 / 成一個物件$
 orient: 自動定向 自動朝向 朝向 定向 擺正 擺法 / 朝向 方向
 arrange: 排列 擺放 佈局 整理 排 擺 / 整齊
 slice: 切片 切一 切目前 再切
@@ -636,6 +708,10 @@ rotate: หมุน พลิก คว่ำ เอียง ตะแคง �
 scale: ขยาย ย่อ ปรับขนาด สเกล / ใหญ่ เล็ก สูง ขนาด กว้าง เปอร์เซ็นต์
 move: เลื่อน ย้าย ขยับ / ซ้าย ขวา หน้า หลัง กลาง
 copy: คัดลอก ทำสำเนา ก๊อป ก็อป โคลน ทำซ้ำ / สำเนา ชุด แบบเดียวกัน เหมือนเดิม เพิ่มอีก
+mirror: มิเรอร์ สะท้อน พลิกกระจก แบบกระจก
+rename: เปลี่ยนชื่อ ตั้งชื่อ
+split: แยกโมเดล แยกวัตถุ แยกชิ้น แยกเป็น แยกออก แยกตัว แบ่ง
+merge: เข้าด้วยกัน รวมวัตถุ รวมชิ้น รวมโมเดล รวมทุก รวมเป็น ผสาน จัดกลุ่ม
 orient: จัดทิศ ปรับทิศ จัดวางทิศ วางแนว ปรับแนว จัดแนว หันโมเดล / ทิศทาง การวางแนว พิมพ์ได้ดีที่สุด
 arrange: จัดเรียง จัดวาง เรียง จัดระเบียบ จัด / เรียบร้อย ระเบียบ
 slice: สไลซ์ สไลด์ ตัดแบ่ง slice สไลส์
@@ -666,6 +742,10 @@ rotate: xoay_ quay_ lật_ nghiêng_ nằm_phẳng úp_ / độ_ ngược_
 scale: phóng_to thu_nhỏ phóng_ tỉ_lệ tỷ_lệ co_giãn / lớn_ nhỏ_ to_ cao_ kích_thước rộng_ chiều_rộng chiều_cao
 move: di_chuyển dịch_ dời_ đẩy_ chuyển_ nhích_ / trái_ phải_ trước_ sau_ giữa_
 copy: sao_chép nhân_bản nhân_đôi copy_ / bản_sao bản_ giống_vậy cái_giống
+mirror: lật_gương phản_chiếu đối_xứng
+rename: đổi_tên đặt_tên đặt_lại_tên gọi_là / tên_
+split: tách_ chia_cụm chia_mô chia_vật chia_thành phân_tách / vật_thể_riêng_biệt$
+merge: gộp_ ghép_hai ghép_các ghép_tay ghép_tất ghép_chúng hợp_nhất kết_hợp ^nhóm_ nhóm_tất_cả nhóm_các nối_hai nối_các / một_vật_thể$
 orient: định_hướng tự_định_hướng xoay_hướng về_hướng / hướng_ dễ_in
 arrange: sắp_xếp xếp_ bố_trí dàn_ / gọn_ ngay_ngắn
 slice: slice cắt_lớp cắt_lát
@@ -697,6 +777,10 @@ rotate: putar rotasi balik miringkan rebahkan dibalik diputar / derajat terbalik
 scale: skala perbesar perkecil besarkan kecilkan dibesarkan dikecilkan / besar kecil tinggi ukuran lebar persen ukurannya lebarnya
 move: geser pindah gerakkan mundurkan majukan digeser / kiri kanan depan belakang tengah
 copy: salin gandakan duplikat kopi copy kloning perbanyak / salinan kopi duplikat sama_persis lagi_yang
+mirror: cerminkan mencerminkan / jadi_cermin
+rename: ganti_nama ubah_nama namai namakan beri_nama / nama_
+split: pisahkan_ memisahkan_ ^pecah_ pecahkan_ bagi_menjadi uraikan_ / objek_terpisah$
+merge: gabungkan_ menggabungkan_ satukan_ menyatukan_ kelompokkan_ rakit_ / satu_objek$
 orient: orientasikan arahkan / orientasi arah_yang arah_cetak
 arrange: susun tata_ atur_semua rapikan atur_ulang atur_otomatis / rapi posisinya
 slice: slice potong iris_

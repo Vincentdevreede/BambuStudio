@@ -250,7 +250,13 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             check["overhangs"].erase(check["overhangs"].begin() + limit, check["overhangs"].end());
         }
         // Names in a project can hold invalid UTF-8; replace it instead of failing.
-        const std::string data = Json{{"history", m_conversation}, {"project", project}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace);
+        auto        packed = [&] { return Json{{"history", m_conversation}, {"project", project}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace); };
+        std::string data   = packed();
+        if (data.size() > 80000) { // the rarely used settings make room for the objects
+            for (const auto &key : more_setting_keys())
+                if (!project["changed_settings"].contains(key)) project["settings"].erase(key);
+            data = packed();
+        }
         if (data.size() > 80000) {
             say(_L("This project is too large for the assistant."));
             return put_back(question, photo_id);
@@ -271,13 +277,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "starts_in_air_at_mm are heights where something starts loose in the air; with not_measured there is no measurement, say so in that case. slice.warnings are warnings of Bambu Studio itself and weigh more. "
             "If question asks whether something can be printed well, give a clear verdict based on checks, slice.warnings, the sizes and outside_plate, and suggest an improvement if needed. Do not invent problems. "
             "If question or the photo is about a print that failed or looks bad: name the most likely cause and how you can tell, briefly. Look at settings, filaments and checks first, so you do not propose what is already so. "
-            "Propose at most 4 changes that address that cause, with direct=false, and say separately what has to be done at the printer or to the filament, such as drying it, cleaning the plate or setting the temperature, because you cannot do that. "
+            "Propose at most 4 changes that address that cause, with direct=false, and say separately what has to be done at the printer or to the filament, such as drying it or cleaning the plate, because you cannot do that. "
             "If the description fits several causes, ask for the one detail that decides it, or for a photo if there is none. "
             "With actions the app changes the project. Use actions if question asks for it, or to propose a concrete improvement. Otherwise []. "
             "Fill in every field; what does not apply is [], \"\" or 0. objects and parts are zero-based indices from project. Types: "
             "remove: remove parts of 1 object, or whole objects with parts=[]; only on explicit request, and at least 1 solid part has to remain if you remove parts. "
             "set: setting is a key from settings and value the new value (one of options, a number with a point, percentages like 20%, on/off as 1/0); "
             "objects=[] for the whole project, or only for those objects if per_object is true. "
+            "Settings of a filament itself, such as temperatures, flow, cooling and price, are in filament_settings, once for every profile with the slots that use it. Change them with set as well: setting is a key from settings there, x is the slot and objects=[]. "
+            "Stay between min and max. For another nozzle or bed temperature also set the one of the initial layer if question does not limit it to one of them; keep the difference between them. Only the bed temperatures of the plate type in use are given. "
+            "Change the settings of one profile at a time. "
             "filament: print whole objects, or parts of 1 object, with another existing slot from now on; x is that slot. This changes the colour of the part, not the material of a slot. "
             "rotate: x, y, z in degrees around the axes of the bed. scale: x, y, z in percent of the current size (100 stays the same). "
             "move: x (to the right) and y (to the back) in mm, relative. copy: x is the number of extra copies; with value=plates every copy gets its own new plate. Copies have no number yet, so another action in the same order cannot point at them. "
@@ -298,16 +307,26 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "y for a front and a back part (x is the distance from the front side); with x=0 the cut is through the middle. value=pins adds connector pins, value=lower keeps only the lower, left or front part, value=upper only the other part, otherwise both stay. "
             "For more than two pieces, use several cuts in the same direction on the same object. The pieces are new objects without a number yet, so only set, filament and move go together with cut for the same object. "
             "If an object does not fit the plate, you can propose to cut it. "
+            "mirror: mirror objects, setting is x (left and right swap), y (front and back) or z (top and bottom). "
+            "rename: value is the new name of 1 object, or of 1 part of it. "
+            "split: an object of loose pieces becomes separate objects, or with value=parts one object with several parts, so every part can get its own filament. merge: put at least 2 objects together as the parts of one object, at the place they have now. "
+            "The results have no number yet, so other actions about the same objects do not go together with split and merge, except set, filament, move, rotate, scale, mirror and rename. "
+            "range: give a setting another value only between two heights of an object: setting and value as with set, only for layer_height and settings of walls, infill, shells and their speeds; y is the start and z the end in mm from its bottom, z=0 is up to the top. "
+            "With setting=\"\" and value=remove the own settings between those heights go away. Existing ones are in ranges of the object. Use this for finer layers at a curved top, or more walls at a weak spot. "
+            "If question asks to check the project before printing, go through all of this and only mention what matters: outside_plate, bed_contact_mm2 compared with the height, overhangs while support is off, starts_in_air_at_mm, slice.warnings, a filament with bed temperature 0 (it does not suit this plate type), materials on one plate with very different temperatures, and unusual changed_settings. "
+            "Start with a verdict in one sentence, and propose changes only for real problems. "
+            "If question asks to make the print as fast, strong or good looking as possible, compare 2 to 4 sensible variants that differ in the settings that matter for it, keep the print usable, and say briefly what each one gives up. "
             "variant is 0, except to compare: then only use set with objects=[] and give the settings that belong together the same number (1 to 4). "
             "The app then slices the current settings and every variant, shows time and filament and puts everything back. Do not add the current settings yourself. "
             "Use this if question asks what is faster or more economical, or to compare variants. If the result is already in history, use that and do not compare again. "
-            "The app always works in the order remove, change, copy, orient, arrange, slice, and reports print time and filament itself afterwards. "
+            "The app always works in the order remove, change, copy, orient, arrange, slice, and reports print time, filament and cost itself afterwards. "
+            "slice.cost is the cost of the filament, from the price per kg in filament_settings, without a currency; 0 means that no price is set. "
             "If question asks for the print time while slice is missing, use slice. "
             "direct=true if question itself is an order and it is clear what has to happen; the app then carries it out at once and the user can undo it. "
             "direct=false for a proposal of yours, a question, or if you had to choose between possibilities; then the user confirms first. If it is really unclear what is meant, ask for clarification. "
             "Put every change you mention in answer in actions as well; if question asks for more than one change, all of them belong there. "
             "With actions, say briefly in answer what you change and why. The app itself reports what was carried out or that a confirmation is needed, so write nothing about that and never say that something has already been carried out. "
-            "Printing, opening files, painting colour, switching the printer and adding holes or shapes is not possible; say so in that case. "
+            "Printing, opening and saving files, painting colour, switching the printer and adding text, holes or shapes is not possible; say so in that case. "
             "Never estimate time or weight yourself. "
             "IMPORTANT: write answer entirely in the language of question, whatever the language of these instructions, of project and of history, and do not mix in words of another language except names from project. "
             "Only if that language is unclear, use the language of the app: " + utf(wxGetApp().current_language_code()) + ".", data, m_options, photo);
@@ -519,11 +538,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     {
         if (model && (p->get_active_snapshot_time() != m_requested_at || m_original["objects"] != capture(p)["objects"] || m_original["filaments"] != capture_filaments(p))) return true;
         return settings && (m_original["settings"] != capture_settings() || m_original["process"] != wxGetApp().preset_bundle->prints.get_edited_preset().name ||
-                            m_requested_layers != layer_changes(p) || m_original["filaments"] != capture_filaments(p) ||
+                            m_requested_layers != layer_changes(p) || m_original["filaments"] != capture_filaments(p) || m_original["filament_settings"] != capture_filament_settings(p) ||
                             m_original["plate_type"]["value"] != bed_type(p));
     }
     static bool changes_model(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_model(); }); }
-    static bool changes_settings(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_settings() || step.type == "set" || step.type == "support" || step.type == "compare"; }); }
+    static bool changes_settings(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_settings() || step.type == "set" || step.type == "range" || step.type == "support" || step.type == "compare"; }); }
     static bool changes_layers(const std::vector<Step> &steps) { return std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.changes_layers(); }); }
 
     // Goes from the preview to the prepare view when the model has to change.
@@ -772,6 +791,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_last_slice_plate = m_slice_plate;
         std::string warnings;
         for (const auto &warning : slice_warnings(p)) warnings += "\n" + utf(wxString::Format(_L("Please note: %s"), utf(warning)));
+        if (stats["cost"] > 0) warnings = "\n" + utf(_L("Cost") + ": " + comma(wxString::Format("%.2f", stats["cost"].get<double>()))) + warnings;
         add_turn("app", "Sliced: " + text + ". " + before + warnings);
         m_messages.push_back({{"kind", "done"}, {"id", 0}, {"ok", true}, {"title", text}, {"detail", (before.empty() ? utf(_L("The plate has been sliced.")) : before) + warnings}});
     }
@@ -988,9 +1008,15 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             L("Use this"),
             L("Bold is the fastest or the most economical. Your settings have not been changed."),
             L("What do you want to know or change?"),
-            L("Can this be printed well?"),
-            L("How do I make this print stronger?"),
-            L("Compare layer heights 0.16 and 0.24 mm"),
+            L("Check before printing"),
+            L("Check this project before I print it."),
+            L("Print goal"),
+            L("Faster"),
+            L("Stronger"),
+            L("Nicer"),
+            L("How can this be printed as fast as possible? Compare a few variants."),
+            L("How does this print become as strong as possible? Compare a few variants."),
+            L("How does this print look as good as possible? Compare a few variants."),
             L("My print failed"),
             L("Describe what went wrong, or add a photo"),
             L("What went wrong with this print?"),
@@ -1018,7 +1044,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             L("Model"),
             L("Effort"),
             L("higher is more thorough and slower"),
-            L("Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."),
+            L("Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."),
             L("Sending shares your question, this conversation and model data with %s."),
             L("Show less"),
             L("What exactly?"),

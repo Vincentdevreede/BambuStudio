@@ -59,9 +59,13 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 
 | Action | Details |
 | - | - |
-| Change print settings | a fixed list of about 50 settings, for the project or per object |
+| Change print settings | a fixed list of about 120 settings, for the project or per object |
+| Change settings between two heights | such as finer layers at a curved top; per object |
+| Change filament settings | temperatures, flow, speed limit, cooling, shrinkage and price, within safe limits |
 | Assign filament | to an object or part; painted surfaces keep their colour |
-| Rotate, scale, move, copy | whole objects; up to 50 copies at a time |
+| Rotate, scale, mirror, move, copy | whole objects; up to 50 copies at a time |
+| Rename | an object, or a part of it |
+| Split and merge | an object of loose pieces into objects or parts, or several objects into one |
 | Remove | objects, or solid parts of an object |
 | Orient and arrange automatically | with the functions of Bambu Studio; arranging applies to the current plate |
 | Slice | shows time, filament and warnings, and compares with the previous time |
@@ -72,6 +76,15 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Cut | cut an object horizontally, from left to right or from front to back, also into more than two pieces; with or without connectors, or keep only one side |
 | Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
+
+An empty conversation starts with a few buttons. **Check before printing** looks for problems such as objects outside the
+plate, little contact with the plate, overhangs without support and a filament that does not suit the plate. **Faster**,
+**Stronger** and **Nicer** slice a few variants for that goal, so you can compare them. Nothing changes until you choose one.
+
+**Filament settings** belong to the filament profile, so they count for every slot with that profile. The nozzle
+temperature stays within the range of the filament, and the bed at most 25 °C below or 15 °C above the saved profile. The
+change is not saved in the profile: you do that yourself, as after a change by hand. Bambu Studio keeps unsaved changes of
+one filament profile at a time, so save or discard those before you change another one.
 
 When you ask whether something can be printed well, the provider gets a quick measurement per object: the contact with
 the plate, surfaces that stick out too far, and parts that start in mid-air. For this the app cuts the model into at most
@@ -90,17 +103,17 @@ input box. The assistant names the likely cause, proposes a few changes at most,
 the filament, such as drying it or cleaning the plate. You always confirm such changes yourself. A photo is only an aid: the
 assistant can be wrong about what it sees.
 
-One instruction can contain several actions. The order is fixed: remove, choose a profile, change, copy, orient, arrange,
-slice. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
+One instruction can contain several actions. The order is fixed: remove, choose a profile, change, cut, split or merge,
+copy, orient, arrange, slice. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
 If Bambu Studio asks a question itself, for example about spiral vase, the assistant waits for your answer and then tells
 you what else Bambu Studio has changed.
 
-Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, and opening files.
+Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, and opening or saving files.
 
 ## What is shared
 
 Only after Send or Enter, and only with the chosen provider: your question, the current conversation and model data (names,
-sizes, positions, selection, filaments with name and colour, printer and process profile, print settings, names of
+sizes, positions, selection, filaments with their name, colour, settings and price, printer and process profile, print settings, names of
 available profiles, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings). No mesh files.
 
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it

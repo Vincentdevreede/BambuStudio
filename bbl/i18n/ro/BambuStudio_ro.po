@@ -22238,6 +22238,162 @@ msgstr "%s este o versiune modificată a Bambu Studio de la Bambu Lab."
 msgid "Objects with their own value keep it: %s"
 msgstr "Obiectele cu valoare proprie o păstrează: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s la o înălțime de %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s ține de un filament, nu de un obiect."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s nu poate fi diferit între două înălțimi."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s nu mai poate fi împărțit."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s nu a putut fi împărțit."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s are o înălțime variabilă a stratului. Eliminați-o mai întâi."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s nu are un interval de înălțime acolo."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s trebuie să rămână între %s și %s pentru %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s are %s mm înălțime. Asistentul are nevoie de un început și un sfârșit în acest interval."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s nu se folosește cu acest filament, deci asistentul nu îl modifică."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Un obiect cu mai multe copii nu poate fi împărțit sau unit."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Sunt necesare cel puțin două obiecte pentru a le uni."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Schimbați mai întâi profilul filamentului sau placa, apoi cereți setările filamentului."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Modificați mai întâi obiectul, apoi cereți un interval de înălțime."
+
+msgid "Check before printing"
+msgstr "Verificare înainte de imprimare"
+
+msgid "Check this project before I print it."
+msgstr "Verifică acest proiect înainte să îl imprim."
+
+msgid "Faster"
+msgstr "Mai rapid"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Cum se poate imprima cât mai repede? Compară câteva variante."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Cum devine această imprimare cât mai rezistentă? Compară câteva variante."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Cum devine această imprimare cât mai frumoasă? Compară câteva variante."
+
+msgid "It is not clear how to split."
+msgstr "Nu este clar cum să se facă împărțirea."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Nu este clar în ce direcție să se oglindească."
+
+msgid "Merge into one object"
+msgstr "Unire într-un singur obiect"
+
+msgid "Nicer"
+msgstr "Mai frumos"
+
+msgid "Only one object or part can get this name."
+msgstr "Doar un singur obiect sau o singură piesă poate primi acest nume."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Doar când trimiteți, %s primește: întrebarea dvs., această conversație (și cea cu celălalt agent), nume, dimensiuni, poziții, selecția, filamentele cu culorile, setările și prețul lor, setările de imprimare, numele profilurilor, plăcile, întreruperile, o măsurare a surplombelor și a contactului cu placa, precum și statisticile felierii cu avertismente. Fără fișiere mesh."
+
+msgid "Print goal"
+msgstr "Scopul imprimării"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Împărțiți sau uniți într-o cerere separată: un alt pas din această propunere privește același obiect."
+
+msgid "Stronger"
+msgstr "Mai rezistent"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Profilul de filament %s are modificări nesalvate. Salvați-le sau renunțați la ele mai întâi."
+
+msgid "The objects could not be merged."
+msgstr "Obiectele nu au putut fi unite."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Se pot modifica setările unui singur profil de filament odată."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Aceste obiecte sunt pe plăci diferite. Mutați-le mai întâi pe aceeași placă."
+
+msgid "This name cannot be used."
+msgstr "Acest nume nu poate fi folosit."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "și pentru filamentul %s, cu același profil"
+
+msgid "mirror front and back"
+msgstr "oglindire față-spate"
+
+msgid "mirror left and right"
+msgstr "oglindire stânga-dreapta"
+
+msgid "mirror top and bottom"
+msgstr "oglindire sus-jos"
+
+msgid "modifiers and support blockers are lost"
+msgstr "modificatorii și blocajele de suport se pierd"
+
+#, c-format
+msgid "new name: %s"
+msgstr "nume nou: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "fără setări proprii la o înălțime de %s mm"
+
+msgid "split into parts"
+msgstr "împărțire în piese"
+
+msgid "split into separate objects"
+msgstr "împărțire în obiecte separate"
+
+msgid "this nozzle"
+msgstr "această duză"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Schimbați mai întâi înălțimea stratului sau profilul, apoi cereți un interval de înălțime."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "suporturile și cusăturile pictate, intervalele de înălțime și înălțimea variabilă a stratului se pierd"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "primesc aceleași setări de obiect, inclusiv intervalele de înălțime"
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

@@ -21543,3 +21543,159 @@ msgstr ""
 #, c-format
 msgid "Objects with their own value keep it: %s"
 msgstr ""
+
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr ""
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr ""
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr ""
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr ""
+
+#, c-format
+msgid "%s could not be split."
+msgstr ""
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr ""
+
+#, c-format
+msgid "%s has no height range there."
+msgstr ""
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr ""
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr ""
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr ""
+
+msgid "An object with several copies cannot be split or merged."
+msgstr ""
+
+msgid "At least two objects are needed to merge them."
+msgstr ""
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr ""
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr ""
+
+msgid "Check before printing"
+msgstr ""
+
+msgid "Check this project before I print it."
+msgstr ""
+
+msgid "Faster"
+msgstr ""
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr ""
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr ""
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr ""
+
+msgid "It is not clear how to split."
+msgstr ""
+
+msgid "It is not clear in which direction to mirror."
+msgstr ""
+
+msgid "Merge into one object"
+msgstr ""
+
+msgid "Nicer"
+msgstr ""
+
+msgid "Only one object or part can get this name."
+msgstr ""
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr ""
+
+msgid "Print goal"
+msgstr ""
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr ""
+
+msgid "Stronger"
+msgstr ""
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr ""
+
+msgid "The objects could not be merged."
+msgstr ""
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr ""
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr ""
+
+msgid "This name cannot be used."
+msgstr ""
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr ""
+
+msgid "mirror front and back"
+msgstr ""
+
+msgid "mirror left and right"
+msgstr ""
+
+msgid "mirror top and bottom"
+msgstr ""
+
+msgid "modifiers and support blockers are lost"
+msgstr ""
+
+#, c-format
+msgid "new name: %s"
+msgstr ""
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr ""
+
+msgid "split into parts"
+msgstr ""
+
+msgid "split into separate objects"
+msgstr ""
+
+msgid "this nozzle"
+msgstr ""
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr ""
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr ""
+
+msgid "they get the same object settings, height ranges included"
+msgstr ""

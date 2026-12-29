@@ -22206,6 +22206,162 @@ msgstr "A(z) %s a Bambu Lab Bambu Studio programjának módosított változata."
 msgid "Objects with their own value keep it: %s"
 msgstr "A saját értékkel rendelkező objektumok megtartják azt: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s, %s mm magasságban"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s: ez filamenthez tartozik, nem objektumhoz."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s: ez nem térhet el két magasság között."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s nem bontható tovább."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s szétbontása nem sikerült."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s változó rétegmagasságú. Előbb töröld azt."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s: ott nincs magasságtartomány."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s: %s és %s között kell maradnia ehhez: %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s magassága %s mm. Az asszisztensnek ezen belüli kezdet és vég kell."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s: ennél a filamentnél nem használatos, ezért az asszisztens nem módosítja."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Több másolattal rendelkező objektum nem bontható szét és nem egyesíthető."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Az egyesítéshez legalább két objektum kell."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Előbb a filamentprofilt vagy a tálcát módosítsd, és utána kérd a filament beállításait."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Előbb az objektumot módosítsd, és utána kérj magasságtartományt."
+
+msgid "Check before printing"
+msgstr "Ellenőrzés nyomtatás előtt"
+
+msgid "Check this project before I print it."
+msgstr "Ellenőrizd ezt a projektet, mielőtt kinyomtatom."
+
+msgid "Faster"
+msgstr "Gyorsabb"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Hogyan nyomtatható ki ez a lehető leggyorsabban? Hasonlíts össze néhány változatot."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Hogyan lesz ez a nyomat a lehető legerősebb? Hasonlíts össze néhány változatot."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Hogyan lesz ez a nyomat a lehető legszebb? Hasonlíts össze néhány változatot."
+
+msgid "It is not clear how to split."
+msgstr "Nem egyértelmű, hogyan kell szétbontani."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Nem egyértelmű, melyik irányba kell tükrözni."
+
+msgid "Merge into one object"
+msgstr "Egyesítés egyetlen objektummá"
+
+msgid "Nicer"
+msgstr "Szebb"
+
+msgid "Only one object or part can get this name."
+msgstr "Csak egy objektum vagy alkatrész kaphatja ezt a nevet."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Csak küldéskor kapja meg a %s a következőket: a kérdésed, ez a beszélgetés (a másik ügynökkel folytatott is), nevek, méretek, pozíciók, kijelölés, filamentek színekkel, beállításokkal és árral, nyomtatási beállítások, profilnevek, tálcák, szünetek, a túlnyúlások és a tálcával való érintkezés mérése, valamint szeletelési statisztikák figyelmeztetésekkel. Hálófájlokat nem."
+
+msgid "Print goal"
+msgstr "A nyomtatás célja"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "A szétbontást vagy egyesítést külön utasításban kérd: a javaslat egy másik lépése ugyanarról az objektumról szól."
+
+msgid "Stronger"
+msgstr "Erősebb"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "A(z) %s filamentprofilnak nem mentett módosításai vannak. Előbb mentsd vagy vesd el azokat."
+
+msgid "The objects could not be merged."
+msgstr "Az objektumokat nem sikerült egyesíteni."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Egyszerre csak egy filamentprofil beállításai módosíthatók."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Ezek az objektumok különböző tálcákon vannak. Előbb helyezd őket egy tálcára."
+
+msgid "This name cannot be used."
+msgstr "Ez a név nem használható."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "a(z) %s. filamenthez is, ugyanazzal a profillal"
+
+msgid "mirror front and back"
+msgstr "tükrözés elöl-hátul"
+
+msgid "mirror left and right"
+msgstr "tükrözés bal-jobb irányban"
+
+msgid "mirror top and bottom"
+msgstr "tükrözés fent-lent"
+
+msgid "modifiers and support blockers are lost"
+msgstr "a módosítók és a támaszblokkolók elvesznek"
+
+#, c-format
+msgid "new name: %s"
+msgstr "új név: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "nincs saját beállítás %s mm magasságban"
+
+msgid "split into parts"
+msgstr "bontás alkatrészekre"
+
+msgid "split into separate objects"
+msgstr "bontás külön objektumokra"
+
+msgid "this nozzle"
+msgstr "ez a fúvóka"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Előbb a rétegmagasságot vagy a profilt módosítsd, és utána kérj magasságtartományt."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "a festett támaszok és varratok, a magasságtartományok és a változó rétegmagasság elvesznek"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "ugyanazokat az objektumbeállításokat kapják, a magasságtartományokkal együtt"
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

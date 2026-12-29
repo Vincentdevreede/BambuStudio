@@ -22221,6 +22221,162 @@ msgstr "Το %s είναι μια τροποποιημένη έκδοση του
 msgid "Objects with their own value keep it: %s"
 msgstr "Τα αντικείμενα με δική τους τιμή τη διατηρούν: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s σε ύψος %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s: ανήκει σε νήμα και όχι σε αντικείμενο."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s: δεν μπορεί να διαφέρει ανάμεσα σε δύο ύψη."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s: δεν μπορεί να χωριστεί περισσότερο."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s: δεν ήταν δυνατός ο διαχωρισμός."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s: έχει μεταβλητό ύψος στρώσης. Αφαιρέστε το πρώτα."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s: δεν έχει εύρος ύψους εκεί."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s: πρέπει να μείνει μεταξύ %s και %s για %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s: έχει ύψος %s mm. Ο βοηθός χρειάζεται μια αρχή και ένα τέλος μέσα σε αυτό."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s: δεν χρησιμοποιείται με αυτό το νήμα, οπότε ο βοηθός δεν το αλλάζει."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Ένα αντικείμενο με πολλά αντίγραφα δεν μπορεί να χωριστεί ή να ενωθεί."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Χρειάζονται τουλάχιστον δύο αντικείμενα για να ενωθούν."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Αλλάξτε πρώτα το προφίλ νήματος ή την πλάκα και ζητήστε μετά τις ρυθμίσεις του νήματος."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Αλλάξτε πρώτα το αντικείμενο και ζητήστε μετά ένα εύρος ύψους."
+
+msgid "Check before printing"
+msgstr "Έλεγχος πριν από την εκτύπωση"
+
+msgid "Check this project before I print it."
+msgstr "Έλεγξε αυτό το έργο πριν το εκτυπώσω."
+
+msgid "Faster"
+msgstr "Πιο γρήγορα"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Πώς μπορεί να εκτυπωθεί όσο πιο γρήγορα γίνεται; Σύγκρινε μερικές παραλλαγές."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Πώς γίνεται αυτή η εκτύπωση όσο πιο ανθεκτική γίνεται; Σύγκρινε μερικές παραλλαγές."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Πώς γίνεται αυτή η εκτύπωση όσο πιο όμορφη γίνεται; Σύγκρινε μερικές παραλλαγές."
+
+msgid "It is not clear how to split."
+msgstr "Δεν είναι σαφές πώς να γίνει ο διαχωρισμός."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Δεν είναι σαφές προς ποια κατεύθυνση να καθρεφτιστεί."
+
+msgid "Merge into one object"
+msgstr "Ένωση σε ένα αντικείμενο"
+
+msgid "Nicer"
+msgstr "Πιο όμορφα"
+
+msgid "Only one object or part can get this name."
+msgstr "Μόνο ένα αντικείμενο ή κομμάτι μπορεί να πάρει αυτό το όνομα."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Μόνο κατά την αποστολή, το %s λαμβάνει: την ερώτησή σας, αυτήν τη συνομιλία (και με τον άλλο πράκτορα), ονόματα, διαστάσεις, θέσεις, την επιλογή, τα νήματα με τα χρώματα, τις ρυθμίσεις και την τιμή τους, τις ρυθμίσεις εκτύπωσης, ονόματα προφίλ, πλάκες, παύσεις, μια μέτρηση των προεξοχών και της επαφής με την πλάκα, καθώς και στατιστικά τεμαχισμού με προειδοποιήσεις. Δεν αποστέλλονται αρχεία πλέγματος."
+
+msgid "Print goal"
+msgstr "Στόχος εκτύπωσης"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Χωρίστε ή ενώστε με ξεχωριστή εντολή: ένα άλλο βήμα αυτής της πρότασης αφορά το ίδιο αντικείμενο."
+
+msgid "Stronger"
+msgstr "Πιο ανθεκτικά"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Το προφίλ νήματος %s έχει αλλαγές που δεν αποθηκεύτηκαν. Αποθηκεύστε ή απορρίψτε τις πρώτα."
+
+msgid "The objects could not be merged."
+msgstr "Δεν ήταν δυνατή η ένωση των αντικειμένων."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Μπορούν να αλλάξουν οι ρυθμίσεις ενός προφίλ νήματος κάθε φορά."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Αυτά τα αντικείμενα είναι σε διαφορετικές πλάκες. Μετακινήστε τα πρώτα σε μία πλάκα."
+
+msgid "This name cannot be used."
+msgstr "Αυτό το όνομα δεν μπορεί να χρησιμοποιηθεί."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "και για το νήμα %s, με το ίδιο προφίλ"
+
+msgid "mirror front and back"
+msgstr "καθρέφτισμα μπροστά και πίσω"
+
+msgid "mirror left and right"
+msgstr "καθρέφτισμα αριστερά και δεξιά"
+
+msgid "mirror top and bottom"
+msgstr "καθρέφτισμα πάνω και κάτω"
+
+msgid "modifiers and support blockers are lost"
+msgstr "οι τροποποιητές και οι αποκλειστές υποστήριξης χάνονται"
+
+#, c-format
+msgid "new name: %s"
+msgstr "νέο όνομα: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "χωρίς δικές του ρυθμίσεις σε ύψος %s mm"
+
+msgid "split into parts"
+msgstr "διαχωρισμός σε κομμάτια"
+
+msgid "split into separate objects"
+msgstr "διαχωρισμός σε ξεχωριστά αντικείμενα"
+
+msgid "this nozzle"
+msgstr "αυτό το ακροφύσιο"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Αλλάξτε πρώτα το ύψος στρώσης ή το προφίλ και ζητήστε μετά ένα εύρος ύψους."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "οι ζωγραφισμένες υποστηρίξεις και ραφές, τα εύρη ύψους και το μεταβλητό ύψος στρώσης χάνονται"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "παίρνουν τις ίδιες ρυθμίσεις αντικειμένου, μαζί με τα εύρη ύψους"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

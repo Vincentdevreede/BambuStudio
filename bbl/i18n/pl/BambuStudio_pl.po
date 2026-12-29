@@ -22247,6 +22247,162 @@ msgstr "%s to zmodyfikowana wersja programu Bambu Studio firmy Bambu Lab."
 msgid "Objects with their own value keep it: %s"
 msgstr "Obiekty z własną wartością ją zachowują: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s na wysokości %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s dotyczy filamentu, a nie obiektu."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s nie może się różnić między dwiema wysokościami."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s nie da się dalej podzielić."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "Nie udało się podzielić: %s."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s ma zmienną wysokość warstwy. Najpierw ją usuń."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s nie ma tam zakresu wysokości."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s musi pozostać między %s a %s dla %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s ma wysokość %s mm. Asystent potrzebuje początku i końca w tym zakresie."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s nie jest używane z tym filamentem, więc asystent tego nie zmienia."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Obiektu z kilkoma kopiami nie można podzielić ani połączyć."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Do połączenia potrzebne są co najmniej dwa obiekty."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Najpierw zmień profil filamentu lub płytę, a potem poproś o ustawienia filamentu."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Najpierw zmień obiekt, a potem poproś o zakres wysokości."
+
+msgid "Check before printing"
+msgstr "Sprawdź przed drukiem"
+
+msgid "Check this project before I print it."
+msgstr "Sprawdź ten projekt, zanim go wydrukuję."
+
+msgid "Faster"
+msgstr "Szybciej"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Jak wydrukować to jak najszybciej? Porównaj kilka wariantów."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Jak sprawić, by ten wydruk był jak najmocniejszy? Porównaj kilka wariantów."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Jak sprawić, by ten wydruk był jak najładniejszy? Porównaj kilka wariantów."
+
+msgid "It is not clear how to split."
+msgstr "Nie wiadomo, jak podzielić."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Nie wiadomo, w którym kierunku odbić."
+
+msgid "Merge into one object"
+msgstr "Połącz w jeden obiekt"
+
+msgid "Nicer"
+msgstr "Ładniej"
+
+msgid "Only one object or part can get this name."
+msgstr "Tylko jeden obiekt lub jedna część może otrzymać tę nazwę."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Dopiero po wysłaniu %s otrzymuje: Twoje pytanie, tę rozmowę (także z drugim agentem), nazwy, wymiary, pozycje, zaznaczenie, filamenty z kolorami, ustawieniami i ceną, ustawienia druku, nazwy profili, płyty, pauzy, pomiar nawisów i kontaktu ze stołem oraz statystyki cięcia z ostrzeżeniami. Bez plików siatki."
+
+msgid "Print goal"
+msgstr "Cel wydruku"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Podziel lub połącz w osobnym poleceniu: inny krok tej propozycji dotyczy tego samego obiektu."
+
+msgid "Stronger"
+msgstr "Mocniej"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Profil filamentu %s ma niezapisane zmiany. Najpierw je zapisz lub odrzuć."
+
+msgid "The objects could not be merged."
+msgstr "Nie udało się połączyć obiektów."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Można zmieniać ustawienia tylko jednego profilu filamentu naraz."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "Te obiekty są na różnych płytach. Najpierw przenieś je na jedną płytę."
+
+msgid "This name cannot be used."
+msgstr "Tej nazwy nie można użyć."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "także dla filamentu %s, z tym samym profilem"
+
+msgid "mirror front and back"
+msgstr "odbij przód i tył"
+
+msgid "mirror left and right"
+msgstr "odbij lewo i prawo"
+
+msgid "mirror top and bottom"
+msgstr "odbij górę i dół"
+
+msgid "modifiers and support blockers are lost"
+msgstr "modyfikatory i blokady podpór zostaną utracone"
+
+#, c-format
+msgid "new name: %s"
+msgstr "nowa nazwa: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "brak własnych ustawień na wysokości %s mm"
+
+msgid "split into parts"
+msgstr "podziel na części"
+
+msgid "split into separate objects"
+msgstr "podziel na osobne obiekty"
+
+msgid "this nozzle"
+msgstr "tej dyszy"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Najpierw zmień wysokość warstwy lub profil, a potem poproś o zakres wysokości."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "malowane podpory i szwy, zakresy wysokości i zmienna wysokość warstwy zostaną utracone"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "otrzymają te same ustawienia obiektu, także zakresy wysokości"
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

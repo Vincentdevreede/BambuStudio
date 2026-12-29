@@ -22195,6 +22195,162 @@ msgstr "%s är en modifierad version av Bambu Studio från Bambu Lab."
 msgid "Objects with their own value keep it: %s"
 msgstr "Objekt med ett eget värde behåller det: %s"
 
+#, c-format
+msgid "%s at a height of %s mm"
+msgstr "%s på en höjd av %s mm"
+
+#, c-format
+msgid "%s belongs to a filament and not to an object."
+msgstr "%s hör till ett filament och inte till ett objekt."
+
+#, c-format
+msgid "%s cannot be different between two heights."
+msgstr "%s kan inte skilja sig mellan två höjder."
+
+#, c-format
+msgid "%s cannot be split any further."
+msgstr "%s kan inte delas upp mer."
+
+#, c-format
+msgid "%s could not be split."
+msgstr "%s kunde inte delas upp."
+
+#, c-format
+msgid "%s has a variable layer height. Remove that first."
+msgstr "%s har en variabel lagerhöjd. Ta bort den först."
+
+#, c-format
+msgid "%s has no height range there."
+msgstr "%s har inget höjdintervall där."
+
+#, c-format
+msgid "%s has to stay between %s and %s for %s."
+msgstr "%s måste vara mellan %s och %s för %s."
+
+#, c-format
+msgid "%s is %s mm high. The assistant needs a start and an end within that."
+msgstr "%s är %s mm hög. Assistenten behöver en början och ett slut inom det."
+
+#, c-format
+msgid "%s is not used with this filament, so the assistant does not change it."
+msgstr "%s används inte med det här filamentet, så assistenten ändrar det inte."
+
+msgid "An object with several copies cannot be split or merged."
+msgstr "Ett objekt med flera kopior kan inte delas upp eller slås ihop."
+
+msgid "At least two objects are needed to merge them."
+msgstr "Det behövs minst två objekt för att slå ihop dem."
+
+msgid "Change the filament profile or the plate first, and ask for the settings of the filament after that."
+msgstr "Byt filamentprofil eller platta först och fråga sedan om filamentets inställningar."
+
+msgid "Change the object first, and ask for a height range after that."
+msgstr "Ändra objektet först och be sedan om ett höjdintervall."
+
+msgid "Check before printing"
+msgstr "Kontrollera före utskrift"
+
+msgid "Check this project before I print it."
+msgstr "Kontrollera det här projektet innan jag skriver ut det."
+
+msgid "Faster"
+msgstr "Snabbare"
+
+msgid "How can this be printed as fast as possible? Compare a few variants."
+msgstr "Hur kan detta skrivas ut så snabbt som möjligt? Jämför några varianter."
+
+msgid "How does this print become as strong as possible? Compare a few variants."
+msgstr "Hur blir den här utskriften så stark som möjligt? Jämför några varianter."
+
+msgid "How does this print look as good as possible? Compare a few variants."
+msgstr "Hur blir den här utskriften så snygg som möjligt? Jämför några varianter."
+
+msgid "It is not clear how to split."
+msgstr "Det är inte klart hur det ska delas upp."
+
+msgid "It is not clear in which direction to mirror."
+msgstr "Det är inte klart i vilken riktning det ska speglas."
+
+msgid "Merge into one object"
+msgstr "Slå ihop till ett objekt"
+
+msgid "Nicer"
+msgstr "Snyggare"
+
+msgid "Only one object or part can get this name."
+msgstr "Bara ett objekt eller en del kan få det här namnet."
+
+#, c-format
+msgid "Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files."
+msgstr "Först när du skickar får %s: din fråga, den här konversationen (även med den andra agenten), namn, mått, positioner, urval, filament med färger, inställningar och pris, utskriftsinställningar, profilnamn, plattor, pauser, en mätning av överhäng och kontakt med byggplattan samt beredningsstatistik med varningar. Inga mesh-filer."
+
+msgid "Print goal"
+msgstr "Mål med utskriften"
+
+msgid "Split or merge in a separate order: another step in this proposal is about the same object."
+msgstr "Dela upp eller slå ihop i en egen begäran: ett annat steg i förslaget gäller samma objekt."
+
+msgid "Stronger"
+msgstr "Starkare"
+
+#, c-format
+msgid "The filament profile %s has changes that were not saved. Save or discard those first."
+msgstr "Filamentprofilen %s har ändringar som inte har sparats. Spara eller ta bort dem först."
+
+msgid "The objects could not be merged."
+msgstr "Objekten kunde inte slås ihop."
+
+msgid "The settings of one filament profile can be changed at a time."
+msgstr "Inställningarna för en filamentprofil i taget kan ändras."
+
+msgid "These objects are on different plates. Move them to one plate first."
+msgstr "De här objekten ligger på olika plattor. Flytta dem till en platta först."
+
+msgid "This name cannot be used."
+msgstr "Det här namnet kan inte användas."
+
+#, c-format
+msgid "also for filament %s, with the same profile"
+msgstr "även för filament %s, med samma profil"
+
+msgid "mirror front and back"
+msgstr "spegla fram och bak"
+
+msgid "mirror left and right"
+msgstr "spegla vänster och höger"
+
+msgid "mirror top and bottom"
+msgstr "spegla upp och ner"
+
+msgid "modifiers and support blockers are lost"
+msgstr "modifierare och stödblockerare går förlorade"
+
+#, c-format
+msgid "new name: %s"
+msgstr "nytt namn: %s"
+
+#, c-format
+msgid "no own settings at a height of %s mm"
+msgstr "inga egna inställningar på en höjd av %s mm"
+
+msgid "split into parts"
+msgstr "dela upp i delar"
+
+msgid "split into separate objects"
+msgstr "dela upp i separata objekt"
+
+msgid "this nozzle"
+msgstr "det här munstycket"
+
+msgid "Change the layer height or the profile first, and ask for a height range after that."
+msgstr "Ändra lagerhöjden eller profilen först och be sedan om ett höjdintervall."
+
+msgid "painted supports and seams, height ranges and a variable layer height are lost"
+msgstr "målade stöd och sömmar, höjdintervall och variabel lagerhöjd går förlorade"
+
+msgid "they get the same object settings, height ranges included"
+msgstr "de får samma objektinställningar, även höjdintervallen"
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 
