@@ -12,7 +12,7 @@
 #include "libslic3r/AppConfig.hpp"
 #include <wx/aui/framemanager.h>
 #include <wx/base64.h>
-#include <wx/clipboard.h>
+#include <wx/clipbrd.h>
 #include <wx/mstream.h>
 #include <wx/panel.h>
 #include <wx/sizer.h>
