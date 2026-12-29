@@ -22159,6 +22159,34 @@ msgstr "%s har fler överhäng än assistenten kan hantera på en gång. Välj d
 msgid "%s could not be cut."
 msgstr "Det gick inte att beskära %s."
 
+msgid "My print failed"
+msgstr "Min utskrift misslyckades"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Beskriv vad som gick fel eller lägg till ett foto"
+
+msgid "What went wrong with this print?"
+msgstr "Vad gick fel med den här utskriften?"
+
+msgid "Add a photo"
+msgstr "Lägg till ett foto"
+
+msgid "Remove the photo"
+msgstr "Ta bort fotot"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Det här fotot kan inte användas. Välj en JPG- eller PNG-fil."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "När du skickar delas din fråga, det här fotot, den här konversationen och modelldata med %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Fotot förminskas först och skickas sedan utan platsinformation och andra detaljer, endast tillsammans med den här frågan."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

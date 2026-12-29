@@ -22109,6 +22109,34 @@ msgstr "%s 的懸垂部分數量超出助手一次能處理的範圍。請選擇
 msgid "%s could not be cut."
 msgstr "無法切割 %s。"
 
+msgid "My print failed"
+msgstr "我的列印失敗了"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "請描述發生的問題，或新增照片"
+
+msgid "What went wrong with this print?"
+msgstr "這次列印出了什麼問題？"
+
+msgid "Add a photo"
+msgstr "新增照片"
+
+msgid "Remove the photo"
+msgstr "移除照片"
+
+msgid "Photo"
+msgstr "照片"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "無法使用此照片。請選擇 JPG 或 PNG 檔案。"
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "傳送後，您的問題、此照片、此對話和模型資料將分享給 %s。"
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "照片會先縮小，再移除位置資訊和其他詳細資訊，僅隨此問題一起傳送。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

@@ -22168,6 +22168,34 @@ msgstr "%s의 오버행이 어시스턴트가 한 번에 처리할 수 있는 �
 msgid "%s could not be cut."
 msgstr "%s을(를) 자를 수 없습니다."
 
+msgid "My print failed"
+msgstr "출력에 실패했습니다"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "어떤 문제가 있었는지 설명하거나 사진을 추가하세요"
+
+msgid "What went wrong with this print?"
+msgstr "이번 출력에서 무엇이 잘못되었나요?"
+
+msgid "Add a photo"
+msgstr "사진 추가"
+
+msgid "Remove the photo"
+msgstr "사진 삭제"
+
+msgid "Photo"
+msgstr "사진"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "이 사진은 사용할 수 없습니다. JPG 또는 PNG 파일을 선택하세요."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "보내면 질문, 이 사진, 이 대화 및 모델 데이터가 %s에 공유됩니다."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "사진은 먼저 크기가 축소된 후 위치 정보 및 기타 세부 정보가 제거되어 이 질문과 함께만 전송됩니다."
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

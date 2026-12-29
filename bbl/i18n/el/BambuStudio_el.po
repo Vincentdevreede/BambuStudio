@@ -22185,6 +22185,34 @@ msgstr "Το %s έχει περισσότερες προεξοχές από όσ
 msgid "%s could not be cut."
 msgstr "Δεν ήταν δυνατή η κοπή του %s."
 
+msgid "My print failed"
+msgstr "Η εκτύπωσή μου απέτυχε"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Περιγράψτε τι πήγε στραβά ή προσθέστε μια φωτογραφία"
+
+msgid "What went wrong with this print?"
+msgstr "Τι πήγε στραβά με αυτή την εκτύπωση;"
+
+msgid "Add a photo"
+msgstr "Προσθήκη φωτογραφίας"
+
+msgid "Remove the photo"
+msgstr "Αφαίρεση φωτογραφίας"
+
+msgid "Photo"
+msgstr "Φωτογραφία"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Αυτή η φωτογραφία δεν μπορεί να χρησιμοποιηθεί. Επιλέξτε ένα αρχείο JPG ή PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Με την αποστολή, η ερώτησή σας, αυτή η φωτογραφία, αυτή η συνομιλία και τα δεδομένα του μοντέλου κοινοποιούνται στο %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Η φωτογραφία πρώτα μικραίνει και αποστέλλεται χωρίς στοιχεία τοποθεσίας και άλλες λεπτομέρειες, μόνο με αυτή την ερώτηση."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

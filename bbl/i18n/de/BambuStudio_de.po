@@ -22177,6 +22177,34 @@ msgstr "%s hat mehr Überhänge, als der Assistent auf einmal verarbeiten kann. 
 msgid "%s could not be cut."
 msgstr "%s konnte nicht zerschnitten werden."
 
+msgid "My print failed"
+msgstr "Mein Druck ist fehlgeschlagen"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Beschreiben Sie, was schiefgelaufen ist, oder fügen Sie ein Foto hinzu"
+
+msgid "What went wrong with this print?"
+msgstr "Was ist bei diesem Druck schiefgelaufen?"
+
+msgid "Add a photo"
+msgstr "Foto hinzufügen"
+
+msgid "Remove the photo"
+msgstr "Foto entfernen"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Dieses Foto kann nicht verwendet werden. Wählen Sie eine JPG- oder PNG-Datei aus."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Beim Senden werden Ihre Frage, dieses Foto, dieses Gespräch und Modelldaten mit %s geteilt."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Das Foto wird zuerst verkleinert und nur mit dieser Frage ohne Standortdaten und weitere Details gesendet."
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

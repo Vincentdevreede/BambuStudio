@@ -22170,6 +22170,34 @@ msgstr "A(z) %s objektumnak több túlnyúlása van, mint amennyit az assziszten
 msgid "%s could not be cut."
 msgstr "A(z) %s objektumot nem sikerült szétvágni."
 
+msgid "My print failed"
+msgstr "Nem sikerült a nyomtatásom"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Írja le, mi ment félre, vagy adjon hozzá egy fényképet"
+
+msgid "What went wrong with this print?"
+msgstr "Mi ment félre ennél a nyomtatásnál?"
+
+msgid "Add a photo"
+msgstr "Fénykép hozzáadása"
+
+msgid "Remove the photo"
+msgstr "Fénykép eltávolítása"
+
+msgid "Photo"
+msgstr "Fénykép"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Ez a fénykép nem használható. Válasszon JPG- vagy PNG-fájlt."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Küldéskor a kérdésed, ez a fénykép, ez a beszélgetés és a modell adatai meg lesznek osztva a következővel: %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "A fénykép mérete először csökken, majd a helyadatok és egyéb részletek nélkül, csak ezzel a kérdéssel együtt kerül elküldésre."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

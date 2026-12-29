@@ -22211,6 +22211,34 @@ msgstr "Obiekt %s ma więcej nawisów, niż asystent może obsłużyć jednocze�
 msgid "%s could not be cut."
 msgstr "Nie udało się przeciąć obiektu %s."
 
+msgid "My print failed"
+msgstr "Mój wydruk się nie udał"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Opisz, co poszło nie tak, lub dodaj zdjęcie"
+
+msgid "What went wrong with this print?"
+msgstr "Co poszło nie tak z tym wydrukiem?"
+
+msgid "Add a photo"
+msgstr "Dodaj zdjęcie"
+
+msgid "Remove the photo"
+msgstr "Usuń zdjęcie"
+
+msgid "Photo"
+msgstr "Zdjęcie"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Nie można użyć tego zdjęcia. Wybierz plik JPG lub PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Wysłanie udostępnia Twoje pytanie, to zdjęcie, tę rozmowę i dane modelu usłudze %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Zdjęcie jest najpierw zmniejszane, a następnie wysyłane bez danych o lokalizacji i innych szczegółów, wyłącznie z tym pytaniem."
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

@@ -27,12 +27,13 @@ public:
 
     void set_timeout(ULONGLONG milliseconds) { m_timeout = milliseconds; }
 
-    void start(const std::string &instructions, const std::string &data, const AssistantOptions &options) override
+    void start(const std::string &instructions, const std::string &data, const AssistantOptions &options, const std::string &photo = {}) override
     {
         for (const auto &option : {options.model, options.effort})
             if (!option.empty() && !is_assistant_option(option)) return finish(AssistantReply::failure(assistant_text("Invalid model choice.")));
         m_instructions = instructions;
         m_options      = options;
+        m_photo        = photo;
         // Thinking harder takes longer.
         const ULONGLONG factor = options.effort == "xhigh" || options.effort == "max" ? 4 : options.effort == "high" ? 2 : 1;
         begin(false, m_timeout * factor, request(instructions, data));
@@ -129,6 +130,7 @@ protected:
 
     std::wstring       file(const wchar_t *leaf) const { return (m_workspace / leaf).wstring(); }
     const std::string &instructions() const { return m_instructions; }
+    const std::string &photo() const { return m_photo; } // also as photo.jpg in the workspace
 
     const AssistantOptions &options() const { return m_options; }
 
@@ -192,7 +194,7 @@ protected:
 private:
     std::filesystem::path m_workspace;
     std::wstring          m_configured, m_exe;
-    std::string           m_instructions;
+    std::string           m_instructions, m_photo;
     HANDLE                m_child = nullptr, m_job = nullptr;
     size_t                m_step = 0;
     ULONGLONG             m_started = 0, m_timeout = 180000, m_limit = 0;
@@ -217,7 +219,8 @@ private:
         m_exe     = locate();
         if (m_exe.empty())
             finish(AssistantReply::failure(assistant_text("%s CLI not found. %s", {name(), install_hint()}), AssistantProblem::NotInstalled));
-        else if (!make_workspace() || !write(file(L"request.txt"), input) || !write(file(L"schema.json"), contract))
+        else if (!make_workspace() || !write(file(L"request.txt"), input) || !write(file(L"schema.json"), contract) ||
+                 (!probing && !m_photo.empty() && !write(file(L"photo.jpg"), m_photo)))
             finish(AssistantReply::failure(assistant_text("Cannot write temporary files.")));
         else if (!launch())
             finish(launch_failure());

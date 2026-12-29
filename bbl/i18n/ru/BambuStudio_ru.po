@@ -22425,6 +22425,34 @@ msgstr "У объекта %s больше свесов, чем помощник 
 msgid "%s could not be cut."
 msgstr "Не удалось разрезать объект %s."
 
+msgid "My print failed"
+msgstr "Мне не удалось напечатать модель"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Опишите, что пошло не так, или добавьте фото"
+
+msgid "What went wrong with this print?"
+msgstr "Что пошло не так при этой печати?"
+
+msgid "Add a photo"
+msgstr "Добавить фото"
+
+msgid "Remove the photo"
+msgstr "Удалить фото"
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Не удаётся использовать это фото. Выберите файл JPG или PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "При отправке ваш вопрос, это фото, этот чат и данные модели передаются в %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Сначала размер фото уменьшается, затем оно отправляется без данных о местоположении и других сведений только вместе с этим вопросом."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

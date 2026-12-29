@@ -22164,6 +22164,34 @@ msgstr "%s memiliki lebih banyak bagian yang menggantung daripada yang dapat dit
 msgid "%s could not be cut."
 msgstr "%s tidak dapat dipotong."
 
+msgid "My print failed"
+msgstr "Pencetakan saya gagal"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Jelaskan apa yang salah atau tambahkan foto"
+
+msgid "What went wrong with this print?"
+msgstr "Apa yang salah dengan hasil cetak ini?"
+
+msgid "Add a photo"
+msgstr "Tambahkan foto"
+
+msgid "Remove the photo"
+msgstr "Hapus foto"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Foto ini tidak dapat digunakan. Pilih file JPG atau PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Dengan mengirim, pertanyaan Anda, foto ini, percakapan ini, dan data model dibagikan kepada %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Ukuran foto diperkecil terlebih dahulu, lalu foto dikirim tanpa data lokasi dan detail lainnya, hanya bersama pertanyaan ini."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

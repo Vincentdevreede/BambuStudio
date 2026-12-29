@@ -22202,6 +22202,34 @@ msgstr "%s are mai multe console decât poate gestiona asistentul simultan. Aleg
 msgid "%s could not be cut."
 msgstr "Nu s-a putut tăia %s."
 
+msgid "My print failed"
+msgstr "Imprimarea mea a eșuat"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Descrieți ce nu a mers bine sau adăugați o fotografie"
+
+msgid "What went wrong with this print?"
+msgstr "Ce nu a mers bine la această imprimare?"
+
+msgid "Add a photo"
+msgstr "Adăugați o fotografie"
+
+msgid "Remove the photo"
+msgstr "Eliminați fotografia"
+
+msgid "Photo"
+msgstr "Fotografie"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Această fotografie nu poate fi utilizată. Alegeți un fișier JPG sau PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "La trimitere, întrebarea dvs., această fotografie, această conversație și datele modelului sunt partajate cu %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Fotografia este mai întâi micșorată, apoi trimisă fără date despre locație sau alte detalii, doar împreună cu această întrebare."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

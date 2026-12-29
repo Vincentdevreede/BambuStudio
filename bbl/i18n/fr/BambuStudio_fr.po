@@ -22161,6 +22161,34 @@ msgstr "%s comporte plus de surplombs que l’assistant ne peut en traiter à la
 msgid "%s could not be cut."
 msgstr "Impossible de couper %s."
 
+msgid "My print failed"
+msgstr "Mon impression a échoué"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Décrivez le problème ou ajoutez une photo"
+
+msgid "What went wrong with this print?"
+msgstr "Qu’est-ce qui a posé problème lors de cette impression ?"
+
+msgid "Add a photo"
+msgstr "Ajouter une photo"
+
+msgid "Remove the photo"
+msgstr "Retirer la photo"
+
+msgid "Photo"
+msgstr "Photo"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Impossible d’utiliser cette photo. Choisissez un fichier JPG ou PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "L'envoi partage votre question, cette photo, cette conversation et les données du modèle avec %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "La photo est d’abord réduite, puis envoyée sans données de localisation ni autres détails, uniquement avec cette question."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

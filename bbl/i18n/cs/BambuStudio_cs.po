@@ -22249,6 +22249,34 @@ msgstr "Objekt %s má více převisů, než dokáže asistent zpracovat najednou
 msgid "%s could not be cut."
 msgstr "Objekt %s se nepodařilo oříznout."
 
+msgid "My print failed"
+msgstr "Tisk se mi nezdařil"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Popište, co se stalo, nebo přidejte fotografii"
+
+msgid "What went wrong with this print?"
+msgstr "Co se při tomto tisku pokazilo?"
+
+msgid "Add a photo"
+msgstr "Přidat fotografii"
+
+msgid "Remove the photo"
+msgstr "Odebrat fotografii"
+
+msgid "Photo"
+msgstr "Fotografie"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Tuto fotografii nelze použít. Vyberte soubor JPG nebo PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Odesláním sdílíte svůj dotaz, tuto fotografii, tuto konverzaci a data modelu se službou %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Fotografie se nejprve zmenší a odešle se bez údajů o poloze a dalších podrobností pouze s tímto dotazem."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

@@ -22115,6 +22115,34 @@ msgstr "%s 的悬垂部分数量超出了助手一次能处理的范围。请选
 msgid "%s could not be cut."
 msgstr "无法剪切 %s。"
 
+msgid "My print failed"
+msgstr "我的打印失败了"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "请描述出现的问题，或添加照片"
+
+msgid "What went wrong with this print?"
+msgstr "这次打印出了什么问题？"
+
+msgid "Add a photo"
+msgstr "添加照片"
+
+msgid "Remove the photo"
+msgstr "移除照片"
+
+msgid "Photo"
+msgstr "照片"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "无法使用此照片。请选择 JPG 或 PNG 文件。"
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "发送后，您的问题、此照片、此对话和模型数据将共享给 %s。"
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "照片会先缩小，再移除位置信息和其他详细信息，仅随此问题一起发送。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

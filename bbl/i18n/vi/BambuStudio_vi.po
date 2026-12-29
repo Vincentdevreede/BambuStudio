@@ -22168,6 +22168,34 @@ msgstr "%s có nhiều phần nhô ra hơn mức trợ lý có thể xử lý c�
 msgid "%s could not be cut."
 msgstr "Không thể cắt %s."
 
+msgid "My print failed"
+msgstr "Bản in của tôi bị lỗi"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Hãy mô tả sự cố hoặc thêm ảnh"
+
+msgid "What went wrong with this print?"
+msgstr "Bản in này gặp vấn đề gì?"
+
+msgid "Add a photo"
+msgstr "Thêm ảnh"
+
+msgid "Remove the photo"
+msgstr "Xóa ảnh"
+
+msgid "Photo"
+msgstr "Ảnh"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Không thể sử dụng ảnh này. Hãy chọn tệp JPG hoặc PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Khi gửi, câu hỏi của bạn, ảnh này, cuộc trò chuyện này và dữ liệu mô hình sẽ được chia sẻ với %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Ảnh được thu nhỏ trước, sau đó chỉ được gửi kèm câu hỏi này mà không có thông tin vị trí và các chi tiết khác."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

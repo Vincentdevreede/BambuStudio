@@ -22171,6 +22171,34 @@ msgstr "%s nesnesinde asistanın tek seferde işleyebileceğinden daha fazla ç�
 msgid "%s could not be cut."
 msgstr "%s kesilemedi."
 
+msgid "My print failed"
+msgstr "Baskım başarısız oldu"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Neyin yanlış gittiğini açıklayın veya bir fotoğraf ekleyin"
+
+msgid "What went wrong with this print?"
+msgstr "Bu baskıda ne yanlış gitti?"
+
+msgid "Add a photo"
+msgstr "Fotoğraf ekle"
+
+msgid "Remove the photo"
+msgstr "Fotoğrafı kaldır"
+
+msgid "Photo"
+msgstr "Fotoğraf"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Bu fotoğraf kullanılamıyor. Bir JPG veya PNG dosyası seçin."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Gönderdiğinde sorduğun soru, bu fotoğraf, bu konuşma ve model verileri %s ile paylaşılır."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Fotoğraf önce küçültülür, ardından konum bilgileri ve diğer ayrıntılar olmadan yalnızca bu soruyla birlikte gönderilir."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

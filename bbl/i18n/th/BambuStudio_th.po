@@ -22165,6 +22165,34 @@ msgstr "%s มีส่วนยื่นมากเกินกว่าที
 msgid "%s could not be cut."
 msgstr "ไม่สามารถตัด %s ได้"
 
+msgid "My print failed"
+msgstr "งานพิมพ์ของฉันล้มเหลว"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "อธิบายว่าเกิดปัญหาอะไรขึ้น หรือเพิ่มรูปภาพ"
+
+msgid "What went wrong with this print?"
+msgstr "เกิดปัญหาอะไรขึ้นกับงานพิมพ์นี้"
+
+msgid "Add a photo"
+msgstr "เพิ่มรูปภาพ"
+
+msgid "Remove the photo"
+msgstr "นำรูปภาพออก"
+
+msgid "Photo"
+msgstr "รูปภาพ"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "ไม่สามารถใช้รูปภาพนี้ได้ โปรดเลือกไฟล์ JPG หรือ PNG"
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "เมื่อส่ง คำถามของคุณ รูปภาพนี้ การสนทนานี้ และข้อมูลโมเดลจะถูกแชร์กับ %s"
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "รูปภาพจะถูกย่อขนาดก่อน แล้วจึงส่งพร้อมกับคำถามนี้เท่านั้น โดยไม่มีข้อมูลตำแหน่งที่ตั้งและรายละเอียดอื่น ๆ"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

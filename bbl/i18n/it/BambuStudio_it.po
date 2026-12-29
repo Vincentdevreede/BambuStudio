@@ -22166,6 +22166,34 @@ msgstr "%s ha più sporgenze di quante l'assistente possa gestire contemporaneam
 msgid "%s could not be cut."
 msgstr "Impossibile tagliare %s."
 
+msgid "My print failed"
+msgstr "La mia stampa non è riuscita"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Descrivi cosa è andato storto o aggiungi una foto"
+
+msgid "What went wrong with this print?"
+msgstr "Cosa è andato storto con questa stampa?"
+
+msgid "Add a photo"
+msgstr "Aggiungi una foto"
+
+msgid "Remove the photo"
+msgstr "Rimuovi la foto"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Impossibile utilizzare questa foto. Scegli un file JPG o PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "L'invio condivide la tua domanda, questa foto, questa conversazione e i dati del modello con %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "La foto viene prima ridimensionata e poi inviata senza dati sulla posizione né altri dettagli, solo insieme a questa domanda."
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

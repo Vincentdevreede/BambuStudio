@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <!-- Shows the state it gets from AssistantPanel.hpp and reports clicks. It has no access to the network,
      and all text goes in through textContent: names and answers are data, never markup. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src file:; img-src data:">
 <meta name="viewport" content="width=device-width">
 <title>AI-assistent</title>
 <style>
@@ -48,6 +48,7 @@ header h1{flex:1;font-size:15px}
 .start button{height:auto;min-height:44px;padding:10px 12px;text-align:left}
 .start button:hover{border-color:var(--accent);background:var(--tint)}
 .user{align-self:flex-end;max-width:85%;padding:9px 12px;border-radius:12px 12px 3px 12px;background:var(--field);overflow-wrap:anywhere;white-space:pre-wrap}
+.user img{display:block;max-width:100%;max-height:180px;margin-bottom:6px;border-radius:6px}
 .answer{display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .answer ul,.answer ol{margin:0;padding-left:20px}
 .answer li+li{margin-top:3px}
@@ -96,6 +97,11 @@ textarea::placeholder{color:var(--muted)}
 #choice{height:32px;padding:0 8px;border-color:transparent;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:6px}
 #choice[aria-expanded=true]{background:var(--field)}
 #send{flex:none;width:40px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
+#photo{margin-right:auto}
+#preview{position:relative;width:64px;margin:10px 0 0 12px}
+#preview img{display:block;width:64px;height:64px;object-fit:cover;border-radius:6px}
+#preview button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:var(--bg)}
+.box.drop{border-color:var(--accent);background:var(--tint)}
 #stop{flex:none;height:34px;padding:0 14px;font-weight:600}
 #menu{position:absolute;left:16px;right:16px;bottom:calc(100% - 26px);max-height:calc(100vh - 190px);overflow-y:auto;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:var(--shade);display:flex;flex-direction:column;gap:6px;animation:in .14s ease-out;z-index:1}
 #menu .head{display:flex;justify-content:space-between;margin-top:6px;font-size:13px;color:var(--muted)}
@@ -122,9 +128,12 @@ textarea::placeholder{color:var(--muted)}
   <div id="menu" role="dialog" aria-label="Provider, model and effort" hidden></div>
   <div class="context"><svg width="16" height="16" stroke-width="1.3"><path d="M8 1.5l5.5 3v7L8 14.5l-5.5-3v-7zM2.5 4.5L8 7.5l5.5-3M8 7.5v7"/></svg><span class="cut" id="context"></span></div>
   <div class="box">
+    <div id="preview" hidden><img alt=""><button class="icon" type="button" title="Remove the photo" aria-label="Remove the photo"><svg width="10" height="10"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button></div>
     <textarea id="input" rows="2" maxlength="2000" aria-label="Your question"></textarea>
     <div class="tools">
       <button id="choice" type="button" aria-expanded="false" title="Choose provider, model and effort"><span class="cut"></span><svg width="10" height="10"><path d="M2 3.5l3 3 3-3"/></svg></button>
+      <button id="photo" class="icon" type="button" title="Add a photo" aria-label="Add a photo"><svg width="18" height="18"><path d="M2.5 5.5h3l1.2-2h4.6l1.2 2h3v9h-13z"/><circle cx="9" cy="9.7" r="2.6"/></svg></button>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <button id="stop" type="button" data-t hidden>Stop</button>
       <button id="send" class="go" type="button" title="Send (Enter)" aria-label="Send the question"><svg width="18" height="18" style="stroke-width:2"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>
     </div>
@@ -156,6 +165,8 @@ function translate(translations, language) {
 }
 
 let state = null, drawn = {}, off = new Set(), menu = false, more = false, asking = null, busySince = 0, restored = 0;
+// A photo is known by a number. The one that waits to be sent, the last one that was sent, and small versions for the conversation.
+let photo = null, sent = null, failed = false;
 
 // The little markdown the providers use: **bold**, `code` and lists.
 function inline(text) {
@@ -181,7 +192,10 @@ function rich(text) {
 }
 
 function message(m) {
-  if (m.kind === 'user') return el('div', { className: 'user' }, m.text);
+  if (m.kind === 'user') {
+    const small = m.photo ? recall('photo' + m.photo)[0] : null;
+    return el('div', { className: 'user' }, small ? el('img', { src: small, alt: t('Photo') }) : m.photo ? el('div', { className: 'small' }, t('Photo')) : null, m.text);
+  }
   if (m.kind === 'answer') return el('div', { className: 'answer', title: m.meta }, ...rich(m.text));
   if (m.kind === 'switch') return el('div', { className: 'switch' }, t('Continuing with %s', m.by));
   if (m.kind === 'done') {
@@ -201,8 +215,10 @@ function message(m) {
 
 function startView() {
   return el('div', { className: 'start' }, el('h2', {}, t('What do you want to know or change?')),
-    ...['Can this be printed well?', 'How do I make this print stronger?', 'Compare layer heights 0.16 and 0.24 mm'].map(q => t(q)).map(q => button(q, () => ask(q, true))));
+    ...['Can this be printed well?', 'How do I make this print stronger?', 'Compare layer heights 0.16 and 0.24 mm'].map(q => t(q)).map(q => button(q, () => ask(q, true))),
+    button(t('My print failed'), () => { failed = true; placeholder(); focusInput(); }));
 }
+function placeholder() { $('input').placeholder = photo ? t('What went wrong with this print?') : failed ? t('Describe what went wrong, or add a photo') : t('Ask %s', state.name); }
 
 function problemView(p) {
   return el('div', { className: 'problem' }, el('h2', {}, p.title), el('div', {}, p.text),
@@ -276,8 +292,8 @@ function openMenu(open) { menu = open; asking = null; drawMenu(); }
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name)
-    : t('Sending shares your question, this conversation and model data with %s.', s.name);
+    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t('The photo is made smaller first and sent without location and other details, only with this question.') : '')
+    : photo ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
   $('more').textContent = t(more ? 'Show less' : 'What exactly?');
   $('more').setAttribute('aria-expanded', more);
 }
@@ -315,13 +331,14 @@ function show(next) {
   }
   if (changed(['object', 'selection'])) $('context').replaceChildren(...(next.object ? [el('b', {}, next.object), ', '] : []), next.selection);
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
-  if (changed(['name'])) { $('input').placeholder = t('Ask %s', next.name); drawShared(); }
+  if (changed(['name'])) { placeholder(); drawShared(); }
   if (changed(['providers', 'models', 'efforts'])) drawMenu();
   $('stop').hidden = !next.running;
   $('send').hidden = next.running;
   if (next.draft.id !== restored) {
     restored = next.draft.id;
     if (!first && !$('input').value) { $('input').value = next.draft.text; keep(); }
+    if (!first && !photo && next.draft.photo && sent && sent.id === next.draft.photo) setPhoto(sent);
     fit();
   }
 }
@@ -336,7 +353,42 @@ function ask(text, example = false) {
   return true;
 }
 function submit() {
-  if (ask($('input').value)) { $('input').value = ''; keep(); fit(); }
+  if (!state || state.running) return;
+  const text = $('input').value.trim() || (photo ? t('What went wrong with this print?') : '');
+  if (!text) return;
+  openMenu(false);
+  if (photo) store('photo' + photo.id, [photo.small]);
+  send('ask', { text, example: false, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
+  sent = photo;
+  failed = false;
+  $('input').value = '';
+  setPhoto(null);
+  keep();
+  fit();
+}
+
+function setPhoto(next) {
+  photo = next;
+  $('preview').hidden = !photo;
+  $('preview').firstChild.src = photo ? photo.small : '';
+  if (state) { placeholder(); drawShared(); }
+}
+// Draws the photo again at a smaller size. That also leaves out the location and other details that a camera adds.
+async function addPhoto(file) {
+  try {
+    const image = await createImageBitmap(file);
+    const draw = size => {
+      const scale = Math.min(1, size / Math.max(image.width, image.height)), canvas = el('canvas', { width: Math.max(1, Math.round(image.width * scale)), height: Math.max(1, Math.round(image.height * scale)) });
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL('image/jpeg', .85);
+    };
+    setPhoto({ id: Date.now(), data: draw(1280), small: draw(360) });
+    image.close();
+    focusInput();
+  } catch (e) { send('bad-photo'); }
 }
 function fit() {
   const i = $('input');
@@ -365,7 +417,15 @@ document.addEventListener('keydown', e => {
   // Browser shortcuts that make no sense in a panel.
   if (e.key === 'F5' || (e.ctrlKey && !e.altKey && ['KeyR', 'KeyP', 'KeyF', 'KeyG'].includes(e.code))) e.preventDefault();
 });
-for (const type of ['dragover', 'drop']) document.addEventListener(type, e => e.preventDefault());
+$('photo').onclick = () => $('file').click();
+$('file').onchange = () => { if ($('file').files[0]) addPhoto($('file').files[0]); $('file').value = ''; };
+$('preview').lastChild.onclick = () => { setPhoto(null); focusInput(); };
+const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('image/')) : null;
+document.addEventListener('paste', e => { const f = imageIn(e.clipboardData); if (f) { e.preventDefault(); addPhoto(f); } });
+const over = on => document.querySelector('.box').classList.toggle('drop', on);
+document.addEventListener('dragover', e => { e.preventDefault(); over(e.dataTransfer.types.includes('Files')); });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) over(false); });
+document.addEventListener('drop', e => { e.preventDefault(); over(false); if (e.dataTransfer.files.length) imageIn(e.dataTransfer) ? addPhoto(imageIn(e.dataTransfer)) : send('bad-photo'); });
 $('input').value = recall('draft')[0] || '';
 fit();
 // The app may not be listening yet, so ask until the first state arrives.

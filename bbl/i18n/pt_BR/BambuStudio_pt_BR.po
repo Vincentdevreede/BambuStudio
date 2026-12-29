@@ -22191,6 +22191,34 @@ msgstr "%s tem mais saliências do que o assistente consegue processar de uma s�
 msgid "%s could not be cut."
 msgstr "Não foi possível cortar %s."
 
+msgid "My print failed"
+msgstr "Minha impressão falhou"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Descreva o que deu errado ou adicione uma foto"
+
+msgid "What went wrong with this print?"
+msgstr "O que deu errado nesta impressão?"
+
+msgid "Add a photo"
+msgstr "Adicionar uma foto"
+
+msgid "Remove the photo"
+msgstr "Remover a foto"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Não é possível usar esta foto. Escolha um arquivo JPG ou PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Ao enviar, sua pergunta, esta foto, esta conversa e os dados do modelo são compartilhados com %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Primeiro, o tamanho da foto é reduzido. Depois, ela é enviada sem dados de localização nem outros detalhes, apenas com esta pergunta."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
 

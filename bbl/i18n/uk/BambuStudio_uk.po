@@ -21901,6 +21901,34 @@ msgstr "Об'єкт %s має більше навісів, ніж помічни
 msgid "%s could not be cut."
 msgstr "Не вдалося розрізати об'єкт %s."
 
+msgid "My print failed"
+msgstr "Мій друк не вдався"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Опишіть, що пішло не так, або додайте фото"
+
+msgid "What went wrong with this print?"
+msgstr "Що пішло не так під час цього друку?"
+
+msgid "Add a photo"
+msgstr "Додати фото"
+
+msgid "Remove the photo"
+msgstr "Видалити фото"
+
+msgid "Photo"
+msgstr "Фото"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Це фото неможливо використати. Виберіть файл JPG або PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Надсилання передає ваше запитання, це фото, цю розмову й дані моделі сервісу %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "Спочатку розмір фото зменшується, а потім воно надсилається без даних про місцезнаходження та інших відомостей лише разом із цим запитанням."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

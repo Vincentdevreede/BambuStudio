@@ -77,7 +77,8 @@ public:
     virtual ~AssistantProvider() = default;
     virtual const char *name() const = 0;
     // Both report their outcome, including every failure, through poll() and take().
-    virtual void start(const std::string &instructions, const std::string &data, const AssistantOptions &options) = 0;
+    // photo: the bytes of a JPEG that goes along with this question only, or empty.
+    virtual void start(const std::string &instructions, const std::string &data, const AssistantOptions &options, const std::string &photo = {}) = 0;
     // Checks installation and login and collects models(). Sends no question and no project data.
     virtual void probe() = 0;
     virtual std::vector<AssistantModel> models() const = 0;
@@ -93,6 +94,19 @@ public:
         R"("required":["type","objects","parts","setting","value","x","y","z","variant"],"additionalProperties":false}}},)"
         R"("required":["answer","direct","actions"],"additionalProperties":false})";
 };
+
+inline std::string assistant_base64(const std::string &bytes)
+{
+    static const char *letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string text;
+    text.reserve((bytes.size() + 2) / 3 * 4);
+    for (size_t i = 0; i < bytes.size(); i += 3) {
+        unsigned bits = 0;
+        for (size_t k = 0; k < 3; ++k) bits = bits << 8 | (i + k < bytes.size() ? (unsigned char) bytes[i + k] : 0);
+        for (size_t k = 0; k < 4; ++k) text += i + k <= bytes.size() ? letters[bits >> (18 - 6 * k) & 63] : '=';
+    }
+    return text;
+}
 
 // Lower case, and punctuation of other scripts as its ASCII counterpart. The C and C++ functions for this
 // depend on the locale and damage UTF-8.

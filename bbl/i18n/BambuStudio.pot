@@ -21507,3 +21507,31 @@ msgstr ""
 #, c-format
 msgid "%s could not be cut."
 msgstr ""
+
+msgid "My print failed"
+msgstr ""
+
+msgid "Describe what went wrong, or add a photo"
+msgstr ""
+
+msgid "What went wrong with this print?"
+msgstr ""
+
+msgid "Add a photo"
+msgstr ""
+
+msgid "Remove the photo"
+msgstr ""
+
+msgid "Photo"
+msgstr ""
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr ""
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr ""
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr ""

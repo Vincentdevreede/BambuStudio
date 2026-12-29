@@ -22175,6 +22175,34 @@ msgstr "%s heeft meer overhangen dan de assistent in één keer aankan. Kies de 
 msgid "%s could not be cut."
 msgstr "%s kon niet worden gesneden."
 
+msgid "My print failed"
+msgstr "Mijn print is mislukt"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "Beschrijf wat er misging of voeg een foto toe"
+
+msgid "What went wrong with this print?"
+msgstr "Wat ging er mis bij deze print?"
+
+msgid "Add a photo"
+msgstr "Foto toevoegen"
+
+msgid "Remove the photo"
+msgstr "Foto verwijderen"
+
+msgid "Photo"
+msgstr "Foto"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "Deze foto kan niet worden gebruikt. Kies een JPG of PNG."
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "Versturen deelt je vraag, deze foto, dit gesprek en modelgegevens met %s."
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "De foto wordt eerst verkleind en zonder locatie en andere details verstuurd, alleen bij deze vraag."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

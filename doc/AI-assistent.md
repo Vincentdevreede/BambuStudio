@@ -73,6 +73,11 @@ zit (het printbed of het model zelf, zoals in een gat). De assistent kiest daaru
 maakt op die plek een gewone supportblokkering of -versterker van Bambu Studio, in de vorm van de overhang. Je ziet hem in de objectlijst
 en kunt hem zelf aanpassen. Bij "alleen support onder de arm" zet de app het supporttype van dat object op handmatig.
 
+**Mislukte print.** Beschrijf wat er misging, of voeg een foto toe met de cameraknop, door te plakken of door hem in het vraagvak te
+slepen. De assistent noemt de waarschijnlijke oorzaak, stelt hooguit een paar wijzigingen voor en zegt wat je bij de printer of
+aan het filament moet doen, zoals drogen of de plaat schoonmaken. Zulke wijzigingen bevestig je altijd zelf. Een foto is een
+hulpmiddel: de assistent kan zich vergissen in wat hij ziet.
+
 Een opdracht kan meer acties bevatten. De volgorde ligt vast: verwijderen, profiel kiezen, wijzigen, kopiëren, oriënteren,
 schikken, slicen. Vergelijken gaat apart, net als een pauze na een andere laaghoogte. In een voorstel kun je elke stap uitvinken. Stelt Bambu Studio zelf een vraag, bijvoorbeeld bij spiraalvaas,
 dan wacht de assistent op je antwoord en meldt daarna wat Bambu Studio nog meer heeft aangepast.
@@ -84,7 +89,9 @@ Bewust niet mogelijk: een print starten, de printer bedienen, scripts of G-code 
 Alleen na Verstuur of Enter, en alleen met de gekozen provider: je vraag, het lopende gesprek en
 modelgegevens (namen, maten, posities, selectie, filamenten met naam en kleur, printer- en procesprofiel,
 printinstellingen, namen van beschikbare profielen, pauzes, een meting van overhang en bedcontact, en
-slicestatistieken met waarschuwingen). Geen meshbestanden. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
+slicestatistieken met waarschuwingen). Geen meshbestanden. Een foto gaat alleen mee als je hem zelf toevoegt,
+en alleen met die ene vraag. Het paneel verkleint hem eerst en maakt er een nieuwe JPEG van, zodat locatie en cameragegevens niet
+meegaan. Bij volgende vragen, ook aan de andere provider, staat er alleen dat er een foto bij zat. Het gesprek kan antwoorden van de andere provider bevatten. Wisselen van provider stopt een lopende
 vraag. Een ander project wist gesprek en voorstel.
 
 ## Veiligheid
@@ -163,7 +170,9 @@ In de app, met een kopie van een project en een aparte `--datadir`:
    hoogte, slice en controleer de laagschuif in Voorbeeld.
 9. Open een model met een gat en een uitstekend deel, zet support aan en vraag "Geen support in het gat". Slice en controleer dat
    daar geen support komt en elders wel. Klik op Herstellen. Vraag daarna "Alleen support onder de arm".
-10. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
+10. Voeg een foto van een mislukte print toe en vraag wat er misging, bij beide providers. Annuleer het voorstel en stel een
+    vervolgvraag: de foto gaat dan niet opnieuw mee. Druk ook een keer op Stop en controleer dat vraag en foto terugkomen.
+11. Kies per provider een ander model en een andere effort, herstart en controleer dat de keuze is onthouden.
 
 ## Grenzen
 

@@ -388,6 +388,52 @@ TEST_CASE("Codex answers through its reply file with every known tool disabled",
     CHECK_FALSE(contains(calls[2]["args"], "new_thing"));
 }
 
+TEST_CASE("A photo goes along with one question", "[assistant]")
+{
+    CHECK(assistant_base64("") == "");
+    CHECK(assistant_base64("f") == "Zg==");
+    CHECK(assistant_base64("fo") == "Zm8=");
+    CHECK(assistant_base64("foobar") == "Zm9vYmFy");
+    CHECK(assistant_base64(std::string("\x00\xFF\xFB", 3)) == "AP/7");
+
+    const std::string photo = std::string("\xFF\xD8\xFF\x00 photo", 10);
+    auto ask_with = [&photo](AssistantProvider &provider, const std::string &with) {
+        provider.start("Instructies", "{\"question\":1}", {}, with);
+        const AssistantReply reply = wait(provider);
+        CHECK(workspaces() == 0);
+        return reply;
+    };
+    {
+        // The result is one line of a stream, between lines about other things.
+        const std::string stream = "{\"type\":\"system\"}\n{\"type\":\"result\",\"is_error\":false,\"structured_output\":" + good_reply + "}\nno json\n";
+        FakeTool          tool(L"claude.exe", claude({{"out", stream}}));
+        ClaudeCliProvider provider(tool.exe.wstring());
+        const auto        reply = ask_with(provider, photo);
+        CHECK(reply.error == "");
+        CHECK(reply.content == good_content);
+        const Json call = tool.calls()[1], message = Json::parse(call["stdin"].get<std::string>());
+        CHECK(contains(call["args"], "stream-json"));
+        CHECK(message["message"]["content"][0]["source"]["data"] == assistant_base64(photo));
+        CHECK(message["message"]["content"][1]["text"] == "{\"question\":1}");
+        // The next question goes without it.
+        ask_with(provider, {});
+        CHECK_FALSE(contains(tool.calls()[3]["args"], "stream-json"));
+        CHECK(tool.calls()[3]["stdin"] == "{\"question\":1}");
+    }
+    {
+        FakeTool         tool(L"codex.exe", codex({{"reply", good_reply}}));
+        CodexCliProvider provider(tool.exe.wstring());
+        CHECK(ask_with(provider, photo).content == good_content);
+        const Json args = tool.calls()[2]["args"];
+        const auto image = std::find(args.begin(), args.end(), "--image");
+        REQUIRE(image != args.end());
+        CHECK((image + 1)->get<std::string>().find("photo.jpg") != std::string::npos);
+        CHECK((image + 2)->get<std::string>().rfind("--", 0) == 0); // or the next word would be taken for a photo as well
+        ask_with(provider, {});
+        CHECK_FALSE(contains(tool.calls()[5]["args"], "--image"));
+    }
+}
+
 TEST_CASE("Secrets in the environment stay out of the tools", "[assistant]")
 {
     const std::vector<const wchar_t *> secrets = {L"ANTHROPIC_API_KEY", L"ANTHROPIC_AUTH_TOKEN", L"CLAUDE_CODE_OAUTH_TOKEN", L"OPENAI_API_KEY",

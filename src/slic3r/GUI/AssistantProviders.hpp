@@ -85,8 +85,10 @@ protected:
 
     Args ask_args() const override
     {
-        Args args{L"exec", L"--ignore-user-config", L"--ignore-rules", L"--ephemeral", L"--skip-git-repo-check", L"--sandbox", L"read-only",
-                  L"--web-search", L"disabled", L"--no-subagents", L"--output-schema", file(L"schema.json"), L"-o", file(L"reply.json")};
+        Args args{L"exec"};
+        if (!photo().empty()) args.insert(args.end(), {L"--image", file(L"photo.jpg")}); // takes every name up to the next option
+        args.insert(args.end(), {L"--ignore-user-config", L"--ignore-rules", L"--ephemeral", L"--skip-git-repo-check", L"--sandbox", L"read-only",
+                  L"--web-search", L"disabled", L"--no-subagents", L"--output-schema", file(L"schema.json"), L"-o", file(L"reply.json")});
         for (const auto &feature : m_disable) {
             args.push_back(L"--disable");
             args.push_back(feature);
@@ -179,18 +181,31 @@ protected:
     // --bare is not an option: it ignores the subscription login.
     Args ask_args() const override
     {
-        Args args{L"-p", L"--output-format", L"json", L"--json-schema", widen(contract), L"--tools", L"", L"--restricted", L"--safe-mode",
-                L"--strict-mcp-config", L"--disable-slash-commands", L"--no-session-persistence", L"--system-prompt", widen(instructions())};
+        // A photo can only go along in the format for streams.
+        Args args{L"-p"};
+        if (photo().empty()) args.insert(args.end(), {L"--output-format", L"json"});
+        else args.insert(args.end(), {L"--verbose", L"--input-format", L"stream-json", L"--output-format", L"stream-json"});
+        args.insert(args.end(), {L"--json-schema", widen(contract), L"--tools", L"", L"--restricted", L"--safe-mode",
+                L"--strict-mcp-config", L"--disable-slash-commands", L"--no-session-persistence", L"--system-prompt", widen(instructions())});
         if (!options().model.empty()) args.insert(args.end(), {L"--model", widen(options().model)});
         if (!options().effort.empty()) args.insert(args.end(), {L"--effort", widen(options().effort)});
         return args;
     }
 
-    std::string request(const std::string &, const std::string &data) const override { return data; }
+    std::string request(const std::string &, const std::string &data) const override
+    {
+        if (photo().empty()) return data;
+        const nlohmann::json image = {{"type", "image"}, {"source", {{"type", "base64"}, {"media_type", "image/jpeg"}, {"data", assistant_base64(photo())}}}};
+        return nlohmann::json{{"type", "user"}, {"message", {{"role", "user"}, {"content", {image, {{"type", "text"}, {"text", data}}}}}}}.dump() + "\n";
+    }
 
     AssistantReply answer(const Output &result) const override
     {
-        const auto envelope = parse(result.out);
+        auto envelope = parse(photo().empty() ? result.out : std::string());
+        // In a stream every line is a message, and one of the last is the result.
+        std::istringstream lines(photo().empty() ? std::string() : result.out);
+        for (std::string line; std::getline(lines, line);)
+            if (const auto message = parse(line); message.is_object() && message.contains("type") && message["type"] == "result") envelope = message;
         if (!envelope.is_object()) {
             return result.code != 0 ? describe_failure(result) : normalize_assistant_reply(nullptr);
         }

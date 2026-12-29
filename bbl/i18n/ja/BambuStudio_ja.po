@@ -22125,6 +22125,34 @@ msgstr "%s にはアシスタントが一度に処理できる数を超えるオ
 msgid "%s could not be cut."
 msgstr "%s をカットできませんでした。"
 
+msgid "My print failed"
+msgstr "印刷に失敗しました"
+
+msgid "Describe what went wrong, or add a photo"
+msgstr "問題の内容を説明するか、写真を追加してください"
+
+msgid "What went wrong with this print?"
+msgstr "今回の印刷では何が問題だったのでしょうか？"
+
+msgid "Add a photo"
+msgstr "写真を追加"
+
+msgid "Remove the photo"
+msgstr "写真を削除"
+
+msgid "Photo"
+msgstr "写真"
+
+msgid "This photo cannot be used. Choose a JPG or PNG."
+msgstr "この写真は使用できません。JPG または PNG ファイルを選択してください。"
+
+#, c-format
+msgid "Sending shares your question, this photo, this conversation and model data with %s."
+msgstr "送信すると、質問、この写真、この会話、モデルデータが %s と共有されます。"
+
+msgid "The photo is made smaller first and sent without location and other details, only with this question."
+msgstr "写真はあらかじめ縮小され、位置情報などの詳細情報を除いて、この質問と一緒にのみ送信されます。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 
