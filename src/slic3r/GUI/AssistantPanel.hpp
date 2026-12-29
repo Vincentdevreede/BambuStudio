@@ -309,7 +309,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "If an object does not fit the plate, you can propose to cut it. "
             "mirror: mirror objects, setting is x (left and right swap), y (front and back) or z (top and bottom). "
             "rename: value is the new name of 1 object, or of 1 part of it. "
-            "split: an object of loose pieces becomes separate objects, or with value=parts one object with several parts, so every part can get its own filament. merge: put at least 2 objects together as the parts of one object, at the place they have now. "
+            "split: an object of loose pieces becomes separate objects, or with value=parts one object with several parts, so every part can get its own filament. merge: put at least 2 objects together as the parts of one object, at the place they have now; value is the name of the new object, or empty. "
             "The results have no number yet, so other actions about the same objects do not go together with split and merge, except set, filament, move, rotate, scale, mirror and rename. "
             "range: give a setting another value only between two heights of an object: setting and value as with set, only for layer_height and settings of walls, infill, shells and their speeds; y is the start and z the end in mm from its bottom, z=0 is up to the top. "
             "With setting=\"\" and value=remove the own settings between those heights go away. Existing ones are in ranges of the object. Use this for finer layers at a curved top, or more walls at a weak spot. "

@@ -289,7 +289,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
                 if (!listed(word, please) && word != "van") all += " " + word;
             auto ends = [&all](const std::string &end) { return all.size() > end.size() && all.compare(all.size() - end.size() - 1, end.size() + 1, " " + end) == 0; };
             const Words &closing = type == "split" ? apart : together;
-            about = std::any_of(closing.begin(), closing.end(), ends) || (type == "merge" && ends("samen") && listed("voeg", sentence));
+            about = std::any_of(closing.begin(), closing.end(), ends) || (type == "merge" && listed("samen", sentence) && listed("voeg", sentence));
         }
         std::string before;
         const bool layers = type == "cut" && std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return starts(word, {"layer", "laag", "lagen", "shell", "surface", "oppervlak"}); });

@@ -205,7 +205,7 @@ TEST_CASE("Mirroring, renaming, splitting and merging are orders of their own", 
         {"mirror", "Spiegel de linker schoen"}, {"mirror", "Kun je de houder spiegelen?"}, {"mirror", "Maak een spiegelbeeld van het model"}, {"mirror", "Mirror the bracket"},
         {"rename", "Hernoem de kubus naar Deksel"}, {"rename", "Noem dit onderdeel Handvat"}, {"rename", "Geef het object de naam Voet"}, {"rename", "Rename the cube to Lid"}, {"rename", "Change the name of this part to Handle"},
         {"split", "Splits het model in losse objecten"}, {"split", "Maak van de poppetjes aparte objecten"}, {"split", "Split this into separate objects"}, {"split", "Could you separate the figures?"},
-        {"merge", "Voeg de twee objecten samen"}, {"merge", "Combineer het handvat en het deksel"}, {"merge", "Merge both objects"}, {"merge", "Make it a single object"}};
+        {"merge", "Voeg de twee objecten samen"}, {"merge", "Voeg de drie objecten weer samen en noem het Roos"}, {"merge", "Combineer het handvat en het deksel"}, {"merge", "Merge both objects"}, {"merge", "Make it a single object"}};
     for (const auto &[type, order] : orders) {
         INFO(type << ": " << order);
         CHECK(asks_for(type, order));
