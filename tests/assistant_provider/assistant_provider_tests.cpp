@@ -208,6 +208,15 @@ TEST_CASE("Support at a place and cutting are orders of their own", "[assistant]
         INFO(order);
         CHECK(asks_for("remove", order));
     }
+    for (const char *order : {"Remove 5 mm from the left side", "Verwijder 5 mm van de linkerkant", "Entferne 5 mm von der linken Seite", "Haal 3 mm van de achterkant weg"}) {
+        INFO(order);
+        CHECK_FALSE(asks_for("remove", order));
+    }
+    // The top layers are a setting.
+    for (const char *order : {"Set the top shell layers to 5", "Maak de bovenste lagen 5", "Setze die oberen Schichten auf 5"}) {
+        INFO(order);
+        CHECK_FALSE(asks_for("cut", order));
+    }
 }
 
 // The sentences come from sentences.json. Not every order has to be recognised, the user confirms the others,

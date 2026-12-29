@@ -65,6 +65,7 @@ inline const AssistantWords &assistant_names()
     static const AssistantWords names("", true, R"(keep: pause support brim skirt raft
 mm: mm_ millimet
 cut: / onderaan onderkant onderste bovenaan bovenkant bovenste bottom_ top_ across
+side: links rechts linker rechter linke rechte voorkant achterkant zijkant voorste achterste left right front back_ side_
 asking: already staan_al zitten_al zit_al yesterday last_time i_removed i_deleted gisteren vorige_keer al_verwijderd
 filament: / pla petg abs asa tpu filament
 profile: / pla petg abs asa tpu pva silk matte basic standard preset profil strength fine_
@@ -107,7 +108,8 @@ layer: schicht layer
 brim: brim rand_
 speed: geschwindigkeit schnell langsam tempo
 place: unterstütz abstütz freihalt frei_von / ^kein ^nur ^keine ^nirgends erzeug generier nur_unter keine_stütz kein_stütz ohne_stütz blockier
-cut: schneid zerschneid durchschneid abschneid halbier zersäg säg durchsäg teil_das teile_ zerteil trenn auftrenn durchtrenn spalt abtrenn trenn_ teil_die teil_den in_zwei_teile / mitte hälfte unten oben schnitt)"},
+cut: schneid zerschneid durchschneid abschneid halbier zersäg säg durchsäg teil_das teile_ zerteil trenn auftrenn durchtrenn spalt abtrenn trenn_ teil_die teil_den in_zwei_teile / mitte hälfte unten oben schnitt
+side: link recht_ rechte vorder hinter seite rand_ vorn)"},
 {"fr", true, R"(general: mets mettez mettre règl régl chang modif pass passe utilis choisi sélectionn prend prenez augment diminu baiss rédui monte_ montez active activer désactiv ajout donne ouvr ouvre allez fais faire remplac attribu appliqu coup définis définir rend_ rends va_à va_au va_sur je_veux je_voudrais il_m_en_faut bascul transfér reven revien imprim continu crée créer insèr insér charge_ charger fasse mett laiss monter_ lance_ lancer lancez
 remove: supprim enlèv enlev retir efface effacer virer_
 keep: pause changement_de support bordure brim jupe skirt radeau raft réglage
@@ -136,7 +138,8 @@ layer: couche
 brim: bordure brim
 speed: vitesse vite rapide lent
 place: souten / ^pas_de ^aucun ^seulement ^uniquement ^sans génér uniquement_sous seulement_sous pas_de_support aucun_support bloqu
-cut: découp tranch_ sci sépar fend scind coupe coupez divise_ divisez diviser / deux moitié bas haut_ moitiés coupe)"},
+cut: découp tranch_ sci sépar fend scind coupe coupez divise_ divisez diviser / deux moitié bas haut_ moitiés coupe
+side: côté derrière bord_ arrière devant)"},
 {"es", true, R"(general: pon_ ponga poner ponle ponlo cambi modific ajust usa_ usar use_ utiliz elig elij escog seleccion aument sub_ sube suba subir baj reduc reduz dismin activ desactiv añad agreg da_ dale dar_ abr ve_ vaya haz haga hacer aplic asign establec coloc quiero_que fij ponme pasa_ pása pasar quiero_ quiere necesito imprim deja_ dejar añade continúa sigue volver vuelve eleg habilit deshabilit
 remove: elimin borr quit suprim sáca saca_ sacar
 keep: pausa cambio_de soporte borde brim falda skirt balsa raft ajuste
@@ -164,7 +167,8 @@ layer: capa
 brim: borde brim
 speed: velocidad rápid lent
 place: / ^sin ^nada_de ^solo ^sólo ^ningún genera nada_de solo_debajo solo_bajo sin_soport bloque fuera
-cut: cort divid parte_ partir parta seccion secciona sierra serr separa_ separar separe sepáral / mitad abajo arriba corte)"},
+cut: cort divid parte_ partir parta seccion secciona sierra serr separa_ separar separe sepáral / mitad abajo arriba corte
+side: izquierd derech detrás atrás trasera delanter lado borde)"},
 {"it", true, R"(general: metti metta mettere imposta cambi modific usa_ usare usi_ utilizz scegli scelga selezion aument alza_ alzare riduci ridurre riduca abbass diminu attiv disattiv aggiung dai_ dare_ apri vai_ fai_ faccia fare_ applic assegn passa passare port regol togli sostitu sposta rendi voglio vorrei servono stampa_con stampa_in stampa_senza stampare_con stampare_senza torna_ tornare continua_ seleziona inserisci carica_ mettimi abilit disabilit stampa_ porta_
 remove: elimin rimuov cancell togli tolga togliere leva levare
 keep: pausa cambio_filamento cambio_di cambio_colore support brim bordo skirt raft impostazion
@@ -192,7 +196,8 @@ layer: layer strat
 brim: brim bordo
 speed: velocità veloc lent
 place: / ^niente ^nessun ^solo ^senza ^soltanto gener solo_sotto niente_support nessun_support senza_support blocc ^via_
-cut: tagli divid dimezz sega_ segar sezion spacc separa_ separare separi separal / metà basso alto taglio)"},
+cut: tagli divid dimezz sega_ segar sezion spacc separa_ separare separi separal / metà basso alto taglio
+side: sinistr destr retro dietro davanti fronte lato bordo)"},
 {"pt_BR", true, R"(general: coloc coloque ponha põe bota bote mud alter ajust use_ usa_ usar utiliz escolh selecion aument reduz diminu baix suba_ sobe ative ativa desativ deslig lig_ ligue ligar adicion acrescent dê_ dá_ abr vá_ vai_para faça faz_ fazer aplic atribu defin deix troc troque pass quero_que quero_ preciso_de reorganiz imprim volta_ voltar volte continue_ pôr_ pra_ insir carreg joga_ mais_um mais_uma habilit desabilit cria_ criar crie liga_ muda
 remove: remov exclu apag delet tir elimin
 keep: pausa troca_de suporte borda brim saia skirt raft jangada configuraç
@@ -220,7 +225,8 @@ layer: camada
 brim: borda brim aba_
 speed: velocidade rápid lent
 place: / ^sem ^nada_de ^só ^somente ^apenas ^nenhum gera só_embaixo só_debaixo sem_suport nada_de_suport bloque
-cut: cort divid serr parta_ partir seccion separa_ separar separe / metade meio baixo cima corte)"},
+cut: cort divid serr parta_ partir seccion separa_ separar separe / metade meio baixo cima corte
+side: esquerd direit trás frente traseir lado borda)"},
 {"sv", true, R"(general: sätt ställ ändra gör_ använd välj öka höj_ höja sänk minska aktivera inaktivera avaktivera slå_ stäng_av lägg ge_ byt öppna gå_till ta_ skapa justera växla sätta jag_vill jag_behöver kör_ köra skriv_ut fortsätt ställ_om placera infoga ladda krymp ha_ sätt_in höj
 remove: ta_bort ta_väck radera avlägsna plocka_bort släng bort_med
 keep: paus filamentbyte färgbyte stöd support brim skirt raft inställning
@@ -249,7 +255,8 @@ brim: brim kant
 speed: hastighet snabb långsam
 place: stötta / ^inget ^inga ^bara ^endast ^ingen gener skapa enbart_under bara_under inget_stöd inga_stöd blocker
 cut: skär kapa_ klipp dela_ såga halver snitt skilj_ skilja / mitten hälft nederst överst snitt
-mm: millimetr)"},
+mm: millimetr
+side: vänst högra baktill bakifrån framtill framifrån bakre främre sida kant_)"},
 {"ro", true, R"(general: pune pun_ puneți seteaz seta_ setați schimb modific folos utiliz alege aleg_ alegeți selecteaz mărește măriți mări_ crește creșt redu_ reduce reduceți scade scădeți micșor activeaz activa dezactiv opreș oprește pornește adaug dă_ dați fă_ faceți deschid mergi aplic atribui ajust treci trece vreau_să pornești vreau_ select adăug inserea insera întoarce_te imprim printeaz printați continu setez setezi opri pornest încarc pui_ am_nevoie_de
 remove: șterg elimin scoate scoateți îndepărt înlătur scoți dă_jos
 keep: pauz schimbarea schimbare suport brim bordur skirt raft setar suporț
@@ -277,7 +284,8 @@ layer: strat straturi
 brim: brim bordur
 speed: vitez rapid lent încet
 place: / ^fără ^niciun ^doar ^numai gener doar_sub fără_suport bloc
-cut: tai_ taie tăia tăi_ secțion împart împărț despic separă separa_ separați separi_ / jumăt jos sus tăietur două)"},
+cut: tai_ taie tăia tăi_ secțion împart împărț despic separă separa_ separați separi_ / jumăt jos sus tăietur două
+side: stâng drept spate față latur partea margin)"},
 {"cs", true, R"(general: nastav změň změn dej_ dejte dát použij použít použijte vyber zvol zvyš zvýš sniž sníž zmenš zvětš zapn vypn aktivuj deaktivuj přidej přidat přidejte otevř přejdi přejdě přepn uděl uprav přiřaď vyměň nahraď umíst vlož chci vytvoř povol zakaž tiskni tisknout vytiskni polož nech_ať_je potřebuju_aby vybr potřebuj zakáž
 remove: odstraň odeber odebr smaž vymaž smaz vyhoď zruš odstran dej_pryč vyhod
 keep: pauz pozastav výměn podpor podpěr brim okraj skirt raft límec nastavení
@@ -305,7 +313,8 @@ layer: vrstv
 brim: brim okraj límec
 speed: rychl pomal
 place: podepř / ^žádn ^bez ^jen ^pouze vygener jen_pod žádné_podp žádných_podp blok zablok
-cut: rozřízn rozřež řízn přeřízn přeřež odřízn uřízn řež rozděl rozpůl rozpul rozsekn přepůl odděl / půlk polovin spodní horní řez)"},
+cut: rozřízn rozřež řízn přeřízn přeřež odřízn uřízn řež rozděl rozpůl rozpul rozsekn přepůl odděl / půlk polovin spodní horní řez
+side: lev prav zezadu zepředu zadní přední stran okraj)"},
 {"pl", true, R"(general: ustaw zmień zmien zmieni daj_ dać użyj użyć wybierz wybrać zwiększ zmniejsz podnieś obniż włącz wyłącz aktywuj dezaktywuj dodaj dodać otwórz otworzyć przejdź przełącz zrób zrobić przypisz zastosuj nadaj dostosuj zamień umieść połóż wstaw przenieś chcę potrzebuję wrzuć wrzucić załaduj niech uruchom zrezygnuj drukuj drukować stwórz utwórz powinien_mieć dobierz ustawić potrzebuj wydrukuj poproszę
 remove: usuń usun usuw skasuj kasuj wywal wyrzuć zlikwiduj pozbądź skasow
 keep: pauz wstrzym zmianę_ zmiany_ zmiana_ podpor podpór support brim obwódk skirt raft tratw ustawieni
@@ -334,7 +343,8 @@ layer: warstw
 brim: brim obwódk
 speed: prędkoś szybk wolni szybciej
 place: podeprz podpieraj / ^bez ^żadn ^tylko ^wyłącznie wygener generuj tylko_pod bez_podp żadnych_podp blokuj zablok
-cut: przetn przeci rozetn rozci tnij potnij odetn odci podziel przepoł rozdziel przepił oddziel / pół połow dół dołu spód górn cięcie)"},
+cut: przetn przeci rozetn rozci tnij potnij odetn odci podziel przepoł rozdziel przepił oddziel / pół połow dół dołu spód górn cięcie
+side: lew praw tył przód przod stron krawędz bok_ boku)"},
 {"uk", true, R"(general: встанов постав зміни змінити змініть зроби зробіть дай_ дайте використ вибер обер збільш зменш підвищ підніми зниз понизь увімкн ввімкн вимкн активуй деактивуй додай додати додайте відкри перейди перемкн признач застосу заміни замініть налашту поклад поміст виставте вистав треба_ створи створіть запуст викон підбер хай_ нехай_ друку поставте завантаж покласти застосуй хочу обра обрати надрукуй
 remove: видал прибер прибрати вилуч зітри стерти викинь
 keep: пауз зміну_ зміна_ підтримк опор кайм brim юбк спідниц skirt рафт raft плот налаштуван підтрим блокувальн
@@ -364,7 +374,8 @@ brim: кайм brim
 speed: швидк повільн
 place: підпер підіпр / ^без ^жодн ^лише ^тільки згенер генер лише_під тільки_під без_підтрим блоку заблоку
 cut: розріж розріз переріж поріж наріж відріж зріж різати поділ розділ розпил відокрем / навпіл половин знизу зверху
-mm: мм_ міліметр)"},
+mm: мм_ міліметр
+side: лів прав ззаду спереду задн передн бік бок сторон край)"},
 {"ru", true, R"(general: установ постав измени изменить сделай сделать дай_ дайте использ выбер выбра увелич уменьш повыс подним сниз понизь включ выключ отключ активир деактивир добав откро открыть перейди перейти переключ назнач примени замени заменить настрой настроить полож размест выстав смени поменя поставьте загруз запуст выполн подбер печата пусть созда поменяйте нужно_ хочу запрет напечата снизь напечат
 remove: удал убер убрать сотр стереть выкин
 keep: пауз смену_ смена_ смены_ поддержк опор кайм brim юбк skirt рафт raft подложк настройк поддерж блокировщ
@@ -394,7 +405,8 @@ brim: кайм brim
 speed: скорост быстр медлен
 place: подопр подпер / ^без ^никак ^только ^лишь сгенерир генерир только_под без_поддерж блокир заблокир
 cut: разреж разрез перереж порежь отреж отрез срежь режь разрезать раздел распил отдел отделить / пополам половин снизу сверху разрез
-mm: мм_ миллиметр)"},
+mm: мм_ миллиметр
+side: лев прав сзади спереди задн передн сторон бок край)"},
 {"hu", true, R"(general: állít állíts legyen tedd tegye tegyél módosít változtat használ válas válaszd válts vált_ váltás növel csökkent emel kapcsol aktivál inaktivál adj_ adja add_ hozzá nyis nyit menj cserél csináld csinálj helyez rakd rakj kapcsold tölts ugorj készít keresd váltsd szúr nyomtatni_ nyomtass nyomtasd vegyél hagyj szeretn csökkents növeld választ változtas váltan csinál venni_ rakni_ tenni_ hozzáad állítan beállít engedélyez tilts letilt rendeld vedd_ vegye_ kérek kell_
 remove: töröl távolíts eltávolít vedd_ki vegye_ki vedd_le szed dobd távolít
 keep: szünet filamentcser színcser filamentvált támas tám_ brim perem skirt raft tutaj beállítás
@@ -422,7 +434,8 @@ layer: réteg
 brim: brim perem
 speed: sebesség gyors lass
 place: támaszd / ^ne_legyen ^csak ^semmi ^nincs_szükség generál csak_a_ ne_legyen blokkol letilt
-cut: vágd vágj vágja kettévág levág szétvág elvág felez fűrész oszd_ szeletel_ket darabol választ_szét leválaszt választani részre / félbe ketté fele alj tetej vágás)"},
+cut: vágd vágj vágja kettévág levág szétvág elvág felez fűrész oszd_ szeletel_ket darabol választ_szét leválaszt választani részre / félbe ketté fele alj tetej vágás
+side: bal_ jobb hátul elöl elölről hátsó első_ oldal szél)"},
 {"el", true, R"(general: βάλε βάλτε βάλει ρύθμι όρισ άλλαξ αλλάξ κάνε κάντε κάνει χρησιμοποί διάλεξ επίλεξ επιλέξ αύξησ αυξήσ μείωσ μειώσ ανέβασ κατέβασ χαμήλωσ ενεργοποί απενεργοποί πρόσθεσ προσθέσ δώσ άνοιξ ανοίξ πήγαιν τοποθέτ εφάρμοσ θέσ γύρνα_στο αντικατάστ άναψ σβήσε_τ θέλω_να φτιάξ δημιουργ ενεργοποι απενεργοποι χρησιμοποι ορίσ εκτελέσ φόρτωσ φορτώσ γυρίσ κλείσ τυπών τύπωσ θέλω_ τοποθετήσ τοποθετ να_έχει γύρνα_στ ξεκίνα χρειάζομαι κάν
 remove: αφαίρεσ αφαιρέσ διάγραψ διαγράψ σβήσ βγάλε βγάλτε πέτα_
 keep: παύση παύσ αλλαγή_ αλλαγής στήριξ υποστήριξ υποστηρίγμ στηρίγμ brim χείλος skirt raft ρυθμίσ στηριγμ αποκλεισμ
@@ -451,7 +464,8 @@ brim: brim χείλος
 speed: ταχύτητ γρήγορ αργ
 place: στήριξε / ^χωρίς ^καθόλου ^κανένα ^μόνο ^όχι μόνο_κάτω δημιουργ χωρίς_στηρ μπλόκαρ μπλοκάρ αποκλεισ
 cut: κόψ κόβ χώρισ διαίρεσ πριόνισ τεμάχισ χωρίσ / μέση δύο μισ κάτω πάνω τομή κοπή
-mm: χιλιοστ)"},
+mm: χιλιοστ
+side: αριστερ δεξι πίσω μπροστ πλευρ άκρη)"},
 {"tr", true, R"(general: ayarla değiştir yap_ yapın yapar yapabilir kullan seç arttır artır azalt düşür yükselt etkinleştir devre_dışı aç_ açın açar kapat ekle ver_ verin uygula ata_ geç_ geçin geçir koy_ koyun koyar getir çıkar al_ olsun git_ koyabil yapabil ayarlay yükle oluştur getirin basabil çevir indir lazım bul_ yapıştır bas_ basın
 remove: sil_ kaldır çıkar at_ silin_ siler_ silebil silmek_ silelim
 keep: durakla duraklat filament_değiş renk_değiş destek desteğ brim kenar etek skirt raft sal_ ayar duvar dolulu dolgu katman yüzde hız_
@@ -480,7 +494,8 @@ layer: katman
 brim: brim kenar
 speed: hız yavaş
 place: / ^sadece ^yalnızca ^hiç oluştur destek_olmasın desteksiz sadece_kanat engelle bloke
-cut: kes_ kesin kesip kesebil keser_misin böl_ bölün bölebil böler_misin ikiye ayır_ testere ayır / yarı ikiye alt üst kesim kesit)"},
+cut: kes_ kesin kesip kesebil keser_misin böl_ bölün bölebil böler_misin ikiye ayır_ testere ayır / yarı ikiye alt üst kesim kesit
+side: sol_ solda sağ_ sağda arka ön_ önden taraf yan_ kenar)"},
 {"ja", false, R"(general: して し てください にする 変更 変え 設定 使 選 上げ 下げ 増や 減ら 有効 無効 オン オフ 追加 開い 開く 開け 移動 適用 割り当て 切り替え 替え 付け 外し 置い 置く 入れ 印刷 切っ 持って なるように できる お願い
 remove: 削除 消し 消す 消去 取り除 除去 取って 外し なくし
 keep: 一時停止 ポーズ フィラメント交換 フィラメント変更 色替え サポート ブリム スカート ラフト 設定
@@ -510,7 +525,8 @@ brim: ブリム
 speed: 速度 速く 遅く スピード
 place: / なし だけ のみ 不要 付けない つけない 入れない ブロック
 cut: カット 切 分割 切断 真っ二つ / 半分 下 上
-mm: ミリ)"},
+mm: ミリ mm
+side: 左 右 前 後 側 横 端 奥 手前)"},
 {"ko", false, R"(general: 해줘 해주 하세요 해 바꿔 바꾸 변경 설정 사용 선택 올려 올리 내려 낮춰 낮추 높여 높이고 늘려 줄여 켜 꺼 끄 활성화 비활성화 추가 열어 열기 적용 지정 맞춰 옮겨 이동 넣어 만들 써 놓아 놔 넘어가 비워 출력 넘겨
 remove: 삭제 지워 지우 제거 없애 빼
 keep: 일시정지 일시_정지 필라멘트_교체 필라멘트_변경 색상_변경 서포트 지지대 브림 스커트 라프트 설정
@@ -540,7 +556,8 @@ brim: 브림
 speed: 속도 빠르게 느리게
 place: / 없이 만 넣지_마 빼 차단 막아
 cut: 자르 잘라 절단 분할 나눠 나누 쪼개 분리 / 반으로 아래 위
-mm: 밀리)"},
+mm: 밀리 mm
+side: 왼 오른 앞 뒤 옆 쪽)"},
 {"zh_CN", false, R"(general: 设 改 换 用 选 调 提高 增加 降低 减少 减小 打开 关闭 开启 启用 禁用 关掉 添加 加 放 应用 切换 变 弄 做 把 给 移 去到 转到 新建 来 降 切到 打印 不要 换成 帮我 我要 我想要
 remove: 删 移除 去掉 去除 清除 拿掉 拿走 砍掉
 keep: 暂停 换料 换色 更换 支撑 裙边 brim skirt 筏 设置
@@ -570,7 +587,8 @@ brim: 裙边 brim
 speed: 速度 快 慢
 place: / 不要 不加 只 仅 别 屏蔽 阻止 禁止
 cut: 切 剪 分割 锯 分成 分开 对半切 / 两半 一半 底部 顶部
-mm: 毫米)"},
+mm: 毫米 mm
+side: 左 右 前 后 侧 边)"},
 {"zh_TW", false, R"(general: 設 改 換 用 選 調 提高 增加 降低 減少 減小 打開 關閉 開啟 啟用 停用 關掉 新增 加 放 套用 切換 變 弄 做 把 將 給 移 轉到 來 降 切到 列印 印 不要 換成 縮 幫我 我要 我想要
 remove: 刪 移除 去掉 去除 清除 拿掉 拿走 砍掉
 keep: 暫停 換料 換色 更換 支撐 裙邊 brim skirt 筏 設定
@@ -600,10 +618,11 @@ brim: 裙邊 brim
 speed: 速度 快 慢
 place: / 不要 不加 只 僅 別 屏蔽 阻擋 禁止 封鎖
 cut: 切 剪 分割 鋸 分成 分開 對半切 / 兩半 一半 底部 頂部
-mm: 毫米 公釐)"},
+mm: 毫米 公釐 mm
+side: 左 右 前 後 側 邊)"},
 {"th", false, R"(general: ตั้ง ปรับ เปลี่ยน ทำ ใช้ เลือก เพิ่ม ลด เปิด ปิด ใส่ ให้ ย้าย วาง ไปที่ สลับ กำหนด สร้าง เอา ขอ พิมพ์
 remove: ลบ เอาออก นำออก ถอด ตัดออก
-keep: หยุด การเปลี่ยน ซัพพอร์ต ตัวรองรับ ส่วนรองรับ ขอบยึด brim skirt raft การตั้งค่า หยุดชั่วคราว จุดหยุด
+keep: หยุด การเปลี่ยน ซัพพอร์ต ตัวรองรับ ส่วนรองรับ ขอบยึด brim skirt raft การตั้งค่า หยุดชั่วคราว จุดหยุด มม มิลลิเมตร
 asking: อย่างไร ยังไง ทำไม เท่าไหร่ เท่าไร กี่ เมื่อไหร่ ที่ไหน ใคร อะไร คืออะไร ควร จำเป็น นานแค่ไหน แค่ไหน อันไหน แบบไหน น่าจะ กลางแจ้ง แล้วครับ แล้วค่ะ ไปแล้ว เมื่อวาน คราวก่อน ครั้งก่อน ลืม เผลอ ไม่แน่ใจ ไม่รู้ อาจจะ ถ้า ตรงไหน ถูกแบ่ง ถูกตัด
 asks: ไหม มั้ย หรือเปล่า หรือไม่
 polite: ช่วย ได้ไหม ได้มั้ย ได้หรือเปล่า รบกวน หน่อย
@@ -630,7 +649,8 @@ brim: brim ขอบยึด
 speed: ความเร็ว เร็ว ช้า
 place: / ไม่ต้อง ไม่เอา เฉพาะ อย่าใส่ ไม่ใส่ บล็อก กัน
 cut: ตัด ผ่า แบ่ง เลื่อย หั่น แยก / ครึ่ง
-mm: มม มิลลิเมตร)"},
+mm: มม มิลลิเมตร
+side: ซ้าย ขวา หน้า หลัง ด้าน)"},
 {"vi", true, R"(general: đặt_ đổi_ thay_ chỉnh_ điều_chỉnh dùng_ sử_dụng chọn_ tăng_ giảm_ hạ_ nâng_ bật_ tắt_ thêm_ cho_ mở_ chuyển_ áp_dụng làm_ gán_ để_ tạo_ thiết_lập cài_ đưa_ sửa_ in_ qua_ muốn_ chèn_ tải_ giùm_
 remove: xóa_ xoá_ gỡ_ loại_bỏ bỏ_
 keep: tạm_dừng điểm_dừng thay_filament đổi_màu thay_nhựa hỗ_trợ support giá_đỡ brim viền_ skirt raft cài_đặt
@@ -659,7 +679,8 @@ brim: brim viền_
 speed: tốc_độ nhanh_ chậm_
 asks: không$
 place: / ^không ^chỉ tạo không_cần_support không_support chặn
-cut: cắt chia_đôi chia_mô cưa_ tách bổ_đôi xẻ chia_dọc chia_ngang chia_thành / đôi nửa đáy đỉnh)"},
+cut: cắt chia_đôi chia_mô cưa_ tách bổ_đôi xẻ chia_dọc chia_ngang chia_thành / đôi nửa đáy đỉnh
+side: trái phải trước sau_ bên cạnh)"},
 {"id", true, R"(general: atur ubah ganti pakai gunakan pilih naikkan turunkan tambah kurangi aktifkan nonaktifkan matikan nyalakan hidupkan buat_ buka beri kasih terapkan pindah taruh letakkan jadikan setel set_ tingkatkan perbesar tolong bikin dibikin cetak_ sesuaikan sisipkan posisikan masukkan muat_ aku_mau saya_mau
 remove: hapus buang hilangkan singkirkan
 keep: jeda pause penggantian pergantian penyangga support penopang brim pinggiran skirt raft pengaturan
@@ -688,7 +709,8 @@ layer: lapisan layer
 brim: brim pinggiran
 speed: kecepatan cepat lambat
 place: / ^tanpa ^jangan ^hanya ^cuma buat hasilkan tanpa_support tanpa_penyangga hanya_di blokir halangi cegah
-cut: potong belah bagi_ bagikan pisah gergaji iris_ / dua setengah bawah atas potongan)"}};
+cut: potong belah bagi_ bagikan pisah gergaji iris_ / dua setengah bawah atas potongan
+side: kiri kanan depan belakang sisi samping)"}};
     return words;
 }
 

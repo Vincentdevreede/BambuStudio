@@ -8,6 +8,7 @@
 #include "PartPlate.hpp"
 #include "Selection.hpp"
 #include "Tab.hpp"
+#include "Widgets/ProgressDialog.hpp"
 #include "slic3r/Utils/UndoRedo.hpp"
 #include "libslic3r/ClipperUtils.hpp"
 #include "libslic3r/CutUtils.hpp"
@@ -18,6 +19,8 @@
 #include "libslic3r/Print.hpp"
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/TriangleMeshSlicer.hpp"
+#include <boost/thread.hpp>
+#include <atomic>
 #include <functional>
 #include <map>
 #include <memory>
@@ -400,19 +403,17 @@ protected:
         mesh.transform(place_of(object).inverse(), true);
         return mesh;
     }
-    // Enforcers that reach into an overhang. Bambu Studio lets those win from a blocker.
-    static std::vector<size_t> enforcers_at(const ModelObject &object, const Overhang &overhang)
+    // Whether an enforcer reaches into an overhang. Bambu Studio lets those win from a blocker.
+    static bool covers(const ModelObject &object, const ModelVolume &enforcer, const Overhang &overhang)
     {
-        std::vector<size_t> ids;
-        for (const auto volume : object.volumes) {
-            if (!volume->is_support_enforcer()) continue;
-            const auto        box = volume->mesh().transformed_bounding_box(place_of(object) * volume->get_matrix());
-            const BoundingBox flat(Point::new_scale(box.min.x(), box.min.y()), Point::new_scale(box.max.x(), box.max.y()));
-            if (std::any_of(overhang.levels.begin(), overhang.levels.end(), [&](const Overhang::Level &level) {
-                    return box.min.z() < level.to && box.max.z() > level.from && flat.overlap(get_extents(level.outline)); }))
-                ids.push_back(volume->id().id);
-        }
-        return ids;
+        TriangleMesh mesh(enforcer.mesh());
+        mesh.transform(place_of(object) * enforcer.get_matrix(), true);
+        std::vector<float> heights;
+        for (const auto &level : overhang.levels) heights.push_back(float((level.from + level.to) / 2));
+        const auto shapes = slice_mesh_ex(mesh.its, heights);
+        for (size_t i = 0; i < shapes.size(); ++i)
+            if (area_of(intersection_ex(shapes[i], overhang.levels[i].outline)) > 0.1 * area_of(overhang.levels[i].outline)) return true;
+        return false;
     }
 
     // ---- Pauses and filament changes at a layer ------------------------------------------------
@@ -763,20 +764,27 @@ protected:
         const Vec3d         center = cut_center(box, step);
         const Transform3d   plane  = cut_plane(object, step.axis, center);
         const Transform3d   view   = plane.inverse() * object.instances.front()->get_transformation().get_matrix_no_offset();
-        for (double radius : {4., 3., 2.5, 2., 1.5}) {
-            const double             height = std::max(4., 2 * radius);
-            // Just below the cut, just above it, and up to where the hole ends.
-            const std::vector<float> levels = {-0.5f, 0.05f, float(height / 2), float(height + 1)};
-            std::vector<ExPolygons>  cuts(levels.size());
-            for (const auto volume : object.volumes) {
-                if (!volume->is_model_part()) continue;
-                TriangleMesh mesh(volume->mesh());
-                mesh.transform(view * volume->get_matrix(), true);
-                const auto own = slice_mesh_ex(mesh.its, levels);
-                for (size_t i = 0; i < own.size(); ++i) append(cuts[i], own[i]);
-            }
-            ExPolygons room = union_ex(cuts[0]);
-            for (size_t i = 1; i < cuts.size(); ++i) room = intersection_ex(room, union_ex(cuts[i]));
+        const std::vector<double> sizes = {4., 3., 2.5, 2., 1.5};
+        auto height_of = [](double radius) { return std::max(4., 2 * radius); };
+        // Just below the cut, just above it, and up to where the hole ends.
+        auto levels_of = [&](double radius) { return std::vector<float>{-0.5f, 0.05f, float(height_of(radius) / 2), float(height_of(radius) + 1)}; };
+        std::map<float, ExPolygons> solid, hollow;
+        for (double radius : sizes)
+            for (float level : levels_of(radius)) solid[level];
+        std::vector<float> levels;
+        for (const auto &entry : solid) levels.push_back(entry.first);
+        for (const auto volume : object.volumes) {
+            if (!volume->is_model_part() && !volume->is_negative_volume()) continue;
+            TriangleMesh mesh(volume->mesh());
+            mesh.transform(view * volume->get_matrix(), true);
+            const auto own = slice_mesh_ex(mesh.its, levels);
+            for (size_t i = 0; i < own.size(); ++i) append((volume->is_model_part() ? solid : hollow)[levels[i]], own[i]);
+        }
+        for (auto &[level, shapes] : solid) shapes = diff_ex(union_ex(shapes), hollow[level]);
+        for (double radius : sizes) {
+            const double height = height_of(radius);
+            ExPolygons   room   = solid[-0.5f];
+            for (float level : levels_of(radius)) room = intersection_ex(room, solid[level]);
             room = offset_ex(room, -float(scale_(radius + 1.5)));
             Points corners;
             for (const auto &shape : room) append(corners, shape.contour.points);
@@ -798,11 +806,37 @@ protected:
         return false;
     }
 
+    // Cuts while the window keeps working, like the cut tool. Returns nothing if that failed or was cancelled.
+    static ModelObjectPtrs perform(Plater *p, Cut &cut)
+    {
+        std::atomic<int>       percent{0};
+        std::atomic<bool>      canceled{false}, finished{false};
+        const ModelObjectPtrs *result = nullptr;
+        cut.set_progress([&percent](int value, const char *) { percent = value; }, [&canceled]() { return canceled.load(); });
+        boost::thread worker([&]() {
+            try {
+                result = &cut.perform_with_plane();
+            } catch (const std::exception &error) {
+                BOOST_LOG_TRIVIAL(error) << "AI assistant: the cut failed: " << error.what();
+            } catch (...) {
+                BOOST_LOG_TRIVIAL(error) << "AI assistant: the cut failed";
+            }
+            finished = true;
+        });
+        std::unique_ptr<ProgressDialog> dialog; // only if it takes a while
+        for (const ULONGLONG begin = GetTickCount64(); !finished; wxMilliSleep(20)) {
+            if (!dialog && GetTickCount64() - begin > 700) dialog = std::make_unique<ProgressDialog>(_L("Cutting model object"), "", 100, wxGetTopLevelParent(p), wxPD_AUTO_HIDE | wxPD_APP_MODAL | wxPD_CAN_ABORT, true);
+            if (dialog && !dialog->Update(std::clamp(percent.load(), 0, 99))) canceled = true;
+        }
+        worker.join();
+        cut.set_progress(nullptr, nullptr);
+        return result && !canceled && !cut.was_canceled() ? *result : ModelObjectPtrs();
+    }
+
     // Replaces an object by its pieces, next to each other. The cuts are along the same axis.
     // Returns whether that worked; if not, nothing has changed.
     static bool cut_object(Plater *p, size_t index, std::vector<const Step *> steps)
     {
-        wxBusyCursor        wait;
         const ModelObject  *object = p->model().objects[index];
         const BoundingBoxf3 box    = object->instance_bounding_box(0);
         const int           axis   = steps.front()->axis;
@@ -832,14 +866,12 @@ protected:
                 rest = whole;
             }
             cuts.push_back(std::make_unique<Cut>(rest, 0, cut_plane(*rest, axis, center), attributes));
-            ModelObjectPtrs halves; // the upper one first
-            try {
-                halves = cuts.back()->perform_with_plane();
-            } catch (const std::exception &error) {
-                BOOST_LOG_TRIVIAL(error) << "AI assistant: the cut failed: " << error.what();
-            }
-            // With nothing on one side it was no cut.
-            if (halves.size() != size_t(upper) + size_t(lower)) return false;
+            const ModelObjectPtrs halves = perform(p, *cuts.back()); // the upper one first
+            // With nothing solid on one side it was no cut.
+            const auto solid = std::count_if(halves.begin(), halves.end(), [](const ModelObject *half) {
+                return std::any_of(half->volumes.begin(), half->volumes.end(), [](const ModelVolume *volume) { return volume->is_model_part() && !volume->is_cut_connector(); });
+            });
+            if (halves.size() != size_t(upper) + size_t(lower) || size_t(solid) != halves.size()) return false;
             append(pieces, halves);
             if (step != steps.back()) {
                 rest = pieces.back();
@@ -847,24 +879,36 @@ protected:
             }
         }
         // Without this the pieces would be in each other after they are put on the bed.
-        const double count = double(pieces.size());
-        Vec3d        shift = Vec3d::Unit(axis) * 5.;
-        double       start = -(count - 1) / 2;
+        const double count = double(pieces.size()), pin = steps.front()->pins.empty() ? 0 : steps.front()->pin_height;
+        struct Way { Vec3d shift; double start; };
+        std::vector<Way> ways;
         if (axis == 2) {
-            const auto   bed   = p->get_partplate_list().get_curr_plate()->get_build_volume();
-            const Vec3d  size  = box.size() + Vec3d::Constant(5);
-            shift = Vec3d(size.x(), 0, 0);
-            for (const Vec3d &way : {Vec3d(size.x(), 0, 0), Vec3d(-size.x(), 0, 0), Vec3d(0, size.y(), 0), Vec3d(0, -size.y(), 0)}) {
-                const Vec3d low = box.min + way * (count - 1), high = box.max + way * (count - 1);
-                if (low.x() < bed.min.x() || low.y() < bed.min.y() || high.x() > bed.max.x() || high.y() > bed.max.y()) continue;
-                shift = way;
-                break;
+            const Vec3d size = box.size() + Vec3d::Constant(5);
+            for (const Vec3d &shift : {Vec3d(size.x(), 0, 0), Vec3d(-size.x(), 0, 0), Vec3d(0, size.y(), 0), Vec3d(0, -size.y(), 0)}) ways.push_back({shift, 0});
+        } else
+            for (double start : {-(count - 1) / 2, 0., 1 - count}) ways.push_back({Vec3d::Unit(axis) * (5 + pin), start}); // the pins come out of their holes
+        // The first way that stays on the plate and away from the other objects, or else one of the two.
+        auto &plates = p->get_partplate_list();
+        const int  home  = plates.find_instance_belongs(int(index), 0);
+        const auto bed   = (home >= 0 && home < plates.get_plate_count() ? plates.get_plate(home) : plates.get_curr_plate())->get_build_volume();
+        auto worth = [&](const Way &way) {
+            bool inside = true, apart = true;
+            for (double i = 0; i < count; ++i) {
+                BoundingBoxf3 moved = box;
+                moved.translate(way.shift * (way.start + i));
+                inside &= moved.min.x() >= bed.min.x() && moved.min.y() >= bed.min.y() && moved.max.x() <= bed.max.x() && moved.max.y() <= bed.max.y();
+                for (const auto other : p->model().objects)
+                    for (size_t k = 0; other != object && k < other->instances.size(); ++k) {
+                        const auto its = other->instance_bounding_box(k);
+                        apart &= moved.min.x() > its.max.x() || its.min.x() > moved.max.x() || moved.min.y() > its.max.y() || its.min.y() > moved.max.y();
+                    }
             }
-            start = 0;
-        }
+            return 2 * int(apart) + int(inside);
+        };
+        const Way way = *std::max_element(ways.begin(), ways.end(), [&](const Way &a, const Way &b) { return worth(a) < worth(b); });
         for (size_t i = 0; i < pieces.size(); ++i) {
             auto instance = pieces[i]->instances.front();
-            instance->set_offset(instance->get_offset() + shift * (start + (count - 1 - double(i))));
+            instance->set_offset(instance->get_offset() + way.shift * (way.start + (count - 1 - double(i))));
             pieces[i]->invalidate_bounding_box();
         }
         p->apply_cut_object_to_model(index, pieces);
@@ -1061,14 +1105,15 @@ protected:
                         step.detail  = shown_value(key, before) + L" \x2192 " + shown_value(key, value);
                     };
                     // Volumes that are on their way out already are not counted again.
-                    auto take_out = [&](std::vector<size_t> ids) {
+                    auto take_out = [&](std::vector<size_t> ids, bool careful = false) {
                         for (const auto &other : steps)
                             if (other.type == "support" && other.value == "remove" && other.object == index)
                                 ids.erase(std::remove_if(ids.begin(), ids.end(), [&](size_t id) { return std::find(other.ids.begin(), other.ids.end(), id) != other.ids.end(); }), ids.end());
                         if (ids.empty()) return;
                         Step &step  = add(index, -1);
                         step.value  = "remove";
-                        step.ids    = ids;
+                        step.ids     = ids;
+                        step.careful = careful;
                         step.detail = wxString::Format(_L("remove support blockers and enforcers (%d)"), int(ids.size()));
                     };
                     auto all_that = [&](const std::function<bool(const ModelVolume *)> &fits) {
@@ -1086,9 +1131,11 @@ protected:
                         // "Only support here" made it manual, and without enforcers that gives no support at all.
                         const bool more = std::any_of(actions.begin(), actions.end(), [&](const Json &other) {
                             const auto about = other["objects"].get<std::vector<int>>();
-                            return other["type"] == "support" && other["value"] != "remove" && std::find(about.begin(), about.end(), index) != about.end();
+                            return other["type"] == "support" && (other["value"] == "add" || other["value"] == "only") && std::find(about.begin(), about.end(), index) != about.end();
                         });
-                        if (const auto end = kind.find("(manual)"); !more && enabled && end != std::string::npos && object->config.has("support_type") && !object->is_fdm_support_painted())
+                        const bool enforced = std::any_of(object->volumes.begin(), object->volumes.end(), [](const ModelVolume *volume) { return volume->is_support_enforcer(); });
+                        const bool usual    = print_config().opt_serialize("support_type").find("(manual)") != std::string::npos; // then the project wants it that way
+                        if (const auto end = kind.find("(manual)"); !more && enforced && !usual && enabled && end != std::string::npos && object->config.has("support_type") && !object->is_fdm_support_painted())
                             also("support_type", kind.substr(0, end) + "(auto)");
                         continue;
                     }
@@ -1120,10 +1167,26 @@ protected:
                         const auto twin = std::find_if(steps.begin(), steps.end(), [&](const Step &step) { return step.type == "support" && step.object == index && step.value != "remove" && step.slot == place; });
                         if (twin != steps.end() && (twin->value == "block") != (what == "block")) return _L("It is not clear what should happen with the support.");
                         if (twin != steps.end()) continue;
-                        if (what == "block") take_out(enforcers_at(*object, overhangs[place]));
-                        // With support from the plate only, nothing would grow here.
+                        if (what == "block") {
+                            std::vector<size_t> ids;
+                            bool                wider = false; // one of them is also about a place that was not asked for
+                            for (const auto volume : object->volumes) {
+                                if (!volume->is_support_enforcer() || !covers(*object, *volume, overhangs[place])) continue;
+                                ids.push_back(volume->id().id);
+                                for (size_t i = 0; i < overhangs.size(); ++i)
+                                    wider |= std::find(places.begin(), places.end(), int(i)) == places.end() && covers(*object, *volume, overhangs[i]);
+                            }
+                            take_out(ids, wider);
+                        }
+                        // With tree support from the plate only, nothing would grow here.
                         const std::string plate_only = setting("support_on_build_plate_only");
-                        if (what != "block" && overhangs[place].on_model && (plate_only == "1" || plate_only == "true")) also("support_on_build_plate_only", "0");
+                        if (what != "block" && overhangs[place].on_model && kind.rfind("tree", 0) == 0 && (plate_only == "1" || plate_only == "true")) {
+                            also("support_on_build_plate_only", "0");
+                            // Automatic support then also comes in other places on the model, so that is up to the user.
+                            if (what == "add" && enabled && kind.find("(auto)") != std::string::npos)
+                                for (auto &step : steps)
+                                    if (step.object == index && step.setting == "support_on_build_plate_only") step.careful = true;
+                        }
                         Step &step = add(index, -1);
                         step.value    = what == "block" ? "block" : "add";
                         step.overhang = overhangs[place];

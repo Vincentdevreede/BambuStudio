@@ -542,6 +542,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_queue = steps;
             return;
         }
+        // Kept in case it fails; then the change before this one can still be undone.
+        const auto earlier = std::make_tuple(m_undo_id, m_before, m_before_look, m_undo_base, m_undo_settings);
         m_undo_id       = 0;
         m_before        = capture_objects(p);
         m_before_look   = look(p);
@@ -561,6 +563,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_applying      = false;
         if (epoch != assistant_project_epoch) return follow_project();
         if (!failure.empty()) {
+            std::tie(m_undo_id, m_before, m_before_look, m_undo_base, m_undo_settings) = earlier;
             add_turn("app", "Not carried out. " + utf(failure));
             return say(_L("Nothing was changed.") + " " + failure);
         }

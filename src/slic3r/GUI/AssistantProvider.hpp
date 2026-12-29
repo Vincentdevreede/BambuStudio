@@ -151,6 +151,7 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
     const auto &entry = words[type];
     if (any(entry.words)) return type != "swap" || any(entry.about) || any(words["colours"].words);
     bool about = any(entry.about) || any(names[type].about) || ((type == "filament" || type == "swap") && any(words["colours"].words));
+    if (type == "cut" && (any(words["layer"].words) || any(names["layer"].words))) about = false; // "set the top layers to 5"
     if (type == "set") {
         for (const char *group : {"infill", "wall", "support", "layer", "brim", "speed"})
             about |= setting.find(group) != std::string::npos && (any(words[group].words) || any(names[group].words));
@@ -177,9 +178,9 @@ inline bool rules_out(const std::string &type, const std::string &sentence)
     if (type == "compare") return false;
     // "Take 5 mm off the bottom" is cutting, but "remove the 10 mm cube" is not.
     const bool amount = type == "remove" && (assistant_names().any(sentence, assistant_names()["mm"].words) || std::any_of(assistant_words().begin(), assistant_words().end(), [&sentence](const AssistantWords &words) { return words.any(sentence, words["mm"].words); }));
-    if (amount && assistant_names().any(sentence, assistant_names()["cut"].about)) return true;
+    if (amount && (assistant_names().any(sentence, assistant_names()["cut"].about) || assistant_names().any(sentence, assistant_names()["side"].words))) return true;
     for (const auto &words : assistant_words()) {
-        if (type == "remove" && (words.any(sentence, words["keep"].words) || (amount && words.any(sentence, words["cut"].about)))) return true;
+        if (type == "remove" && (words.any(sentence, words["keep"].words) || (amount && (words.any(sentence, words["cut"].about) || words.any(sentence, words["side"].words))))) return true;
         for (const auto &word : words["asking"].words)
             if (words.spaced && word.size() > 3 && word[0] != '^' && words.has(sentence, word.find(' ') < word.size() - 1 ? word : "^" + word)) return true;
     }
@@ -256,6 +257,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
             own = listed(sentence[0], no_or_only) || (has(no_or_only) && has(please)) || (sentence.size() > 2 && listed(sentence[0], {"ik", "i"}) && listed(sentence[1], {"wil", "want"}));
         }
         std::string before;
+        const bool layers = type == "cut" && std::any_of(sentence.begin(), sentence.end(), [&](const std::string &word) { return starts(word, {"layer", "laag", "lagen", "shell", "surface", "oppervlak"}); });
         for (const auto &word : sentence) {
             // "The cable is cut" and "a separate part" order nothing.
             static const Words describes = {"is", "are", "was", "were", "the", "a", "an", "this", "that", "its"};
@@ -277,7 +279,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
             own |= listed(word, general) || (takes_away && away) || (type == "plate" && listed(word, orders.at("move").verbs)) || (type == "support" && listed(word, makes)) ||
                    (type == "cut" && (listed(word, orders.at("slice").verbs) || listed(word, orders.at("arrange").verbs)));
             if (known) continue;
-            about |= listed(word, order->second.about) || (coloured && listed(word, colours)) || std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) { return same(word, topic); });
+            about |= (!layers && listed(word, order->second.about)) || (coloured && listed(word, colours)) || std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) { return same(word, topic); });
         }
         return type == "remove" ? own && !other : own && about;
     };
