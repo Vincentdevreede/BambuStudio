@@ -1,7 +1,7 @@
 # AI assistant in Bambu Studio
 
 > [!NOTE]
-> This is an alpha version. It works on Windows. It has not been tested on Linux and macOS yet.
+> This is an alpha version. It works on Windows and on Ubuntu 26. It has not been tested on macOS yet.
 
 The assistant is a panel to the right of the 3D view in **Prepare** and **Preview**. Open and close it with the
 button with stars next to **Slice plate** (green while the panel is open), with `Ctrl+Alt+K`
