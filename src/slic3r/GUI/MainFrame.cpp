@@ -39,6 +39,7 @@
 #include "I18N.hpp"
 #include "GLCanvas3D.hpp"
 #include "Plater.hpp"
+#include "BambuPrint.hpp"
 #include "WebViewDialog.hpp"
 #include "../Utils/Process.hpp"
 #include "format.hpp"
@@ -765,9 +766,8 @@ DPIFrame(NULL, wxID_ANY, "", wxDefaultPosition, wxDefaultSize, BORDERLESS_FRAME_
             m_plater->apply_background_progress();
             m_print_enable = get_enable_print_status();
             m_print_btn->Enable(m_print_enable);
-            if (m_print_enable) {
-                wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
-            }
+            if (m_print_enable)
+                print_plate();
             evt.Skip();
             return;
         }
@@ -2389,7 +2389,15 @@ wxBoxSizer* MainFrame::create_side_tools()
     m_print_btn->Bind(wxEVT_BUTTON, [this](wxCommandEvent& event)
         {
             //this->m_plater->select_view_3D("Preview");
-            if (m_print_select == ePrintAll || m_print_select == ePrintPlate || m_print_select == ePrintMultiMachine)
+            if (m_print_select == ePrintBambuConnect || m_print_select == ePrintBambuStudio) {
+                if (!m_plater->only_gcode_mode())
+                    m_plater->apply_background_progress();
+                m_print_enable = get_enable_print_status();
+                m_print_btn->Enable(m_print_enable);
+                if (m_print_enable)
+                    print_plate();
+            }
+            else if (m_print_select == ePrintAll || m_print_select == ePrintPlate || m_print_select == ePrintMultiMachine)
             {
                 if (!m_plater->only_gcode_mode())
                     m_plater->apply_background_progress();
@@ -2529,7 +2537,23 @@ wxBoxSizer* MainFrame::create_side_tools()
                 SideButton* export_all_sliced_file_btn = new SideButton(p, _L("Export all sliced file"), "");
                 export_all_sliced_file_btn->SetCornerRadius(0);
 
+                for (const BambuTool tool : {BambuTool::Connect, BambuTool::Studio}) {
+                    if (!BambuPrint::available(tool))
+                        continue;
+                    const wxString label = wxString::Format(_L("Print with %s"), BambuPrint::name(tool));
+                    SideButton* bambu_btn = new SideButton(p, label, "");
+                    bambu_btn->SetCornerRadius(0);
+                    bambu_btn->Bind(wxEVT_BUTTON, [this, p, tool, label](wxCommandEvent&) {
+                        const bool connect = tool == BambuTool::Connect;
+                        wxGetApp().app_config->set("print_with", connect ? "bambu_connect" : "bambu_studio");
+                        select_print_type(connect ? ePrintBambuConnect : ePrintBambuStudio, label);
+                        p->Dismiss();
+                    });
+                    p->append_button(bambu_btn);
+                }
+
                 print_plate_btn->Bind(wxEVT_BUTTON, [this, p](wxCommandEvent&) {
+                    wxGetApp().app_config->set("print_with", "this_app");
                     m_print_btn->SetLabel(_L("Print plate"));
                     m_print_select = ePrintPlate;
                     m_print_enable = get_enable_print_status();
@@ -2814,6 +2838,11 @@ bool MainFrame::get_enable_print_status()
         if (!part_plate_list.is_all_slice_results_ready_for_print()) {
             enable = false;
         }
+    }
+    else if (m_print_select == ePrintBambuConnect || m_print_select == ePrintBambuStudio) {
+        if (m_plater->only_gcode_mode())
+            return true;
+        enable = current_plate->is_slice_result_ready_for_print() && !is_all_plates;
     }
 
     BOOST_LOG_TRIVIAL(info) << boost::format("m_print_select %1%, enable= %2% ")%m_print_select %enable;
@@ -4664,9 +4693,69 @@ void MainFrame::on_config_changed(DynamicPrintConfig* config) const
         m_plater->on_config_change(*config); // propagate config change events to the plater
 }
 
+MainFrame::PrintSelectType MainFrame::preferred_print_type() const
+{
+    // A plain G-code file has no plate to hand over.
+    if (m_plater && m_plater->only_gcode_mode())
+        return ePrintPlate;
+    const std::string chosen = wxGetApp().app_config->get("print_with");
+    if (chosen == "this_app")
+        return ePrintPlate;
+    if (chosen == "bambu_studio")
+        return ePrintBambuStudio;
+    if (BambuPrint::available(BambuTool::Connect) && (chosen == "bambu_connect" || BambuPrint::installed(BambuTool::Connect)))
+        return ePrintBambuConnect;
+    return BambuPrint::installed(BambuTool::Studio) ? ePrintBambuStudio : ePrintPlate;
+}
+
+void MainFrame::print_plate()
+{
+    if ((m_print_select != ePrintBambuConnect && m_print_select != ePrintBambuStudio) || m_plater->only_gcode_mode()) {
+        wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
+        return;
+    }
+    // Saving can take a while. A second click in that time only arrives afterwards, and would open the other program twice.
+    if (m_handing_over || std::chrono::steady_clock::now() - m_handed_over < std::chrono::seconds(1))
+        return;
+    m_handing_over = true;
+    CallAfter([this, tool = m_print_select == ePrintBambuConnect ? BambuTool::Connect : BambuTool::Studio] {
+        ScopeGuard done([this] {
+            m_handing_over = false;
+            m_handed_over  = std::chrono::steady_clock::now();
+        });
+        if (!BambuPrint::installed(tool) && !BambuPrint::offer(this, tool))
+            return;
+        const boost::filesystem::path file = m_plater->export_plate_for_print();
+        if (file.empty())
+            return;
+        if (BambuPrint::open(tool, file))
+            m_plater->get_notification_manager()->push_notification(NotificationType::CustomNotification,
+                NotificationManager::NotificationLevel::RegularNotificationLevel,
+                into_u8(wxString::Format(_L("Opening %s. Choose your printer and start the print there."), BambuPrint::name(tool))));
+        else
+            show_error(this, wxString::Format(_L("Could not open %s."), BambuPrint::name(tool)));
+    });
+}
+
+void MainFrame::select_print_type(PrintSelectType select_type, const wxString& label)
+{
+    m_print_btn->SetLabel(label);
+    m_print_select = select_type;
+    m_print_enable = get_enable_print_status();
+    m_print_btn->Enable(m_print_enable);
+    this->Layout();
+}
+
 void MainFrame::set_print_button_to_default(PrintSelectType select_type)
 {
-    if (select_type == PrintSelectType::ePrintPlate) {
+    if (select_type == PrintSelectType::ePrintPlate && preferred_print_type() != ePrintPlate) {
+        const bool was_enabled = m_print_enable;
+        m_print_select         = preferred_print_type();
+        m_print_btn->SetLabel(wxString::Format(_L("Print with %s"), BambuPrint::name(m_print_select == ePrintBambuConnect ? BambuTool::Connect : BambuTool::Studio)));
+        m_print_enable = was_enabled && get_enable_print_status();
+        m_print_btn->Enable(m_print_enable);
+        this->Layout();
+    } else if (select_type == PrintSelectType::ePrintPlate) {
         m_print_btn->SetLabel(_L("Print plate"));
         m_print_select = ePrintPlate;
         if (m_print_enable)

@@ -22535,6 +22535,147 @@ msgstr "se pierden la pintura, las orejas del borde, la altura de capa variable 
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "El diseño tiene demasiados detalles. Pide uno más sencillo."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Abriendo %s. Elige allí tu impresora e inicia la impresión."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "No se pudo abrir %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Imprimir con %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "No se encontró Bambu Connect. Es un pequeño programa de Bambu Lab que envía archivos laminados a tu impresora."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "No se encontró Bambu Studio. Elige el programa si está instalado en otro lugar."
+
+msgid "Open download page"
+msgstr "Abrir página de descarga"
+
+msgid "Choose program"
+msgstr "Elegir programa"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s no está firmado por Bambu Lab, por lo que tu impresora puede rechazar órdenes de esta aplicación. Lamina aquí y elige Bambu Connect o Bambu Studio en el menú del botón de impresión para imprimir."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Esto no es Bambu Studio, o el archivo no tiene permiso para ejecutarse como programa."
+
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "El proyecto se ha sustituido o vaciado, así que esta es una conversación nueva. La anterior está en Conversaciones anteriores."
+
+msgid "This conversation cannot be opened."
+msgstr "No se puede abrir esta conversación."
+
+msgid "Earlier conversations"
+msgstr "Conversaciones anteriores"
+
+msgid "There are no earlier conversations."
+msgstr "No hay conversaciones anteriores."
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "Solo se guardan en este ordenador, sin fotos. Se conservan las 50 últimas."
+
+msgid "Click again to delete everything"
+msgstr "Haz clic otra vez para eliminar todo"
+
+msgid "centered"
+msgstr "centrado"
+
+msgid "centered from left to right"
+msgstr "centrado de izquierda a derecha"
+
+msgid "centered from front to back"
+msgstr "centrado de delante a atrás"
+
+msgid "left sides in line"
+msgstr "lados izquierdos alineados"
+
+msgid "right sides in line"
+msgstr "lados derechos alineados"
+
+msgid "fronts in line"
+msgstr "frentes alineados"
+
+msgid "backs in line"
+msgstr "partes traseras alineadas"
+
+msgid "tops at the same height"
+msgstr "partes superiores a la misma altura"
+
+msgid "undersides at the same height"
+msgstr "partes inferiores a la misma altura"
+
+msgid "middles at the same height"
+msgstr "centros a la misma altura"
+
+msgid "placed on top"
+msgstr "colocado encima"
+
+msgid "It is not clear how to merge."
+msgstr "No está claro cómo combinar."
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s tiene su propio agujero, así que no se puede restar de otro objeto."
+
+#, c-format
+msgid "take away %s"
+msgstr "restar %s"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "formar un solo objeto con %s"
+
+msgid "No size was given."
+msgstr "No se ha indicado ningún tamaño."
+
+#, c-format
+msgid "new size %s"
+msgstr "nuevo tamaño %s"
+
+msgid "It is not clear how to align."
+msgstr "No está claro cómo alinear."
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "Las piezas se alinean entre sí. Para mover todo el objeto, pide el objeto."
+
+msgid "There is nothing to align this with."
+msgstr "No hay nada con lo que alinearlo."
+
+#, c-format
+msgid "compared with %s"
+msgstr "respecto a %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "Un objeto con varias copias no se puede alinear."
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "Un objeto no puede flotar sobre la placa. Pide también que se haga un solo objeto."
+
+msgid "on the plate"
+msgstr "en la placa"
+
+msgid "It is not clear what the part should become."
+msgstr "No está claro en qué debe convertirse la pieza."
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "Solo una pieza de un objeto puede ser negativa. Pide restar un objeto de otro."
+
+msgid "becomes solid"
+msgstr "pasa a ser sólida"
+
+msgid "becomes negative, so it takes material away"
+msgstr "pasa a ser negativa, así que quita material"
+
+msgid "becomes a modifier"
+msgstr "pasa a ser un modificador"
+
 #~ msgid "Unknown error"
 #~ msgstr "Error desconocido"
 

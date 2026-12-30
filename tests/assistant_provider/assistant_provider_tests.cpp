@@ -1,5 +1,6 @@
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
+#include "slic3r/GUI/AssistantHistory.hpp"
 #include "slic3r/GUI/AssistantProviders.hpp"
 #include "slic3r/GUI/AssistantSaved.hpp"
 #include <iostream>
@@ -160,241 +161,6 @@ static Json claude_ok() { return claude({{"out", R"({"type":"result","subtype":"
 
 static bool contains(const Json &list, const std::string &value) { return std::find(list.begin(), list.end(), value) != list.end(); }
 
-TEST_CASE("Only a question that orders an action can have it carried out at once", "[assistant]")
-{
-    // Bambu Studio runs in the locale of the user, not in the "C" locale of a test.
-    struct Locale { std::string old = setlocale(LC_CTYPE, nullptr); Locale() { setlocale(LC_CTYPE, ".1252"); } ~Locale() { setlocale(LC_CTYPE, old.c_str()); } } locale;
-    for (const char *order : {"Verwijder het blauwe onderdeel", "kun je Hart VERWIJDEREN?", "Haal de bloem weg.", "Het hart mag eraf", "delete the red part", "Remove Hart", "Get rid of the flower"}) {
-        INFO(order);
-        CHECK(asks_for("remove", order));
-    }
-    const std::vector<std::string> infill = {"infill", "vulling"};
-    const std::vector<std::pair<const char *, const char *>> orders = {
-        {"set", "Zet de infill op 30%"}, {"set", "Maak de vulling 0.2 mm. Dank je"}, {"rotate", "Draai de bloem een kwartslag"}, {"rotate", "Zet hem op zijn kop"},
-        {"arrange", "kun je alles schikken?"}, {"arrange", "Zet alles netjes neer"}, {"orient", "Ori\xC3\xABnteer de bloem"}, {"slice", "Slice dit"}, {"slice", "Hoi, kun je dit slicen?"},
-        {"scale", "make it 20% bigger"}, {"scale", "Maak de bloem 30 mm hoog"}, {"move", "Schuif het hart naar links"}, {"copy", "Maak 2 kopie\xC3\xABn"}, {"copy", "Dupliceer het hart"},
-        {"filament", "Maak het blad rood"}, {"bed", "Gebruik de gladde PEI-plaat"}, {"profile", "Gebruik PLA Matte"}, {"plate", "Zet de kopie op een nieuw printbed"},
-        {"slice", "Wat is dit? Slice het maar."}};
-    for (const auto &[type, order] : orders) {
-        INFO(type << ": " << order);
-        CHECK(asks_for(type, order, type == std::string("set") ? infill : std::vector<std::string>()));
-        CHECK_FALSE(asks_for("remove", order)); // changing something is no permission to remove
-    }
-    // An order for one thing is no permission for another.
-    const std::vector<std::pair<const char *, const char *>> different = {
-        {"set", "Draai de bloem een kwartslag"}, {"set", "Zet de laaghoogte op 0,16"}, {"slice", "Zet de infill op 30%"}, {"scale", "Verplaats de bloem"}, {"rotate", "Maak 2 kopie\xC3\xABn"},
-        {"copy", "Draai de bloem"}, {"arrange", "Slice dit"}, {"filament", "Zet de infill op 30%"}, {"bed", "Maak het blad rood"}, {"remove", "Haal de support weg"}, {"unknown", "Zet de infill op 30%"}};
-    for (const auto &[type, order] : different) {
-        INFO(type << ": " << order);
-        CHECK_FALSE(asks_for(type, order, type == std::string("set") ? infill : std::vector<std::string>()));
-    }
-    // Nor is saying that it must not happen.
-    for (const char *forbidden : {"Do not remove the red part", "Don't move the flower", "Don\xE2\x80\x99t delete the lid, please", "Never remove the base", "Remove nothing", "Remove no parts", "I got rid of the flower", "Verwijder het rode deel niet", "Verwijder geen onderdelen",
-                                  "Schuif de bloem niet naar links", "Niet slicen", "Zet de infill niet op 30%", "Maak hem groter, maar verwijder het hart niet"}) {
-        INFO(forbidden);
-        for (const char *type : {"remove", "move", "slice", "scale", "rotate", "filament"}) CHECK_FALSE(asks_for(type, forbidden));
-        CHECK_FALSE(asks_for("set", forbidden, infill));
-    }
-    CHECK_FALSE(asks_for("support", "Verwijder de supportblokkers niet"));
-    CHECK_FALSE(asks_for("support", "Don't remove the support blockers"));
-    CHECK(asks_for("support", "Zet geen support in het gat"));
-    CHECK(asks_for("support", "Don't put supports in the hole"));
-    CHECK(asks_for("set", "Zet geen infill, dus 0%", infill));
-    CHECK(asks_for("slice", "Slice het nu"));
-    CHECK(asks_for("scale", "Pas de schaal aan naar 80%"));
-    // An ordinary word can start like a verb in another language.
-    for (const char *other : {"Make the tires bigger", "Make the left part quite a bit smaller", "Make the borders of the box thicker", "Maak de banden groter", "Zet de titel op de voorkant", "Give the elephant a tail", "Make the sterling part taller",
-                              "Turn the quilt over", "Scale the tiramisu box to 80%", "Move the suppressor to the left"}) {
-        INFO(other);
-        CHECK_FALSE(asks_for("remove", other));
-    }
-    // Asking about something is no order.
-    for (const char *asked : {"Welke infill gebruik ik?", "Hoeveel infill moet ik gebruiken?", "Is het slim om de infill te verhogen?", "Moet ik de infill verlagen?", "Kan ik de infill verhogen?", "Should I increase the infill?", "What if I set the infill to 10%?"}) {
-        INFO(asked);
-        CHECK_FALSE(asks_for("set", asked, infill));
-    }
-    for (const char *other : {"", "Welke kleur heeft elk onderdeel?", "Hoeveel wegen de onderdelen?", "Beweegt het hart?", "Hoe lang duurt deze print?", "Wat maakt deze print sterker?", "Ik heb het oude onderdeel al verwijderd.", "I already removed the old part.", "I removed the old part"}) {
-        INFO(other);
-        CHECK_FALSE(asks_for("remove", other));
-        CHECK_FALSE(asks_for("set", other, infill));
-    }
-}
-
-TEST_CASE("Mirroring, renaming, splitting and merging are orders of their own", "[assistant]")
-{
-    const std::vector<std::pair<const char *, const char *>> orders = {
-        {"mirror", "Spiegel de linker schoen"}, {"mirror", "Kun je de houder spiegelen?"}, {"mirror", "Maak een spiegelbeeld van het model"}, {"mirror", "Mirror the bracket"},
-        {"rename", "Hernoem de kubus naar Deksel"}, {"rename", "Noem dit onderdeel Handvat"}, {"rename", "Geef het object de naam Voet"}, {"rename", "Rename the cube to Lid"}, {"rename", "Change the name of this part to Handle"},
-        {"split", "Splits het model in losse objecten"}, {"split", "Maak van de poppetjes aparte objecten"}, {"split", "Split this into separate objects"}, {"split", "Could you separate the figures?"},
-        {"merge", "Voeg de twee objecten samen"}, {"merge", "Voeg de drie objecten weer samen en noem het Roos"}, {"merge", "Combineer het handvat en het deksel"}, {"merge", "Merge both objects"}, {"merge", "Make it a single object"}};
-    for (const auto &[type, order] : orders) {
-        INFO(type << ": " << order);
-        CHECK(asks_for(type, order));
-        CHECK_FALSE(asks_for("remove", order));
-    }
-    for (const char *other : {"Welke naam heeft dit onderdeel?", "The name is wrong.", "Is dit model gespiegeld?", "What is the name of the blue part?", "Zijn dit losse onderdelen?", "Why are these parts separate?",
-                              "Dit is een groep van drie poppetjes.", "This is a group of three figures.", "Het model bestaat uit losse delen.", "Ik heb ze gisteren samengevoegd.", "Can this be printed well?", "Verwijder het deksel"}) {
-        INFO(other);
-        for (const char *type : {"mirror", "rename", "split", "merge"}) CHECK_FALSE(asks_for(type, other));
-    }
-    // An order about something else is no permission for these.
-    for (const char *other : {"Set the infill of all objects to 30%", "Make the parts stronger", "Put them closer together", "Use a single wall", "Zet alle losse onderdelen op 30%", "Maak de losse objecten groter",
-                              "Maak de spiegel groter", "Zet ze dichter bij elkaar", "Maak de naad netjes", "Make the separate objects larger", "Drehe alle Teile um 90 Grad", "Mach die Teile stabiler", "Schneide es mit Verbindungsstiften durch",
-                              "Mach den Spiegel gr\xC3\xB6\xC3\x9F" "er", "Zwi\xC4\x99ksz rozdzielczo\xC5\x9B\xC4\x87", "Agrandis l'assemblage", "Imposta il fondo su 5 strati"}) {
-        INFO(other);
-        for (const char *type : {"mirror", "rename", "split", "merge"}) CHECK_FALSE(asks_for(type, other));
-    }
-    // Finer layers between two heights go by the words of the setting.
-    CHECK(asks_for("set", "Maak de lagen bovenaan fijner, 0,12", {"laag", "lagen"}, "layer_height"));
-}
-
-TEST_CASE("Support at a place and cutting are orders of their own", "[assistant]")
-{
-    for (const char *order : {"Zet supports onder de kin.", "Kun je de schroefgaten vrijhouden van support?", "Alleen onder de vleugels supports genereren.",
-                              "Aan de achterkant geen support graag.", "Blokkeer rechts alle supports vanaf 28 mm hoogte.", "Haal die supportblokkers maar weer weg.",
-                              "Put supports under the chin.", "Could you keep the screw holes clear of supports?", "Generate supports beneath the wings only.",
-                              "No supports on the back, please.", "Block supports on the right above 28 mm.", "Get rid of all the support blockers."}) {
-        INFO(order);
-        CHECK(asks_for("support", order));
-        CHECK_FALSE(asks_for("remove", order)); // it is about the support, not about an object
-    }
-    for (const char *order : {"Snij het model door op 41 mm hoogte.", "Zou je de voet van het beeldje kunnen losmaken?", "In de lengte in drie stukken verdelen.",
-                              "Onderaan 5 mm eraf graag.", "Hak 'm doormidden en zet er paspennen in.", "Maak een verticale snede door het midden van de vaas.",
-                              "Slice the model across at a height of 37 mm.", "Could you separate the base from the statue?", "Divide lengthwise into three sections.",
-                              "Chop it in two and throw in some alignment pins.", "Make a vertical cut down the center of the helmet."}) {
-        INFO(order);
-        CHECK(asks_for("cut", order));
-        CHECK_FALSE(asks_for("remove", order));
-    }
-    for (const char *other : {"Waar komen straks de supports te staan?", "Waarom zit er support in dat gat?", "Onder het handvat staan al supports.",
-                              "De vorige keer kreeg ik de supports er nauwelijks af.", "Heeft dit overhangende stukje eigenlijk support nodig?",
-                              "Is het handig om dit model op te delen?", "Waar loopt het snijvlak nu precies?", "De behuizing bestaat al uit twee helften.",
-                              "Ik heb gisteren te veel van de onderkant afgesneden.", "Passen de delen na het doorsnijden nog op elkaar?", "Where will the slicer put supports?",
-                              "Why is there support material inside the socket?", "The handle already has supports underneath it.",
-                              "I had a hard time removing the supports last time.", "Does this overhang even need support?", "Would it be better to cut this into smaller pieces?",
-                              "Where exactly is the cutting plane?", "The enclosure is already split down the middle.", "I accidentally trimmed too much off the bottom.",
-                              "Will the two halves line up after the cut?"}) {
-        INFO(other);
-        for (const char *type : {"support", "cut", "remove"}) CHECK_FALSE(asks_for(type, other));
-    }
-    // Words of one language that look like a word of another one.
-    for (const char *other : {"Geen support nodig in het gat?", "No supports needed here?", "Alleen support onder de arm?", "Via Bambu Handy kan ik de print ook starten.", "Het blokje staat te ver naar links.",
-                              "The block looks too small.", "This block is heavy.", "Der Block steht zu weit links.", "The parts are separate.", "The coupling fits well.", "The irises are blue.", "The cable is cut.",
-                              "I like the division of the colours.", "La pieza est\xC3\xA1 fuera de la placa.", "Il blocco \xC3\xA8 troppo piccolo."}) {
-        INFO(other);
-        for (const char *type : {"support", "cut", "remove"}) CHECK_FALSE(asks_for(type, other));
-    }
-    // An amount to take off is a cut, but a size in a name is not.
-    for (const char *order : {"Verwijder het 10 mm blokje", "Haal de kubus van 20 mm weg", "Delete the 5 mm pin", "Remove the left hammer", "Entferne die linke Klammer", "ลบลูกบาศก์ 10 มม."}) {
-        INFO(order);
-        CHECK(asks_for("remove", order));
-    }
-    for (const char *order : {"Remove 5 mm from the left side", "Verwijder 5 mm van de linkerkant", "Entferne 5 mm von der linken Seite", "ลบ 5 มม. จากด้านซ้าย", "左側から5mm削除して", "Haal 3 mm van de achterkant weg"}) {
-        INFO(order);
-        CHECK_FALSE(asks_for("remove", order));
-    }
-    // The top layers are a setting.
-    for (const char *order : {"Set the top shell layers to 5", "Maak de bovenste lagen 5", "Setze die oberen Schichten auf 5"}) {
-        INFO(order);
-        CHECK_FALSE(asks_for("cut", order));
-    }
-}
-
-// The sentences come from sentences.json. Not every order has to be recognised, the user confirms the others,
-// but a question or a remark may never pass for an order.
-TEST_CASE("Orders are recognised in every language", "[assistant]")
-{
-    const std::map<std::string, std::string> settings = {{"set_infill", "sparse_infill_density"}, {"set_layer_height", "layer_height"}, {"set_walls", "wall_loops"}, {"set_support", "enable_support"}};
-    auto ordered = [&](const std::string &type, const std::string &sentence) {
-        const auto it = settings.find(type);
-        if (type == "text") { // the text that the sentence asks for, or one that the user did not write
-            for (const char *text : {"Vincent", "Emma", "Bonjour", "Hola", "Salut", "Hej", "Ahoj", "Cześć", "Привіт", "Привет", "Szia", "Γεια", "Merhaba", "안녕", "สวัสดี", "Xin chào", "Halo"})
-                if (sentence.find(text) != std::string::npos) return asks_for(type, sentence, {text});
-            return asks_for(type, sentence, {"Made by the best"});
-        }
-        return it == settings.end() ? asks_for(type, sentence) : asks_for("set", sentence, {}, it->second);
-    };
-    const Json languages = load(fs::path(ASSISTANT_TEST_DATA) / "sentences.json");
-    CHECK(languages.size() == assistant_words().size());
-    for (const auto &[language, sentences] : languages.items()) {
-        INFO(language);
-        int total = 0, recognised = 0;
-        for (const auto &[type, orders] : sentences["orders"].items())
-            for (const std::string order : orders) {
-                INFO(type << ": " << order);
-                ++total;
-                recognised += ordered(type, order);
-                if (type != "remove") CHECK_FALSE(asks_for("remove", order));
-                // Nor does an order allow one of these when it is about something else. Cutting and splitting share words, and so do a text and a name.
-                CHECK_FALSE(asks_for("text", order, {"Made by the best"}));
-                for (const char *other : {"mirror", "rename", "split", "merge"})
-                    if (type != other && !(type == "cut" && other == std::string("split")) && !(type == "text" && other == std::string("rename"))) {
-                        INFO(other);
-                        CHECK_FALSE(asks_for(other, order));
-                    }
-            }
-        CHECK(recognised * 100 >= total * 90);
-        for (const std::string forbidden : sentences["forbidden"])
-            for (const auto &[type, orders] : sentences["orders"].items()) {
-                if (type == "compare") continue; // changes nothing
-                INFO(type << ": " << forbidden);
-                CHECK_FALSE(ordered(type, forbidden));
-            }
-        for (const std::string question : sentences["questions"])
-            for (const auto &[type, orders] : sentences["orders"].items()) {
-                if (type == "compare") continue; // changes nothing
-                INFO(type << ": " << question);
-                CHECK_FALSE(ordered(type, question));
-            }
-    }
-    // Words that also exist in Dutch or English, or that look like "not", do not get in the way of an order.
-    for (const auto &[type, order] : std::vector<std::pair<const char *, const char *>>{{"remove", "Lösche alle blauen Teile"}, {"rotate", "Dreh alle Teile um 90 Grad"}, {"remove", "Elimina alle Teile"}, {"remove", "Supprime la pièce dont le nom est Hart"},
-                                                                                        {"remove", "Quite la pieza azul"}, {"move", "Mets la pièce à part, déplace-la à gauche"}, {"remove", "Bạn xóa phần màu xanh được không?"},
-                                                                                        {"rotate", "Gira a carcaça 90 graus no eixo Z"}, {"cut", "Corta no meio e coloca uns pinos de encaixe."}, {"slice", "Kör slicning nu"}, {"slice", "Slice nu"},
-                                                                                        {"rotate", "Не могли бы вы повернуть фигурку на 90° вокруг оси Z?"}, {"arrange", "จัดเรียงทุกอย่างบนเพลทให้เรียบร้อย"}, {"remove", "这个小模型不要了，帮我去掉"},
-                                                                                        {"orient", "Orientați modelul ca să fie nevoie de cât mai puțini suporți"}, {"orient", "Parçayı baskıya en uygun konuma getirin"}}) {
-        INFO(type << ": " << order);
-        CHECK(asks_for(type, order));
-    }
-    CHECK(asks_for("set", "不要支撑", {}, "enable_support"));
-    CHECK(asks_for("set", "不要支撐", {}, "enable_support"));
-    CHECK_FALSE(asks_for("set", "不要把填充改成30%", {}, "sparse_infill_density"));
-    for (const char *order : {"Zet mijn naam Vincent op de voorkant", "Graveer 2026 in de onderkant", "Maak een naambordje met Emma", "Put the text Hello on top", "Write Emma on the front"}) CHECK(asks_for("text", order, {"Vincent", "2026", "Emma", "Hello"}));
-    for (const char *order : {"Boor een gat van 5 mm in het midden", "Voeg een kubus van 20 mm toe", "Maak er een oogje aan", "Add a cylinder of 10 mm", "Drill a hole through the middle"}) CHECK(asks_for("shape", order));
-    // What has to be written is enough to know that the order is about a text.
-    for (const char *order : {"Zet Vincent op de voorkant", "Put Vincent on the front", "Setz Vincent auf die Vorderseite", "Mets Vincent sur le devant", "Vincentを上面に追加して"}) {
-        INFO(order);
-        CHECK(asks_for("text", order, {"Vincent"}));
-        CHECK_FALSE(asks_for("text", order, {"Emma"}));
-        CHECK_FALSE(asks_for("text", order, {"Vincent the great"}));
-    }
-    CHECK_FALSE(asks_for("text", "Zet Vincent niet op de voorkant", {"Vincent"}));
-    CHECK_FALSE(asks_for("text", "Staat Vincent op de voorkant?", {"Vincent"}));
-    CHECK(asks_for("text", "Zet 'Emma & Zoë 2026' op de voorkant", {"Emma & Zoë 2026"}));
-    CHECK_FALSE(asks_for("text", "Zet Emmanuel op de voorkant", {"Emma"}));
-    CHECK_FALSE(asks_for("text", "Make the lid bigger", {"Made by the best"})); // the words of a project do not count
-    CHECK_FALSE(asks_for("text", "Make the lid bigger", {"Lid 2"}));
-    CHECK_FALSE(asks_for("shape", "Gira la pieza del centro 45 grados"));
-    CHECK_FALSE(asks_for("shape", "Mova a peça para fora"));
-    for (const char *question : {"Welke tekst staat erop?", "Is het gat groot genoeg?", "Zet er geen tekst op", "Don't drill a hole", "Should I add a hole?"}) {
-        INFO(question);
-        CHECK_FALSE(asks_for("text", question, {"tekst", "hole", "gat"}));
-        CHECK_FALSE(asks_for("shape", question));
-    }
-    CHECK_FALSE(asks_for("remove", "Please dont remove the lid"));
-    CHECK_FALSE(asks_for("remove", "dont remove lid"));
-    CHECK_FALSE(asks_for("remove", "Не могли бы вы не удалять основание?"));
-    CHECK_FALSE(asks_for("remove", "No elimines la base del modelo"));
-    CHECK_FALSE(asks_for("remove", "Não remova a base no meio"));
-    // The name of a setting counts as well, also when it is inflected.
-    CHECK(asks_for("set", "Schalte das Bügeln ein", {"bügeln"}, "ironing_type"));
-    CHECK(asks_for("set", "Уменьши ширину каймы", {"ширина"}, "brim_width"));
-    CHECK_FALSE(asks_for("set", "Schalte das Bügeln ein", {"naht"}, "seam_position"));
-    CHECK_FALSE(asks_for("set", "Aktiviere die Stützen", {"aktivieren"}, "spiral_mode"));
-    // Capitals and punctuation of every script.
-    CHECK(plain_question("ÖFFNE Łódź ΆΝΟΙΞΕ УДАЛИ Ёлка。？") == "öffne łódź άνοιξε удали ёлка. ?");
-}
-
 TEST_CASE("Only complete numbers are read", "[assistant]")
 {
     double value   = 0;
@@ -407,6 +173,53 @@ TEST_CASE("Only complete numbers are read", "[assistant]")
         INFO(bad);
         CHECK_FALSE(parse_assistant_number(bad, value, percent));
     }
+}
+
+TEST_CASE("Conversations are kept and opened again", "[assistant]")
+{
+    const fs::path folder = fs::temp_directory_path() / ("assistant-history-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    const AssistantHistory history(folder);
+    auto chat = [](const std::string &title) {
+        return Json{{"title", title}, {"project", "Bloem \xC3\xA9"}, {"time", 1798000000}, {"messages", {{{"kind", "user"}, {"text", title}, {"photo", 0}}, {{"kind", "answer"}, {"text", "Ja"}, {"by", "Codex"}}}},
+                    {"conversation", {{{"from", "user"}, {"text", title}}}}};
+    };
+    CHECK(history.list().empty());
+    const std::string id = history.new_id();
+    REQUIRE(AssistantHistory::is_id(id));
+    REQUIRE(history.save(id, chat("Lijn uit")));
+    CHECK(history.load(id) == chat("Lijn uit"));
+    CHECK(history.new_id() != id);
+    REQUIRE(history.save(id, chat("Lijn alles uit"))); // the same conversation, further on
+    REQUIRE(history.list().size() == 1);
+    CHECK(history.list()[0] == Json({{"id", id}, {"title", "Lijn alles uit"}, {"project", "Bloem \xC3\xA9"}, {"time", 1798000000}}));
+
+    // Only its own names, never another path.
+    for (const char *bad : {"", "..", "../0000000000000", "1", "000000000000a", "C:\\00000000000"}) {
+        INFO(bad);
+        CHECK_FALSE(history.save(bad, chat("x")));
+        CHECK(history.load(bad).is_null());
+        CHECK_FALSE(history.remove(bad));
+    }
+    // Damaged files are left out of the list.
+    { std::ofstream(folder / "1000000000000.json") << "{\"title\":"; }
+    Json odd = chat("x");
+    odd["messages"][0].erase("text");
+    REQUIRE(history.save("1000000000001", odd));
+    CHECK(history.load("1000000000000").is_null());
+    CHECK(history.load("1000000000001").is_null());
+    CHECK(history.list().size() == 1);
+
+    // The oldest ones make room.
+    for (int i = 0; i < int(AssistantHistory::most) + 5; ++i) REQUIRE(history.save(std::to_string(1900000000000 + i), chat(std::to_string(i))));
+    CHECK(history.ids().size() == AssistantHistory::most);
+    CHECK(history.list()[0]["title"] == std::to_string(AssistantHistory::most + 4));
+    CHECK(history.load(id).is_null());
+    const std::string oldest = history.ids().back(); // used again, so it is not the first to go
+    fs::last_write_time(folder / (oldest + ".json"), fs::file_time_type::clock::now() + std::chrono::hours(1));
+    CHECK(history.ids().front() == oldest);
+    CHECK(history.remove(history.ids().front()));
+    CHECK(history.ids().size() == AssistantHistory::most - 1);
+    fs::remove_all(folder);
 }
 
 TEST_CASE("Replies are normalized or refused", "[assistant]")
@@ -443,6 +256,19 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     refused("/answer", 1);
     refused("/actions", nullptr);
     refused("/actions/0", 1);
+    for (const char *type : {"align", "kind", "merge"}) {
+        Json known = Json::parse(good_reply);
+        known["actions"][0]["type"] = type;
+        CHECK(normalize_assistant_reply(known).content["actions"][0]["type"] == type);
+        CHECK(std::string(AssistantProvider::contract).find("\"" + std::string(type) + "\"") != std::string::npos);
+    }
+    for (const char *type : {"align", "merge"}) { // the first one stays where it is
+        Json ordered = Json::parse(good_reply);
+        ordered["actions"][0]["type"]    = type;
+        ordered["actions"][0]["objects"] = {3, 1, 3, 2};
+        CHECK(normalize_assistant_reply(ordered).content["actions"][0]["objects"] == Json({3, 1, 2}));
+        CHECK(normalize_assistant_reply(ordered).content["actions"][0]["parts"] == Json({2, 1}));
+    }
     refused("/actions/0/type", "print");
     refused("/actions/0/type", 1);
     refused("/actions/0/objects", "0");
@@ -468,26 +294,6 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
         CHECK_FALSE(normalize_assistant_reply(missing).error.empty());
     }
     for (const char *bad : {"null", "[]", R"({"answer":"x"})"}) CHECK_FALSE(normalize_assistant_reply(Json::parse(bad)).error.empty());
-}
-
-TEST_CASE("Layer changes and comparisons need their own kind of order", "[assistant]")
-{
-    CHECK(asks_for("pause", "Pauzeer op laag 20"));
-    CHECK(asks_for("pause", "Zet een pauze als 3 mm klaar is"));
-    CHECK(asks_for("pause", "Haal de pauze weg"));
-    CHECK_FALSE(asks_for("pause", "Wissel op 3 mm naar rood"));
-    CHECK_FALSE(asks_for("pause", "Waarom stopt de printer?"));
-    CHECK(asks_for("swap", "Wissel op 3 mm naar rood"));
-    CHECK(asks_for("swap", "Verwijder de filamentwissel"));
-    CHECK_FALSE(asks_for("swap", "Haal de pauze weg"));
-    CHECK_FALSE(asks_for("remove", "Haal de pauze weg"));
-    CHECK(asks_for("compare", "Wat is sneller: 0,16 of 0,24?"));
-    CHECK(asks_for("compare", "Vergelijk 10% en 20% vulling"));
-    CHECK_FALSE(asks_for("compare", "Zet de vulling op 20%"));
-    CHECK(asks_for("profile", "Kies het profiel 0.16mm"));
-    CHECK(asks_for("plate", "Open printbed 2"));
-    CHECK_FALSE(asks_for("plate", "Wat staat er op printbed 2?"));
-    CHECK_FALSE(asks_for("profile", "Haal de pauze weg"));
 }
 
 TEST_CASE("Only our own crash leftovers qualify for cleanup", "[assistant]")

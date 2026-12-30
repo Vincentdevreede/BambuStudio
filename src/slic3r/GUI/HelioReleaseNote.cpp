@@ -3353,7 +3353,7 @@ HelioRatingDialog::HelioRatingDialog(wxWindow *parent, int original, int optimiz
     m_button_print_plate->Bind(wxEVT_LEFT_DOWN, [this](wxMouseEvent& e) {
         EndModal(wxID_OK);
         wxGetApp().plater()->CallAfter([]() {
-            wxPostEvent(wxGetApp().plater(), SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
+            wxGetApp().mainframe->print_plate();
         });
     });
     m_button_print_plate->Bind(wxEVT_ENTER_WINDOW, [this](auto& e) { SetCursor(wxCURSOR_HAND); });

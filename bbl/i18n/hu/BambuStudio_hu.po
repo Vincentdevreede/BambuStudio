@@ -22526,6 +22526,147 @@ msgstr "a festés, a peremfülek, a változó rétegmagasság és az egyes rész
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "A terv túl részletes. Kérjen egyszerűbbet."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "%s megnyitása. Ott válaszd ki a nyomtatót, és indítsd el a nyomtatást."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "A(z) %s nem nyitható meg."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Nyomtatás ezzel: %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "A Bambu Connect nem található. Ez a Bambu Lab kis programja, amely a szeletelt fájlokat a nyomtatóra küldi."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "A Bambu Studio nem található. Válaszd ki a programot, ha máshová van telepítve."
+
+msgid "Open download page"
+msgstr "Letöltési oldal megnyitása"
+
+msgid "Choose program"
+msgstr "Program kiválasztása"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "A(z) %s nincs a Bambu Lab által aláírva, ezért a nyomtató elutasíthatja az alkalmazás parancsait. Szeletelj itt, majd a nyomtatáshoz válaszd a Bambu Connect vagy a Bambu Studio lehetőséget a nyomtatás gomb menüjében."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Ez nem a Bambu Studio, vagy a fájl nem futtatható programként."
+
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "A projektet lecserélték vagy kiürítették, ezért ez egy új beszélgetés. Az előzőt a Korábbi beszélgetések alatt találja."
+
+msgid "This conversation cannot be opened."
+msgstr "Ez a beszélgetés nem nyitható meg."
+
+msgid "Earlier conversations"
+msgstr "Korábbi beszélgetések"
+
+msgid "There are no earlier conversations."
+msgstr "Nincsenek korábbi beszélgetések."
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "Csak ezen a számítógépen tárolódnak, fényképek nélkül. Az utolsó 50 marad meg."
+
+msgid "Click again to delete everything"
+msgstr "Kattintson újra az összes törléséhez"
+
+msgid "centered"
+msgstr "középre igazítva"
+
+msgid "centered from left to right"
+msgstr "balról jobbra középre igazítva"
+
+msgid "centered from front to back"
+msgstr "elölről hátra középre igazítva"
+
+msgid "left sides in line"
+msgstr "bal oldalak egy vonalban"
+
+msgid "right sides in line"
+msgstr "jobb oldalak egy vonalban"
+
+msgid "fronts in line"
+msgstr "elülső oldalak egy vonalban"
+
+msgid "backs in line"
+msgstr "hátsó oldalak egy vonalban"
+
+msgid "tops at the same height"
+msgstr "felső oldalak azonos magasságban"
+
+msgid "undersides at the same height"
+msgstr "alsó oldalak azonos magasságban"
+
+msgid "middles at the same height"
+msgstr "közepek azonos magasságban"
+
+msgid "placed on top"
+msgstr "ráhelyezve"
+
+msgid "It is not clear how to merge."
+msgstr "Nem egyértelmű, hogyan kell egyesíteni."
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "A(z) %s saját furattal rendelkezik, ezért nem vonható ki másik objektumból."
+
+#, c-format
+msgid "take away %s"
+msgstr "%s kivonása"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "egy objektum létrehozása ezzel: %s"
+
+msgid "No size was given."
+msgstr "Nincs megadva méret."
+
+#, c-format
+msgid "new size %s"
+msgstr "új méret: %s"
+
+msgid "It is not clear how to align."
+msgstr "Nem egyértelmű, hogyan kell igazítani."
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "A részek egymáshoz igazodnak. Az egész objektum mozgatásához az objektumot kérje."
+
+msgid "There is nothing to align this with."
+msgstr "Nincs mihez igazítani."
+
+#, c-format
+msgid "compared with %s"
+msgstr "ehhez képest: %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "Több példányból álló objektum nem igazítható."
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "Egy objektum nem lebeghet a tálca felett. Kérje azt is, hogy egy objektum legyen belőlük."
+
+msgid "on the plate"
+msgstr "a tálcán"
+
+msgid "It is not clear what the part should become."
+msgstr "Nem egyértelmű, mivé váljon a rész."
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "Csak egy objektum része lehet negatív. Kérje az egyik objektum kivonását a másikból."
+
+msgid "becomes solid"
+msgstr "tömör lesz"
+
+msgid "becomes negative, so it takes material away"
+msgstr "negatív lesz, tehát anyagot vesz el"
+
+msgid "becomes a modifier"
+msgstr "módosító lesz"
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

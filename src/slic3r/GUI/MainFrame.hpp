@@ -14,6 +14,7 @@
 #endif // __APPLE__
 
 #include <string>
+#include <chrono>
 #include <map>
 #include <atomic>
 #include <memory>
@@ -282,7 +283,9 @@ public:
         eExportAllSlicedFile = 8,
         ePrintMultiMachine   = 9,
         eSendMultiApp        = 10,
-        eSendMultiAppAll     = 11
+        eSendMultiAppAll     = 11,
+        ePrintBambuConnect   = 12,
+        ePrintBambuStudio    = 13
     };
 
     void update_layout();
@@ -370,6 +373,13 @@ public:
     // Propagate changed configuration from the Tab to the Plater and save changes to the AppConfig
     void        on_config_changed(DynamicPrintConfig* cfg) const ;
     void        set_print_button_to_default(PrintSelectType select_type);
+    // The way to print that the user chose before, or else software of Bambu Lab that is installed.
+    PrintSelectType preferred_print_type() const;
+    void        select_print_type(PrintSelectType select_type, const wxString& label);
+    // Prints the current plate in the way that the print button shows.
+    void        print_plate();
+    bool        m_handing_over{ false };
+    std::chrono::steady_clock::time_point m_handed_over;
 
     bool can_save() const;
     bool can_save_as() const;

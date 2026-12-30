@@ -34,7 +34,7 @@ namespace GUI {
 #define PRINT_CANCELED_STR          _L("Task canceled.")
 #define SEND_PRINT_FAILED_STR       _L("Failed to send the print job. Please try again.")
 #define UPLOAD_FTP_FAILED_STR       _L("Failed to upload file to ftp. Please try again.")
-#define PRINT_SIGNED_STR            _L("Your software is not signed, and some printing functions have been restricted. Please use the officially signed software version.")
+#define PRINT_SIGNED_STR            wxString::Format(_L("Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."), SLIC3R_APP_FULL_NAME)
 
 #define DESC_NETWORK_ERROR      _L("Check the current status of the bambu server by clicking on the link above.")
 #define DESC_FILE_TOO_LARGE     _L("The size of the print file is too large. Please adjust the file size and try again.")

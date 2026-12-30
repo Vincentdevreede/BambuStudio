@@ -22524,6 +22524,147 @@ msgstr "phần tô vẽ, tai viền, chiều cao lớp thay đổi và cài đ�
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Bản vẽ có quá nhiều chi tiết. Hãy yêu cầu một bản đơn giản hơn."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Đang mở %s. Hãy chọn máy in và bắt đầu in ở đó."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "Không thể mở %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "In bằng %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Không tìm thấy Bambu Connect. Đây là chương trình nhỏ của Bambu Lab dùng để gửi tệp đã cắt lớp đến máy in của bạn."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Không tìm thấy Bambu Studio. Hãy chọn chương trình nếu nó được cài ở nơi khác."
+
+msgid "Open download page"
+msgstr "Mở trang tải xuống"
+
+msgid "Choose program"
+msgstr "Chọn chương trình"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s không được Bambu Lab ký, vì vậy máy in có thể từ chối lệnh từ ứng dụng này. Hãy cắt lớp ở đây rồi chọn Bambu Connect hoặc Bambu Studio trong menu của nút in để in."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Đây không phải là Bambu Studio, hoặc tệp không được phép chạy như một chương trình."
+
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "Dự án đã được thay thế hoặc xóa trống, nên đây là cuộc trò chuyện mới. Cuộc trước nằm trong Các cuộc trò chuyện trước."
+
+msgid "This conversation cannot be opened."
+msgstr "Không thể mở cuộc trò chuyện này."
+
+msgid "Earlier conversations"
+msgstr "Các cuộc trò chuyện trước"
+
+msgid "There are no earlier conversations."
+msgstr "Không có cuộc trò chuyện nào trước đây."
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "Chúng chỉ được lưu trên máy tính này, không kèm ảnh. Giữ lại 50 cuộc gần nhất."
+
+msgid "Click again to delete everything"
+msgstr "Nhấp lần nữa để xóa tất cả"
+
+msgid "centered"
+msgstr "căn giữa"
+
+msgid "centered from left to right"
+msgstr "căn giữa từ trái sang phải"
+
+msgid "centered from front to back"
+msgstr "căn giữa từ trước ra sau"
+
+msgid "left sides in line"
+msgstr "các cạnh trái thẳng hàng"
+
+msgid "right sides in line"
+msgstr "các cạnh phải thẳng hàng"
+
+msgid "fronts in line"
+msgstr "các mặt trước thẳng hàng"
+
+msgid "backs in line"
+msgstr "các mặt sau thẳng hàng"
+
+msgid "tops at the same height"
+msgstr "các mặt trên cùng độ cao"
+
+msgid "undersides at the same height"
+msgstr "các mặt dưới cùng độ cao"
+
+msgid "middles at the same height"
+msgstr "các tâm cùng độ cao"
+
+msgid "placed on top"
+msgstr "đặt lên trên"
+
+msgid "It is not clear how to merge."
+msgstr "Không rõ cần gộp như thế nào."
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s có lỗ riêng nên không thể trừ khỏi vật thể khác."
+
+#, c-format
+msgid "take away %s"
+msgstr "trừ %s"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "tạo một vật thể cùng với %s"
+
+msgid "No size was given."
+msgstr "Chưa cho biết kích thước."
+
+#, c-format
+msgid "new size %s"
+msgstr "kích thước mới %s"
+
+msgid "It is not clear how to align."
+msgstr "Không rõ cần căn chỉnh như thế nào."
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "Các phần được căn theo nhau. Để di chuyển cả vật thể, hãy yêu cầu vật thể đó."
+
+msgid "There is nothing to align this with."
+msgstr "Không có gì để căn theo."
+
+#, c-format
+msgid "compared with %s"
+msgstr "so với %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "Không thể căn chỉnh vật thể có nhiều bản sao."
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "Vật thể không thể lơ lửng phía trên bàn in. Hãy yêu cầu gộp chúng thành một vật thể."
+
+msgid "on the plate"
+msgstr "trên bàn in"
+
+msgid "It is not clear what the part should become."
+msgstr "Không rõ phần này cần trở thành gì."
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "Chỉ một phần của vật thể mới có thể thành phần âm. Hãy yêu cầu trừ vật thể này khỏi vật thể kia."
+
+msgid "becomes solid"
+msgstr "trở thành khối đặc"
+
+msgid "becomes negative, so it takes material away"
+msgstr "trở thành phần âm, tức là lấy bớt vật liệu"
+
+msgid "becomes a modifier"
+msgstr "trở thành phần điều chỉnh"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 
