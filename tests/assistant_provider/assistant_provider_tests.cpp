@@ -354,6 +354,15 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
     CHECK_FALSE(asks_for("set", "不要把填充改成30%", {}, "sparse_infill_density"));
     for (const char *order : {"Zet mijn naam Vincent op de voorkant", "Graveer 2026 in de onderkant", "Maak een naambordje met Emma", "Put the text Hello on top", "Write Emma on the front"}) CHECK(asks_for("text", order));
     for (const char *order : {"Boor een gat van 5 mm in het midden", "Voeg een kubus van 20 mm toe", "Maak er een oogje aan", "Add a cylinder of 10 mm", "Drill a hole through the middle"}) CHECK(asks_for("shape", order));
+    // What has to be written is enough to know that the order is about a text.
+    for (const char *order : {"Zet Vincent op de voorkant", "Put Vincent on the front", "Setz Vincent auf die Vorderseite", "Mets Vincent sur le devant", "Vincentを上面に追加して"}) {
+        INFO(order);
+        CHECK(asks_for("text", order, words_of("Vincent")));
+        CHECK_FALSE(asks_for("text", order, words_of("Emma")));
+    }
+    CHECK_FALSE(asks_for("text", "Zet Vincent niet op de voorkant", words_of("Vincent")));
+    CHECK_FALSE(asks_for("text", "Staat Vincent op de voorkant?", words_of("Vincent")));
+    CHECK(words_of("Zo\xC3\xAB 2026 is OK") == std::vector<std::string>{"zo\xC3\xAB"});
     for (const char *question : {"Welke tekst staat erop?", "Is het gat groot genoeg?", "Zet er geen tekst op", "Don't drill a hole", "Should I add a hole?"}) {
         INFO(question);
         CHECK_FALSE(asks_for("text", question));
