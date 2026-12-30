@@ -23009,6 +23009,33 @@ msgstr "Không thể lưu các chỉ dẫn."
 msgid "This setting is for a part that is not added."
 msgstr "Cài đặt này dành cho một bộ phận không được thêm vào."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Mức sử dụng gói đăng ký %s của bạn"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Mỗi %s giờ"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Mỗi %s ngày"
+
+msgid "Per week"
+msgstr "Mỗi tuần"
+
+#, c-format
+msgid "%s used"
+msgstr "Đã dùng %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Bắt đầu lại: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Đo lúc: %s. Việc sử dụng ngoài ứng dụng này cũng được tính."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

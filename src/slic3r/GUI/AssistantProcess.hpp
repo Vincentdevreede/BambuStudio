@@ -46,6 +46,7 @@ public:
         std::vector<std::string>           args;
         std::map<std::string, std::string> environment; // all of it: nothing else is passed on
         std::filesystem::path              folder, in, out, err; // no in: nothing to read
+        std::string                        feed = {}; // instead of in: a short text, after which the input stays open until end_input()
     };
 
     AssistantProcess() = default;
@@ -108,8 +109,17 @@ public:
 
         SECURITY_ATTRIBUTES inherit{sizeof(inherit), nullptr, TRUE};
         const std::wstring  in = command.in.empty() ? L"NUL" : command.in.wstring();
+        HANDLE              fed = INVALID_HANDLE_VALUE;
+        if (!command.feed.empty()) {
+            DWORD written = 0;
+            // Room for all of it, so that writing does not wait for the tool.
+            if (!CreatePipe(&fed, &m_feed, &inherit, DWORD(command.feed.size() + 1)))
+                fed = INVALID_HANDLE_VALUE, m_feed = nullptr;
+            else
+                WriteFile(m_feed, command.feed.data(), DWORD(command.feed.size()), &written, nullptr);
+        }
         // Only these three handles are inherited, never unrelated handles owned by the slicer.
-        HANDLE handles[] = {CreateFileW(in.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING, 0, nullptr),
+        HANDLE handles[] = {!command.feed.empty() ? fed : CreateFileW(in.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &inherit, OPEN_EXISTING, 0, nullptr),
                             CreateFileW(command.out.c_str(), GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, 0, nullptr),
                             CreateFileW(command.err.c_str(), GENERIC_WRITE, FILE_SHARE_READ, &inherit, CREATE_ALWAYS, 0, nullptr)};
         // The job takes the whole process tree down when we cancel, time out or crash.
@@ -172,10 +182,18 @@ public:
         }
         if (m_job) CloseHandle(m_job);
         m_child = m_job = nullptr;
+        end_input();
+    }
+
+    // Tells a tool that was started with a feed that nothing more will come.
+    void end_input()
+    {
+        if (m_feed) CloseHandle(m_feed);
+        m_feed = nullptr;
     }
 
 private:
-    HANDLE m_child = nullptr, m_job = nullptr;
+    HANDLE m_child = nullptr, m_job = nullptr, m_feed = nullptr;
 
     static std::wstring widen(const std::string &utf8)
     {
@@ -244,8 +262,25 @@ private:
         const long                most  = sysconf(_SC_OPEN_MAX);
         const int                 files = int(most > 0 && most < 65536 ? most : 65536);
 
-        int report[2]; // tells why the tool did not start; closes by itself when it did
-        if (pipe(report) != 0) return false;
+        int report[2], fed = -1; // report tells why the tool did not start; closes by itself when it did
+        if (!command.feed.empty()) {
+            int ends[2];
+            if (pipe(ends) != 0) return false;
+            for (int end : ends) fcntl(end, F_SETFD, FD_CLOEXEC);
+            fed    = ends[0];
+            m_feed = ends[1];
+            // Before the tool exists, so it cannot have closed its end yet. A pipe has room for much more than this.
+            if (write(m_feed, command.feed.data(), command.feed.size()) != ssize_t(command.feed.size())) {
+                close(fed);
+                end_input();
+                return false;
+            }
+        }
+        if (pipe(report) != 0) {
+            if (fed >= 0) close(fed);
+            end_input();
+            return false;
+        }
         fcntl(report[0], F_SETFD, FD_CLOEXEC);
         fcntl(report[1], F_SETFD, FD_CLOEXEC);
 #ifdef __linux__
@@ -270,7 +305,7 @@ private:
 
             // Above the first three, which can be closed when the slicer has no terminal.
             const int channel = fcntl(report[1], F_DUPFD_CLOEXEC, 3);
-            const int streams[] = {fcntl(open(in.c_str(), O_RDONLY), F_DUPFD_CLOEXEC, 3),
+            const int streams[] = {fcntl(fed >= 0 ? fed : open(in.c_str(), O_RDONLY), F_DUPFD_CLOEXEC, 3),
                                    fcntl(open(out.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600), F_DUPFD_CLOEXEC, 3),
                                    fcntl(open(err.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0600), F_DUPFD_CLOEXEC, 3)};
             bool ok = true;
@@ -290,8 +325,10 @@ private:
         }
         pthread_sigmask(SIG_SETMASK, &before, nullptr);
         close(report[1]);
+        if (fed >= 0) close(fed);
         if (child < 0) {
             close(report[0]);
+            end_input();
             return false;
         }
         setpgid(child, child); // whoever is first
@@ -328,11 +365,20 @@ private:
 #endif
         code    = done != m_child ? 1 : WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
         m_child = 0;
+        end_input();
         return true;
+    }
+
+    // Tells a tool that was started with a feed that nothing more will come.
+    void end_input()
+    {
+        if (m_feed >= 0) close(m_feed);
+        m_feed = -1;
     }
 
     void stop()
     {
+        end_input();
         if (!m_child) return;
         kill(-m_child, SIGKILL);
         kill(m_child, SIGKILL);
@@ -342,6 +388,7 @@ private:
 
 private:
     pid_t m_child = 0;
+    int   m_feed  = -1;
 #endif
 };
 

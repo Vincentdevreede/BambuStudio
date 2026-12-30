@@ -7,8 +7,11 @@
 #include "AssistantProvider.hpp"
 #include <atomic>
 #include <chrono>
+#include <cmath>
+#include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <iomanip>
 #include <map>
 #include <regex>
 #include <sstream>
@@ -33,10 +36,17 @@ public:
         m_photo        = photo;
         // Thinking harder takes longer.
         const std::uint64_t factor = options.effort == "xhigh" || options.effort == "max" ? 4 : options.effort == "high" ? 2 : 1;
-        begin(false, m_timeout * factor, request(instructions, data));
+        begin(Mode::Ask, m_timeout * factor, request(instructions, data));
     }
 
-    void probe() override { begin(true, std::min<std::uint64_t>(m_timeout, 20000), {}); }
+    void probe() override { begin(Mode::Probe, std::min<std::uint64_t>(m_timeout, 20000), {}); }
+
+    void measure() override
+    {
+        m_limits.clear();
+        begin(Mode::Measure, std::min<std::uint64_t>(m_timeout, 20000), {});
+    }
+    std::vector<AssistantLimit> limits() const override { return m_limits; }
 
     State poll() override
     {
@@ -44,17 +54,22 @@ public:
         if (!m_process.active()) return State::Idle;
         Output result;
         if (!m_process.ended(result.code)) {
+            // A tool that waits for more input ends by itself once it has answered and hears that nothing more comes.
+            if (m_mode == Mode::Measure && m_limits.empty() && !(m_limits = read_limits(read(m_workspace / "stdout.txt"))).empty()) m_process.end_input();
             if (assistant_ticks() - m_started > m_limit)
                 finish(AssistantReply::failure(assistant_text("Time-out: no answer received from %s.", {name()})));
             return m_finished ? State::Finished : State::Running;
         }
         result.out = read(m_workspace / "stdout.txt");
         result.err = read(m_workspace / "stderr.txt");
-        if (asking())
+        if (m_mode == Mode::Measure) {
+            m_limits = read_limits(result.out);
+            finish({});
+        } else if (asking())
             finish(answer(result));
         else if (auto failure = check(m_step++, result); !failure.error.empty())
             finish(failure);
-        else if (m_probing && m_step == probe_checks())
+        else if (m_mode == Mode::Probe && m_step == probe_checks())
             finish({}); // ready for use
         else if (!launch())
             finish(launch_failure());
@@ -136,6 +151,10 @@ protected:
     virtual Args           ask_args() const = 0;
     virtual AssistantReply answer(const Output &result) const = 0;
     virtual std::string    request(const std::string &instructions, const std::string &data) const = 0;
+    virtual Args           measure_args() const = 0;
+    virtual std::string    measure_feed() const { return {}; } // see AssistantProcess::Command
+    // Gets what the tool has written so far, so there can be half a line at the end.
+    virtual std::vector<AssistantLimit> read_limits(const std::string &out) const = 0;
 
     std::string        file(const char *leaf) const { return AssistantProcess::text(m_workspace / leaf); }
     const std::string &instructions() const { return m_instructions; }
@@ -191,6 +210,48 @@ protected:
 
     static nlohmann::json parse(const std::string &text) { return nlohmann::json::parse(text, nullptr, false); }
 
+    // The first line with a message that fits.
+    template<class Fits> static nlohmann::json find_line(const std::string &out, Fits fits)
+    {
+        std::istringstream lines(out);
+        for (std::string line; std::getline(lines, line);)
+            if (auto message = parse(line); message.is_object() && fits(message)) return message;
+        return {};
+    }
+    // What is there below these keys, or null.
+    static nlohmann::json inside(const nlohmann::json &message, std::initializer_list<const char *> keys)
+    {
+        const nlohmann::json *found = &message;
+        for (const char *key : keys) {
+            if (!found->is_object() || !found->contains(key)) return {};
+            found = &(*found)[key];
+        }
+        return *found;
+    }
+    static void add_limit(std::vector<AssistantLimit> &limits, AssistantLimit limit)
+    {
+        if (limit.minutes <= 0 || !std::isfinite(limit.used) || limit.model.size() > 40 || limits.size() >= 6) return;
+        limit.used = std::clamp(limit.used, 0., 100.);
+        limits.push_back(std::move(limit));
+    }
+    // Such as 2026-12-30T22:50:00+00:00, with or without a fraction. Another time zone than UTC is not expected: 0.
+    static std::int64_t utc_seconds(const std::string &text)
+    {
+        std::tm            time = {};
+        std::istringstream stream(text);
+        std::string        rest;
+        stream >> std::get_time(&time, "%Y-%m-%dT%H:%M:%S");
+        if (!stream) return 0;
+        std::getline(stream, rest);
+        if (!rest.empty() && rest[0] == '.') rest.erase(0, std::min(rest.find_first_not_of("0123456789", 1), rest.size()));
+        if (rest != "Z" && rest != "+00:00") return 0;
+#ifdef _WIN32
+        return std::max<std::int64_t>(0, _mkgmtime(&time));
+#else
+        return std::max<std::int64_t>(0, timegm(&time));
+#endif
+    }
+
     // The raw text may hold account details, so it only selects one of our own messages.
     AssistantReply describe_failure(const Output &result) const
     {
@@ -218,26 +279,30 @@ protected:
     }
 
 private:
+    enum class Mode { Ask, Probe, Measure };
+
     std::filesystem::path m_workspace, m_exe;
     std::string           m_configured, m_instructions, m_photo;
     AssistantProcess      m_process;
     size_t                m_step = 0;
     std::uint64_t         m_started = 0, m_timeout = 180000, m_limit = 0;
-    bool                  m_finished = false, m_probing = false;
+    bool                  m_finished = false;
+    Mode                  m_mode = Mode::Ask;
+    std::vector<AssistantLimit> m_limits;
     AssistantReply        m_reply;
     AssistantOptions      m_options;
 
-    bool asking() const { return !m_probing && m_step == checks(); }
+    bool asking() const { return m_mode == Mode::Ask && m_step == checks(); }
 
     AssistantReply launch_failure() const
     {
         return AssistantReply::failure(assistant_text("Cannot start the %s CLI. %s", {name(), install_hint()}), AssistantProblem::NotInstalled);
     }
 
-    void begin(bool probing, std::uint64_t limit, const std::string &input)
+    void begin(Mode mode, std::uint64_t limit, const std::string &input)
     {
         cancel();
-        m_probing = probing;
+        m_mode    = mode;
         m_limit   = limit;
         m_step    = 0;
         m_started = assistant_ticks();
@@ -245,7 +310,7 @@ private:
         if (m_exe.empty())
             finish(AssistantReply::failure(assistant_text("%s CLI not found. %s", {name(), install_hint()}), AssistantProblem::NotInstalled));
         else if (!make_workspace() || !write(m_workspace / "request.txt", input) || !write(m_workspace / "schema.json", contract) ||
-                 (!probing && !m_photo.empty() && !write(m_workspace / "photo.jpg", m_photo)))
+                 (mode == Mode::Ask && !m_photo.empty() && !write(m_workspace / "photo.jpg", m_photo)))
             finish(AssistantReply::failure(assistant_text("Cannot write temporary files.")));
         else if (!launch())
             finish(launch_failure());
@@ -352,8 +417,10 @@ private:
 
     bool launch()
     {
-        AssistantProcess::Command command{m_exe, asking() ? ask_args() : check_args(m_step), environment(), m_workspace, {}, m_workspace / "stdout.txt", m_workspace / "stderr.txt"};
+        const bool                measuring = m_mode == Mode::Measure;
+        AssistantProcess::Command command{m_exe, measuring ? measure_args() : asking() ? ask_args() : check_args(m_step), environment(), m_workspace, {}, m_workspace / "stdout.txt", m_workspace / "stderr.txt"};
         if (asking()) command.in = m_workspace / "request.txt";
+        if (measuring) command.feed = measure_feed();
         return m_process.start(command);
     }
 

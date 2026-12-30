@@ -23000,6 +23000,33 @@ msgstr "Instruktionerna kunde inte sparas."
 msgid "This setting is for a part that is not added."
 msgstr "Den här inställningen gäller en del som inte läggs till."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Användning av ditt %s-abonnemang"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Per %s timmar"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Per %s dagar"
+
+msgid "Per week"
+msgstr "Per vecka"
+
+#, c-format
+msgid "%s used"
+msgstr "%s använt"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Börjar om: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Uppmätt: %s. Användning utanför appen räknas också."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

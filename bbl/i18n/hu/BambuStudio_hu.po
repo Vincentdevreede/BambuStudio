@@ -23011,6 +23011,33 @@ msgstr "Az utasításokat nem sikerült menteni."
 msgid "This setting is for a part that is not added."
 msgstr "Ez a beállítás egy olyan részre vonatkozik, amely nem kerül hozzáadásra."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "A(z) %s-előfizetés használata"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "%s óránként"
+
+#, c-format
+msgid "Per %s days"
+msgstr "%s naponta"
+
+msgid "Per week"
+msgstr "Hetente"
+
+#, c-format
+msgid "%s used"
+msgstr "%s felhasználva"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Újraindul: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Mérve: %s. Az alkalmazáson kívüli használat is számít."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

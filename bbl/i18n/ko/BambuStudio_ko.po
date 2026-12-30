@@ -23009,6 +23009,33 @@ msgstr "지시문을 저장할 수 없습니다."
 msgid "This setting is for a part that is not added."
 msgstr "이 설정은 추가되지 않는 파트에 대한 것입니다."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "%s 구독 사용량"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "%s시간당"
+
+#, c-format
+msgid "Per %s days"
+msgstr "%s일당"
+
+msgid "Per week"
+msgstr "주당"
+
+#, c-format
+msgid "%s used"
+msgstr "%s 사용함"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "다시 시작: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "측정: %s. 이 앱 밖에서의 사용도 포함됩니다."
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

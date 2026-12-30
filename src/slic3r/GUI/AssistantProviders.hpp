@@ -130,6 +130,25 @@ protected:
         return reply;
     }
 
+    // The app server is meant for programs like this one. It stops as soon as its input ends, also in the middle of a request.
+    Args        measure_args() const override { return {"app-server"}; }
+    std::string measure_feed() const override
+    {
+        const nlohmann::json hello = {{"id", 1}, {"method", "initialize"}, {"params", {{"clientInfo", {{"name", "assistant"}, {"title", "Assistant"}, {"version", "1"}}}}}};
+        return hello.dump() + "\n{\"method\":\"initialized\"}\n{\"id\":2,\"method\":\"account/rateLimits/read\",\"params\":null}\n";
+    }
+    std::vector<AssistantLimit> read_limits(const std::string &out) const override
+    {
+        std::vector<AssistantLimit> limits;
+        const auto message = find_line(out, [](const nlohmann::json &line) { return line.contains("id") && line["id"] == 2; });
+        for (const char *key : {"primary", "secondary"}) {
+            const auto limit = inside(message, {"result", "rateLimits", key});
+            if (const auto used = inside(limit, {"usedPercent"}), minutes = inside(limit, {"windowDurationMins"}), resets = inside(limit, {"resetsAt"}); used.is_number() && minutes.is_number_integer())
+                add_limit(limits, {minutes.get<int>(), used.get<double>(), resets.is_number_integer() ? resets.get<std::int64_t>() : 0, {}});
+        }
+        return limits;
+    }
+
 private:
     Args                        m_disable;
     std::vector<AssistantModel> m_models;
@@ -219,6 +238,28 @@ protected:
         if (photo().empty()) return data;
         const nlohmann::json image = {{"type", "image"}, {"source", {{"type", "base64"}, {"media_type", "image/jpeg"}, {"data", assistant_base64(photo())}}}};
         return nlohmann::json{{"type", "user"}, {"message", {{"role", "user"}, {"content", {image, {{"type", "text"}, {"text", data}}}}}}}.dump() + "\n";
+    }
+
+    // This command is answered by the tool itself. Slash commands have to stay on for it.
+    Args measure_args() const override
+    {
+        return {"-p", "/usage", "--verbose", "--output-format", "stream-json", "--tools", "", "--restricted", "--safe-mode", "--strict-mcp-config", "--no-session-persistence"};
+    }
+    std::vector<AssistantLimit> read_limits(const std::string &out) const override
+    {
+        std::vector<AssistantLimit> limits;
+        const auto message = find_line(out, [](const nlohmann::json &line) { return line.contains("usage_report"); });
+        const auto list    = inside(message, {"usage_report", "rate_limits", "limits"});
+        if (!list.is_array()) return limits;
+        for (const auto &limit : list) {
+            const auto group = inside(limit, {"group"}), used = inside(limit, {"percent"}), resets = inside(limit, {"resets_at"}), model = inside(limit, {"scope", "model", "display_name"});
+            const int  minutes = group == "session" ? 300 : group == "weekly" ? 10080 : 0;
+            if (!minutes || !used.is_number()) continue;
+            // A limit for something else than one model would look like the general one.
+            if (const auto scope = inside(limit, {"scope"}); !scope.is_null() && !model.is_string()) continue;
+            add_limit(limits, {minutes, used.get<double>(), resets.is_string() ? utc_seconds(resets.get<std::string>()) : 0, model.is_string() ? model.get<std::string>() : std::string()});
+        }
+        return limits;
     }
 
     AssistantReply answer(const Output &result) const override

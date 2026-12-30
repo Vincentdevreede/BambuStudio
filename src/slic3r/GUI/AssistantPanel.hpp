@@ -40,6 +40,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         std::vector<AssistantModel>        models;
         bool                               known = false, choose_when_ready = false;
         bool ready() const { return known && status.error.empty(); }
+        // How much of the subscription has been used, when that was measured, and when it was last tried.
+        std::unique_ptr<AssistantProvider> meter;
+        std::vector<AssistantLimit>        limits;
+        std::int64_t                       measured = 0, tried = 0;
     };
 
     wxWebView            *m_page = nullptr;    // created when the panel is first opened
@@ -404,7 +408,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "Change the settings of one profile at a time. "
             "filament: print whole objects, or parts of 1 object, with another existing slot from now on; x is that slot. This changes the colour of the part, not the material of a slot. "
             "rotate: x, y, z in degrees around the axes of the bed. "
-            "scale: with value=mm, x, y and z are the new size in mm and 0 leaves that side as it is; for something round that gets another diameter give x and y both. With value=mm even everything grows or shrinks along with the size you give, so give 1 of the 3. With value empty x, y, z are percent of the current size (100 stays the same). Use mm if question gives a size. "
+            "scale: with value=mm, x, y and z are the new size in mm and 0 leaves that side as it is; for something round that gets another diameter give x and y both. With value=mm even everything grows or shrinks along with the size you give, so give 1 of the 3. If question gives one size for a whole object, such as make it 60 mm wide, that is mm even, unless question wants it stretched. With value empty x, y, z are percent of the current size (100 stays the same). Use mm if question gives a size. "
             "A solid part keeps standing where it stands when it is scaled, a negative one grows from its middle; to make a hole deeper, also move it. "
             "move: x (to the right) and y (to the back) in mm, relative. For parts z is up. For whole objects z is 0, unless merge makes them one object in the same order. "
             "align: put things in line. setting is one word per direction, separated by spaces: center (the middles above each other, seen from above), x or y (only that direction centered), left, right, front, back (those sides in line), and for the height top, bottom, middle or on (stands on top of the other). "
@@ -497,6 +501,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     void receive(Plater *p)
     {
         const AssistantReply reply = m_provider->take();
+        measure();
         if (!reply.error.empty()) {
             take_back_question();
             if (reply.problem == AssistantProblem::NotInstalled || reply.problem == AssistantProblem::NotSignedIn) {
@@ -561,8 +566,40 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         provider.probe->probe();
     }
 
+    static std::int64_t now() { return std::int64_t(std::time(nullptr)); }
+
+    // Only for the provider in use: another one is not contacted for this.
+    void measure()
+    {
+        auto &provider = m_providers[m_choice];
+        if (!provider.ready() || provider.meter) return;
+        provider.tried = now();
+        provider.meter = create_provider(m_choice);
+        provider.meter->measure();
+    }
+
+    void poll_meters()
+    {
+        for (auto &provider : m_providers) {
+            if (!provider.meter || provider.meter->poll() != AssistantProvider::State::Finished) continue;
+            provider.meter->take();
+            // Without an answer the last one stays, with the time it is from.
+            if (auto limits = provider.meter->limits(); !limits.empty()) {
+                provider.limits   = std::move(limits);
+                provider.measured = now();
+            }
+            provider.meter.reset();
+        }
+        // A limit that started again since then.
+        const auto &chosen = m_providers[m_choice];
+        if (IsShown() && now() - chosen.tried > 300 &&
+            std::any_of(chosen.limits.begin(), chosen.limits.end(), [&chosen](const AssistantLimit &limit) { return limit.resets > chosen.measured && limit.resets <= now(); }))
+            measure();
+    }
+
     void poll_providers()
     {
+        poll_meters();
         for (size_t i = 0; i < m_providers.size(); ++i) {
             auto &provider = m_providers[i];
             if (!provider.probe || provider.probe->poll() != AssistantProvider::State::Finished) continue;
@@ -571,6 +608,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             provider.known  = true;
             provider.probe.reset();
             if (i == m_choice) {
+                measure();
                 check_options();
                 // The login looks fine from here, but the question still failed on it.
                 if (provider.ready() && !m_failed.empty()) say(utf(m_failed));
@@ -603,6 +641,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         };
         m_options = {stored("model"), stored("effort")};
         check_options();
+        measure();
     }
 
     void pick(size_t index)
@@ -1191,7 +1230,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const auto  last    = running ? nullptr : undoable(p);
         Json state = {{"dark", wxGetApp().dark_mode()}, {"name", name}, {"messages", m_messages}, {"running", running}, {"draft", m_draft},
                       {"undo", last ? last->id : 0}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
-                      {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}, {"saved", m_saved}, {"saved_note", m_saved_note},
+                      {"usage", nullptr}, {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}, {"saved", m_saved}, {"saved_note", m_saved_note},
                       {"log", nullptr}, {"log_shared", m_share_log}, {"log_matches", m_share_log ? log_for_provider(p).size() : 0}, {"log_added", m_log_added}};
         if (m_log_open) view_log(p, state);
 
@@ -1201,6 +1240,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             state["providers"].push_back({{"id", assistant_providers()[i].id}, {"name", assistant_providers()[i].name}, {"on", i == m_choice},
                 {"status", utf(!provider.known ? _L("Checking...") : provider.ready() ? _L("Ready") : problem == AssistantProblem::NotInstalled ? _L("Not installed") :
                                problem == AssistantProblem::NotSignedIn ? _L("Not signed in") : _L("Not available"))}});
+        }
+        if (chosen.ready() && !chosen.limits.empty()) {
+            state["usage"] = {{"measured", chosen.measured}, {"limits", Json::array()}};
+            for (const auto &limit : chosen.limits)
+                state["usage"]["limits"].push_back({{"minutes", limit.minutes}, {"used", limit.used}, {"resets", limit.resets}, {"model", limit.model}});
         }
         if (chosen.known && !chosen.ready()) {
             const auto problem = chosen.status.problem;
@@ -1278,6 +1322,13 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             L("Earlier conversations"),
             L("There are no earlier conversations."),
             L("They are only kept on this computer, without photos. The last 50 stay."),
+            L("Usage of your %s subscription"),
+            L("Per %s hours"),
+            L("Per %s days"),
+            L("Per week"),
+            L("%s used"),
+            L("Starts again: %s"),
+            L("Measured at %s. Use outside this app counts too."),
             L("Delete"),
             L("Delete all"),
             L("Click again to delete everything"),
@@ -1395,6 +1446,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             WebView::RunScript(m_page, "translate(" + wxString::FromAscii(page_texts().dump(-1, ' ', true).c_str()) + "," + wxString::FromAscii(Json(language).dump(-1, ' ', true).c_str()) + ")");
         } else if (action == "close")
             return open(false);
+        else if (action == "usage") {
+            if (now() - m_providers[m_choice].tried > 60) measure();
+        }
         else if (action == "ask")
         {
             const std::string question = utf(utf(text("text")).Trim().Trim(false)), photo = read_photo(text("photo"));
@@ -1803,8 +1857,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         for (size_t i = 0; i < m_providers.size(); ++i) {
             if (show)
                 check_provider(i);
-            else
+            else {
                 m_providers[i].probe.reset();
+                m_providers[i].meter.reset();
+            }
         }
 #ifndef _WIN32
         // GTK leaves the window without focus when the focused page disappears, and then Ctrl+Alt+K no longer arrives.

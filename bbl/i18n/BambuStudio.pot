@@ -22348,3 +22348,30 @@ msgstr ""
 
 msgid "This setting is for a part that is not added."
 msgstr ""
+
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr ""
+
+#, c-format
+msgid "Per %s hours"
+msgstr ""
+
+#, c-format
+msgid "Per %s days"
+msgstr ""
+
+msgid "Per week"
+msgstr ""
+
+#, c-format
+msgid "%s used"
+msgstr ""
+
+#, c-format
+msgid "Starts again: %s"
+msgstr ""
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr ""

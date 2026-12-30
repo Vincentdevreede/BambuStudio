@@ -68,8 +68,11 @@ static int fake_cli(const fs::path &self, const std::vector<std::string> &args)
         if (fcntl(file, F_GETFD) != -1) call["files"] = call["files"].get<int>() + 1;
 #endif
     const std::string first = args.empty() ? "" : args[0];
-    const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : first == "debug" ? "models" : "ask";
+    const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : first == "debug" ? "models" : first == "app-server" || (args.size() > 1 && args[1] == "/usage") ? "usage" : "ask";
     if (step == "ask") call["stdin"] = std::string(std::istreambuf_iterator<char>(std::cin), {});
+    // The app server reads its requests while its input stays open, and answers the last one.
+    if (first == "app-server")
+        for (std::string line; call["feed"].size() < 3 && std::getline(std::cin, line);) call["feed"].push_back(Json::parse(line));
     Json calls = load(folder / "calls.json");
     if (!calls.is_array()) calls = Json::array();
     calls.push_back(call);
@@ -84,6 +87,11 @@ static int fake_cli(const fs::path &self, const std::vector<std::string> &args)
     std::cerr << act.value("err", "");
     for (size_t i = 0; i + 1 < args.size(); ++i)
         if (args[i] == "-o" && act.contains("reply")) std::ofstream(AssistantProcess::path(args[i + 1])) << act["reply"].get<std::string>();
+    if (first == "app-server") {
+        std::cout.flush();
+        std::cin.get(); // until its input ends
+        store(folder / "ended.json", bool(std::cin.eof()));
+    }
     return act.value("code", 0);
 }
 
@@ -380,6 +388,81 @@ TEST_CASE("Codex answers through its reply file with every known tool disabled",
     CHECK(contains(calls[2]["args"], "apps"));
     CHECK_FALSE(contains(calls[2]["args"], "plugins")); // not in this version, Codex would refuse it
     CHECK_FALSE(contains(calls[2]["args"], "new_thing"));
+}
+
+template<class Provider> static std::vector<AssistantLimit> measure(const FakeTool &tool, std::uint64_t timeout = 20000)
+{
+    Provider provider(AssistantProcess::text(tool.exe));
+    provider.set_timeout(timeout);
+    provider.measure();
+    const auto reply = wait(provider);
+    CHECK(reply.content.is_null());
+    CHECK(workspaces() == 0);
+    return provider.limits();
+}
+
+TEST_CASE("Claude tells how much of the subscription is used", "[assistant]")
+{
+    auto report = [](const std::string &limits) {
+        return Json{{"usage", {{"out", "{\"type\":\"system\"}\nno json\n{\"type\":\"assistant\",\"usage_report\":{\"rate_limits\":{\"limits\":" + limits + "}}}\n{\"type\":\"result\"}\n"}}}};
+    };
+    FakeTool   tool("claude", report(R"([{"group":"session","percent":8,"resets_at":"2026-12-30T22:50:00+00:00","scope":null},
+        {"group":"weekly","percent":15.5,"resets_at":"2026-12-31T13:00:00.123456Z","scope":null},
+        {"group":"weekly","percent":120,"resets_at":"2026-12-31T13:00:00+02:00","scope":{"model":{"display_name":"Fable"},"surface":null}},
+        {"group":"weekly","percent":50,"resets_at":null,"scope":{"model":null,"surface":"x"}},
+        {"group":"monthly","percent":50}, {"group":"session","percent":"veel"}, 7])" ));
+
+    Json        scenario = load(tool.folder / "scenario.json");
+    std::string out = scenario["usage"]["out"];
+    for (size_t at; (at = out.find(",\n        ")) != std::string::npos;) out.replace(at, 10, ",");
+    scenario["usage"]["out"] = out;
+    store(tool.folder / "scenario.json", scenario);
+
+    const auto limits = measure<ClaudeCliProvider>(tool);
+    REQUIRE(limits.size() == 3);
+    CHECK(limits[0].minutes == 300);
+    CHECK(limits[0].used == 8);
+    CHECK(limits[0].resets == 1798671000);
+    CHECK(limits[0].model == "");
+    CHECK(limits[1].minutes == 10080);
+    CHECK(limits[1].used == 15.5);
+    CHECK(limits[1].resets == 1798722000);
+    CHECK(limits[2].used == 100);
+    CHECK(limits[2].resets == 0); // another time zone is not guessed
+    CHECK(limits[2].model == "Fable");
+    // It is a command of the tool: one call, and no question.
+    const Json calls = tool.calls();
+    REQUIRE(calls.size() == 1);
+    CHECK(calls[0]["args"][1] == "/usage");
+    CHECK_FALSE(contains(calls[0]["args"], "--disable-slash-commands"));
+
+    for (const char *none : {"null", "[]", "{}", "[{\"percent\":5}]"}) CHECK(measure<ClaudeCliProvider>(FakeTool("claude", report(none))).empty());
+    CHECK(measure<ClaudeCliProvider>(FakeTool("claude", {{"usage", {{"out", "Unknown command"}, {"code", 1}}}})).empty());
+}
+
+TEST_CASE("Codex tells how much of the subscription is used", "[assistant]")
+{
+    const std::string hello = "{\"id\":1,\"result\":{}}\n{\"method\":\"status\"}\n";
+    auto answer = [&hello](const std::string &limits) { return Json{{"usage", {{"out", hello + "{\"id\":2,\"result\":{\"rateLimits\":" + limits + "}}\n"}}}}; };
+    FakeTool   tool("codex", answer(R"({"primary":{"usedPercent":3,"windowDurationMins":300,"resetsAt":1798682407},"secondary":{"usedPercent":11,"windowDurationMins":10080,"resetsAt":null}})"));
+    const auto limits = measure<CodexCliProvider>(tool);
+    REQUIRE(limits.size() == 2);
+    CHECK(limits[0].minutes == 300);
+    CHECK(limits[0].used == 3);
+    CHECK(limits[0].resets == 1798682407);
+    CHECK(limits[1].minutes == 10080);
+    CHECK(limits[1].resets == 0);
+    const Json calls = tool.calls();
+    REQUIRE(calls.size() == 1);
+    CHECK(calls[0]["args"] == Json({"app-server"}));
+    REQUIRE(calls[0]["feed"].size() == 3);
+    CHECK(calls[0]["feed"][0]["method"] == "initialize");
+    CHECK(calls[0]["feed"][2]["method"] == "account/rateLimits/read");
+    CHECK(load(tool.folder / "ended.json") == true); // it could end by itself
+
+    CHECK(measure<CodexCliProvider>(FakeTool("codex", answer(R"({"primary":{"usedPercent":40,"windowDurationMins":43200},"secondary":null})"))).size() == 1);
+    // An older version without the app server, and one that never answers.
+    CHECK(measure<CodexCliProvider>(FakeTool("codex", {{"usage", {{"out", hello}}}}), 700).empty());
 }
 
 TEST_CASE("The temporary folder can have any letter in its name", "[assistant]")

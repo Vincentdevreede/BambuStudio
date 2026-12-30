@@ -23090,6 +23090,33 @@ msgstr "Pokyny se nepodařilo uložit."
 msgid "This setting is for a part that is not added."
 msgstr "Toto nastavení je pro část, která se nepřidá."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Využití předplatného %s"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Za %s h"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Za %s d"
+
+msgid "Per week"
+msgstr "Za týden"
+
+#, c-format
+msgid "%s used"
+msgstr "Využito %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Začne znovu: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Změřeno: %s. Počítá se i použití mimo tuto aplikaci."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

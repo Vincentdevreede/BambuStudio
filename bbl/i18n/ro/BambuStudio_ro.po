@@ -23043,6 +23043,33 @@ msgstr "Instrucțiunile nu au putut fi salvate."
 msgid "This setting is for a part that is not added."
 msgstr "Această setare este pentru o piesă care nu se adaugă."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Utilizarea abonamentului %s"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "La %s ore"
+
+#, c-format
+msgid "Per %s days"
+msgstr "La %s zile"
+
+msgid "Per week"
+msgstr "Pe săptămână"
+
+#, c-format
+msgid "%s used"
+msgstr "%s folosit"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Repornește: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Măsurat: %s. Se numără și utilizarea din afara acestei aplicații."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

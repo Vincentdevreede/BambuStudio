@@ -22966,6 +22966,33 @@ msgstr "指示を保存できませんでした。"
 msgid "This setting is for a part that is not added."
 msgstr "この設定は、追加されないパーツのものです。"
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "%s サブスクリプションの使用量"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "%s 時間あたり"
+
+#, c-format
+msgid "Per %s days"
+msgstr "%s 日あたり"
+
+msgid "Per week"
+msgstr "1 週間あたり"
+
+#, c-format
+msgid "%s used"
+msgstr "%s 使用済み"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "リセット: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "測定: %s。このアプリ以外での使用も含まれます。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

@@ -23026,6 +23026,33 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση των οδηγιώ
 msgid "This setting is for a part that is not added."
 msgstr "Αυτή η ρύθμιση αφορά ένα τμήμα που δεν προστίθεται."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Χρήση της συνδρομής σας %s"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Ανά %s ώρες"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Ανά %s ημέρες"
+
+msgid "Per week"
+msgstr "Ανά εβδομάδα"
+
+#, c-format
+msgid "%s used"
+msgstr "Χρησιμοποιήθηκε %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Ξεκινά ξανά: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Μέτρηση: %s. Μετρά και η χρήση εκτός αυτής της εφαρμογής."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

@@ -23006,6 +23006,33 @@ msgstr "บันทึกคำสั่งไม่ได้"
 msgid "This setting is for a part that is not added."
 msgstr "การตั้งค่านี้เป็นของชิ้นส่วนที่ไม่ได้ถูกเพิ่ม"
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "การใช้งานการสมัครสมาชิก %s ของคุณ"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "ต่อ %s ชั่วโมง"
+
+#, c-format
+msgid "Per %s days"
+msgstr "ต่อ %s วัน"
+
+msgid "Per week"
+msgstr "ต่อสัปดาห์"
+
+#, c-format
+msgid "%s used"
+msgstr "ใช้ไป %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "เริ่มใหม่: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "วัดเมื่อ: %s การใช้งานนอกแอปนี้นับรวมด้วย"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

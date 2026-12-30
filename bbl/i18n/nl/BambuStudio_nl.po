@@ -23016,6 +23016,33 @@ msgstr "De instructies konden niet worden opgeslagen."
 msgid "This setting is for a part that is not added."
 msgstr "Deze instelling is voor een onderdeel dat niet wordt toegevoegd."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Verbruik van je %s-abonnement"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Per %s uur"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Per %s dagen"
+
+msgid "Per week"
+msgstr "Per week"
+
+#, c-format
+msgid "%s used"
+msgstr "%s gebruikt"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Begint opnieuw: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Gemeten: %s. Gebruik buiten deze app telt ook mee."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

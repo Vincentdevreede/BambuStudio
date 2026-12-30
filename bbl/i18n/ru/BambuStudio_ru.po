@@ -23266,6 +23266,33 @@ msgstr "Не удалось сохранить инструкции."
 msgid "This setting is for a part that is not added."
 msgstr "Эта настройка относится к части, которая не будет добавлена."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Использование подписки %s"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "За %s ч"
+
+#, c-format
+msgid "Per %s days"
+msgstr "За %s дн."
+
+msgid "Per week"
+msgstr "За неделю"
+
+#, c-format
+msgid "%s used"
+msgstr "Использовано %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Начнётся заново: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Измерено: %s. Использование вне этого приложения тоже учитывается."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

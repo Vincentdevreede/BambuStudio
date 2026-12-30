@@ -23012,6 +23012,33 @@ msgstr "Talimatlar kaydedilemedi."
 msgid "This setting is for a part that is not added."
 msgstr "Bu ayar, eklenmeyen bir parça için."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "%s aboneliğinizin kullanımı"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "%s saatte"
+
+#, c-format
+msgid "Per %s days"
+msgstr "%s günde"
+
+msgid "Per week"
+msgstr "Haftada"
+
+#, c-format
+msgid "%s used"
+msgstr "%s kullanıldı"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Yeniden başlar: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Ölçüm: %s. Bu uygulama dışındaki kullanım da sayılır."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 
