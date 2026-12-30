@@ -22664,6 +22664,344 @@ msgstr "devine negativă, deci îndepărtează material"
 msgid "becomes a modifier"
 msgstr "devine un modificator"
 
+msgid "Nothing was saved or exported."
+msgstr "Nu s-a salvat și nu s-a exportat nimic."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Proiectul nu poate fi salvat acum. Închideți instrumentul deschis sau deschideți un proiect în locul unui fișier feliat."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Salvat ca %s."
+
+msgid "The project was not saved."
+msgstr "Proiectul nu a fost salvat."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Exportul nu este posibil acum. Verificați avertismentele din vizualizarea 3D și dacă placa feliată este încă deschisă."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Export: %s. Dacă nu ați anulat, fișierul se află în locul ales de dvs."
+
+msgid "there was no room for more copies"
+msgstr "nu a fost loc pentru mai multe copii"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "A fost deschisă altă placă, așa că nu s-a salvat și nu s-a exportat nimic."
+
+msgid "Filling the plate"
+msgstr "Se umple placa"
+
+msgid "Choose where to save it"
+msgstr "Alegeți unde se salvează"
+
+msgid "Saved instructions"
+msgstr "Instrucțiuni salvate"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Salvați o întrebare pe care o puneți des, de exemplu standardul dvs. pentru PETG. Când o alegeți, apare în casetă; nu se trimite nimic până nu apăsați Trimiteți."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Elimină %s"
+
+msgid "Remove this instruction?"
+msgstr "Eliminați această instrucțiune?"
+
+msgid "Keep"
+msgstr "Păstrează"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Nume, de exemplu standardul meu pentru PETG"
+
+msgid "Replace"
+msgstr "Înlocuiește"
+
+msgid "Save the question in the box under a name."
+msgstr "Salvați întrebarea din casetă sub un nume."
+
+msgid "Type a question in the box to save it."
+msgstr "Scrieți o întrebare în casetă pentru a o salva."
+
+msgid "Print log"
+msgstr "Jurnal de imprimare"
+
+msgid "Back to the conversation"
+msgstr "Înapoi la conversație"
+
+msgid "How did this print go?"
+msgstr "Cum a ieșit această imprimare?"
+
+msgid "It went well"
+msgstr "A ieșit bine"
+
+msgid "Something went wrong"
+msgstr "Ceva nu a mers bine"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Ce a mers bine sau prost, de exemplu fire subțiri în partea de sus"
+
+msgid "Add to the log"
+msgstr "Adaugă în jurnal"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Se notează imprimanta, placa, filamentele și setările, așa cum sunt acum în proiect."
+
+msgid "Let the assistant use this log"
+msgstr "Permite asistentului să folosească acest jurnal"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Împreună cu o întrebare se trimit doar înregistrările pentru această imprimantă și aceste filamente, fără numele proiectelor."
+
+msgid "Went well"
+msgstr "A ieșit bine"
+
+msgid "Went wrong"
+msgstr "Nu a ieșit bine"
+
+msgid "Remove this entry?"
+msgstr "Eliminați această înregistrare?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Elimină înregistrarea: %s"
+
+msgid "Clear the log"
+msgstr "Golește jurnalul"
+
+msgid "Remove all entries of the print log?"
+msgstr "Eliminați toate înregistrările din jurnalul de imprimare?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Nu s-a înregistrat încă nimic."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Se trimite și jurnalul dvs. de imprimare pentru această imprimantă și aceste filamente."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Salvat: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Textul pentru %s a fost înlocuit."
+
+msgid "This instruction has been saved already."
+msgstr "Această instrucțiune este deja salvată."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Numărul maxim de instrucțiuni este %d. Eliminați mai întâi una."
+
+msgid "Give the instruction a name and a text."
+msgstr "Dați instrucțiunii un nume și un text."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Jurnalul de imprimare nu a putut fi citit, așa că rămâne neschimbat. Reparați sau eliminați %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Jurnalul de imprimare nu a putut fi citit. A fost păstrat ca %s."
+
+msgid "The print log could not be saved."
+msgstr "Jurnalul de imprimare nu a putut fi salvat."
+
+msgid "Wait until the assistant has finished."
+msgstr "Așteptați până când asistentul termină."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Această imprimare nu poate fi înregistrată. Alegeți mai întâi un profil de imprimantă."
+
+msgid "All objects as one STL"
+msgstr "Toate obiectele într-un singur STL"
+
+msgid "Each object as its own STL"
+msgstr "Fiecare obiect în propriul STL"
+
+msgid "Generic 3MF"
+msgstr "3MF generic"
+
+msgid "Sliced file of the current plate"
+msgstr "Fișierul feliat al plăcii curente"
+
+msgid "G-code of the current plate"
+msgstr "G-code pentru placa curentă"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s nu poate fi diferit pentru o singură piesă a unui obiect."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s nu are setări de imprimare proprii, deoarece nu se imprimă."
+
+msgid "new part"
+msgstr "piesă nouă"
+
+msgid "no value of its own anymore"
+msgstr "nu mai are o valoare proprie"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Doar un obiect întreg poate fi copiat pe alte plăci."
+
+msgid "in the same object"
+msgstr "în același obiect"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Sunt necesare cel puțin două piese pentru a le uni."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Doar piesele de același tip pot deveni o singură piesă."
+
+msgid "Merge into one part"
+msgstr "Unire într-o singură piesă"
+
+msgid "their brim ears are lost"
+msgstr "urechile lor de brim se pierd"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "toate primesc setările de la %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Pentru un obiect separat este necesară cel puțin o piesă solidă."
+
+msgid "becomes an object of its own"
+msgstr "devine un obiect separat"
+
+msgid "split into its loose pieces"
+msgstr "împărțire în bucățile separate"
+
+msgid "It is not clear how to distribute."
+msgstr "Nu este clar cum trebuie făcută distribuirea."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Pentru spații egale sunt necesare cel puțin trei obiecte sau piese, ori două cu un spațiu dat."
+
+msgid "equal space from left to right"
+msgstr "spații egale de la stânga la dreapta"
+
+msgid "equal space from front to back"
+msgstr "spații egale din față în spate"
+
+msgid "equal space from bottom to top"
+msgstr "spații egale de jos în sus"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Nu este clar dacă acest lucru trebuie imprimat."
+
+msgid "will be printed"
+msgstr "se va imprima"
+
+msgid "stays on the plate, but is not printed"
+msgstr "rămâne pe placă, dar nu se imprimă"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Repararea unui model funcționează doar în Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Se pot păstra între 1 și 95 la sută din triunghiuri."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Nu este clar în ce unitate a fost realizat modelul."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s nu are erori care trebuie reparate."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "repararea modelului (erori: %d)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s are prea puține triunghiuri pentru a fi simplificat."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "triunghiuri: de la %d la circa %d"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s ar avea prea multe triunghiuri. Simplificați mai întâi modelul."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "mai neted și mai rotunjit, triunghiuri: de la %d la %d"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s ar ajunge la %s mm, deci nu este unitatea corectă."
+
+msgid "inches"
+msgstr "inchi"
+
+msgid "metres"
+msgstr "metri"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "din mm înapoi în %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "din %s în mm"
+
+msgid "repair the model"
+msgstr "repararea modelului"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "se păstrează %s%% din triunghiuri"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Se poate modifica textul unei singure piese odată."
+
+msgid "It is not clear which text should change."
+msgstr "Nu este clar ce text trebuie modificat."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s nu este un text care poate fi modificat aici. Eliminați-l și adăugați un text nou."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "litere la %s%% din dimensiunea lor, ca să încapă"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Placa poate fi umplută cu copii ale unui singur obiect."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Acest obiect este setat ca neimprimabil, deci placa nu poate fi umplută cu el."
+
+msgid "fill the plate with copies"
+msgstr "umplerea plăcii cu copii"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Aici se poate salva sau exporta doar întregul proiect. Pentru o parte din el, selectați obiectele și folosiți meniul Fișier."
+
+msgid "You choose where in the save window"
+msgstr "Alegeți locul în fereastra de salvare"
+
+msgid "This kind of export is not known."
+msgstr "Acest tip de export nu este cunoscut."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Numele %s conține un dosar. Redenumiți mai întâi."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, alegeți locul în fereastra de salvare"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Exportați separat fișierul feliat sau G-code-ul, după ce obiectele sunt pe plăcile lor."
+
+msgid "The model could not be repaired."
+msgstr "Modelul nu a putut fi reparat."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

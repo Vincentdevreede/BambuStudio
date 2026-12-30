@@ -22647,6 +22647,344 @@ msgstr "γίνεται αρνητικό, άρα αφαιρεί υλικό"
 msgid "becomes a modifier"
 msgstr "γίνεται τροποποιητής"
 
+msgid "Nothing was saved or exported."
+msgstr "Δεν αποθηκεύτηκε ούτε εξήχθη τίποτα."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Το έργο δεν μπορεί να αποθηκευτεί τώρα. Κλείστε το ανοιχτό εργαλείο ή ανοίξτε ένα έργο αντί για τεμαχισμένο αρχείο."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Αποθηκεύτηκε ως %s."
+
+msgid "The project was not saved."
+msgstr "Το έργο δεν αποθηκεύτηκε."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Η εξαγωγή δεν είναι δυνατή τώρα. Ελέγξτε τις προειδοποιήσεις στην προβολή 3D και αν η τεμαχισμένη πλάκα είναι ακόμη ανοιχτή."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Εξαγωγή: %s. Αν δεν την ακυρώσατε, το αρχείο βρίσκεται εκεί που επιλέξατε."
+
+msgid "there was no room for more copies"
+msgstr "δεν υπήρχε χώρος για άλλα αντίγραφα"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Άνοιξε άλλη πλάκα, οπότε δεν αποθηκεύτηκε ούτε εξήχθη τίποτα."
+
+msgid "Filling the plate"
+msgstr "Γέμισμα πλάκας"
+
+msgid "Choose where to save it"
+msgstr "Επιλέξτε πού θα αποθηκευτεί"
+
+msgid "Saved instructions"
+msgstr "Αποθηκευμένες οδηγίες"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Αποθηκεύστε μια ερώτηση που κάνετε συχνά, όπως το πρότυπό σας για PETG. Όταν την επιλέγετε, μπαίνει στο πλαίσιο. Δεν στέλνεται τίποτα μέχρι να πατήσετε «Αποστολή»."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Αφαίρεση: %s"
+
+msgid "Remove this instruction?"
+msgstr "Να αφαιρεθεί αυτή η οδηγία;"
+
+msgid "Keep"
+msgstr "Διατήρηση"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Όνομα, όπως το πρότυπό μου για PETG"
+
+msgid "Replace"
+msgstr "Αντικατάσταση"
+
+msgid "Save the question in the box under a name."
+msgstr "Αποθηκεύστε την ερώτηση του πλαισίου με ένα όνομα."
+
+msgid "Type a question in the box to save it."
+msgstr "Γράψτε μια ερώτηση στο πλαίσιο για να την αποθηκεύσετε."
+
+msgid "Print log"
+msgstr "Ημερολόγιο εκτυπώσεων"
+
+msgid "Back to the conversation"
+msgstr "Πίσω στη συνομιλία"
+
+msgid "How did this print go?"
+msgstr "Πώς πήγε αυτή η εκτύπωση;"
+
+msgid "It went well"
+msgstr "Πήγε καλά"
+
+msgid "Something went wrong"
+msgstr "Κάτι πήγε στραβά"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Τι πήγε καλά ή στραβά, για παράδειγμα κλωστές στο πάνω μέρος"
+
+msgid "Add to the log"
+msgstr "Προσθήκη στο ημερολόγιο"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Καταγράφει τον εκτυπωτή, την πλάκα, τα νήματα και τις ρυθμίσεις, όπως είναι τώρα στο έργο."
+
+msgid "Let the assistant use this log"
+msgstr "Να χρησιμοποιεί ο βοηθός αυτό το ημερολόγιο"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Μαζί με μια ερώτηση στέλνονται μόνο οι εγγραφές για αυτόν τον εκτυπωτή και αυτά τα νήματα, χωρίς ονόματα έργων."
+
+msgid "Went well"
+msgstr "Πήγε καλά"
+
+msgid "Went wrong"
+msgstr "Πήγε στραβά"
+
+msgid "Remove this entry?"
+msgstr "Να αφαιρεθεί αυτή η εγγραφή;"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Αφαίρεση εγγραφής: %s"
+
+msgid "Clear the log"
+msgstr "Εκκαθάριση ημερολογίου"
+
+msgid "Remove all entries of the print log?"
+msgstr "Να αφαιρεθούν όλες οι εγγραφές από το ημερολόγιο εκτυπώσεων;"
+
+msgid "Nothing has been recorded yet."
+msgstr "Δεν έχει καταγραφεί τίποτα ακόμη."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Στέλνεται και το ημερολόγιο εκτυπώσεών σας για αυτόν τον εκτυπωτή και αυτά τα νήματα."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Αποθηκεύτηκε: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Το κείμενο της οδηγίας «%s» αντικαταστάθηκε."
+
+msgid "This instruction has been saved already."
+msgstr "Αυτή η οδηγία έχει ήδη αποθηκευτεί."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Μπορείτε να κρατήσετε έως %d οδηγίες. Αφαιρέστε πρώτα μία."
+
+msgid "Give the instruction a name and a text."
+msgstr "Δώστε όνομα και κείμενο στην οδηγία."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Δεν ήταν δυνατή η ανάγνωση του ημερολογίου εκτυπώσεων, οπότε μένει όπως είναι. Επιδιορθώστε ή αφαιρέστε το %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Δεν ήταν δυνατή η ανάγνωση του ημερολογίου εκτυπώσεων. Διατηρήθηκε ως %s."
+
+msgid "The print log could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση του ημερολογίου εκτυπώσεων."
+
+msgid "Wait until the assistant has finished."
+msgstr "Περιμένετε να τελειώσει ο βοηθός."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Αυτή η εκτύπωση δεν μπορεί να καταγραφεί. Επιλέξτε πρώτα ένα προφίλ εκτυπωτή."
+
+msgid "All objects as one STL"
+msgstr "Όλα τα αντικείμενα σε ένα STL"
+
+msgid "Each object as its own STL"
+msgstr "Κάθε αντικείμενο σε δικό του STL"
+
+msgid "Generic 3MF"
+msgstr "Γενικό 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "Τεμαχισμένο αρχείο της τρέχουσας πλάκας"
+
+msgid "G-code of the current plate"
+msgstr "G-code της τρέχουσας πλάκας"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "Η ρύθμιση «%s» δεν μπορεί να διαφέρει για ένα μόνο τμήμα ενός αντικειμένου."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "Το %s δεν έχει δικές του ρυθμίσεις εκτύπωσης, επειδή δεν εκτυπώνεται."
+
+msgid "new part"
+msgstr "νέο τμήμα"
+
+msgid "no value of its own anymore"
+msgstr "δεν έχει πια δική του τιμή"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Μόνο ένα ολόκληρο αντικείμενο μπορεί να αντιγραφεί σε άλλες πλάκες."
+
+msgid "in the same object"
+msgstr "στο ίδιο αντικείμενο"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Χρειάζονται τουλάχιστον δύο τμήματα για να ενωθούν."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Μόνο τμήματα του ίδιου είδους μπορούν να γίνουν ένα τμήμα."
+
+msgid "Merge into one part"
+msgstr "Ένωση σε ένα τμήμα"
+
+msgid "their brim ears are lost"
+msgstr "χάνονται τα αυτιά του brim τους"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "παίρνουν όλα τις ρυθμίσεις από: %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Για ξεχωριστό αντικείμενο χρειάζεται τουλάχιστον ένα στερεό τμήμα."
+
+msgid "becomes an object of its own"
+msgstr "γίνεται ξεχωριστό αντικείμενο"
+
+msgid "split into its loose pieces"
+msgstr "διαχωρισμός στα επιμέρους κομμάτια"
+
+msgid "It is not clear how to distribute."
+msgstr "Δεν είναι σαφές πώς πρέπει να γίνει η κατανομή."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Για ίσα κενά χρειάζονται τουλάχιστον τρία αντικείμενα ή τμήματα, ή δύο με καθορισμένο κενό."
+
+msgid "equal space from left to right"
+msgstr "ίσα κενά από αριστερά προς τα δεξιά"
+
+msgid "equal space from front to back"
+msgstr "ίσα κενά από μπροστά προς τα πίσω"
+
+msgid "equal space from bottom to top"
+msgstr "ίσα κενά από κάτω προς τα πάνω"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Δεν είναι σαφές αν αυτό πρέπει να εκτυπωθεί."
+
+msgid "will be printed"
+msgstr "θα εκτυπωθεί"
+
+msgid "stays on the plate, but is not printed"
+msgstr "μένει στην πλάκα, αλλά δεν εκτυπώνεται"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Η επιδιόρθωση μοντέλου λειτουργεί μόνο στα Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Μπορεί να διατηρηθεί από 1 έως 95 τοις εκατό των τριγώνων."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Δεν είναι σαφές σε ποια μονάδα δημιουργήθηκε το μοντέλο."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "Το %s δεν έχει σφάλματα που χρειάζονται επιδιόρθωση."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "επιδιόρθωση μοντέλου (σφάλματα: %d)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "Το %s έχει πολύ λίγα τρίγωνα για να απλοποιηθεί."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "από %d σε περίπου %d τρίγωνα"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "Το %s θα αποκτούσε πάρα πολλά τρίγωνα. Απλοποιήστε το πρώτα."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "πιο λείο και στρογγυλεμένο, από %d σε %d τρίγωνα"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "Το %s θα γινόταν %s mm, άρα δεν είναι αυτή η σωστή μονάδα."
+
+msgid "inches"
+msgstr "ίντσες"
+
+msgid "metres"
+msgstr "μέτρα"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "από mm πίσω σε %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "από %s σε mm"
+
+msgid "repair the model"
+msgstr "επιδιόρθωση μοντέλου"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "διατήρηση του %s%% των τριγώνων"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Μπορεί να αλλάξει το κείμενο ενός τμήματος τη φορά."
+
+msgid "It is not clear which text should change."
+msgstr "Δεν είναι σαφές ποιο κείμενο πρέπει να αλλάξει."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "Το %s δεν είναι κείμενο που μπορεί να αλλάξει εδώ. Αφαιρέστε το και προσθέστε νέο κείμενο."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "γράμματα στο %s%% του μεγέθους τους, για να χωράει το κείμενο"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Η πλάκα μπορεί να γεμίσει με αντίγραφα ενός αντικειμένου."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Αυτό το αντικείμενο έχει οριστεί ως μη εκτυπώσιμο, οπότε η πλάκα δεν μπορεί να γεμίσει με αυτό."
+
+msgid "fill the plate with copies"
+msgstr "γέμισμα της πλάκας με αντίγραφα"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Εδώ μπορεί να αποθηκευτεί ή να εξαχθεί μόνο ολόκληρο το έργο. Για ένα μέρος του, επιλέξτε τα αντικείμενα και χρησιμοποιήστε το μενού «Αρχείο»."
+
+msgid "You choose where in the save window"
+msgstr "Επιλέγετε τη θέση στο παράθυρο αποθήκευσης"
+
+msgid "This kind of export is not known."
+msgstr "Αυτό το είδος εξαγωγής δεν είναι γνωστό."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Το όνομα «%s» περιέχει φάκελο. Αλλάξτε το πρώτα."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, επιλέγετε τη θέση στο παράθυρο αποθήκευσης"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Εξαγάγετε το τεμαχισμένο αρχείο ή το G-code ξεχωριστά, αφού τα αντικείμενα βρεθούν στις πλάκες τους."
+
+msgid "The model could not be repaired."
+msgstr "Δεν ήταν δυνατή η επιδιόρθωση του μοντέλου."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

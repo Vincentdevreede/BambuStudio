@@ -2,6 +2,8 @@
 #include <catch2/catch.hpp>
 #include "slic3r/GUI/AssistantHistory.hpp"
 #include "slic3r/GUI/AssistantProviders.hpp"
+#include "slic3r/GUI/AssistantSaved.hpp"
+#include "slic3r/GUI/AssistantLog.hpp"
 #include <iostream>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
@@ -223,6 +225,19 @@ TEST_CASE("Conversations are kept and opened again", "[assistant]")
 
 TEST_CASE("Replies are normalized or refused", "[assistant]")
 {
+    // Saving and exporting are actions of their own, without anything else that a provider could add.
+    for (const char *type : {"save", "export"}) {
+        Json action = Json::parse(good_reply)["actions"][0];
+        action["type"] = type;
+        action["objects"] = Json::array();
+        action["parts"]   = Json::array();
+        action["value"]   = "stl";
+        action["path"]    = "/home/someone/.ssh/id_rsa";
+        const auto saved = normalize_assistant_reply({{"answer", "Done"}, {"direct", true}, {"actions", {action}}});
+        REQUIRE(saved.error.empty());
+        CHECK(saved.content["actions"][0]["type"] == type);
+        CHECK_FALSE(saved.content["actions"][0].contains("path"));
+    }
     Json raw     = Json::parse(good_reply);
     raw["extra"] = raw["actions"][0]["extra"] = 1;
     raw["actions"][0]["parts"] = {2, 1, 2};
@@ -255,7 +270,7 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     refused("/answer", 1);
     refused("/actions", nullptr);
     refused("/actions/0", 1);
-    for (const char *type : {"align", "kind", "merge"}) {
+    for (const char *type : {"align", "kind", "merge", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"}) {
         Json known = Json::parse(good_reply);
         known["actions"][0]["type"] = type;
         CHECK(normalize_assistant_reply(known).content["actions"][0]["type"] == type);
@@ -641,6 +656,215 @@ static void check_child_is_gone(const FakeTool &tool)
     for (int i = 0; i < 400 && alive(); ++i) AssistantProcess::pause(5);
     CHECK_FALSE(alive());
 #endif
+}
+
+TEST_CASE("Saved instructions are kept under a name and checked when read", "[assistant]")
+{
+    using namespace AssistantSaved;
+    Json list = Json::array();
+    CHECK(save(list, "  My standard for PETG ", "Set the nozzle to 245\r\nand the bed to 80") == Saved::Added);
+    REQUIRE(list.size() == 1);
+    CHECK(list[0]["name"] == "My standard for PETG");
+    CHECK(list[0]["text"] == "Set the nozzle to 245\nand the bed to 80");
+
+    // The same name, in other letters, replaces the text and keeps the place.
+    CHECK(save(list, "Fine", "Layer height 0.12") == Saved::Added);
+    CHECK(save(list, "MY STANDARD FOR petg", "Nozzle 250") == Saved::Replaced);
+    REQUIRE(list.size() == 2);
+    CHECK(list[0]["name"] == "MY STANDARD FOR petg");
+    CHECK(list[0]["text"] == "Nozzle 250");
+    CHECK(same_name("\xC3\x84RGER", "\xC3\xA4rger")); // capitals outside ASCII too
+    CHECK(same_name("\xD4\xB1", "\xD5\xA1"));             // Armenian
+    CHECK(same_name("\xD0\x81\xD0\x96", "\xD1\x91\xD0\xB6")); // Cyrillic
+    // Names that only look alike stay apart: emoji, dashes, quotes and other punctuation are not letters.
+    CHECK_FALSE(same_name("PETG \xF0\x9F\x94\xA5", "PETG \xF0\x9F\xA7\x8A"));
+    CHECK_FALSE(same_name("a \xE2\x80\x94 b", "a \xE2\x80\x93 b"));
+    CHECK_FALSE(same_name("\xE2\x80\x9Cx\xE2\x80\x9D", "\xE2\x80\x98x\xE2\x80\x99"));
+    CHECK_FALSE(same_name("a\xC2\xBF", "a\xC2\xA1"));
+    CHECK(save(list, "MY STANDARD FOR petg", "Nozzle 250") == Saved::Same);
+
+    CHECK(save(list, "   ", "text") == Saved::Empty);
+    CHECK(save(list, "name", " \n\t ") == Saved::Empty);
+    CHECK(save(list, "a\x01" "b\nc", "x") == Saved::Added);
+    CHECK(list[2]["name"] == "a b c"); // a name is one line
+
+    CHECK(forget(list, "fine"));
+    CHECK_FALSE(forget(list, "fine"));
+    CHECK(list.size() == 2);
+
+    // Limits.
+    CHECK(tidy_name(std::string(100, 'n')).size() == name_length);
+    CHECK(tidy_text(std::string(5000, 't')).size() == text_length);
+    CHECK(tidy_name(std::string(70, 'n') + "\xE2\x82\xAC") == std::string(60, 'n'));
+    CHECK(tidy_name(std::string(59, 'n') + "\xE2\x82\xAC" + "zz") == std::string(59, 'n') + "\xE2\x82\xAC"); // counted in characters
+    CHECK(tidy_name("ok\xFF\xC3") == "ok"); // broken bytes become spaces, and spaces at the end go
+    CHECK(tidy_name("\xE2\x80\xAE" "abc") == "abc");                       // a bidirectional override
+    CHECK(tidy_name("a\xE2\x80\x8B" "b\xEF\xBB\xBF") == "ab");                  // invisible characters
+    CHECK(tidy_name("\xC2\xA0\xC2\xA0").empty());                              // only a no-break space
+    CHECK(tidy_name("a\xC2\x85" "b\xE2\x80\xA8" "c") == "a b c");              // C1 control and line separator
+    CHECK(save(list, "\xE2\x80\x8B\xE2\x80\x8B", "text") == Saved::Empty);
+    Json full = Json::array();
+    for (size_t i = 0; i < most; ++i) CHECK(save(full, "n" + std::to_string(i), "t") == Saved::Added);
+    CHECK(save(full, "one more", "t") == Saved::Full);
+    CHECK(save(full, "N3", "new") == Saved::Replaced);
+
+    // What is stored is read back the same, and what does not fit is left out.
+    CHECK(read(write(list)) == list);
+    CHECK(read("") == Json::array());
+    CHECK(read("[{\"name\":\"a\\q\",\"text\":\"b\"}]") == Json::array()); // not JSON
+    CHECK(read("{\"name\":\"a\",\"text\":\"b\"}") == Json::array());
+    const Json odd = read(R"([{"name":"a","text":"b"},{"name":"A","text":"c"},{"name":"","text":"d"},{"name":"e"},{"name":5,"text":"f"},"g",{"name":"h","text":"  i  ","extra":1}])");
+    CHECK(odd == Json::parse(R"([{"name":"a","text":"b"},{"name":"h","text":"i"}])"));
+    Json many = Json::array();
+    for (int i = 0; i < 40; ++i) many.push_back({{"name", "n" + std::to_string(i)}, {"text", "t"}});
+    CHECK(read(many.dump()).size() == most);
+}
+
+TEST_CASE("The print log keeps usable entries and shares only matching ones", "[assistant]")
+{
+    using namespace AssistantLog;
+    auto entry = [](std::int64_t id, const std::string &model, const std::string &filament, const std::string &outcome = "good") {
+        return Json{{"id", id}, {"date", "2026-12-30"}, {"outcome", outcome}, {"note", "Stringing at the top"}, {"project", "Flower.3mf"},
+                    {"printer", model + " 0.4 nozzle"}, {"model", model}, {"plate_type", "Textured PEI Plate"}, {"process", "0.20mm Standard @BBL A1"},
+                    {"filaments", {{{"name", filament}, {"color", "#00AE42"}, {"settings", {{"nozzle_temperature", "220"}}}}}},
+                    {"settings", {{"layer_height", "0.2"}}}};
+    };
+    Json log = Json::array();
+    CHECK(add(log, entry(1, "Bambu Lab A1", "Bambu PLA Basic @BBL A1")));
+    CHECK_FALSE(add(log, entry(1, "Bambu Lab A1", "Bambu PLA Basic @BBL A1"))); // the same id
+    CHECK(add(log, entry(2, "Bambu Lab A1", "Generic PETG @BBL A1", "bad")));
+    CHECK(add(log, entry(3, "Bambu Lab X1 Carbon", "Bambu PLA Basic @BBL X1C")));
+    CHECK(log.size() == 3);
+
+    // Not usable: an unknown outcome, a missing printer, a bad date or id. Unknown fields go.
+    Json odd = entry(4, "Bambu Lab A1", "Bambu PLA Basic");
+    odd["outcome"] = "perfect";
+    CHECK_FALSE(add(log, odd));
+    odd = entry(5, "Bambu Lab A1", "x");
+    odd["printer"] = "";
+    CHECK_FALSE(add(log, odd));
+    odd = entry(6, "Bambu Lab A1", "x");
+    odd["date"] = "30-12-2026";
+    CHECK_FALSE(add(log, odd));
+    odd = entry(-7, "Bambu Lab A1", "x");
+    CHECK_FALSE(add(log, odd));
+    odd = entry(8, "Bambu Lab A1", "x");
+    odd["secret"] = "token";
+    odd["settings"]["Bad Key"] = "1";
+    odd["settings"]["wall_loops"] = 3; // not a text
+    odd["filaments"][0]["color"] = "red;background:url(x)";
+    odd["note"] = std::string(400, 'n') + "\xE2\x80\xAE";
+    CHECK(add(log, odd));
+    const Json &kept = log.back();
+    CHECK_FALSE(kept.contains("secret"));
+    CHECK(kept["settings"] == Json{{"layer_height", "0.2"}});
+    CHECK(kept["filaments"][0]["color"] == "");
+    CHECK(kept["note"] == std::string(note_length, 'n'));
+    CHECK(forget(log, 8));
+    CHECK_FALSE(forget(log, 8));
+
+    // A provider gets the newest entries of the same printer model with a filament of the project, without the project name.
+    const Json shared_rows = for_provider(log, "Bambu Lab A1", "", {"Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1"});
+    REQUIRE(shared_rows.size() == 1);
+    CHECK(shared_rows[0]["note"] == "Stringing at the top");
+    CHECK_FALSE(shared_rows[0].contains("project"));
+    CHECK_FALSE(shared_rows[0].contains("id"));
+    CHECK(for_provider(log, "Bambu Lab A1", "", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"}).size() == 2);
+    CHECK(for_provider(log, "Bambu Lab A1", "", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"})[0]["outcome"] == "bad"); // newest first
+    CHECK(for_provider(log, "Bambu Lab P1S", "", {"Bambu PLA Basic @BBL P1S"}).empty());
+    CHECK(for_provider(log, "", "", {"Bambu PLA Basic @BBL A1"}).empty());
+    CHECK(for_provider(log, "Bambu Lab X1 Carbon", "", {"Bambu PLA Basic @BBL A1"}).size() == 1); // the same filament for another printer
+    Json many = Json::array();
+    for (int i = 1; i <= 30; ++i) add(many, entry(i, "Bambu Lab A1", "Bambu PLA Basic @BBL A1"));
+    CHECK(for_provider(many, "Bambu Lab A1", "", {"Bambu PLA Basic @BBL A1"}).size() == shared);
+
+    // Stored and read back the same; the oldest go when there are too many.
+    CHECK(read(write(log)) == log);
+    CHECK(read("not json") == Json::array());
+    CHECK_FALSE(parses("[{\"id\": 1},]"));
+    CHECK(parses("[]"));
+    CHECK(parses(write(log)));
+
+    // Duplicate ids and rows that are no entry are left out when reading.
+    Json stored = Json::array({entry(20, "Bambu Lab A1", "x"), entry(20, "Bambu Lab A1", "y"), 5, "text", nullptr, Json::array()});
+    REQUIRE(read(stored.dump()).size() == 1);
+    CHECK(read(stored.dump())[0]["filaments"][0]["name"] == "x");
+
+    // An empty value, also one that only had hidden characters, is left out, so that showing it needs no last character.
+    odd = entry(21, "Bambu Lab A1", "x");
+    odd["settings"]["wall_loops"] = "";
+    odd["settings"]["sparse_infill_density"] = "\x01\xE2\x80\x8B";
+    odd["filaments"][0]["settings"]["nozzle_temperature"] = " ";
+    REQUIRE(add(log, odd));
+    CHECK(log.back()["settings"] == Json{{"layer_height", "0.2"}});
+    CHECK(log.back()["filaments"][0]["settings"].empty());
+    CHECK(forget(log, 21));
+
+    // Ids that the page cannot hold exactly are refused; a slot is kept when it is a real one.
+    CHECK_FALSE(add(log, entry((std::int64_t(1) << 53) + 1, "Bambu Lab A1", "x")));
+    odd = entry(22, "Bambu Lab A1", "x");
+    odd["filaments"][0]["slot"] = 3;
+    REQUIRE(add(log, odd));
+    CHECK(log.back()["filaments"][0]["slot"] == 3);
+    CHECK(forget(log, 22));
+    odd["filaments"][0]["slot"] = 99;
+    REQUIRE(add(log, odd));
+    CHECK(log.back()["filaments"][0]["slot"] == 0);
+    CHECK(forget(log, 22));
+
+    // Broken, overlong and surrogate UTF-8 becomes spaces; the rest stays.
+    CHECK(tidy("a\xC0\xAF" "b", 10) == "a  b");
+    CHECK(tidy("a\xED\xA0\x80" "b", 10) == "a b");
+    CHECK(tidy("a\xF0\x9F\x98", 10) == "a");
+    CHECK(tidy("caf\xC3\xA9 \xF0\x9F\x98\x80", 10) == "caf\xC3\xA9 \xF0\x9F\x98\x80");
+
+    // No filaments, no entries.
+    CHECK(for_provider(log, "Bambu Lab A1", "", {}).empty());
+
+    // A printer of the user has no model; it counts by its own name, never by that of another printer without a model.
+    Json own = Json::array();
+    Json mine = entry(30, "", "Generic PLA");
+    mine["printer"] = "My Voron";
+    REQUIRE(add(own, mine));
+    mine = entry(31, "", "Generic PLA");
+    mine["printer"] = "Other";
+    REQUIRE(add(own, mine));
+    REQUIRE(add(own, entry(32, "Bambu Lab A1", "Generic PLA")));
+    REQUIRE(for_provider(own, "", "My Voron", {"Generic PLA"}).size() == 1);
+    CHECK(for_provider(own, "", "My Voron", {"Generic PLA"})[0]["printer"] == "My Voron");
+    CHECK(for_provider(own, "", "Bambu Lab A1 0.4 nozzle", {"Generic PLA"}).empty());
+    CHECK(for_provider(own, "", "", {"Generic PLA"}).empty());
+
+    // Large entries are limited in size, newest first, so that they do not push the project out.
+    Json big = Json::array();
+    for (int i = 1; i <= shared; ++i) {
+        Json row = entry(i, "Bambu Lab H2D", "Bambu PLA Basic @BBL H2D");
+        row["note"] = std::string(note_length, 'n');
+        for (int k = 0; k < 40; ++k) row["settings"]["setting_" + std::to_string(k)] = std::string(40, 'v');
+        for (int f = 1; f < 16; ++f) {
+            Json filament = row["filaments"][0];
+            filament["name"] = "Other filament " + std::to_string(f);
+            for (int k = 0; k < 20; ++k) filament["settings"]["filament_" + std::to_string(k)] = std::string(40, 'v');
+            row["filaments"].push_back(filament);
+        }
+        REQUIRE(add(big, row));
+    }
+    const Json limited = for_provider(big, "Bambu Lab H2D", "", {"Bambu PLA Basic @BBL H2D"});
+    CHECK(limited.size() >= 1);
+    CHECK(limited.size() < shared);
+    CHECK(limited.dump().size() <= room);
+    CHECK_FALSE(limited[0].contains("id"));
+    CHECK(limited[0]["filaments"].size() == 16);
+    CHECK(limited[0]["filaments"][0].contains("settings"));
+    CHECK_FALSE(limited[0]["filaments"][1].contains("settings")); // another filament
+    CHECK(for_provider(big, "Bambu Lab H2D", "", {"Bambu PLA Basic @BBL H2D"}, 100).empty());
+    Json full = Json::array();
+    for (size_t i = 1; i <= most + 5; ++i) add(full, entry(std::int64_t(i), "Bambu Lab A1", "x"));
+    CHECK(full.size() == most);
+    CHECK(full.front()["id"] == 6);
+    CHECK(read(write(full)).size() == most);
+    CHECK(base_name("Bambu PLA Basic @BBL A1") == "Bambu PLA Basic");
+    CHECK(tidy("a\nb\x01" "c", 10) == "a b c");
 }
 
 TEST_CASE("Texts can be translated without a value taking over a later place", "[assistant]")

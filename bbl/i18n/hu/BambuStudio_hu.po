@@ -22632,6 +22632,344 @@ msgstr "negatív lesz, tehát anyagot vesz el"
 msgid "becomes a modifier"
 msgstr "módosító lesz"
 
+msgid "Nothing was saved or exported."
+msgstr "Nem történt mentés vagy exportálás."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "A projekt most nem menthető. Zárd be a megnyitott eszközt, vagy szeletelt fájl helyett nyiss meg egy projektet."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Mentve ezen a néven: %s."
+
+msgid "The project was not saved."
+msgstr "A projekt nem lett elmentve."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Ez most nem exportálható. Nézd meg a figyelmeztetéseket a 3D nézetben, és ellenőrizd, hogy a szeletelt tálca még nyitva van-e."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Exportálás: %s. Ha nem szakítottad meg, a fájl a választott helyen van."
+
+msgid "there was no room for more copies"
+msgstr "több másolatnak nem volt hely"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Másik tálca lett megnyitva, ezért nem történt mentés vagy exportálás."
+
+msgid "Filling the plate"
+msgstr "Tálca feltöltése"
+
+msgid "Choose where to save it"
+msgstr "Válaszd ki a mentés helyét"
+
+msgid "Saved instructions"
+msgstr "Mentett utasítások"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Mentsd el a gyakran feltett kérdéseidet, például a PETG-hez használt alapbeállításaidat. Ha kiválasztasz egyet, bekerül a mezőbe; semmi sem lesz elküldve, amíg meg nem nyomod a Küldés gombot."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Eltávolítás: %s"
+
+msgid "Remove this instruction?"
+msgstr "Eltávolítod ezt az utasítást?"
+
+msgid "Keep"
+msgstr "Megtartás"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Név, például: PETG alapbeállításaim"
+
+msgid "Replace"
+msgstr "Csere"
+
+msgid "Save the question in the box under a name."
+msgstr "Mentsd el a mezőben lévő kérdést egy névvel."
+
+msgid "Type a question in the box to save it."
+msgstr "A mentéshez írj be egy kérdést a mezőbe."
+
+msgid "Print log"
+msgstr "Nyomtatási napló"
+
+msgid "Back to the conversation"
+msgstr "Vissza a beszélgetéshez"
+
+msgid "How did this print go?"
+msgstr "Hogy sikerült ez a nyomtatás?"
+
+msgid "It went well"
+msgstr "Jól sikerült"
+
+msgid "Something went wrong"
+msgstr "Valami nem sikerült"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Mi sikerült jól vagy rosszul, például szálazás a tetején"
+
+msgid "Add to the log"
+msgstr "Hozzáadás a naplóhoz"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Rögzíti a nyomtatót, a tálcát, a filamenteket és a beállításokat, ahogy most a projektben vannak."
+
+msgid "Let the assistant use this log"
+msgstr "Az asszisztens használhatja ezt a naplót"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "A kérdéssel csak az ehhez a nyomtatóhoz és ezekhez a filamentekhez tartozó bejegyzések mennek el, projektnevek nélkül."
+
+msgid "Went well"
+msgstr "Sikerült"
+
+msgid "Went wrong"
+msgstr "Nem sikerült"
+
+msgid "Remove this entry?"
+msgstr "Eltávolítod ezt a bejegyzést?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Bejegyzés eltávolítása: %s"
+
+msgid "Clear the log"
+msgstr "Napló törlése"
+
+msgid "Remove all entries of the print log?"
+msgstr "Eltávolítod a nyomtatási napló összes bejegyzését?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Még nincs bejegyzés."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Az ehhez a nyomtatóhoz és ezekhez a filamentekhez tartozó nyomtatási naplód is elmegy a kérdéssel."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Mentve: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "A(z) %s szövege lecserélve."
+
+msgid "This instruction has been saved already."
+msgstr "Ez az utasítás már el van mentve."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Legfeljebb %d utasítást tarthatsz meg. Előbb távolíts el egyet."
+
+msgid "Give the instruction a name and a text."
+msgstr "Adj nevet és szöveget az utasításnak."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "A nyomtatási napló nem olvasható, ezért változatlan marad. Javítsd ki vagy távolítsd el ezt: %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "A nyomtatási napló nem olvasható. Ezen a néven maradt meg: %s."
+
+msgid "The print log could not be saved."
+msgstr "A nyomtatási naplót nem sikerült menteni."
+
+msgid "Wait until the assistant has finished."
+msgstr "Várd meg, amíg az asszisztens végez."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Ez a nyomtatás nem rögzíthető. Előbb válassz nyomtatóprofilt."
+
+msgid "All objects as one STL"
+msgstr "Minden objektum egyetlen STL-ben"
+
+msgid "Each object as its own STL"
+msgstr "Minden objektum külön STL-ben"
+
+msgid "Generic 3MF"
+msgstr "Általános 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "Az aktuális tálca szeletelt fájlja"
+
+msgid "G-code of the current plate"
+msgstr "Az aktuális tálca G-code-ja"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s: ez nem lehet eltérő egy objektum egyetlen részénél."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "A(z) %s nem rendelkezik saját nyomtatási beállításokkal, mert nem lesz kinyomtatva."
+
+msgid "new part"
+msgstr "új rész"
+
+msgid "no value of its own anymore"
+msgstr "nincs többé saját értéke"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Csak teljes objektum másolható más tálcákra."
+
+msgid "in the same object"
+msgstr "ugyanabban az objektumban"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Az egyesítéshez legalább két rész kell."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Csak azonos típusú részekből lehet egy rész."
+
+msgid "Merge into one part"
+msgstr "Egyesítés egyetlen résszé"
+
+msgid "their brim ears are lost"
+msgstr "a peremfüleik elvesznek"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "mind ennek a beállításait kapják: %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Önálló objektumhoz legalább egy tömör rész kell."
+
+msgid "becomes an object of its own"
+msgstr "önálló objektum lesz"
+
+msgid "split into its loose pieces"
+msgstr "bontás különálló darabokra"
+
+msgid "It is not clear how to distribute."
+msgstr "Nem egyértelmű, hogyan legyenek elosztva."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Az egyenlő térközhöz legalább három objektum vagy rész kell, vagy kettő megadott térközzel."
+
+msgid "equal space from left to right"
+msgstr "egyenlő térköz balról jobbra"
+
+msgid "equal space from front to back"
+msgstr "egyenlő térköz elölről hátra"
+
+msgid "equal space from bottom to top"
+msgstr "egyenlő térköz alulról felfelé"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Nem egyértelmű, hogy ezt ki kell-e nyomtatni."
+
+msgid "will be printed"
+msgstr "ki lesz nyomtatva"
+
+msgid "stays on the plate, but is not printed"
+msgstr "a tálcán marad, de nem lesz kinyomtatva"
+
+msgid "Repairing a model only works on Windows."
+msgstr "A modellek javítása csak Windowson működik."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "A háromszögek 1–95 százaléka tartható meg."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Nem egyértelmű, milyen mértékegységben készült a modell."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s: nincs javítandó hiba."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "modell javítása (%d hiba)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s: túl kevés a háromszög az egyszerűsítéshez."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "háromszögek száma: %d helyett kb. %d"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s: túl sok háromszög lenne. Előbb egyszerűsítsd a modellt."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "simább és kerekebb, háromszögek száma: %d helyett %d"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s mérete %s mm lenne, tehát nem ez a megfelelő mértékegység."
+
+msgid "inches"
+msgstr "hüvelyk"
+
+msgid "metres"
+msgstr "méter"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "mm visszaváltása erre: %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "%s átváltása mm-re"
+
+msgid "repair the model"
+msgstr "modell javítása"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "a háromszögek %s%%-ának megtartása"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Egyszerre csak egy rész szövege módosítható."
+
+msgid "It is not clear which text should change."
+msgstr "Nem egyértelmű, melyik szöveget kell módosítani."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s: ez nem itt módosítható szöveg. Távolítsd el, és adj hozzá helyette új szöveget."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "a betűk mérete az eredeti %s%%-a, hogy a szöveg elférjen"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "A tálca egyetlen objektum másolataival tölthető fel."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Ez az objektum nem nyomtathatóra van állítva, ezért a tálca nem tölthető fel vele."
+
+msgid "fill the plate with copies"
+msgstr "tálca feltöltése másolatokkal"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Itt csak a teljes projekt menthető vagy exportálható. Ha csak egy részére van szükséged, jelöld ki az objektumokat, és használd a Fájl menüt."
+
+msgid "You choose where in the save window"
+msgstr "A helyet a mentési ablakban választod ki"
+
+msgid "This kind of export is not known."
+msgstr "Ez az exportálási típus ismeretlen."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "A(z) %s neve mappát tartalmaz. Előbb nevezd át."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, a helyet a mentési ablakban választod ki"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "A szeletelt fájlt vagy a G-code-ot külön exportáld, miután az objektumok a tálcájukra kerültek."
+
+msgid "The model could not be repaired."
+msgstr "A modellt nem sikerült kijavítani."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

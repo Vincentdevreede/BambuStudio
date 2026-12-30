@@ -22623,6 +22623,344 @@ msgstr "devient négative et enlève donc de la matière"
 msgid "becomes a modifier"
 msgstr "devient un modificateur"
 
+msgid "Nothing was saved or exported."
+msgstr "Rien n'a été enregistré ni exporté."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Le projet ne peut pas être enregistré pour le moment. Fermez l'outil ouvert, ou ouvrez un projet au lieu d'un fichier tranché."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Enregistré sous %s."
+
+msgid "The project was not saved."
+msgstr "Le projet n'a pas été enregistré."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "L'exportation n'est pas possible pour le moment. Vérifiez les avertissements dans la vue 3D et assurez-vous que la plaque tranchée est toujours ouverte."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Exportation : %s. Sauf si vous avez annulé, le fichier se trouve à l'emplacement choisi."
+
+msgid "there was no room for more copies"
+msgstr "il n'y avait plus de place pour d'autres copies"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Une autre plaque a été ouverte, rien n'a donc été enregistré ni exporté."
+
+msgid "Filling the plate"
+msgstr "Remplissage de la plaque"
+
+msgid "Choose where to save it"
+msgstr "Choisissez l'emplacement d'enregistrement"
+
+msgid "Saved instructions"
+msgstr "Instructions enregistrées"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Enregistrez une question que vous posez souvent, par exemple votre standard pour le PETG. Si vous la choisissez, elle s'affiche dans le champ de saisie ; rien n'est envoyé tant que vous n'appuyez pas sur Envoyer."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Supprimer %s"
+
+msgid "Remove this instruction?"
+msgstr "Supprimer cette instruction ?"
+
+msgid "Keep"
+msgstr "Conserver"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Nom, par exemple mon standard pour le PETG"
+
+msgid "Replace"
+msgstr "Remplacer"
+
+msgid "Save the question in the box under a name."
+msgstr "Enregistrez la question du champ de saisie sous un nom."
+
+msgid "Type a question in the box to save it."
+msgstr "Saisissez une question dans le champ pour l'enregistrer."
+
+msgid "Print log"
+msgstr "Journal d'impression"
+
+msgid "Back to the conversation"
+msgstr "Retour à la conversation"
+
+msgid "How did this print go?"
+msgstr "Comment s'est passée cette impression ?"
+
+msgid "It went well"
+msgstr "Tout s'est bien passé"
+
+msgid "Something went wrong"
+msgstr "Il y a eu un problème"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Ce qui a bien ou mal marché, par exemple des fils sur le dessus"
+
+msgid "Add to the log"
+msgstr "Ajouter au journal"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Consigne l'imprimante, la plaque, les filaments et les paramètres tels qu'ils sont actuellement dans le projet."
+
+msgid "Let the assistant use this log"
+msgstr "Autoriser l'assistant à utiliser ce journal"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Seules les entrées concernant cette imprimante et ces filaments accompagnent une question, sans les noms de projet."
+
+msgid "Went well"
+msgstr "Réussie"
+
+msgid "Went wrong"
+msgstr "Ratée"
+
+msgid "Remove this entry?"
+msgstr "Supprimer cette entrée ?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Supprimer l'entrée du %s"
+
+msgid "Clear the log"
+msgstr "Vider le journal"
+
+msgid "Remove all entries of the print log?"
+msgstr "Supprimer toutes les entrées du journal d'impression ?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Rien n'a encore été consigné."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Votre journal d'impression pour cette imprimante et ces filaments est également envoyé."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Enregistré : %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Le texte de %s a été remplacé."
+
+msgid "This instruction has been saved already."
+msgstr "Cette instruction est déjà enregistrée."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Vous pouvez conserver au maximum %d instructions. Supprimez-en une d'abord."
+
+msgid "Give the instruction a name and a text."
+msgstr "Donnez un nom et un texte à l'instruction."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Le journal d'impression n'a pas pu être lu, il est donc laissé tel quel. Réparez ou supprimez %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Le journal d'impression n'a pas pu être lu. Il a été conservé sous %s."
+
+msgid "The print log could not be saved."
+msgstr "Le journal d'impression n'a pas pu être enregistré."
+
+msgid "Wait until the assistant has finished."
+msgstr "Attendez que l'assistant ait terminé."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Cette impression ne peut pas être consignée. Choisissez d'abord un profil d'imprimante."
+
+msgid "All objects as one STL"
+msgstr "Tous les objets dans un seul STL"
+
+msgid "Each object as its own STL"
+msgstr "Chaque objet dans son propre STL"
+
+msgid "Generic 3MF"
+msgstr "3MF générique"
+
+msgid "Sliced file of the current plate"
+msgstr "Fichier tranché de la plaque actuelle"
+
+msgid "G-code of the current plate"
+msgstr "G-code de la plaque actuelle"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s ne peut pas être différent pour une seule pièce d'un objet."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s n'a pas de paramètres d'impression propres, car cet élément n'est pas imprimé."
+
+msgid "new part"
+msgstr "nouvelle pièce"
+
+msgid "no value of its own anymore"
+msgstr "plus de valeur propre"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Seul un objet entier peut être copié sur d'autres plaques."
+
+msgid "in the same object"
+msgstr "dans le même objet"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Il faut au moins deux pièces pour les fusionner."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Seules des pièces du même type peuvent devenir une seule pièce."
+
+msgid "Merge into one part"
+msgstr "Fusionner en une seule pièce"
+
+msgid "their brim ears are lost"
+msgstr "leurs oreilles de bordure sont perdues"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "elles reçoivent toutes les paramètres de %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Il faut au moins une pièce pleine pour former un objet à part."
+
+msgid "becomes an object of its own"
+msgstr "devient un objet à part"
+
+msgid "split into its loose pieces"
+msgstr "diviser en morceaux séparés"
+
+msgid "It is not clear how to distribute."
+msgstr "La répartition souhaitée n'est pas claire."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Il faut au moins trois objets ou pièces pour les espacer également, ou deux avec un espacement donné."
+
+msgid "equal space from left to right"
+msgstr "espacement égal de gauche à droite"
+
+msgid "equal space from front to back"
+msgstr "espacement égal d'avant en arrière"
+
+msgid "equal space from bottom to top"
+msgstr "espacement égal de bas en haut"
+
+msgid "It is not clear whether this should be printed."
+msgstr "On ne sait pas si cet élément doit être imprimé."
+
+msgid "will be printed"
+msgstr "sera imprimé"
+
+msgid "stays on the plate, but is not printed"
+msgstr "reste sur la plaque, mais n'est pas imprimé"
+
+msgid "Repairing a model only works on Windows."
+msgstr "La réparation d'un modèle n'est possible que sous Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Il est possible de garder de 1 à 95 pour cent des triangles."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "L'unité dans laquelle le modèle a été créé n'est pas claire."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s n'a aucune erreur à réparer."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "réparer le modèle (%d erreurs)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s a trop peu de triangles pour être simplifié."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "de %d à environ %d triangles"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s aurait trop de triangles. Simplifiez-le d'abord."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "plus lisse et plus rond, de %d à %d triangles"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s mesurerait %s mm, ce n'est donc pas la bonne unité."
+
+msgid "inches"
+msgstr "pouces"
+
+msgid "metres"
+msgstr "mètres"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "de mm à nouveau en %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "de %s en mm"
+
+msgid "repair the model"
+msgstr "réparer le modèle"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "garder %s %% des triangles"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Le texte d'une seule pièce peut être modifié à la fois."
+
+msgid "It is not clear which text should change."
+msgstr "Le texte à modifier n'est pas clair."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s n'est pas un texte modifiable ici. Supprimez-le et ajoutez plutôt un nouveau texte."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "lettres à %s %% de leur taille, pour que cela tienne"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "La plaque peut être remplie avec les copies d'un seul objet."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Cet objet est défini comme non imprimable, la plaque ne peut donc pas en être remplie."
+
+msgid "fill the plate with copies"
+msgstr "remplir la plaque de copies"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Seul le projet entier peut être enregistré ou exporté ici. Pour une partie du projet, sélectionnez les objets et utilisez le menu Fichier."
+
+msgid "You choose where in the save window"
+msgstr "Vous choisissez l'emplacement dans la fenêtre d'enregistrement"
+
+msgid "This kind of export is not known."
+msgstr "Ce type d'exportation n'est pas connu."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Le nom de %s contient un dossier. Renommez-le d'abord."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, vous choisissez l'emplacement dans la fenêtre d'enregistrement"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Exportez le fichier tranché ou le G-code séparément, une fois les objets sur leurs plaques."
+
+msgid "The model could not be repaired."
+msgstr "Le modèle n'a pas pu être réparé."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

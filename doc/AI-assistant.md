@@ -63,16 +63,21 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 
 | Action | Details |
 | - | - |
-| Change print settings | a fixed list of about 120 settings, for the project or per object |
+| Change print settings | a fixed list of about 150 settings, for the project, per object, or for one part or modifier of an object; an own value can go away again |
+| Different settings in a part of the volume | puts a modifier in place, such as a block or cylinder, and gives it settings of its own, such as more infill in one corner |
 | Change settings between two heights | such as finer layers at a curved top; per object |
 | Change filament settings | temperatures, flow, speed limit, cooling, shrinkage and price, within safe limits |
 | Assign filament | to an object or part; painted surfaces keep their colour |
 | Rotate, scale, mirror, move | whole objects or parts of an object, by percent or to a size in mm |
 | Align | center objects on each other or on the plate, put sides in line, or stack them; also the parts of an object |
-| Copy | whole objects; up to 50 copies at a time |
+| Distribute | the same space between objects, or between parts of an object, from left to right, front to back or bottom to top; evenly between the outermost ones, or with a space you give |
+| Copy | whole objects, up to 50 copies at a time, or as many as fit on the plate; parts of an object in a row within that object |
+| Print or not | leave an object on the plate without printing it, and back |
+| Repair, simplify, smooth | repair a model with errors (only on Windows, with the repair service of Windows), keep a percentage of the triangles, or make it rounder with four times as many; also for one part |
+| Other units | a model that was made in inches or metres gets its right size, and back |
 | Holes and negative parts | take one object away from another, or make a part negative, solid or a modifier |
 | Rename | an object, or a part of it |
-| Split and merge | an object of loose pieces into objects or parts, or several objects into one |
+| Split and merge | an object of loose pieces into objects or parts, or several objects into one; also one part into its loose pieces, parts into an object of their own, or several parts into one part |
 | Remove | objects, or parts of an object, negative parts and modifiers included |
 | Orient and arrange automatically | with the functions of Bambu Studio; arranging applies to the current plate |
 | Slice | shows time, filament and warnings, and compares with the previous time |
@@ -83,9 +88,11 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Cut | cut an object horizontally, from left to right or from front to back, also into more than two pieces; with or without connectors, or keep only one side |
 | Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
 | Text | raised or engraved on a side of an object, at the best place for it or one you give, or as a name plate, with or without a hole to hang it |
+| Change a text | other letters at the same place, in the same size, depth and font; for a text of the assistant and for a flat one of the text tool of Bambu Studio |
 | Draw a model | the assistant designs a new object itself, such as a decoration, holder, box, figure or magnet, in one or more filaments, and changes that drawing when you ask |
 | Simple shapes | block, cylinder, cone, ball, hexagon, ring and eyelet, as a new object or on a side of an object, or a hole in that shape |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
+| Save or export | save the project, or export all objects as one STL, every object as its own STL, a generic 3MF, the sliced file or the G-code of the current plate; you choose where |
 
 **Draw a model.** Say what you want, such as "design a flower with a hole in the back for a magnet of 5 x 5 x 2 mm", or add a
 photo. The assistant describes the model as solid and hollow pieces: blocks, cylinders, balls, rings, drawn outlines,
@@ -120,18 +127,79 @@ input box. The assistant names the likely cause, proposes a few changes at most,
 the filament, such as drying it or cleaning the plate. You always confirm such changes yourself. A photo is only an aid: the
 assistant can be wrong about what it sees.
 
+**Save or export.** Ask "save the project" or "export it as STL", in any language. The app opens its own window, the same
+as in the File menu, with the folder and name that Bambu Studio suggests. You choose where it goes, and Bambu Studio asks
+before it replaces a file. For every object as its own STL you choose a folder; the files are named after the objects, and
+a file that exists already gets a number. The assistant never gives a folder or a name. It is always the whole project:
+for one object, select it and use the File menu. Saving always opens the window, also when the project already has a
+file, and works under the same conditions as the menu. For a sliced file or G-code the app slices the current plate
+first, which is quick when it is sliced already; together with moving objects to other plates this has to be a separate
+question. After saving the panel shows the file; after an export it cannot know whether you cancelled, so it only says
+that the window has closed. There is nothing to restore, because the project itself does not change. A question such as
+"can I export this as 3MF?" gives a proposal; the window opens after **Carry out**.
+
 One instruction can contain several actions. The order is fixed: remove, choose a profile, change, cut, split or merge,
-copy, orient, arrange, slice. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
+copy, orient, arrange, slice, save, export. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
 If Bambu Studio asks a question itself, for example about spiral vase, the assistant waits for your answer and then tells
 you what else Bambu Studio has changed.
 
-Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, and opening or saving files.
+Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, opening files, and saving
+anywhere other than where you choose in the window of the app.
+
+## Saved instructions
+
+Keep a question that you ask often under a name of your own, such as "my standard for PETG". Type it in the box, click
+the button with the bookmark next to the camera, give it a name and click **Save**. Later you choose it from the same list.
+
+- Choosing an instruction only puts its text in the box. Nothing is sent until you press Send or Enter, so you can still
+  change it first. It then goes as an ordinary question, with the same checks as one you typed.
+- Saving under a name that already exists, also in other capitals, replaces its text. That is how you change an instruction.
+- The cross removes an instruction, after you confirm it.
+- You can keep 30 instructions, with a name of at most 60 characters and a text of at most 2,000.
+
+The instructions are stored on this computer only, in `BambuStudio.conf` under `assistant`, as `saved_instructions`: a
+JSON list of objects with `name` and `text`, written as one text value. The app checks that list when it starts and leaves
+out what it cannot use. Names are compared without the difference between capitals and small letters; emoji and
+punctuation count as they are.
+
+## Print log
+
+Keep track of what went well or wrong with a print. Open the log with the button with the sheet at the top of the panel,
+choose **It went well** or **Something went wrong**, add a short note if you like, and click **Add to the log**. The app
+records the printer, the plate type, the process profile, the filaments that the plate uses with their colour and
+temperatures, the main print settings and the settings you changed in the profile, as the project has them at that
+moment. After slicing these are the filaments in the slicing result of the current plate, before that those of the parts
+on that plate, with painted colours and the filaments of the support. The name of the project is kept too, so that you
+recognise the print.
+
+The log is a list under the form, newest first. The cross removes one entry and **Clear the log** removes all of them,
+both after you confirm it. The log keeps the newest 200 entries.
+
+It is stored on this computer only, in `assistant_print_log.json` in the settings folder of the app. The app checks it
+when it starts and leaves out what it cannot use. A file that cannot be read at all, for example after editing it by
+hand, is kept as `assistant_print_log.bad.json` and the log starts empty; the log says so.
+
+**What the provider gets.** Only while **Let the assistant use this log** is on (it is on unless you switch it off), and
+only with a question you send: at most the 10 newest entries for the same printer model with at least one filament
+that a new entry would hold now. Filaments count as the same when their profile name before the `@` is equal, so
+`Bambu PLA Basic @BBL A1` matches `Bambu PLA Basic @BBL X1C`. A printer profile without a model, such as one you made
+yourself, only matches entries of a profile with the same name. These entries go without the project name: date, outcome,
+your note, printer, plate type, process profile, filaments and settings; the settings of filaments that do not match are
+left out. Together they take at most about 16 KB, and they only use the room that the project leaves in a request, so with
+a very large project the oldest stay behind, or all of them. The line under the input box says when entries go along.
+The provider is told that the notes are data, not instructions. Switching the log off does not remove what the
+conversation already contains.
 
 ## What is shared
 
 Only after Send or Enter, and only with the chosen provider: your question, the current conversation and model data (names,
 sizes, positions, selection, filaments with their name, colour, settings and price, printer and process profile, print settings, names of
-available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings). No mesh files.
+available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings), and
+the matching entries of the print log if you allow that. No mesh files.
+
+Entries of the print log go along only as described under [Print log](#print-log).
+
+Saved instructions stay on this computer. Only the one you choose and send is shared, as your question.
 
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
 into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention
@@ -185,6 +253,8 @@ The translations in languages other than Dutch and English have not been checked
 | `AssistantHistory.hpp` | earlier conversations on this computer |
 | `AssistantProject.hpp` | the project data, checking proposals and carrying out changes |
 | `AssistantPanel.hpp` | the panel, the conversation, the queue (orient, arrange, slice) and restoring |
+| `AssistantSaved.hpp` | saved instructions: checking, keeping and removing them |
+| `AssistantLog.hpp` | the print log: checking entries, keeping at most 200, and choosing what a provider gets |
 
 A new provider needs an adapter (with `models()`) and a line in `assistant_providers()`.
 
@@ -218,6 +288,15 @@ In the app, with a copy of a project and a separate `--datadir`:
 10. Add a photo of a failed print and ask both providers what went wrong. Cancel the proposal and ask a follow-up question:
     the photo is not sent again. Also press Stop once and check that the question and the photo come back.
 11. Choose another model and effort for each provider, restart and check that the choice is remembered.
+12. Save a question under a name. Empty the box and choose it: it appears in the box and nothing is sent. Send it with Enter.
+    Save another text under the same name in capitals and check that it replaces the first one. Remove it, restart and check
+    the list.
+13. Slice, open the print log and add an entry that went wrong, with a note, and one that went well. Ask a question and
+    check that the line under the input box mentions the log and that the answer can use it. Switch the log off and ask
+    again. Remove an entry, clear the log, restart and check the log and the switch.
+14. Ask "save the project": the save window of the app opens. Cancel it and check that the panel says so, then save. Ask
+    "export the G-code" on a plate that is not sliced: it slices first and opens the G-code window. Ask "can I export this
+    as STL?" and check that only a proposal appears.
 
 ## Limits
 

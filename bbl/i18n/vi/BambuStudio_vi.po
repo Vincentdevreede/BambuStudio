@@ -22630,6 +22630,344 @@ msgstr "trở thành phần âm, tức là lấy bớt vật liệu"
 msgid "becomes a modifier"
 msgstr "trở thành phần điều chỉnh"
 
+msgid "Nothing was saved or exported."
+msgstr "Chưa có gì được lưu hoặc xuất."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Hiện không thể lưu dự án. Hãy đóng công cụ đang mở, hoặc mở một dự án thay vì tệp đã cắt lớp."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Đã lưu thành %s."
+
+msgid "The project was not saved."
+msgstr "Dự án chưa được lưu."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Hiện không thể xuất. Hãy kiểm tra các cảnh báo trong chế độ xem 3D và xem tấm in đã cắt lớp có còn mở không."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Xuất: %s. Nếu bạn không hủy, tệp nằm ở nơi bạn đã chọn."
+
+msgid "there was no room for more copies"
+msgstr "không còn chỗ cho thêm bản sao"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Một tấm in khác đã được mở nên chưa có gì được lưu hoặc xuất."
+
+msgid "Filling the plate"
+msgstr "Đang lấp đầy tấm in"
+
+msgid "Choose where to save it"
+msgstr "Chọn nơi lưu"
+
+msgid "Saved instructions"
+msgstr "Chỉ dẫn đã lưu"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Lưu câu hỏi bạn hay dùng, chẳng hạn như tiêu chuẩn của bạn cho PETG. Khi chọn, câu hỏi sẽ được đưa vào ô nhập; không có gì được gửi cho đến khi bạn nhấn Gửi."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Xóa %s"
+
+msgid "Remove this instruction?"
+msgstr "Xóa chỉ dẫn này?"
+
+msgid "Keep"
+msgstr "Giữ lại"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Tên, chẳng hạn như tiêu chuẩn PETG của tôi"
+
+msgid "Replace"
+msgstr "Thay thế"
+
+msgid "Save the question in the box under a name."
+msgstr "Đặt tên và lưu câu hỏi trong ô nhập."
+
+msgid "Type a question in the box to save it."
+msgstr "Nhập câu hỏi vào ô để lưu."
+
+msgid "Print log"
+msgstr "Nhật ký in"
+
+msgid "Back to the conversation"
+msgstr "Quay lại cuộc trò chuyện"
+
+msgid "How did this print go?"
+msgstr "Lần in này thế nào?"
+
+msgid "It went well"
+msgstr "In tốt"
+
+msgid "Something went wrong"
+msgstr "Có vấn đề"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Điều gì tốt hoặc chưa tốt, ví dụ bị kéo sợi ở phía trên"
+
+msgid "Add to the log"
+msgstr "Thêm vào nhật ký"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Ghi lại máy in, tấm in, sợi nhựa và cài đặt theo đúng hiện trạng của dự án."
+
+msgid "Let the assistant use this log"
+msgstr "Cho phép trợ lý dùng nhật ký này"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Chỉ các mục của máy in này và các sợi nhựa này được gửi kèm câu hỏi, không có tên dự án."
+
+msgid "Went well"
+msgstr "Tốt"
+
+msgid "Went wrong"
+msgstr "Có vấn đề"
+
+msgid "Remove this entry?"
+msgstr "Xóa mục này?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Xóa mục của %s"
+
+msgid "Clear the log"
+msgstr "Xóa sạch nhật ký"
+
+msgid "Remove all entries of the print log?"
+msgstr "Xóa tất cả các mục trong nhật ký in?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Chưa có gì được ghi lại."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Nhật ký in của bạn cho máy in này và các sợi nhựa này cũng được gửi kèm."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Đã lưu: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Đã thay thế văn bản của %s."
+
+msgid "This instruction has been saved already."
+msgstr "Chỉ dẫn này đã được lưu trước đó."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Bạn có thể giữ tối đa %d chỉ dẫn. Hãy xóa bớt một chỉ dẫn trước."
+
+msgid "Give the instruction a name and a text."
+msgstr "Hãy nhập tên và văn bản cho chỉ dẫn."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Không thể đọc nhật ký in nên nó được giữ nguyên. Hãy sửa chữa hoặc xóa %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Không thể đọc nhật ký in. Nó đã được giữ lại dưới tên %s."
+
+msgid "The print log could not be saved."
+msgstr "Không thể lưu nhật ký in."
+
+msgid "Wait until the assistant has finished."
+msgstr "Hãy chờ trợ lý làm xong."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Không thể ghi lại lần in này. Hãy chọn hồ sơ máy in trước."
+
+msgid "All objects as one STL"
+msgstr "Tất cả vật thể trong một tệp STL"
+
+msgid "Each object as its own STL"
+msgstr "Mỗi vật thể một tệp STL riêng"
+
+msgid "Generic 3MF"
+msgstr "3MF chung"
+
+msgid "Sliced file of the current plate"
+msgstr "Tệp đã cắt lớp của tấm in hiện tại"
+
+msgid "G-code of the current plate"
+msgstr "G-code của tấm in hiện tại"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s không thể khác đi cho riêng một bộ phận của vật thể."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s không có cài đặt in riêng vì không được in."
+
+msgid "new part"
+msgstr "bộ phận mới"
+
+msgid "no value of its own anymore"
+msgstr "không còn giá trị riêng"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Chỉ có thể sao chép toàn bộ vật thể sang các tấm in khác."
+
+msgid "in the same object"
+msgstr "trong cùng vật thể"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Cần ít nhất hai bộ phận để gộp."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Chỉ các bộ phận cùng loại mới có thể gộp thành một."
+
+msgid "Merge into one part"
+msgstr "Gộp thành một bộ phận"
+
+msgid "their brim ears are lost"
+msgstr "tai viền của chúng sẽ bị mất"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "tất cả đều nhận cài đặt của %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Cần ít nhất một bộ phận khối đặc để tạo một vật thể riêng."
+
+msgid "becomes an object of its own"
+msgstr "trở thành một vật thể riêng"
+
+msgid "split into its loose pieces"
+msgstr "tách thành các mảnh rời"
+
+msgid "It is not clear how to distribute."
+msgstr "Không rõ cần phân bố như thế nào."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Cần ít nhất ba vật thể hoặc bộ phận để chia khoảng cách đều, hoặc hai nếu có khoảng cách cho trước."
+
+msgid "equal space from left to right"
+msgstr "khoảng cách đều từ trái sang phải"
+
+msgid "equal space from front to back"
+msgstr "khoảng cách đều từ trước ra sau"
+
+msgid "equal space from bottom to top"
+msgstr "khoảng cách đều từ dưới lên trên"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Không rõ có cần in mục này hay không."
+
+msgid "will be printed"
+msgstr "sẽ được in"
+
+msgid "stays on the plate, but is not printed"
+msgstr "vẫn ở trên tấm in nhưng không được in"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Chỉ có thể sửa chữa mô hình trên Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Có thể giữ lại từ 1 đến 95 phần trăm số tam giác."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Không rõ mô hình được tạo theo đơn vị nào."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s không có lỗi nào cần sửa chữa."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "sửa chữa mô hình (%d lỗi)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s có quá ít tam giác để đơn giản hóa."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "từ %d xuống khoảng %d tam giác"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s sẽ có quá nhiều tam giác. Hãy đơn giản hóa trước."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "mịn và tròn hơn, từ %d lên %d tam giác"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s sẽ thành %s mm, vậy đó không phải là đơn vị đúng."
+
+msgid "inches"
+msgstr "inch"
+
+msgid "metres"
+msgstr "mét"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "từ mm trở lại %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "từ %s sang mm"
+
+msgid "repair the model"
+msgstr "sửa chữa mô hình"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "giữ lại %s%% số tam giác"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Mỗi lần chỉ có thể thay đổi văn bản của một bộ phận."
+
+msgid "It is not clear which text should change."
+msgstr "Không rõ cần thay đổi văn bản nào."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s không phải là văn bản có thể thay đổi ở đây. Hãy xóa nó và thêm văn bản mới."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "chữ thu nhỏ còn %s%% kích thước để vừa chỗ"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Chỉ có thể lấp đầy tấm in bằng bản sao của một vật thể."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Vật thể này được đặt là không in nên không thể dùng để lấp đầy tấm in."
+
+msgid "fill the plate with copies"
+msgstr "lấp đầy tấm in bằng các bản sao"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Ở đây chỉ có thể lưu hoặc xuất toàn bộ dự án. Nếu chỉ cần một phần, hãy chọn các vật thể và dùng menu Tệp."
+
+msgid "You choose where in the save window"
+msgstr "Bạn chọn vị trí trong cửa sổ lưu"
+
+msgid "This kind of export is not known."
+msgstr "Không nhận ra kiểu xuất này."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Tên của %s có chứa thư mục. Hãy đổi tên trước."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, bạn chọn vị trí trong cửa sổ lưu"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Hãy xuất riêng tệp đã cắt lớp hoặc G-code sau khi các vật thể đã nằm trên tấm in của chúng."
+
+msgid "The model could not be repaired."
+msgstr "Không thể sửa chữa mô hình."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

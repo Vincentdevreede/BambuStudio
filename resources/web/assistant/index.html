@@ -10,8 +10,8 @@
 <style>
 @font-face{font-family:Harmony;src:url(../../fonts/HarmonyOS_Sans_SC_Regular.ttf)}
 @font-face{font-family:Harmony;font-weight:600 800;src:url(../../fonts/HarmonyOS_Sans_SC_Bold.ttf)}
-:root{--bg:#fff;--field:#f1f1f1;--ink:#262e30;--muted:#5f6465;--line:#dbdbdb;--edge:#a6a9aa;--accent:#00ae42;--tint:#edfaf2;--warn:#ff6f00;--off:#e8e8e8;--go:#1b8844;--go-over:#157339;--shade:0 6px 24px rgba(0,0,0,.18)}
-:root.dark{--bg:#2d2d31;--field:#3e3e45;--ink:#efeff0;--muted:#b7b7bb;--line:#54545b;--edge:#818183;--accent:#21a452;--tint:#293f34;--warn:#d15b00;--off:#4c4c55;--go-over:#22a052;--shade:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}
+:root{--warn-ink:#b84d00;--bg:#fff;--field:#f1f1f1;--ink:#262e30;--muted:#5f6465;--line:#dbdbdb;--edge:#a6a9aa;--accent:#00ae42;--tint:#edfaf2;--warn:#ff6f00;--off:#e8e8e8;--go:#1b8844;--go-over:#157339;--shade:0 6px 24px rgba(0,0,0,.18)}
+:root.dark{--warn-ink:#ff9a4d;--bg:#2d2d31;--field:#3e3e45;--ink:#efeff0;--muted:#b7b7bb;--line:#54545b;--edge:#818183;--accent:#21a452;--tint:#293f34;--warn:#d15b00;--off:#4c4c55;--go-over:#22a052;--shade:0 6px 24px rgba(0,0,0,.5);color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.45 Harmony,"HarmonyOS Sans SC","Segoe UI",sans-serif;user-select:none}
@@ -93,6 +93,21 @@ input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--go)}
 .done.undone{opacity:.55}
 .also{margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .problem{padding:14px;border:1px solid var(--warn);border-radius:10px;display:flex;flex-direction:column;gap:10px}
+.log{display:flex;flex-direction:column;gap:12px}
+.log h2{font-size:17px}
+.log .record{padding:12px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:8px}
+.log .record [aria-pressed=true]{border-color:var(--accent);background:var(--tint);font-weight:700}
+.log textarea{max-height:none;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;user-select:text}
+.log textarea:focus{border-color:var(--accent)}
+.log .now{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.log .share{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.log .share input{margin-top:2px;flex:none}
+.entry{padding:10px 8px 10px 12px;border-radius:10px;background:var(--field);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.entry .top{display:flex;align-items:center;gap:8px}
+.entry .top .icon{margin-left:auto}
+.badge{flex:none;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;background:var(--go)}
+.badge.bad{background:#b84d00}
+.entry .ask{display:flex;flex-direction:column;gap:8px;padding-top:6px}
 
 footer{position:relative;padding:4px 16px 12px;display:flex;flex-direction:column;gap:8px}
 .context{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted)}
@@ -106,7 +121,7 @@ textarea::placeholder{color:var(--muted)}
 #choice{height:32px;padding:0 8px;border-color:transparent;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:6px}
 #choice[aria-expanded=true]{background:var(--field)}
 #send{flex:none;width:40px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
-#photo{margin-right:auto}
+#saved{margin-right:auto}
 #preview{position:relative;width:64px;margin:10px 0 0 12px}
 #preview img{display:block;width:64px;height:64px;object-fit:cover;border-radius:6px}
 #preview button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:var(--bg)}
@@ -123,6 +138,14 @@ textarea::placeholder{color:var(--muted)}
 #menu [aria-pressed=true]{background:var(--tint);font-weight:700}
 #menu .pair [aria-pressed=true],#menu .efforts [aria-pressed=true]{border-color:var(--accent)}
 #menu .ask{padding:10px;border:1px solid var(--warn);border-radius:8px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+#menu .keep{display:flex;align-items:center;gap:4px}
+#menu .pick{flex:1;overflow:hidden;height:auto;min-height:44px;padding:5px 10px;border-color:transparent;border-radius:6px;text-align:left;line-height:1.35}
+#menu .pick>*{display:block}
+#menu .name{display:flex;gap:6px}
+#menu input[type=text]{flex:1;height:34px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;outline:0;background:var(--bg);color:var(--ink);font:inherit;user-select:text}
+#menu input[type=text]:focus{border-color:var(--accent)}
+#menu .name button{height:34px;border-radius:6px}
+#menu .warn{color:var(--warn)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -130,6 +153,7 @@ textarea::placeholder{color:var(--muted)}
 <header>
   <h1 data-t>AI assistant</h1>
   <button class="icon" id="past" type="button" title="Earlier conversations" aria-label="Earlier conversations" aria-expanded="false"><svg width="18" height="18"><path d="M3.2 6.2A6.5 6.5 0 1 1 2.5 9.5M2.5 3v3.5H6M9 5.5V9l2.5 1.8"/></svg></button>
+  <button class="icon" id="log" type="button" title="Print log" aria-label="Print log" aria-pressed="false"><svg width="18" height="18"><path d="M4.5 2.5h9v13h-9zM7 6h4M7 9h4M7 12h2.5"/></svg></button>
   <button class="icon" id="new" type="button" title="New conversation" aria-label="New conversation"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
   <button class="icon" id="close" type="button" title="Close (Ctrl+Alt+K)" aria-label="Close panel"><svg width="18" height="18"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg></button>
 </header>
@@ -144,6 +168,7 @@ textarea::placeholder{color:var(--muted)}
     <div class="tools">
       <button id="choice" type="button" aria-expanded="false" title="Choose provider, model and effort"><span class="cut"></span><svg width="10" height="10"><path d="M2 3.5l3 3 3-3"/></svg></button>
       <button id="photo" class="icon" type="button" title="Add a photo" aria-label="Add a photo"><svg width="18" height="18"><path d="M2.5 5.5h3l1.2-2h4.6l1.2 2h3v9h-13z"/><circle cx="9" cy="9.7" r="2.6"/></svg></button>
+      <button id="saved" class="icon" type="button" aria-expanded="false" title="Saved instructions" aria-label="Saved instructions"><svg width="18" height="18"><path d="M5 2.5h8a.5.5 0 0 1 .5.5v12.5L9 12l-4.5 3.5V3a.5.5 0 0 1 .5-.5z"/></svg></button>
       <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <button id="stop" type="button" data-t hidden>Stop</button>
       <button id="send" class="go" type="button" title="Send (Enter)" aria-label="Send the question"><svg width="18" height="18" style="stroke-width:2"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>
@@ -178,7 +203,10 @@ function translate(translations, language) {
   macTitle();
 }
 
-let state = null, drawn = {}, off = new Set(), menu = false, more = false, asking = null, busySince = 0, restored = 0;
+// menu: '' (closed), 'choice' (provider, model and effort) or 'saved' (saved instructions).
+let state = null, drawn = {}, off = new Set(), menu = '', more = false, asking = null, busySince = 0, restored = 0;
+// The name being typed for a saved instruction, and the one that is about to be removed.
+let naming = '', removing = null, noteSince = 0, cleared = 0;
 // A photo is known by a number. The one that waits to be sent, the last one that was sent, and small versions for the conversation.
 let photo = null, sent = null, wish = '', /* 'failed' or 'design', from the start screen */ reading = 0, afterReading = null;
 
@@ -205,7 +233,7 @@ function rich(text) {
   return out;
 }
 
-function message(m) {
+function message(m, i, all) {
   if (m.kind === 'user') {
     const [src, width, height] = m.photo ? recall('small' + m.photo) : [];
     return el('div', { className: 'user' }, src ? el('img', { src, width, height, alt: t('Photo') }) : m.photo ? el('div', { className: 'small' }, t('Photo')) : null, m.text);
@@ -224,8 +252,58 @@ function message(m) {
       el('div', { className: 'result' }, el(r.fastest ? 'b' : 'span', { title: r.fastest ? t('Fastest') : '' }, r.time), el(r.leanest ? 'b' : 'span', { title: r.leanest ? t('Least filament') : '' }, r.grams)),
       r.index < 0 || !r.ok ? el('span', { className: 'gap' }) : button(t('Use this'), () => send('use', { id: m.id, index: r.index }), m.id === state.compare ? '' : 'gone')))),
     el('p', {}, t('Bold is the fastest or the most economical. Your settings have not been changed.')));
-  return el('div', { className: 'note' }, m.text, m.next && m.next === state.undo ? el('div', {}, button(t('Also restore: %s', m.title), () => send('undo', { id: m.next }), 'also')) : null);
+  // After several restores in a row, only the last note offers the next one.
+  const last = !all.slice(i + 1).some(o => o.kind === 'note' && o.next === m.next);
+  return el('div', { className: 'note' }, m.text, m.next && m.next === state.undo && last ? el('div', {}, button(t('Also restore: %s', m.title), () => send('undo', { id: m.next }), 'also')) : null);
 }
+
+// The print log, instead of the conversation. Recording only sends the outcome and the note: the app reads the rest
+// from the project itself.
+let outcome = '', logNote = '', dropping = null, clearing = false, askFocus = '', composing = false, logWaits = false;
+function logView() {
+  const s = state, rows = s.log || [];
+  const now = s.log_now || { printer: '', filaments: [] };
+  const choice = (value, text) => el('button', { type: 'button', id: 'log-' + value, pressed: outcome === value, onclick: () => { outcome = outcome === value ? '' : value; drawChat(); } }, text);
+  const note = el('textarea', { id: 'log-note', rows: 2, maxLength: 300, value: logNote, placeholder: t('What went well or wrong, for example stringing at the top'), ariaLabel: t('What went well or wrong, for example stringing at the top'),
+    oninput: e => { logNote = e.target.value; } });
+  note.addEventListener('compositionstart', () => { composing = true; });
+  note.addEventListener('compositionend', () => { composing = false; if (logWaits) drawChat(); });
+  // The form is only cleared when the app reports the new entry (see show), so a refusal keeps the note.
+  const add = Object.assign(button(t('Add to the log'), () => { if (outcome) send('log-add', { outcome, note: logNote }); }, 'go'), { id: 'log-add', disabled: !outcome });
+  const share = el('input', { type: 'checkbox', id: 'log-share', checked: s.log_shared, onchange: e => send('log-share', { on: e.target.checked }) });
+  const entry = e => {
+    const good = e.outcome === 'good';
+    return el('div', { className: 'entry' },
+      el('div', { className: 'top' }, el('span', { className: 'badge' + (good ? '' : ' bad') }, t(good ? 'Went well' : 'Went wrong')), el('span', { className: 'small' }, e.date),
+        e.project ? el('b', { className: 'cut' }, e.project) : null,
+        el('button', { type: 'button', className: 'icon', id: 'drop-' + e.id, title: t('Remove the entry of %s', e.date), ariaLabel: t('Remove the entry of %s', e.date), onclick: () => { dropping = e.id; askFocus = 'keep-entry'; drawChat(); } }, cross())),
+      e.note ? el('div', {}, e.note) : null,
+      el('div', { className: 'small' }, e.printer),
+      e.filaments.length ? el('div', { className: 'now small' }, dots(e.filaments.map((f, i) => ({ slot: f.slot || i + 1, name: f.name, color: f.color }))), e.filaments.map(f => f.name).join(', ')) : null,
+      e.summary ? el('div', { className: 'small' }, e.summary) : null,
+      dropping === e.id ? el('div', { className: 'ask' }, t('Remove this entry?'), el('div', { className: 'pair' },
+        Object.assign(button(t('Keep'), () => { dropping = null; askFocus = 'drop-' + e.id; drawChat(); }), { id: 'keep-entry' }),
+        button(t('Remove'), () => { dropping = null; send('log-forget', { id: e.id }); }))) : null);
+  };
+  return el('div', { className: 'log' },
+    el('h2', {}, t('Print log')),
+    el('div', { className: 'record' }, el('b', {}, t('How did this print go?')),
+      el('div', { className: 'pair' }, choice('good', t('It went well')), choice('bad', t('Something went wrong'))),
+      note,
+      el('div', { className: 'now small' }, now.printer, now.filaments.length ? dots(now.filaments) : null, now.filaments.map(f => f.name).join(', ')),
+      el('div', { className: 'small' }, t('Records the printer, the plate, the filaments and the settings as the project has them now.')),
+      add),
+    s.log_note ? el('div', { className: 'small', role: 'status', style: 'color:var(--warn-ink)' }, s.log_note) : null,
+    el('label', { className: 'share' }, share, el('span', {}, t('Let the assistant use this log'), el('span', { className: 'small', style: 'display:block' }, t('Only the entries for this printer and these filaments go along with a question, without project names.')))),
+    ...(rows.length ? rows.map(entry) : [el('div', { className: 'small' }, t('Nothing has been recorded yet.'))]),
+    rows.length ? (clearing
+      ? el('div', { className: 'problem' }, t('Remove all entries of the print log?'), el('div', { className: 'pair' },
+          Object.assign(button(t('Cancel'), () => { clearing = false; askFocus = 'log-clear'; drawChat(); }), { id: 'keep-log' }),
+          button(t('Clear the log'), () => { clearing = false; askFocus = 'log-back'; send('log-clear'); })))
+      : Object.assign(button(t('Clear the log'), () => { clearing = true; askFocus = 'keep-log'; drawChat(); }), { id: 'log-clear' })) : null,
+    Object.assign(button(t('Back to the conversation'), () => { send('log-close'); $('log').focus(); }), { id: 'log-back' }));
+}
+function cross() { const s = el('span'); s.innerHTML = '<svg width="12" height="12"><path d="M2 2l8 8M10 2l-8 8"/></svg>'; return s.firstChild; }
 
 function startView() {
   return el('div', { className: 'start' }, el('h2', {}, t('What do you want to know or change?')),
@@ -318,20 +396,71 @@ function chats(rows) {
   }) : [el('p', {}, t('There are no earlier conversations.'))]), el('p', { className: 'small' }, t('They are only kept on this computer, without photos. The last 50 stay.')), ...(rows.length ? [all] : []));
 }
 
-function drawMenu() {
-  const top = $('menu').scrollTop;
-  $('menu').hidden = !menu;
-  $('choice').setAttribute('aria-expanded', menu);
-  $('menu').replaceChildren(...(menu && state ? menuView() : []));
-  $('menu').scrollTop = top;
+// Choosing a saved instruction only puts it in the box: the user sends it.
+function savedView() {
+  const list = state.saved || [], text = $('input').value.trim();
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase(); // the app decides, this only names the button
+  const rows = list.map(s => removing === s.name
+    ? el('div', { className: 'ask' }, el('b', { className: 'cut' }, s.name), t('Remove this instruction?'), el('div', { className: 'pair' },
+        Object.assign(button(t('Keep'), () => { removing = null; drawMenu(); ($('naming') || $('saved')).focus(); }), { id: 'keep-it' }),
+        button(t('Remove'), () => { removing = null; send('forget-instruction', { name: s.name }); $('saved').focus(); })))
+    : el('div', { className: 'keep' },
+        el('button', { type: 'button', className: 'pick', title: s.text, ariaLabel: s.name, onclick: () => pick(s.text) }, el('b', { className: 'cut' }, s.name), el('span', { className: 'small cut' }, s.text)),
+        el('button', { type: 'button', className: 'icon', title: t('Remove %s', s.name), ariaLabel: t('Remove %s', s.name), onclick: () => { removing = s.name; drawMenu(); } }, cross())));
+  // The name stays until the app reports that it was saved.
+  const keepIt = () => { if (naming.trim() && $('input').value.trim()) send('save', { name: naming, text: $('input').value }); };
+  const note = state.saved_note && state.saved_note.id > noteSince ? state.saved_note : null;
+  const save = button('', keepIt, 'go');
+  const label = () => { save.textContent = list.some(s => same(s.name, naming)) ? t('Replace') : t('Save'); save.disabled = !naming.trim(); };
+  const name = el('input', { type: 'text', id: 'naming', maxLength: 60, value: naming, placeholder: t('Name, such as my standard for PETG'), ariaLabel: t('Name'),
+    oninput: e => { naming = e.target.value; label(); },
+    onkeydown: e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); keepIt(); } } });
+  label();
+  return [
+    el('div', { className: 'head' }, el('b', {}, t('Saved instructions'))),
+    ...(list.length ? rows : [el('div', { className: 'small' }, t('Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send.'))]),
+    el('div', { className: 'head' }, el('span', {}, text ? t('Save the question in the box under a name.') : t('Type a question in the box to save it.'))),
+    text ? el('div', { className: 'name' }, name, save) : null,
+    note ? el('div', { className: note.ok ? 'small' : 'small warn', role: 'status' }, note.text) : null].filter(Boolean);
 }
-function openMenu(open) { menu = open; asking = null; drawMenu(); }
+function pick(text) {
+  const input = $('input');
+  afterReading = null; // a question that waited for a photo is not this one
+  input.focus();
+  input.select();
+  // As if typed, so that Ctrl+Z brings back what was in the box.
+  if (!document.execCommand('insertText', false, text)) input.value = text;
+  keep();
+  fit();
+  openMenu('');
+  focusInput();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+function drawMenu() {
+  const top = $('menu').scrollTop, typing = document.activeElement && document.activeElement.id === 'naming';
+  $('menu').hidden = !menu;
+  $('choice').setAttribute('aria-expanded', menu === 'choice');
+  $('saved').setAttribute('aria-expanded', menu === 'saved');
+  $('menu').setAttribute('aria-label', t(menu === 'saved' ? 'Saved instructions' : 'Provider, model and effort'));
+  $('menu').replaceChildren(...(!state ? [] : menu === 'choice' ? menuView() : menu === 'saved' ? savedView() : []));
+  $('menu').scrollTop = top;
+  if (typing && $('naming')) $('naming').focus();
+  if (removing && $('keep-it')) $('keep-it').focus();
+}
+function openMenu(open) {
+  if (open !== menu) { naming = ''; removing = null; noteSince = state && state.saved_note ? state.saved_note.id : 0; }
+  menu = open || '';
+  asking = null;
+  drawMenu();
+}
 
 function drawShared() {
   const s = state;
   $('shared').textContent = more
     ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t('The photo is made smaller first and sent without location and other details, only with this question.') : '')
     : photo ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
+  if (s.log_matches > 0) $('shared').textContent += ' ' + t('Your print log for this printer and these filaments goes along too.');
   $('more').textContent = t(more ? 'Show less' : 'What exactly?');
   $('more').setAttribute('aria-expanded', more);
 }
@@ -355,22 +484,21 @@ function show(next) {
   if (!state || !state.proposal || !next.proposal || state.proposal.id !== next.proposal.id) off = new Set(!state && next.proposal ? recall('off' + next.proposal.id) : []);
   state = next;
   document.documentElement.classList.toggle('dark', next.dark);
-  if (changed(['messages', 'proposal', 'problem', 'running', 'undo', 'compare'])) {
-    const chat = $('chat'), before = chat.children.length;
-    const views = next.messages.map(message);
-    if (!views.length && !next.problem) views.push(startView());
-    if (next.problem) views.push(problemView(next.problem));
-    if (next.running) views.push(el('div', { className: 'busy', role: 'status' }, el('i'), el('i'), el('i'), el('span')));
-    if (next.proposal) views.push(proposalView(next.proposal));
-    views.forEach((v, i) => { if (i < before - 1) v.style.animation = 'none'; });
-    chat.replaceChildren(...views);
-    drawBusy();
-    chat.scrollTop = chat.scrollHeight;
-  }
+  if (changed(['log_added']) && !first) { outcome = ''; logNote = ''; askFocus = 'log-good'; }
+  // While the log is shown, an answer that arrives does not draw it again.
+  // Opening or closing it always draws: the conversation can be the same as before the log was opened.
+  const toggled = (next.log !== null) !== ($('chat').dataset.log === '1');
+  if (changed(next.log !== null ? ['log', 'log_now', 'log_note', 'log_shared', 'log_added'] : ['messages', 'proposal', 'problem', 'running', 'undo', 'compare', 'log']) || toggled) drawChat();
+  if (changed(['log_shared', 'log_matches'])) drawShared();
   if (changed(['object', 'selection'])) $('context').replaceChildren(...(next.object ? [el('b', {}, next.object), ', '] : []), next.selection);
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
   if (changed(['name'])) { placeholder(); drawShared(); }
-  if (changed(['providers', 'models', 'efforts'])) drawMenu();
+  if (changed(['providers', 'models', 'efforts']) && menu === 'choice') drawMenu();
+  if (changed(['saved', 'saved_note']) && menu === 'saved') {
+    const note = next.saved_note;
+    if (note.ok && note.id > noteSince && note.id !== cleared) { naming = ''; cleared = note.id; }
+    drawMenu();
+  }
   $('stop').hidden = !next.running;
   $('send').hidden = next.running;
   if (next.draft.id !== restored) {
@@ -388,6 +516,41 @@ function show(next) {
   if (sent && !next.running && !used.has(sent.id) && Date.now() - sent.at > 5000) keepSent(null);
   for (const key of Object.keys(sessionStorage)) if (key.startsWith('small') && !used.has(+key.slice(5)) && !(sent && 'small' + sent.id === key)) sessionStorage.removeItem(key);
 }
+function drawChat() {
+  const next = state, chat = $('chat'), before = chat.children.length, wasLog = chat.dataset.log === '1', isLog = next.log !== null;
+  document.querySelector('footer').hidden = isLog;
+  $('log').setAttribute('aria-pressed', isLog);
+  // A screen reader would read the whole log again after every change.
+  chat.setAttribute('aria-live', isLog ? 'off' : 'polite');
+  // Drawing the note again would end the composition of a character.
+  if (isLog && wasLog && composing && document.activeElement && document.activeElement.id === 'log-note') { logWaits = true; return; }
+  logWaits = false;
+  if (isLog) {
+    // Keep the place in the list and the focus where it was while the log is drawn again. A confirmation that was just
+    // opened or closed moves the focus on purpose.
+    const active = document.activeElement, focused = active && chat.contains(active) ? active.id : '';
+    const caret = focused === 'log-note' ? [active.selectionStart, active.selectionEnd] : null;
+    const top = chat.scrollTop;
+    chat.replaceChildren(logView());
+    chat.dataset.log = '1';
+    chat.scrollTop = wasLog ? top : 0;
+    const target = $(askFocus) || (focused && $(focused));
+    askFocus = '';
+    if (target) target.focus();
+    if (caret && target && target.id === 'log-note') target.setSelectionRange(...caret);
+    return;
+  }
+  chat.dataset.log = '';
+  const views = next.messages.map(message);
+  if (!views.length && !next.problem) views.push(startView());
+  if (next.problem) views.push(problemView(next.problem));
+  if (next.running) views.push(el('div', { className: 'busy', role: 'status' }, el('i'), el('i'), el('i'), el('span')));
+  if (next.proposal) views.push(proposalView(next.proposal));
+  views.forEach((v, i) => { if (wasLog || i < before - 1) v.style.animation = 'none'; });
+  chat.replaceChildren(...views);
+  drawBusy();
+  chat.scrollTop = chat.scrollHeight;
+}
 function focusInput() { $('input').focus(); }
 
 // An example is always confirmed: a click on it is not yet an order to remove something.
@@ -396,7 +559,7 @@ function ask(text, example = false) {
   if (reading) { afterReading = () => ask(text, example); return false; } // the photo is almost there
   text = text.trim() || (!photo ? '' : wish === 'design' ? t('Design something') : t('What went wrong with this print?'));
   if (!text) return false;
-  openMenu(false);
+  openMenu('');
   if (!$('history').hidden) openHistory(false);
   if (photo) store('small' + photo.id, photo.small);
   send('ask', { text, example, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
@@ -455,18 +618,20 @@ function store(key, value) { try { sessionStorage.setItem(key, JSON.stringify(va
 function recall(key) { try { return JSON.parse(sessionStorage.getItem(key)) || []; } catch (e) { return []; } }
 function keep() { store('draft', [$('input').value]); }
 
-$('input').addEventListener('input', () => { keep(); fit(); });
+$('input').addEventListener('input', () => { keep(); fit(); if (menu === 'saved') drawMenu(); });
 $('input').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');
-$('past').onclick = () => { openMenu(false); openHistory($('history').hidden); };
-$('new').onclick = () => { openMenu(false); openHistory(false); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
+$('past').onclick = () => { openMenu(''); if (state && state.log !== null) send('log-close'); openHistory($('history').hidden); };
+$('new').onclick = () => { openMenu(''); openHistory(false); if (state && state.log !== null) send('log-close'); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
 $('close').onclick = () => send('close');
-$('choice').onclick = () => openMenu(!menu);
+$('choice').onclick = () => openMenu(menu === 'choice' ? '' : 'choice');
+$('saved').onclick = () => openMenu(menu === 'saved' ? '' : 'saved');
+$('log').onclick = () => { dropping = null; clearing = false; openMenu(''); if (!$('history').hidden) openHistory(false); send(state && state.log !== null ? 'log-close' : 'log-open'); };
 $('more').onclick = () => { more = !more; drawShared(); };
-document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target)) openMenu(false); });
+document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target) && !$('saved').contains(e.target)) openMenu(''); });
 // On macOS the menu of the app has shortcuts for the 3D view, so editing the question goes through here.
 const mac = navigator.platform.startsWith('Mac');
 const macTitle = () => { if (mac) $('close').title = $('close').title.replace('Ctrl+Alt+K', '\u2325\u2318K'); };
@@ -477,8 +642,11 @@ document.addEventListener('keydown', e => {
     const edit = { c: 'copy', x: 'cut', a: 'selectAll', z: e.shiftKey ? 'redo' : 'undo', v: 'paste' }[e.key.toLowerCase()];
     if (edit) { e.preventDefault(); edit === 'paste' ? send('paste') : document.execCommand(edit); }
   }
-  if (e.key === 'Escape' && !menu && !$('history').hidden) { openHistory(false); $('past').focus(); }
-  if (e.key === 'Escape' && menu) { openMenu(false); $('choice').focus(); }
+  if (e.key === 'Escape' && menu && !e.isComposing) {
+    if (removing) { removing = null; drawMenu(); ($('naming') || $('saved')).focus(); }
+    else { const from = menu; openMenu(''); $(from).focus(); }
+  } else if (e.key === 'Escape' && !$('history').hidden) { openHistory(false); $('past').focus(); }
+  else if (e.key === 'Escape' && !e.isComposing && state && state.log !== null) { if (dropping || clearing) { dropping = null; clearing = false; drawChat(); } else { send('log-close'); $('log').focus(); } }
   if (command && e.altKey && !e.getModifierState('AltGraph') && e.code === 'KeyK') { e.preventDefault(); send('close'); }
   // Browser shortcuts that make no sense in a panel.
   if (e.key === 'F5' || (command && !e.altKey && ['KeyR', 'KeyP', 'KeyF', 'KeyG'].includes(e.code))) e.preventDefault();

@@ -22363,6 +22363,344 @@ msgstr "стає від'ємною, тобто забирає матеріал"
 msgid "becomes a modifier"
 msgstr "стає модифікатором"
 
+msgid "Nothing was saved or exported."
+msgstr "Нічого не збережено й не експортовано."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Зараз проєкт не можна зберегти. Закрийте відкритий інструмент або відкрийте проєкт замість нарізаного файлу."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Збережено як %s."
+
+msgid "The project was not saved."
+msgstr "Проєкт не збережено."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Зараз це не можна експортувати. Перевірте попередження у 3D-вигляді та чи нарізана пластина досі відкрита."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Експорт: %s. Якщо ви його не скасували, файл лежить у вибраному місці."
+
+msgid "there was no room for more copies"
+msgstr "для інших копій не вистачило місця"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Відкрито іншу пластину, тому нічого не збережено й не експортовано."
+
+msgid "Filling the plate"
+msgstr "Заповнення пластини"
+
+msgid "Choose where to save it"
+msgstr "Виберіть, куди зберегти"
+
+msgid "Saved instructions"
+msgstr "Збережені інструкції"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Збережіть запитання, яке часто ставите, наприклад свій стандарт для PETG. Після вибору воно з'явиться в полі; нічого не надсилається, доки ви не натиснете «Надіслати»."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Видалити %s"
+
+msgid "Remove this instruction?"
+msgstr "Видалити цю інструкцію?"
+
+msgid "Keep"
+msgstr "Залишити"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Назва, наприклад мій стандарт для PETG"
+
+msgid "Replace"
+msgstr "Замінити"
+
+msgid "Save the question in the box under a name."
+msgstr "Збережіть запитання з поля під певною назвою."
+
+msgid "Type a question in the box to save it."
+msgstr "Введіть запитання в поле, щоб зберегти його."
+
+msgid "Print log"
+msgstr "Журнал друку"
+
+msgid "Back to the conversation"
+msgstr "Назад до розмови"
+
+msgid "How did this print go?"
+msgstr "Як пройшов цей друк?"
+
+msgid "It went well"
+msgstr "Усе вийшло добре"
+
+msgid "Something went wrong"
+msgstr "Щось пішло не так"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Що вийшло добре чи погано, наприклад павутиння вгорі"
+
+msgid "Add to the log"
+msgstr "Додати до журналу"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Записує принтер, пластину, філаменти та параметри такими, як вони зараз у проєкті."
+
+msgid "Let the assistant use this log"
+msgstr "Дозволити асистенту використовувати цей журнал"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Із запитанням надсилаються лише записи для цього принтера й цих філаментів, без назв проєктів."
+
+msgid "Went well"
+msgstr "Вдало"
+
+msgid "Went wrong"
+msgstr "Невдало"
+
+msgid "Remove this entry?"
+msgstr "Видалити цей запис?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Видалити запис: %s"
+
+msgid "Clear the log"
+msgstr "Очистити журнал"
+
+msgid "Remove all entries of the print log?"
+msgstr "Видалити всі записи журналу друку?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Ще нічого не записано."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Також надсилається ваш журнал друку для цього принтера й цих філаментів."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Збережено: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Текст інструкції %s замінено."
+
+msgid "This instruction has been saved already."
+msgstr "Цю інструкцію вже збережено."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Найбільша кількість інструкцій: %d. Спочатку видаліть одну з них."
+
+msgid "Give the instruction a name and a text."
+msgstr "Укажіть назву й текст інструкції."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Не вдалося прочитати журнал друку, тому його залишено без змін. Виправте або видаліть %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Не вдалося прочитати журнал друку. Його збережено як %s."
+
+msgid "The print log could not be saved."
+msgstr "Не вдалося зберегти журнал друку."
+
+msgid "Wait until the assistant has finished."
+msgstr "Зачекайте, доки асистент завершить роботу."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Цей друк не можна записати. Спочатку виберіть профіль принтера."
+
+msgid "All objects as one STL"
+msgstr "Усі об'єкти в одному STL"
+
+msgid "Each object as its own STL"
+msgstr "Кожен об'єкт в окремому STL"
+
+msgid "Generic 3MF"
+msgstr "Універсальний 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "Нарізаний файл поточної пластини"
+
+msgid "G-code of the current plate"
+msgstr "G-code поточної пластини"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "Параметр %s не може відрізнятися для однієї частини об'єкта."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s не має власних параметрів друку, бо не друкується."
+
+msgid "new part"
+msgstr "нова частина"
+
+msgid "no value of its own anymore"
+msgstr "більше немає власного значення"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "На інші пластини можна скопіювати лише весь об'єкт."
+
+msgid "in the same object"
+msgstr "у тому самому об'єкті"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Для об'єднання потрібно щонайменше дві частини."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "В одну частину можна об'єднати лише частини одного типу."
+
+msgid "Merge into one part"
+msgstr "Об'єднати в одну частину"
+
+msgid "their brim ears are lost"
+msgstr "їхні вушка кайми буде втрачено"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "усі вони отримають налаштування від %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Для окремого об'єкта потрібна принаймні одна твердотільна частина."
+
+msgid "becomes an object of its own"
+msgstr "стає окремим об'єктом"
+
+msgid "split into its loose pieces"
+msgstr "розділити на окремі шматки"
+
+msgid "It is not clear how to distribute."
+msgstr "Незрозуміло, як це розподілити."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Для рівних проміжків потрібно щонайменше три об'єкти чи частини або два із заданим проміжком."
+
+msgid "equal space from left to right"
+msgstr "рівні проміжки зліва направо"
+
+msgid "equal space from front to back"
+msgstr "рівні проміжки спереду назад"
+
+msgid "equal space from bottom to top"
+msgstr "рівні проміжки знизу вгору"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Незрозуміло, чи потрібно це друкувати."
+
+msgid "will be printed"
+msgstr "друкуватиметься"
+
+msgid "stays on the plate, but is not printed"
+msgstr "залишається на пластині, але не друкується"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Виправлення моделі працює лише у Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Можна залишити від 1 до 95 відсотків трикутників."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Незрозуміло, у яких одиницях створено модель."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s не має помилок, які потрібно виправити."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "виправити модель (помилок: %d)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s має замало трикутників, щоб спростити модель."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "трикутників: було %d, стане приблизно %d"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s: трикутників стане забагато. Спочатку спростіть модель."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "гладкіша й округліша форма, трикутників: було %d, стане %d"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "Розмір %s становитиме %s мм, тож це неправильна одиниця."
+
+msgid "inches"
+msgstr "дюйми"
+
+msgid "metres"
+msgstr "метри"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "перевести мм назад у %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "перевести %s у мм"
+
+msgid "repair the model"
+msgstr "виправити модель"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "залишити %s%% трикутників"
+
+msgid "The text of one part can be changed at a time."
+msgstr "За один раз можна змінити текст лише однієї частини."
+
+msgid "It is not clear which text should change."
+msgstr "Незрозуміло, який текст потрібно змінити."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s не є текстом, який можна змінити тут. Видаліть цю частину й додайте новий текст."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "літери в %s%% свого розміру, щоб текст умістився"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Пластину можна заповнити копіями одного об'єкта."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Цей об'єкт позначено як недоступний для друку, тому ним не можна заповнити пластину."
+
+msgid "fill the plate with copies"
+msgstr "заповнити пластину копіями"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Тут можна зберегти або експортувати лише весь проєкт. Для його частини виберіть об'єкти та скористайтеся меню «Файл»."
+
+msgid "You choose where in the save window"
+msgstr "Місце ви виберете у вікні збереження"
+
+msgid "This kind of export is not known."
+msgstr "Такий тип експорту невідомий."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Назва %s містить папку. Спочатку змініть назву."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, місце ви виберете у вікні збереження"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Експортуйте нарізаний файл або G-code окремо, коли об'єкти вже будуть на своїх пластинах."
+
+msgid "The model could not be repaired."
+msgstr "Не вдалося виправити модель."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

@@ -21969,3 +21969,341 @@ msgstr ""
 
 msgid "becomes a modifier"
 msgstr ""
+
+msgid "Nothing was saved or exported."
+msgstr ""
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr ""
+
+#, c-format
+msgid "Saved as %s."
+msgstr ""
+
+msgid "The project was not saved."
+msgstr ""
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr ""
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr ""
+
+msgid "there was no room for more copies"
+msgstr ""
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr ""
+
+msgid "Filling the plate"
+msgstr ""
+
+msgid "Choose where to save it"
+msgstr ""
+
+msgid "Saved instructions"
+msgstr ""
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr ""
+
+#, c-format
+msgid "Remove %s"
+msgstr ""
+
+msgid "Remove this instruction?"
+msgstr ""
+
+msgid "Keep"
+msgstr ""
+
+msgid "Name, such as my standard for PETG"
+msgstr ""
+
+msgid "Replace"
+msgstr ""
+
+msgid "Save the question in the box under a name."
+msgstr ""
+
+msgid "Type a question in the box to save it."
+msgstr ""
+
+msgid "Print log"
+msgstr ""
+
+msgid "Back to the conversation"
+msgstr ""
+
+msgid "How did this print go?"
+msgstr ""
+
+msgid "It went well"
+msgstr ""
+
+msgid "Something went wrong"
+msgstr ""
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr ""
+
+msgid "Add to the log"
+msgstr ""
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr ""
+
+msgid "Let the assistant use this log"
+msgstr ""
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr ""
+
+msgid "Went well"
+msgstr ""
+
+msgid "Went wrong"
+msgstr ""
+
+msgid "Remove this entry?"
+msgstr ""
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr ""
+
+msgid "Clear the log"
+msgstr ""
+
+msgid "Remove all entries of the print log?"
+msgstr ""
+
+msgid "Nothing has been recorded yet."
+msgstr ""
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr ""
+
+#, c-format
+msgid "Saved: %s"
+msgstr ""
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr ""
+
+msgid "This instruction has been saved already."
+msgstr ""
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr ""
+
+msgid "Give the instruction a name and a text."
+msgstr ""
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr ""
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr ""
+
+msgid "The print log could not be saved."
+msgstr ""
+
+msgid "Wait until the assistant has finished."
+msgstr ""
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr ""
+
+msgid "All objects as one STL"
+msgstr ""
+
+msgid "Each object as its own STL"
+msgstr ""
+
+msgid "Generic 3MF"
+msgstr ""
+
+msgid "Sliced file of the current plate"
+msgstr ""
+
+msgid "G-code of the current plate"
+msgstr ""
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr ""
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr ""
+
+msgid "new part"
+msgstr ""
+
+msgid "no value of its own anymore"
+msgstr ""
+
+msgid "Only a whole object can be copied to other plates."
+msgstr ""
+
+msgid "in the same object"
+msgstr ""
+
+msgid "At least two parts are needed to merge them."
+msgstr ""
+
+msgid "Only parts of the same kind can become one part."
+msgstr ""
+
+msgid "Merge into one part"
+msgstr ""
+
+msgid "their brim ears are lost"
+msgstr ""
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr ""
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr ""
+
+msgid "becomes an object of its own"
+msgstr ""
+
+msgid "split into its loose pieces"
+msgstr ""
+
+msgid "It is not clear how to distribute."
+msgstr ""
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr ""
+
+msgid "equal space from left to right"
+msgstr ""
+
+msgid "equal space from front to back"
+msgstr ""
+
+msgid "equal space from bottom to top"
+msgstr ""
+
+msgid "It is not clear whether this should be printed."
+msgstr ""
+
+msgid "will be printed"
+msgstr ""
+
+msgid "stays on the plate, but is not printed"
+msgstr ""
+
+msgid "Repairing a model only works on Windows."
+msgstr ""
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr ""
+
+msgid "It is not clear in which unit the model was made."
+msgstr ""
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr ""
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr ""
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr ""
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr ""
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr ""
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr ""
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr ""
+
+msgid "inches"
+msgstr ""
+
+msgid "metres"
+msgstr ""
+
+#, c-format
+msgid "from mm back to %s"
+msgstr ""
+
+#, c-format
+msgid "from %s to mm"
+msgstr ""
+
+msgid "repair the model"
+msgstr ""
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr ""
+
+msgid "The text of one part can be changed at a time."
+msgstr ""
+
+msgid "It is not clear which text should change."
+msgstr ""
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr ""
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr ""
+
+msgid "The plate can be filled with copies of one object."
+msgstr ""
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr ""
+
+msgid "fill the plate with copies"
+msgstr ""
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr ""
+
+msgid "You choose where in the save window"
+msgstr ""
+
+msgid "This kind of export is not known."
+msgstr ""
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr ""
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr ""
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr ""
+
+msgid "The model could not be repaired."
+msgstr ""

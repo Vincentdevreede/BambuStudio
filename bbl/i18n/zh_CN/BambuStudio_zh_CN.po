@@ -22577,6 +22577,344 @@ msgstr "变为负零件，即去除材料"
 msgid "becomes a modifier"
 msgstr "变为修改器"
 
+msgid "Nothing was saved or exported."
+msgstr "未保存或导出任何内容。"
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "现在无法保存项目。请关闭已打开的工具，或打开项目而不是已切片的文件。"
+
+#, c-format
+msgid "Saved as %s."
+msgstr "已保存为 %s。"
+
+msgid "The project was not saved."
+msgstr "项目未保存。"
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "现在无法导出。请检查3D视图中的警告，并确认已切片的盘仍处于打开状态。"
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "导出：%s。如果您没有取消，文件就在您选择的位置。"
+
+msgid "there was no room for more copies"
+msgstr "没有空间放置更多副本"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "由于打开了其他盘，未保存或导出任何内容。"
+
+msgid "Filling the plate"
+msgstr "正在填满打印板"
+
+msgid "Choose where to save it"
+msgstr "选择保存位置"
+
+msgid "Saved instructions"
+msgstr "已保存的指令"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "保存您常问的问题，例如您的 PETG 标准设置。选择后会填入输入框；在您按下“发送”之前不会发送任何内容。"
+
+#, c-format
+msgid "Remove %s"
+msgstr "移除 %s"
+
+msgid "Remove this instruction?"
+msgstr "要移除此指令吗？"
+
+msgid "Keep"
+msgstr "保留"
+
+msgid "Name, such as my standard for PETG"
+msgstr "名称，例如我的 PETG 标准"
+
+msgid "Replace"
+msgstr "替换"
+
+msgid "Save the question in the box under a name."
+msgstr "为输入框中的问题命名并保存。"
+
+msgid "Type a question in the box to save it."
+msgstr "请在输入框中输入要保存的问题。"
+
+msgid "Print log"
+msgstr "打印记录"
+
+msgid "Back to the conversation"
+msgstr "返回对话"
+
+msgid "How did this print go?"
+msgstr "这次打印效果如何？"
+
+msgid "It went well"
+msgstr "很顺利"
+
+msgid "Something went wrong"
+msgstr "出了问题"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "哪里顺利或出了问题，例如顶部拉丝"
+
+msgid "Add to the log"
+msgstr "添加到记录"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "按项目当前的状态记录打印机、盘、耗材丝和设置。"
+
+msgid "Let the assistant use this log"
+msgstr "允许助手使用此记录"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "只有此打印机和这些耗材丝的记录会随问题一起发送，不包含项目名称。"
+
+msgid "Went well"
+msgstr "顺利"
+
+msgid "Went wrong"
+msgstr "有问题"
+
+msgid "Remove this entry?"
+msgstr "要移除这条记录吗？"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "移除 %s 的记录"
+
+msgid "Clear the log"
+msgstr "清空记录"
+
+msgid "Remove all entries of the print log?"
+msgstr "要移除所有打印记录吗？"
+
+msgid "Nothing has been recorded yet."
+msgstr "还没有任何记录。"
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "您在此打印机和这些耗材丝上的打印记录也会一起发送。"
+
+#, c-format
+msgid "Saved: %s"
+msgstr "已保存：%s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "%s 的文字已替换。"
+
+msgid "This instruction has been saved already."
+msgstr "此指令已经保存过了。"
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "最多可保留%d条指令。请先移除一条。"
+
+msgid "Give the instruction a name and a text."
+msgstr "请为指令填写名称和文字。"
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "无法读取打印记录，因此保持原样。请修复或移除 %s。"
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "无法读取打印记录。已将其保留为 %s。"
+
+msgid "The print log could not be saved."
+msgstr "无法保存打印记录。"
+
+msgid "Wait until the assistant has finished."
+msgstr "请等待助手完成。"
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "无法记录此次打印。请先选择打印机预设。"
+
+msgid "All objects as one STL"
+msgstr "所有对象合为一个 STL"
+
+msgid "Each object as its own STL"
+msgstr "每个对象单独一个 STL"
+
+msgid "Generic 3MF"
+msgstr "通用 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "当前盘的切片文件"
+
+msgid "G-code of the current plate"
+msgstr "当前盘的 G-code"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s 不能只对对象中的一个零件单独设置。"
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s 不会被打印，因此没有自己的打印设置。"
+
+msgid "new part"
+msgstr "新零件"
+
+msgid "no value of its own anymore"
+msgstr "不再有单独的数值"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "只有整个对象才能复制到其他盘。"
+
+msgid "in the same object"
+msgstr "在同一个对象中"
+
+msgid "At least two parts are needed to merge them."
+msgstr "至少需要两个零件才能合并。"
+
+msgid "Only parts of the same kind can become one part."
+msgstr "只有同类零件才能合为一个零件。"
+
+msgid "Merge into one part"
+msgstr "合并为一个零件"
+
+msgid "their brim ears are lost"
+msgstr "它们的耳状裙边会丢失"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "它们都会使用 %s 的设置"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "至少需要一个实体零件才能成为单独的对象。"
+
+msgid "becomes an object of its own"
+msgstr "变为单独的对象"
+
+msgid "split into its loose pieces"
+msgstr "拆分为互不相连的各个部分"
+
+msgid "It is not clear how to distribute."
+msgstr "不清楚应如何分布。"
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "等间距分布至少需要三个对象或零件；如果指定间距，则两个即可。"
+
+msgid "equal space from left to right"
+msgstr "从左到右等间距"
+
+msgid "equal space from front to back"
+msgstr "从前到后等间距"
+
+msgid "equal space from bottom to top"
+msgstr "从下到上等间距"
+
+msgid "It is not clear whether this should be printed."
+msgstr "不清楚是否应打印它。"
+
+msgid "will be printed"
+msgstr "将会打印"
+
+msgid "stays on the plate, but is not printed"
+msgstr "留在盘上，但不打印"
+
+msgid "Repairing a model only works on Windows."
+msgstr "模型修复仅适用于 Windows。"
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "可保留百分之1至95的三角形。"
+
+msgid "It is not clear in which unit the model was made."
+msgstr "不清楚模型是用什么单位制作的。"
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s 没有需要修复的错误。"
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "修复模型（%d个错误）"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s 的三角形太少，无法简化。"
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "从%d个三角形减到约%d个"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s 的三角形会过多。请先简化。"
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "更平滑圆润，三角形从%d个变为%d个"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s 会变成 %s mm，因此这不是正确的单位。"
+
+msgid "inches"
+msgstr "英寸"
+
+msgid "metres"
+msgstr "米"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "从 mm 恢复为%s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "从%s转换为 mm"
+
+msgid "repair the model"
+msgstr "修复模型"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "保留 %s%% 的三角形"
+
+msgid "The text of one part can be changed at a time."
+msgstr "一次只能更改一个零件的文字。"
+
+msgid "It is not clear which text should change."
+msgstr "不清楚应更改哪段文字。"
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s 不是可以在此更改的文字。请将其移除，然后添加新文字。"
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "字母缩小到原来的 %s%%，以便放得下"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "只能用一个对象的副本填满打印板。"
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "此对象已设为不可打印，因此无法用它填满打印板。"
+
+msgid "fill the plate with copies"
+msgstr "用副本填满打印板"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "此处只能保存或导出整个项目。如果只需要其中一部分，请选中对象并使用“文件”菜单。"
+
+msgid "You choose where in the save window"
+msgstr "您可在保存窗口中选择位置"
+
+msgid "This kind of export is not known."
+msgstr "未知的导出类型。"
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "%s 的名称中包含文件夹。请先重命名。"
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s，您可在保存窗口中选择位置"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "请在对象放到各自的盘上之后，再单独导出切片文件或 G-code。"
+
+msgid "The model could not be repaired."
+msgstr "无法修复模型。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

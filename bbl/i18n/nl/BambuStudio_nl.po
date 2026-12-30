@@ -22637,6 +22637,344 @@ msgstr "wordt negatief en haalt dus materiaal weg"
 msgid "becomes a modifier"
 msgstr "wordt een modifier"
 
+msgid "Nothing was saved or exported."
+msgstr "Er is niets opgeslagen of geëxporteerd."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Het project kan nu niet worden opgeslagen. Sluit het geopende gereedschap, of open een project in plaats van een gesliced bestand."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Opgeslagen als %s."
+
+msgid "The project was not saved."
+msgstr "Het project is niet opgeslagen."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Dit kan nu niet worden geëxporteerd. Bekijk de waarschuwingen in de 3D-weergave en controleer of het geslicede printbed nog open is."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Export: %s. Als je niet hebt geannuleerd, staat het bestand op de plek die je koos."
+
+msgid "there was no room for more copies"
+msgstr "er was geen ruimte voor meer kopieën"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Er is een ander printbed geopend, dus er is niets opgeslagen of geëxporteerd."
+
+msgid "Filling the plate"
+msgstr "Printbed vullen"
+
+msgid "Choose where to save it"
+msgstr "Kies waar je het wilt opslaan"
+
+msgid "Saved instructions"
+msgstr "Opgeslagen instructies"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Bewaar een vraag die je vaak stelt, zoals je standaard voor PETG. Als je hem kiest, komt hij in het invoerveld; er wordt pas iets verstuurd als je op Versturen drukt."
+
+#, c-format
+msgid "Remove %s"
+msgstr "%s verwijderen"
+
+msgid "Remove this instruction?"
+msgstr "Deze instructie verwijderen?"
+
+msgid "Keep"
+msgstr "Behouden"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Naam, zoals mijn standaard voor PETG"
+
+msgid "Replace"
+msgstr "Vervangen"
+
+msgid "Save the question in the box under a name."
+msgstr "Bewaar de vraag in het invoerveld onder een naam."
+
+msgid "Type a question in the box to save it."
+msgstr "Typ een vraag in het invoerveld om die te bewaren."
+
+msgid "Print log"
+msgstr "Printlogboek"
+
+msgid "Back to the conversation"
+msgstr "Terug naar het gesprek"
+
+msgid "How did this print go?"
+msgstr "Hoe ging deze print?"
+
+msgid "It went well"
+msgstr "Het ging goed"
+
+msgid "Something went wrong"
+msgstr "Er ging iets mis"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Wat er goed of mis ging, bijvoorbeeld draadjes aan de bovenkant"
+
+msgid "Add to the log"
+msgstr "Toevoegen aan het logboek"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Legt de printer, het printbed, de filamenten en de instellingen vast zoals ze nu in het project staan."
+
+msgid "Let the assistant use this log"
+msgstr "Laat de assistent dit logboek gebruiken"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Alleen de notities voor deze printer en deze filamenten gaan mee met een vraag, zonder projectnamen."
+
+msgid "Went well"
+msgstr "Goed gegaan"
+
+msgid "Went wrong"
+msgstr "Misgegaan"
+
+msgid "Remove this entry?"
+msgstr "Deze notitie verwijderen?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Notitie van %s verwijderen"
+
+msgid "Clear the log"
+msgstr "Logboek wissen"
+
+msgid "Remove all entries of the print log?"
+msgstr "Alle notities uit het printlogboek verwijderen?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Er is nog niets vastgelegd."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Je printlogboek voor deze printer en deze filamenten gaat ook mee."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Opgeslagen: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "De tekst van %s is vervangen."
+
+msgid "This instruction has been saved already."
+msgstr "Deze instructie is al opgeslagen."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Je kunt maximaal %d instructies bewaren. Verwijder er eerst een."
+
+msgid "Give the instruction a name and a text."
+msgstr "Geef de instructie een naam en een tekst."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Het printlogboek kon niet worden gelezen en is daarom ongewijzigd gelaten. Herstel of verwijder %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Het printlogboek kon niet worden gelezen. Het is bewaard als %s."
+
+msgid "The print log could not be saved."
+msgstr "Het printlogboek kon niet worden opgeslagen."
+
+msgid "Wait until the assistant has finished."
+msgstr "Wacht tot de assistent klaar is."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Deze print kan niet worden vastgelegd. Kies eerst een printerprofiel."
+
+msgid "All objects as one STL"
+msgstr "Alle objecten als één STL"
+
+msgid "Each object as its own STL"
+msgstr "Elk object als eigen STL"
+
+msgid "Generic 3MF"
+msgstr "Generieke 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "Gesliced bestand van het huidige printbed"
+
+msgid "G-code of the current plate"
+msgstr "G-code van het huidige printbed"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s kan niet afwijken voor één onderdeel van een object."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s heeft geen eigen printinstellingen, omdat het niet wordt geprint."
+
+msgid "new part"
+msgstr "nieuw onderdeel"
+
+msgid "no value of its own anymore"
+msgstr "geen eigen waarde meer"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Alleen een heel object kan naar andere printbedden worden gekopieerd."
+
+msgid "in the same object"
+msgstr "in hetzelfde object"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Er zijn minstens twee onderdelen nodig om samen te voegen."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Alleen onderdelen van dezelfde soort kunnen één onderdeel worden."
+
+msgid "Merge into one part"
+msgstr "Samenvoegen tot één onderdeel"
+
+msgid "their brim ears are lost"
+msgstr "hun brim-oren gaan verloren"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "ze krijgen allemaal de instellingen van %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Voor een eigen object is minstens één solide onderdeel nodig."
+
+msgid "becomes an object of its own"
+msgstr "wordt een eigen object"
+
+msgid "split into its loose pieces"
+msgstr "splitsen in losse stukken"
+
+msgid "It is not clear how to distribute."
+msgstr "Het is niet duidelijk hoe er moet worden verdeeld."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Er zijn minstens drie objecten of onderdelen nodig voor gelijke ruimte ertussen, of twee met een opgegeven ruimte."
+
+msgid "equal space from left to right"
+msgstr "gelijke ruimte van links naar rechts"
+
+msgid "equal space from front to back"
+msgstr "gelijke ruimte van voor naar achter"
+
+msgid "equal space from bottom to top"
+msgstr "gelijke ruimte van onder naar boven"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Het is niet duidelijk of dit moet worden geprint."
+
+msgid "will be printed"
+msgstr "wordt geprint"
+
+msgid "stays on the plate, but is not printed"
+msgstr "blijft op het printbed, maar wordt niet geprint"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Een model repareren kan alleen in Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Er kan 1 tot 95 procent van de driehoeken overblijven."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Het is niet duidelijk in welke eenheid het model is gemaakt."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s heeft geen fouten die moeten worden gerepareerd."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "het model repareren (%d fouten)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s heeft te weinig driehoeken om te vereenvoudigen."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "van %d naar ongeveer %d driehoeken"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s zou te veel driehoeken krijgen. Vereenvoudig het eerst."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "gladder en ronder, van %d naar %d driehoeken"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s zou %s mm worden, dus dat is niet de juiste eenheid."
+
+msgid "inches"
+msgstr "inch"
+
+msgid "metres"
+msgstr "meter"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "van mm terug naar %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "van %s naar mm"
+
+msgid "repair the model"
+msgstr "het model repareren"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "%s%% van de driehoeken behouden"
+
+msgid "The text of one part can be changed at a time."
+msgstr "De tekst van één onderdeel tegelijk kan worden gewijzigd."
+
+msgid "It is not clear which text should change."
+msgstr "Het is niet duidelijk welke tekst moet veranderen."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s is geen tekst die hier kan worden gewijzigd. Verwijder het en voeg een nieuwe tekst toe."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "letters op %s%% van hun grootte, zodat het past"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Het printbed kan worden gevuld met kopieën van één object."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Dit object staat op niet printbaar, dus het printbed kan er niet mee worden gevuld."
+
+msgid "fill the plate with copies"
+msgstr "het printbed vullen met kopieën"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Alleen het hele project kan hier worden opgeslagen of geëxporteerd. Selecteer voor een deel ervan de objecten en gebruik het menu Bestand."
+
+msgid "You choose where in the save window"
+msgstr "Je kiest de plek in het opslagvenster"
+
+msgid "This kind of export is not known."
+msgstr "Deze soort export is niet bekend."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "De naam van %s bevat een map. Wijzig eerst de naam."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, je kiest de plek in het opslagvenster"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Exporteer het geslicede bestand of de G-code apart, nadat de objecten op hun printbed staan."
+
+msgid "The model could not be repaired."
+msgstr "Het model kon niet worden gerepareerd."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 
