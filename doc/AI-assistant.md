@@ -127,11 +127,29 @@ you what else Bambu Studio has changed.
 
 Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, and opening or saving files.
 
+## Saved instructions
+
+Keep a question that you ask often under a name of your own, such as "my standard for PETG". Type it in the box, click
+the button with the bookmark next to the camera, give it a name and click **Save**. Later you choose it from the same list.
+
+- Choosing an instruction only puts its text in the box. Nothing is sent until you press Send or Enter, so you can still
+  change it first. It then goes as an ordinary question, with the same checks as one you typed.
+- Saving under a name that already exists, also in other capitals, replaces its text. That is how you change an instruction.
+- The cross removes an instruction, after you confirm it.
+- You can keep 30 instructions, with a name of at most 60 characters and a text of at most 2,000.
+
+The instructions are stored on this computer only, in `BambuStudio.conf` under `assistant`, as `saved_instructions`: a
+JSON list of objects with `name` and `text`, written as one text value. The app checks that list when it starts and leaves
+out what it cannot use. Names are compared without the difference between capitals and small letters; emoji and
+punctuation count as they are.
+
 ## What is shared
 
 Only after Send or Enter, and only with the chosen provider: your question, the current conversation and model data (names,
 sizes, positions, selection, filaments with their name, colour, settings and price, printer and process profile, print settings, names of
 available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings). No mesh files.
+
+Saved instructions stay on this computer. Only the one you choose and send is shared, as your question.
 
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
 into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention
@@ -185,6 +203,7 @@ The translations in languages other than Dutch and English have not been checked
 | `AssistantHistory.hpp` | earlier conversations on this computer |
 | `AssistantProject.hpp` | the project data, checking proposals and carrying out changes |
 | `AssistantPanel.hpp` | the panel, the conversation, the queue (orient, arrange, slice) and restoring |
+| `AssistantSaved.hpp` | saved instructions: checking, keeping and removing them |
 
 A new provider needs an adapter (with `models()`) and a line in `assistant_providers()`.
 
@@ -218,6 +237,9 @@ In the app, with a copy of a project and a separate `--datadir`:
 10. Add a photo of a failed print and ask both providers what went wrong. Cancel the proposal and ask a follow-up question:
     the photo is not sent again. Also press Stop once and check that the question and the photo come back.
 11. Choose another model and effort for each provider, restart and check that the choice is remembered.
+12. Save a question under a name. Empty the box and choose it: it appears in the box and nothing is sent. Send it with Enter.
+    Save another text under the same name in capitals and check that it replaces the first one. Remove it, restart and check
+    the list.
 
 ## Limits
 

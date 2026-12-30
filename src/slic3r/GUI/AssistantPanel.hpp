@@ -4,6 +4,7 @@
 // The project itself is the work of AssistantProject.hpp.
 #include "AssistantHistory.hpp"
 #include "AssistantProviders.hpp"
+#include "AssistantSaved.hpp"
 #include "AssistantSession.hpp"
 #include "AssistantProject.hpp"
 #include "GLCanvas3D.hpp"
@@ -61,6 +62,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     bool                  m_example = false; // the question came from an example button
     std::uint64_t         m_question_photo = 0; // number of its photo in the page, 0: none
     Json                  m_draft = {{"id", 0}, {"text", ""}, {"photo", 0}}; // question to put back in the input box
+    Json                  m_saved = Json::array(); // instructions that the user keeps under a name
+    Json                  m_saved_note = {{"id", 0}, {"ok", true}, {"text", ""}}; // what became of the last one saved, shown in their list
     unsigned              m_epoch = assistant_project_epoch;
     bool                  m_restore = false; // open as soon as the tab is visible
     bool                  m_button_on = false; // the button in the top bar shows an open panel
@@ -1058,7 +1061,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const auto  last    = running ? nullptr : undoable(p);
         Json state = {{"dark", wxGetApp().dark_mode()}, {"name", name}, {"messages", m_messages}, {"running", running}, {"draft", m_draft},
                       {"undo", last ? last->id : 0}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
-                      {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}};
+                      {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}, {"saved", m_saved}, {"saved_note", m_saved_note}};
 
         for (size_t i = 0; i < m_providers.size(); ++i) {
             const auto &provider = m_providers[i];
@@ -1207,7 +1210,18 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             L("Show less"),
             L("What exactly?"),
             L("%s is thinking"),
-            L("Ask %s")};
+            L("Ask %s"),
+            L("Saved instructions"),
+            L("Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."),
+            L("Remove %s"),
+            L("Remove this instruction?"),
+            L("Keep"),
+            L("Name"),
+            L("Name, such as my standard for PETG"),
+            L("Save"),
+            L("Replace"),
+            L("Save the question in the box under a name."),
+            L("Type a question in the box to save it.")};
         Json translated = Json::object();
         for (const char *text : texts) translated[text] = utf(_L(text));
         return translated;
@@ -1288,6 +1302,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             set_model(text("id"), flag("confirmed"));
         else if (action == "effort")
             set_effort(text("id"));
+        else if (action == "save")
+            save_instruction(text("name"), text("text"));
+        else if (action == "forget-instruction" && AssistantSaved::forget(m_saved, text("name")))
+            keep_instructions();
         else if (action == "recheck")
             check_provider(m_choice);
         else if (action == "other")
@@ -1301,6 +1319,28 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         draw(p);
         if (action == "ready" && m_focus) focus_input();
+    }
+
+    // Nothing is sent here: the page puts a saved instruction in the input box, and the user sends it.
+    void save_instruction(const std::string &name, const std::string &text)
+    {
+        using AssistantSaved::Saved;
+        const auto     saved = AssistantSaved::save(m_saved, name, text);
+        const wxString shown = clean(AssistantSaved::tidy_name(name));
+        const wxString note  = saved == Saved::Added    ? wxString::Format(_L("Saved: %s"), shown) :
+                               saved == Saved::Replaced ? wxString::Format(_L("The text of %s has been replaced."), shown) :
+                               saved == Saved::Same     ? _L("This instruction has been saved already.") :
+                               saved == Saved::Full     ? wxString::Format(_L("You can keep at most %d instructions. Remove one first."), int(AssistantSaved::most)) :
+                                                          _L("Give the instruction a name and a text.");
+        m_saved_note = {{"id", m_saved_note["id"].get<int>() + 1}, {"ok", saved != Saved::Full && saved != Saved::Empty}, {"text", utf(note)}};
+        if (saved == Saved::Added || saved == Saved::Replaced) keep_instructions();
+    }
+
+    // At once, so that a crash does not lose them.
+    void keep_instructions()
+    {
+        remember("saved_instructions", AssistantSaved::write(m_saved));
+        config().save();
     }
 
     void focus_input()
@@ -1427,6 +1467,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         for (size_t i = 0; i < assistant_providers().size(); ++i)
             if (wanted == assistant_providers()[i].id) choice = i;
         choose(choice);
+        m_saved = AssistantSaved::read(config().get("assistant", "saved_instructions"));
 
         // Closing during a comparison would leave the settings of a variant in the project.
         const wxWeakRef<AssistantPanel> alive(this);
