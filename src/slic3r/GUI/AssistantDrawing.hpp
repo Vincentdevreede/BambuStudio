@@ -5,7 +5,10 @@
 #include "libslic3r/MeshBoolean.hpp"
 #include "libslic3r/Triangulation.hpp"
 #include <nlohmann/json.hpp>
+#include <chrono>
+#include <deque>
 #include <map>
+#include <new>
 
 // Drawings of the assistant: solid and hollow pieces that become one model.
 namespace Slic3r { namespace GUI { namespace AssistantDrawing {
@@ -394,17 +397,159 @@ inline TriangleMesh with_closed_holes(const TriangleMesh &mesh)
     return TriangleMesh(std::move(all));
 }
 
+// Where bodies only touch in an edge or a point, each of them gets corners of its own there. That does not change the
+// shape, and without it Bambu Studio reports an error in the model.
+inline indexed_triangle_set with_own_corners(indexed_triangle_set its)
+{
+    struct Side { int low, high, face, corner; bool up; };
+    std::vector<Side> sides;
+    std::vector<int>  group(its.indices.size() * 3); // corners of faces that belong together
+    for (size_t i = 0; i < group.size(); ++i) group[i] = int(i);
+    auto top  = [&group](int i) { while (group[i] != i) i = group[i] = group[group[i]]; return i; };
+    for (int face = 0; face < int(its.indices.size()); ++face)
+        for (int k = 0; k < 3; ++k) {
+            const int a = its.indices[face][k], b = its.indices[face][(k + 1) % 3];
+            sides.push_back({std::min(a, b), std::max(a, b), face, k, a < b});
+        }
+    std::sort(sides.begin(), sides.end(), [](const Side &a, const Side &b) { return std::tie(a.low, a.high, a.up, a.face) < std::tie(b.low, b.high, b.up, b.face); });
+    // The angle of a face around its side.
+    auto angle = [&its](const Side &side) {
+        const Vec3d low = its.vertices[side.low].cast<double>(), along = (its.vertices[side.high].cast<double>() - low).normalized();
+        const Vec3d u   = along.cross(std::abs(along.x()) < 0.9 ? Vec3d::UnitX() : Vec3d::UnitY()).normalized(), v = along.cross(u);
+        const Vec3d to  = its.vertices[its.indices[side.face][(side.corner + 2) % 3]].cast<double>() - low;
+        return std::atan2(to.dot(v), to.dot(u));
+    };
+    for (size_t first = 0, end; first < sides.size(); first = end) {
+        for (end = first; end < sides.size() && sides[end].low == sides[first].low && sides[end].high == sides[first].high; ++end) {}
+        std::vector<Side> down, up;
+        for (size_t i = first; i < end; ++i) (sides[i].up ? up : down).push_back(sides[i]);
+        for (const Side &one : up) { // the material lies clockwise of it, up to the nearest face the other way
+            if (down.empty()) break;
+            size_t best = 0;
+            if (down.size() > 1) {
+                const double from = angle(one);
+                double       least = 10;
+                for (size_t i = 0; i < down.size(); ++i) {
+                    double turn = std::fmod(from - angle(down[i]) + 4 * PI, 2 * PI);
+                    if (turn < 1e-7) turn = 2 * PI;
+                    if (turn < least) { least = turn; best = i; }
+                }
+            }
+            const Side other = down[best];
+            down.erase(down.begin() + best);
+            group[top(one.face * 3 + one.corner)]           = top(other.face * 3 + (other.corner + 1) % 3);
+            group[top(one.face * 3 + (one.corner + 1) % 3)] = top(other.face * 3 + other.corner);
+        }
+    }
+    std::vector<int>   owner(its.vertices.size(), -1); // the group that keeps the vertex
+    std::map<int, int> copies;
+    for (int i = 0; i < int(group.size()); ++i) {
+        const int own    = top(i);
+        int      &vertex = its.indices[i / 3][i % 3];
+        if (owner[vertex] < 0) owner[vertex] = own;
+        if (owner[vertex] == own) continue;
+        const auto [copy, added] = copies.emplace(own, int(its.vertices.size()));
+        if (added) its.vertices.push_back(Vec3f(its.vertices[vertex]));
+        vertex = copy->second;
+    }
+    return its;
+}
+
+// The mesh as Bambu Studio finds no error in it, or nothing if that does not work out.
+inline std::optional<TriangleMesh> without_errors(const TriangleMesh &mesh)
+{
+    if (!mesh.stats().has_any_issue()) return mesh;
+    TriangleMesh own(with_own_corners(mesh.its));
+    if (own.stats().has_any_issue()) return {};
+    return own;
+}
+
+// While this exists, asking for more memory than there is gives an exception instead of ending the app.
+struct MemoryGuard
+{
+    std::new_handler ending = std::set_new_handler(nullptr);
+    ~MemoryGuard() { std::set_new_handler(ending); }
+};
+
+// Everything in a drawing has its flat bottom at the same height. The library cuts all bottoms that overlap into pieces,
+// and with some tens of them that takes minutes and gives ten times as many triangles as needed. So from a certain number
+// on, each gets a bottom of its own, a hundred thousandth of a mm lower than the one before it. What is taken away comes
+// last, so nothing of the bottom stays behind in a hole.
+// The library also looks along X to find out what is inside. With Z as its X it does not look along those bottoms.
+inline std::deque<TriangleMesh> prepared(std::vector<MeshBoolean::BooleanOperand> &operands)
+{
+    size_t count  = 0;
+    double lowest = std::numeric_limits<double>::max();
+    for (const auto &meshes : operands)
+        for (const auto mesh : meshes) {
+            ++count;
+            lowest = std::min(lowest, mesh->bounding_box().min.z());
+        }
+    const float              step = count > 8 ? float(1e-5 + std::abs(lowest) * 5e-7) : 0.f;
+    std::deque<TriangleMesh> all; // keeps the addresses
+    for (auto &meshes : operands)
+        for (auto &mesh : meshes) {
+            indexed_triangle_set its = mesh->its;
+            for (auto &v : its.vertices) v = Vec3f(v.z() <= float(lowest) ? v.z() - step * all.size() : v.z(), v.x(), v.y());
+            mesh = &all.emplace_back(std::move(its));
+        }
+    return all;
+}
+
 // The result is checked, because surfaces or edges that only just touch can silently give an open or incomplete one.
 // first: together one body, others: what is added to it (UNION) or taken away from it (A_NOT_B).
-inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh *> &first, const std::vector<const TriangleMesh *> &others, const char *how)
+// exact: the pieces two by two with a slower method, that can deal with cases in which the usual one makes errors. It
+// stops at the given time, because the app waits for it.
+using Until = std::optional<std::chrono::steady_clock::time_point>;
+inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh *> &first, const std::vector<const TriangleMesh *> &others, const char *how, const Until &exact = {})
 {
     if (first.size() == 1 && others.empty()) return *first.front();
-    std::vector<MeshBoolean::BooleanOperand> operands{first};
-    for (const auto mesh : others) operands.push_back({mesh});
+    // The library cannot deal with a mesh that has errors.
+    std::vector<TriangleMesh> clean;
+    clean.reserve(first.size() + others.size());
+    auto usable = [&clean](const TriangleMesh *mesh) -> const TriangleMesh * {
+        if (!mesh->stats().has_any_issue()) return mesh;
+        auto better = without_errors(*mesh);
+        if (!better) return nullptr;
+        clean.push_back(std::move(*better));
+        return &clean.back();
+    };
+    std::vector<MeshBoolean::BooleanOperand> operands(1);
+    for (const auto mesh : first) operands[0].push_back(usable(mesh));
+    for (const auto mesh : others) operands.push_back({usable(mesh)});
+    for (const auto &meshes : operands)
+        if (std::count(meshes.begin(), meshes.end(), nullptr)) return {};
     std::vector<TriangleMesh> made;
     bool                      failed = false;
     try {
-        MeshBoolean::make_boolean(operands, made, how, nullptr, nullptr, [&failed]() { failed = true; });
+        const MemoryGuard guard;
+        if (exact) {
+            const bool                                 minus = how == std::string("A_NOT_B");
+            std::deque<MeshBoolean::cgal::CGALMeshPtr> bodies, away;
+            for (size_t i = 0; i < operands.size(); ++i)
+                for (const auto mesh : operands[i]) (i > 0 && minus ? away : bodies).push_back(MeshBoolean::cgal::triangle_mesh_to_cgal(*mesh));
+            while (bodies.size() > 1 || !away.empty()) {
+                if (std::chrono::steady_clock::now() > *exact) return {};
+                if (bodies.size() > 1) { // small ones first, that is a lot faster than one that keeps growing
+                    MeshBoolean::cgal::plus(*bodies[0], *bodies[1]);
+                    bodies.push_back(std::move(bodies[0]));
+                    bodies.erase(bodies.begin(), bodies.begin() + 2);
+                } else {
+                    MeshBoolean::cgal::minus(*bodies[0], *away.front());
+                    away.pop_front();
+                }
+            }
+            made.push_back(MeshBoolean::cgal::cgal_to_triangle_mesh(*bodies[0]));
+        } else {
+            auto       turned = operands;
+            const auto meshes = prepared(turned);
+            MeshBoolean::make_boolean(turned, made, how, nullptr, nullptr, [&failed]() { failed = true; });
+            for (auto &mesh : made) {
+                indexed_triangle_set its = std::move(mesh.its);
+                for (auto &v : its.vertices) v = Vec3f(v.y(), v.z(), v.x());
+                mesh = TriangleMesh(std::move(its));
+            }
+        }
     } catch (const std::exception &) { failed = true; }
     if (failed) return {};
     TriangleMesh all;
@@ -435,11 +580,14 @@ inline std::vector<TriangleMesh> spread(std::vector<TriangleMesh> meshes)
 }
 
 // If they cannot become one body they stay as they are, on top of each other. That prints the same.
-inline TriangleMesh join(const std::vector<TriangleMesh> &meshes, bool &joined)
+inline TriangleMesh join(const std::vector<TriangleMesh> &meshes, bool &joined, const Until &until)
 {
-    if (auto whole = combine(pointers(meshes), {}, "UNION")) return *whole;
-    const auto moved = spread(meshes);
-    if (auto whole = combine(pointers(moved), {}, "UNION")) return *whole;
+    const auto whole = combine(pointers(meshes), {}, "UNION");
+    if (whole && (without_errors(*whole) || std::chrono::steady_clock::now() > *until)) return *whole;
+    if (const auto exact = combine(pointers(meshes), {}, "UNION", until); exact && without_errors(*exact)) return *exact;
+    const auto moved = combine(pointers(spread(meshes)), {}, "UNION");
+    if (moved && (!whole || without_errors(*moved))) return *moved;
+    if (whole) return *whole;
     joined = false;
     TriangleMesh all;
     for (const auto &mesh : meshes) all.merge(mesh);
@@ -457,6 +605,7 @@ inline Result build(const Json &rows)
     std::vector<Run>  runs;
     std::vector<Hole> holes;
     Result            result;
+    const Until       until     = std::chrono::steady_clock::now() + std::chrono::seconds(4);
     int               number    = 0;
     size_t            triangles = 0;
 
@@ -498,17 +647,22 @@ inline Result build(const Json &rows)
                 for (const auto &mesh : runs[k].meshes) later.push_back({runs[k].number, mesh});
         later.erase(std::remove_if(later.begin(), later.end(), [&box](const Hole &hole) { return !box.intersects(hole.mesh.bounding_box()); }), later.end());
 
-        std::optional<TriangleMesh> body;
-        if (later.empty()) body = join(run.meshes, joined);
-        for (int attempt = 0; !body && attempt < 3; ++attempt) {
+        std::optional<TriangleMesh> body, rough; // rough: right, but with an error in the mesh
+        if (later.empty()) body = join(run.meshes, joined, until);
+        for (int attempt = 0; !body && attempt < 5; ++attempt) {
             std::vector<const TriangleMesh *> away;
             for (auto &hole : later) {
-                if (attempt > 0) hole.mesh.translate(0.0017f, 0.0013f, -0.0011f); // a few thousandths of a mm avoids surfaces that coincide
+                if (attempt > 1) hole.mesh.translate(0.0017f, 0.0013f, -0.0011f); // a few thousandths of a mm avoids surfaces that coincide
                 away.push_back(&hole.mesh);
             }
-            const auto moved = attempt > 0 ? spread(run.meshes) : std::vector<TriangleMesh>();
-            body             = combine(pointers(attempt > 0 ? moved : run.meshes), away, "A_NOT_B");
+            const auto moved = attempt > 1 ? spread(run.meshes) : std::vector<TriangleMesh>();
+            body             = combine(pointers(attempt > 1 ? moved : run.meshes), away, "A_NOT_B", attempt == 1 ? until : Until());
+            if (!body || without_errors(*body)) continue;
+            if (!rough) rough = body;
+            body.reset();
+            if (std::chrono::steady_clock::now() > *until) break; // it is good enough
         }
+        if (!body) body = rough;
         if (!body) {
             const auto culprit = std::find_if(later.begin(), later.end(), [&run](const Hole &hole) { return !combine(pointers(run.meshes), {&hole.mesh}, "A_NOT_B"); });
             result.failed      = culprit == later.end() ? later.back().number : culprit->number;
@@ -519,15 +673,17 @@ inline Result build(const Json &rows)
 
     std::vector<TriangleMesh> all;
     for (const auto &[order, meshes] : bodies) {
-        result.parts.push_back({runs[order].slot, join(meshes, joined)});
+        result.parts.push_back({runs[order].slot, join(meshes, joined, until)});
         result.box.merge(result.parts.back().mesh.bounding_box());
         all.push_back(result.parts.back().mesh);
+        if (auto better = without_errors(result.parts.back().mesh)) result.parts.back().mesh = std::move(*better);
     }
     if (all.empty()) return result;
     // How many bodies there are if the filaments do not matter. A closed hole inside has a negative volume.
-    const TriangleMesh whole = join(all, joined);
-    if (joined)
-        for (const auto &piece : its_split(whole.its))
+    // Only counted if there is no doubt about it. What only touches in a point or an edge breaks off, so that is loose.
+    const auto whole = combine(pointers(all), {}, "UNION");
+    if (const auto clean = joined && whole ? without_errors(*whole) : std::nullopt)
+        for (const auto &piece : its_split(with_own_corners(clean->its)))
             if (its_volume(piece) > 0.01) ++result.loose;
     return result;
 }
