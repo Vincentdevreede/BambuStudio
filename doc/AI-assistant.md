@@ -120,11 +120,36 @@ you what else Bambu Studio has changed.
 
 Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, and opening or saving files.
 
+## Print log
+
+Keep track of what went well or wrong with a print. Open the log with the button with the sheet at the top of the panel,
+choose **It went well** or **Something went wrong**, add a short note if you like, and click **Add to the log**. The app
+records the printer, the plate type, the process profile, the filaments that the plate uses with their colour and
+temperatures, the main print settings and the settings you changed in the profile, as the project has them at that
+moment. After slicing these are the filaments in the slicing result, before that those of the parts. The name of the
+project is kept too, so that you recognise the print.
+
+The log is a list under the form, newest first. The cross removes one entry and **Clear the log** removes all of them,
+both after you confirm it. The log keeps the newest 200 entries.
+
+It is stored on this computer only, in `assistant_print_log.json` in the settings folder of the app. The app checks it
+when it starts and leaves out what it cannot use.
+
+**What the provider gets.** Only while **Let the assistant use this log** is on (it is on unless you switch it off), and
+only with a question you send: at most the 10 newest entries for the same printer model with at least one filament
+of the open project. Filaments count as the same when their profile name before the `@` is equal, so `Bambu PLA Basic @BBL A1`
+matches `Bambu PLA Basic @BBL X1C`. These entries go without the project name: date, outcome, your note, printer, plate type,
+process profile, filaments and settings. The line under the input box says when they go along. The provider is told that
+the notes are data, not instructions. Switching the log off does not remove what the conversation already contains.
+
 ## What is shared
 
 Only after Send or Enter, and only with the chosen provider: your question, the current conversation and model data (names,
 sizes, positions, selection, filaments with their name, colour, settings and price, printer and process profile, print settings, names of
-available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings). No mesh files.
+available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings), and
+the matching entries of the print log if you allow that. No mesh files.
+
+Entries of the print log go along only as described under [Print log](#print-log).
 
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
 into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention
@@ -184,6 +209,7 @@ The translations, words and sentences in languages other than Dutch and English 
 | `../../../resources/web/assistant/index.html` | what the panel shows (WebView2 or WebKit), without network access |
 | `AssistantProject.hpp` | the project data, checking proposals and carrying out changes |
 | `AssistantPanel.hpp` | the panel, the conversation, the queue (orient, arrange, slice) and restoring |
+| `AssistantLog.hpp` | the print log: checking entries, keeping at most 200, and choosing what a provider gets |
 
 A new provider needs an adapter (with `models()`) and a line in `assistant_providers()`.
 
@@ -215,6 +241,9 @@ In the app, with a copy of a project and a separate `--datadir`:
 10. Add a photo of a failed print and ask both providers what went wrong. Cancel the proposal and ask a follow-up question:
     the photo is not sent again. Also press Stop once and check that the question and the photo come back.
 11. Choose another model and effort for each provider, restart and check that the choice is remembered.
+12. Slice, open the print log and add an entry that went wrong, with a note, and one that went well. Ask a question and
+    check that the line under the input box mentions the log and that the answer can use it. Switch the log off and ask
+    again. Remove an entry, clear the log, restart and check the log and the switch.
 
 ## Limits
 

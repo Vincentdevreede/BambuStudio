@@ -1,6 +1,7 @@
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 #include "slic3r/GUI/AssistantProviders.hpp"
+#include "slic3r/GUI/AssistantLog.hpp"
 #include <iostream>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
@@ -835,6 +836,76 @@ static void check_child_is_gone(const FakeTool &tool)
     for (int i = 0; i < 400 && alive(); ++i) AssistantProcess::pause(5);
     CHECK_FALSE(alive());
 #endif
+}
+
+TEST_CASE("The print log keeps usable entries and shares only matching ones", "[assistant]")
+{
+    using namespace AssistantLog;
+    auto entry = [](std::int64_t id, const std::string &model, const std::string &filament, const std::string &outcome = "good") {
+        return Json{{"id", id}, {"date", "2026-12-30"}, {"outcome", outcome}, {"note", "Stringing at the top"}, {"project", "Flower.3mf"},
+                    {"printer", model + " 0.4 nozzle"}, {"model", model}, {"plate_type", "Textured PEI Plate"}, {"process", "0.20mm Standard @BBL A1"},
+                    {"filaments", {{{"name", filament}, {"color", "#00AE42"}, {"settings", {{"nozzle_temperature", "220"}}}}}},
+                    {"settings", {{"layer_height", "0.2"}}}};
+    };
+    Json log = Json::array();
+    CHECK(add(log, entry(1, "Bambu Lab A1", "Bambu PLA Basic @BBL A1")));
+    CHECK_FALSE(add(log, entry(1, "Bambu Lab A1", "Bambu PLA Basic @BBL A1"))); // the same id
+    CHECK(add(log, entry(2, "Bambu Lab A1", "Generic PETG @BBL A1", "bad")));
+    CHECK(add(log, entry(3, "Bambu Lab X1 Carbon", "Bambu PLA Basic @BBL X1C")));
+    CHECK(log.size() == 3);
+
+    // Not usable: an unknown outcome, a missing printer, a bad date or id. Unknown fields go.
+    Json odd = entry(4, "Bambu Lab A1", "Bambu PLA Basic");
+    odd["outcome"] = "perfect";
+    CHECK_FALSE(add(log, odd));
+    odd = entry(5, "Bambu Lab A1", "x");
+    odd["printer"] = "";
+    CHECK_FALSE(add(log, odd));
+    odd = entry(6, "Bambu Lab A1", "x");
+    odd["date"] = "30-12-2026";
+    CHECK_FALSE(add(log, odd));
+    odd = entry(-7, "Bambu Lab A1", "x");
+    CHECK_FALSE(add(log, odd));
+    odd = entry(8, "Bambu Lab A1", "x");
+    odd["secret"] = "token";
+    odd["settings"]["Bad Key"] = "1";
+    odd["settings"]["wall_loops"] = 3; // not a text
+    odd["filaments"][0]["color"] = "red;background:url(x)";
+    odd["note"] = std::string(400, 'n') + "\xE2\x80\xAE";
+    CHECK(add(log, odd));
+    const Json &kept = log.back();
+    CHECK_FALSE(kept.contains("secret"));
+    CHECK(kept["settings"] == Json{{"layer_height", "0.2"}});
+    CHECK(kept["filaments"][0]["color"] == "");
+    CHECK(kept["note"] == std::string(note_length, 'n'));
+    CHECK(forget(log, 8));
+    CHECK_FALSE(forget(log, 8));
+
+    // A provider gets the newest entries of the same printer model with a filament of the project, without the project name.
+    const Json shared_rows = for_provider(log, "Bambu Lab A1", {"Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1"});
+    REQUIRE(shared_rows.size() == 1);
+    CHECK(shared_rows[0]["note"] == "Stringing at the top");
+    CHECK_FALSE(shared_rows[0].contains("project"));
+    CHECK_FALSE(shared_rows[0].contains("id"));
+    CHECK(for_provider(log, "Bambu Lab A1", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"}).size() == 2);
+    CHECK(for_provider(log, "Bambu Lab A1", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"})[0]["outcome"] == "bad"); // newest first
+    CHECK(for_provider(log, "Bambu Lab P1S", {"Bambu PLA Basic @BBL P1S"}).empty());
+    CHECK(for_provider(log, "", {"Bambu PLA Basic @BBL A1"}).empty());
+    CHECK(for_provider(log, "Bambu Lab X1 Carbon", {"Bambu PLA Basic @BBL A1"}).size() == 1); // the same filament for another printer
+    Json many = Json::array();
+    for (int i = 1; i <= 30; ++i) add(many, entry(i, "Bambu Lab A1", "Bambu PLA Basic @BBL A1"));
+    CHECK(for_provider(many, "Bambu Lab A1", {"Bambu PLA Basic @BBL A1"}).size() == shared);
+
+    // Stored and read back the same; the oldest go when there are too many.
+    CHECK(read(write(log)) == log);
+    CHECK(read("not json") == Json::array());
+    Json full = Json::array();
+    for (size_t i = 1; i <= most + 5; ++i) add(full, entry(std::int64_t(i), "Bambu Lab A1", "x"));
+    CHECK(full.size() == most);
+    CHECK(full.front()["id"] == 6);
+    CHECK(read(write(full)).size() == most);
+    CHECK(base_name("Bambu PLA Basic @BBL A1") == "Bambu PLA Basic");
+    CHECK(tidy("a\nb\x01" "c", 10) == "a b c");
 }
 
 TEST_CASE("Texts can be translated without a value taking over a later place", "[assistant]")

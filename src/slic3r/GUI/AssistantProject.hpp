@@ -6,6 +6,7 @@
 #include "AssistantProvider.hpp"
 #include "AssistantDrawing.hpp"
 #include "AssistantShapes.hpp"
+#include "AssistantLog.hpp"
 #include "DeviceCore/DevConfigUtil.h"
 #include "GUI_Factories.hpp"
 #include "GUI_ObjectList.hpp"
@@ -24,6 +25,7 @@
 #include "libslic3r/PrintConfig.hpp"
 #include "libslic3r/TriangleMeshSlicer.hpp"
 #include <boost/thread.hpp>
+#include <wx/datetime.h>
 #include <atomic>
 #include <functional>
 #include <map>
@@ -778,6 +780,67 @@ protected:
             rows.push_back(row);
         }
         return rows;
+    }
+
+    // ---- Print log ----------------------------------------------------------------------------
+    // The print as the project has it now: printer, plate, the filaments in use with their settings, and the main
+    // print settings together with those the user changed. AssistantLog checks the result.
+    static Json log_entry(Plater *p, const std::string &outcome, const std::string &note, std::int64_t id)
+    {
+        const auto  bundle  = wxGetApp().preset_bundle;
+        const auto &printer = bundle->printers.get_edited_preset();
+        Json entry = {{"id", id}, {"date", utf(wxDateTime::Now().FormatISODate())}, {"outcome", outcome}, {"note", note}, {"project", utf(p->get_project_name())},
+                      {"printer", printer.name}, {"model", printer.config.has("printer_model") ? printer.config.opt_string("printer_model") : std::string()},
+                      {"plate_type", bed_type(p)}, {"process", bundle->prints.get_edited_preset().name}, {"filaments", Json::array()}, {"settings", Json::object()}};
+        for (const int slot : log_slots(p)) {
+            const auto profile = filament_profile(slot);
+            if (!profile) continue;
+            const auto colors = p->get_extruder_colors_from_plater_config();
+            Json       row    = {{"name", profile->name}, {"color", size_t(slot) <= colors.size() ? colors[slot - 1] : std::string()}, {"settings", Json::object()}};
+            for (const auto &key : filament_keys(p))
+                if (profile->config.has(key)) row["settings"][key] = short_value(profile->config.opt_serialize(key));
+            entry["filaments"].push_back(row);
+        }
+        static const std::vector<std::string> main = {"layer_height", "initial_layer_print_height", "wall_loops", "top_shell_layers", "bottom_shell_layers",
+                                                      "sparse_infill_density", "sparse_infill_pattern", "enable_support", "support_type", "brim_type",
+                                                      "outer_wall_speed", "inner_wall_speed", "sparse_infill_speed", "initial_layer_speed"};
+        const auto &config = print_config();
+        const auto &saved  = bundle->prints.get_selected_preset().config;
+        for (const auto &key : main)
+            if (config.has(key)) entry["settings"][key] = short_value(config.opt_serialize(key));
+        for (const auto &key : setting_keys())
+            if (entry["settings"].size() < 40 && !entry["settings"].contains(key) && saved.has(key) && config.has(key) && *saved.option(key) != *config.option(key))
+                entry["settings"][key] = short_value(config.opt_serialize(key));
+        return entry;
+    }
+    // The filaments of a print: after slicing those that the plate uses, before that those of the parts.
+    static std::set<int> log_slots(Plater *p)
+    {
+        std::set<int> slots;
+        auto          plate = p->get_partplate_list().get_curr_plate();
+        if (plate && !p->is_background_process_slicing() && plate->is_slice_result_valid() && plate->get_slice_result())
+            for (const auto &[slot, volume] : plate->get_slice_result()->print_statistics.total_volumes_per_extruder)
+                if (volume > 0) slots.insert(int(slot) + 1);
+        if (slots.empty())
+            for (const auto object : p->model().objects)
+                for (const auto volume : object->volumes)
+                    if (volume->is_model_part()) slots.insert(std::max(1, slot_of(*object, *volume)));
+        if (slots.empty()) slots.insert(1);
+        return slots;
+    }
+    // A short line for the user, such as "Layer height: 0.2 mm, Wall loops: 3, Nozzle: 220 °C".
+    static std::string log_summary(const Json &entry)
+    {
+        wxString line;
+        auto     add = [&line](const std::string &key, const Json &value) {
+            if (!value.is_string() || !print_config_def.get(key)) return;
+            line += (line.empty() ? "" : ", ") + setting_name(key) + ": " + shown_value(key, value.get<std::string>());
+        };
+        for (const char *key : {"layer_height", "wall_loops", "sparse_infill_density", "enable_support", "brim_type"})
+            if (entry["settings"].contains(key)) add(key, entry["settings"][key]);
+        if (!entry["filaments"].empty() && entry["filaments"][0]["settings"].contains("nozzle_temperature"))
+            add("nozzle_temperature", entry["filaments"][0]["settings"]["nozzle_temperature"]);
+        return utf(line);
     }
 
     static DynamicPrintConfig &print_config() { return wxGetApp().preset_bundle->prints.get_edited_preset().config; }
