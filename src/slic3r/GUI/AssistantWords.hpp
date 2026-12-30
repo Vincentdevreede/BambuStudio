@@ -124,6 +124,8 @@ shape: bohr / loch löcher würfel quader block zylinder kugel kegel ring_ sechs
 orient: orientier ausricht richt / ausrichtung orientierung druckausrichtung
 arrange: anordn ordne verteil arrangier sortier räum aufräum platzier / ordentlich
 slice: slic schneide
+save: speicher
+export: exportier
 pause: pausier halt_ halte_ anhalt stopp / paus
 swap: wechs tausch / filamentwechsel farbwechsel filament weiterge
 infill: füll infill
@@ -162,6 +164,8 @@ shape: perce_ percer percez / trou cube bloc cylindre sphère boule cône anneau
 orient: orient / orientation sens_d_impression
 arrange: arrang dispos organis range_ ranger rangez répart réorganis réarrang / disposition proprement
 slice: tranch slic découpe découpez découper / découpage
+save: enregistr sauvegard
+export: export
 pause: arrêt stopp / pause
 swap: chang pass remplac / filament changement
 infill: rempliss infill
@@ -200,6 +204,8 @@ shape: taladr perfor / agujero orificio cubo bloque cilindro esfera bola cono an
 orient: orient / orientación mejor_posición
 arrange: organi orden distribu dispon coloca_todo acomod acomód / distribución ordenad quepan quepa
 slice: lamin slic rebana corta_la_placa
+save: guarda_ guardar guárda salvar
+export: export
 pause: paus detén deten para_la_impresión / pausa
 swap: cambi / filamento cambio
 infill: rellen infill
@@ -238,6 +244,8 @@ shape: fora_il fora_la fora_lo fora_al forare trapan / foro_ fori_ buco cubo blo
 orient: orient / orientamento posizione_migliore
 arrange: dispon organizz ordina sistem distribu riordin / ordinat disposizione
 slice: slic affett
+save: salva_ salvare salvalo salvami
+export: esport
 pause: ferma_ fermare fermati interromp / pausa
 swap: cambi passa sostitu / filamento cambio
 infill: riempiment infill
@@ -275,6 +283,8 @@ shape: fure_ furar fura_ perfur / furo buraco cubo bloco cilindro esfera bola co
 orient: orient / orientação melhor_posição
 arrange: organi arrum dispo distribu arranj orden ajeit reorganiz / organizad distribuição
 slice: fati slic
+save: salve_ salvar salva_o salva_a grave_ gravar
+export: export
 pause: paus para_a_impressão pare_a_impressão parar_a / pausa
 swap: troc mud / filamento troca
 infill: preench infill
@@ -312,6 +322,8 @@ shape: borra / hål kub_ block cylinder klot sfär kon_ ring_ sexkant ögla
 orient: orientera rikta autoorient / orientering bästa_läge utskriftsläge
 arrange: ordna arrangera placera fördela organisera sortera sprid städa_upp / prydligt snyggt
 slice: slic skiva_ bered_ skär
+save: spara_
+export: exportera
 pause: pausa stoppa_utskrift stanna / paus
 swap: byt växla / filament filamentbyte färgbyte
 infill: ifyllnad fyllnad infill fyllning
@@ -351,6 +363,8 @@ shape: găureș găuriți / gaură gaura orificiu cub_ bloc_ cilindru sfer con_ 
 orient: orient / orientare cea_mai_bună_poziție
 arrange: aranj ordon organiz distribui așaz așeaz așez / ordonat ordine
 slice: felia slic secțion feli
+save: salvea salvați
+export: export
 pause: oprește_printarea oprește_imprimarea / pauz
 swap: schimb treci / filament schimbare
 infill: umpl infill
@@ -388,6 +402,8 @@ shape: vyvrt vrtej / otvor dír krychl kvádr blok válec válc koul kužel prst
 orient: orientuj zorientuj natoč_automat zorientovat orientovat co_nejlíp / orientac tiskly tisklo
 arrange: uspořád rozmíst srovnej rozlož seřaď zarovnej poskládej přesklád přerovn / uspořádán
 slice: slic nařež nakrájej rozřež naslic
+save: ulož
+export: exportuj exportovat vyexportuj
 pause: pozastav zastav / pauz
 swap: vyměň změň přepn / filament výměn barv
 infill: výplň výpln infill
@@ -426,6 +442,8 @@ shape: wywierć wierć / otwór otwor dziur sześcian blok walec walc kulę kula
 orient: zorientuj orientuj zorientow orientow / orientacj najlepsz
 arrange: rozmieść ułóż rozłóż uporządkuj rozstaw poukładaj rozplanuj rozłoży poukład / równo
 slice: potnij pokrój slic tnij pociąć potnijcie / cięci
+save: zapisz zapisać
+export: eksportuj wyeksportuj eksportować
 pause: wstrzym zapauzuj zatrzymaj / pauz pauzę
 swap: zmień wymień przełącz zamień / filament zmian kolor
 infill: wypełnieni infill
@@ -464,6 +482,8 @@ shape: просвердли свердли / отвір отвор дірк ку
 orient: орієнту зорієнту автоорієнт / орієнтац положення автоорієнт
 arrange: розміст розстав впорядкуй розклад упорядкуй розташу розкласти / рівно акуратно
 slice: наріж нарізати поріж слайс / нарізк
+save: збережи зберегти збережіть
+export: експортуй експортувати експортуйте
 pause: призупин зупини / пауз
 swap: зміни змінити змініть заміни перемкн / філамент зміну
 infill: заповнен infill
@@ -503,6 +523,8 @@ shape: просверли сверли / отверсти дырк куб бло
 orient: ориентир сориентир автоориент / ориентац положен автоориент лучше_для_печати
 arrange: расстав располож размест упорядоч разлож распредел / ровно аккуратно
 slice: нареж нарезать порежь слайс / нарезк
+save: сохрани сохранить сохраните
+export: экспортируй экспортировать экспортируйте
 pause: приостанов останови / пауз
 swap: смени сменить поменя замени переключ / филамент смен пластик
 infill: заполнен infill инфилл
@@ -541,6 +563,8 @@ shape: fúrj_ fúrd_ / lyuk furat kock tömb henger gömb kúp gyűrű hatszög
 orient: tájol orientál / tájolás helyzet
 arrange: rendez elrendez oszd pakold rendezze / rendezett szépen
 slice: szelet slic
+save: mentsd mentse_ mentsük
+export: exportáld exportálja exportáljuk
 pause: szüneteltes állítsd_meg állj_meg / szünet
 swap: cserél válts vált_ / filament filamentcser
 infill: kitöltés infill kitölt sűrűség
@@ -578,6 +602,8 @@ shape: τρύπησε τρυπήστε / τρύπα τρύπες οπή κύβο
 orient: προσανατόλισ προσανατολίσ / προσανατολισμ καλύτερη_θέση
 arrange: τακτοποί διάταξ διατάξ οργάνωσ κατάνειμ στοίχισ άπλωσ απλώσ τοποθετήστ σε_τάξη χωράνε / διάταξη τακτοποιημέν
 slice: τεμάχισ τεμαχίσ κόψε κόψτε slic / τεμαχισμ
+save: αποθήκευσε αποθηκεύστε
+export: εξήγαγε εξάγετε
 pause: σταμάτ / παύση παύσ
 swap: άλλαξ αλλάξ γύρνα / νήμα filament αλλαγή χρώματος κόκκινο χρυσ
 infill: γέμισμ πλήρωσ infill γεμίσμ
@@ -617,6 +643,8 @@ shape: delik_aç delik_del / delik deliğ küp blok silindir küre koni halka al
 orient: yönlendir / yönelim yön_ en_iyi_baskı en_uygun baskı_yönü iyi_konum
 arrange: düzenle yerleştir diz_ dizin sırala hizala dağıt / düzgün düzenli
 slice: dilimle slic
+save: kaydet
+export: dışa_aktar
 pause: duraklat durdur dursun dur_ / durakla mola
 swap: değiştir geç_ geçin geçir çevir / filament değişim rengi kırmızı
 infill: dolgu infill dolulu
@@ -654,6 +682,8 @@ shape: 穴を開け 穴をあけ 穴あけ / 穴 立方体 ブロック 円柱 �
 orient: 自動方向 自動向き 方向を最適 向きを最適 向きを自動 / 方向 向き
 arrange: 配置 並べ 整列 整理 レイアウト / きれい
 slice: スライス
+save: 保存
+export: エクスポート 書き出
 pause: 停止 止め / ポーズ 一時停止
 swap: 交換 切り替え 替え 変え / フィラメント 色
 infill: 充填 インフィル 密度 中身
@@ -692,6 +722,8 @@ shape: 뚫어 / 구멍 큐브 정육면체 블록 원기둥 구체 원뿔 링 �
 orient: 자동_방향 방향을_자동 방향_최적 방향을_맞 방향을_최적 / 방향
 arrange: 정렬 배치 배열 정리 / 깔끔
 slice: 슬라이스 슬라이싱
+save: 저장
+export: 내보내
 pause: 멈춰 멈추 정지 / 일시정지 일시_정지
 swap: 교체 바꿔 바꾸 변경 전환 / 필라멘트 색
 infill: 채우기 채움 인필 속을 밀도
@@ -731,6 +763,8 @@ shape: 钻孔 打孔 钻一个 打一个 / 孔 洞 立方体 方块 圆柱 球 �
 orient: 自动朝向 朝向 定向 摆正 换个朝向 / 朝向 方向 最适合打印
 arrange: 排列 摆放 布局 整理 排 摆 自动摆 / 整齐
 slice: 切片 切一 切当前 再切
+save: 保存
+export: 导出
 pause: 停 / 暂停
 swap: 换 切换 改 / 耗材 色 料 换料
 infill: 填充 里面
@@ -770,6 +804,8 @@ shape: 鑽孔 打孔 鑽一個 打一個 / 孔 洞 立方體 方塊 圓柱 球 �
 orient: 自動定向 自動朝向 朝向 定向 擺正 擺法 / 朝向 方向
 arrange: 排列 擺放 佈局 整理 排 擺 / 整齊
 slice: 切片 切一 切目前 再切
+save: 儲存 保存
+export: 匯出 導出
 pause: 停 / 暫停
 swap: 換 切換 改 / 線材 耗材 色 料 換料
 infill: 填充 裡面
@@ -809,6 +845,8 @@ shape: เจาะ / รูขนาด รูตรง รูที่ ลู�
 orient: จัดทิศ ปรับทิศ จัดวางทิศ วางแนว ปรับแนว จัดแนว หันโมเดล / ทิศทาง การวางแนว พิมพ์ได้ดีที่สุด
 arrange: จัดเรียง จัดวาง เรียง จัดระเบียบ จัด / เรียบร้อย ระเบียบ
 slice: สไลซ์ สไลด์ ตัดแบ่ง slice สไลส์
+save: บันทึก
+export: ส่งออก
 pause: หยุด พัก / หยุดชั่วคราว
 swap: เปลี่ยน สลับ / เส้น ฟิลาเมนต์ สี เลเยอร์สุดท้าย
 infill: infill ไส้ใน เติม อินฟิล ความหนาแน่น
@@ -847,6 +885,8 @@ shape: khoan_ đục_ / lỗ_ khối_ hình_lập_phương hình_trụ hình_c�
 orient: định_hướng tự_định_hướng xoay_hướng về_hướng / hướng_ dễ_in
 arrange: sắp_xếp xếp_ bố_trí dàn_ / gọn_ ngay_ngắn
 slice: slice cắt_lớp cắt_lát
+save: lưu_
+export: xuất_
 pause: tạm_dừng dừng_ / tạm_dừng điểm_dừng
 swap: đổi_ thay_ chuyển_ / filament màu_ nhựa_
 infill: infill điền_đầy lấp_đầy độ_đầy độ_đặc
@@ -885,6 +925,8 @@ shape: bor_ lubangi / lubang kubus balok silinder bola_ kerucut cincin segi_enam
 orient: orientasikan arahkan / orientasi arah_yang arah_cetak
 arrange: susun tata_ atur_semua rapikan atur_ulang atur_otomatis / rapi posisinya
 slice: slice potong iris_
+save: simpan
+export: ekspor
 pause: jeda berhenti pause hentikan / jeda
 swap: ganti tukar beralih / filamen warna penggantian
 infill: isian infill pengisi

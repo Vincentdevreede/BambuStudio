@@ -25,6 +25,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
 - **Add a pause or a filament change** at a layer or height.
+- **Save or export** the project, as STL, 3MF, sliced file or G-code. You always choose where in the usual window.
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 

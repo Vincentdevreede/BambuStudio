@@ -88,7 +88,7 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape","design"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape","design","save","export"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"},)"
         R"("pieces":{"type":"array","items":{"type":"object","properties":{"shape":{"type":"string","enum":["box","cylinder","sphere","ring","outline","turned","text"]},"hole":{"type":"boolean"},"slot":{"type":"integer"},)"
@@ -295,7 +295,9 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         {"text",     {{"graveer", "graveren", "schrijf", "engrave", "emboss", "write"}, {}}}, // and the text itself, see below
         {"shape",    {{"boor", "boren", "drill"}, {"gat", "gaten", "gaatje", "kubus", "blok", "blokje", "cilinder", "bol", "kegel", "ring", "zeshoek", "oog", "oogje", "ophangoog", "hole", "holes", "cube", "box", "block", "cylinder", "sphere", "ball", "cone", "hexagon", "loop", "eyelet"}}},
         {"pause",    {{"pauzeer", "pauzeren", "pause"}, {"pauze", "pauzes", "pauses"}}},
-        {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}}; // and the colours
+        {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}, // and the colours
+        {"save",     {{"opslaan", "sla", "bewaar", "bewaren", "save"}, {}}},
+        {"export",   {{"exporteer", "exporteren", "export"}, {}}}};
 
     auto listed = [](const std::string &word, const Words &list) { return std::find(list.begin(), list.end(), word) != list.end(); };
     auto starts = [](const std::string &word, const Words &list) {
@@ -499,7 +501,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape", "design"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape", "design", "save", "export"};
     Json clean = Json::array();
     int  drawn = 0;
     for (const auto &action : *actions) {

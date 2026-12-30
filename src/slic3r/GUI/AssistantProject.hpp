@@ -976,11 +976,14 @@ protected:
         bool             back = false;         // a setting as it was before the assistant changed it along with support
         wxString         title, detail;
         Json             filaments = Json::array();
-        bool runs_later() const { return type == "orient" || type == "arrange" || type == "slice"; }
+        bool runs_later() const { return type == "orient" || type == "arrange" || type == "slice" || saves(); }
+        // Opens the window of the app to save the project or to export it; the user chooses where.
+        bool saves() const { return type == "save" || type == "export"; }
+        bool needs_slice() const { return type == "export" && (value == "sliced" || value == "gcode"); }
         bool changes_layers() const { return type == "pause" || type == "swap"; }
         // Outside the undo history of Bambu Studio.
         bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "bed" || changes_layers(); }
-        bool changes_model() const { return type != "slice" && type != "compare" && !changes_settings(); }
+        bool changes_model() const { return type != "slice" && type != "compare" && !saves() && !changes_settings(); }
     };
 
     // Words a user can use for what this step is about. Never from the project, only from Bambu Studio itself.
@@ -1487,9 +1490,9 @@ protected:
                         if (objects[index]->volumes[i]->is_model_part() && std::find(parts.begin(), parts.end(), int(i)) == parts.end())
                             return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
-            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design"};
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design", "save", "export"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
-            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && objects.empty()) return _L("There is no object on the plate.");
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && type != "save" && objects.empty()) return _L("There is no object on the plate.");
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -2144,6 +2147,19 @@ protected:
                     if (!new_place && plate->is_locked()) return _L("That plate is locked.");
                     step.title  = _L("Arrange");
                     step.detail = _L("current plate");
+                } else if (type == "save") {
+                    // Never a name or a folder of the provider: the window of the app asks for them.
+                    step.title  = _L("Save project");
+                    step.detail = _L("You choose where in the window of Bambu Studio");
+                } else if (type == "export") {
+                    step.value = action["value"].get<std::string>();
+                    static const std::map<std::string, const char *> kinds = {
+                        {"stl", L("All objects as one STL")}, {"stls", L("Each object as its own STL")}, {"3mf", L("Generic 3MF")},
+                        {"sliced", L("Sliced file of the current plate")}, {"gcode", L("G-code of the current plate")}};
+                    const auto kind = kinds.find(step.value);
+                    if (kind == kinds.end()) return _L("This kind of export is not known.");
+                    step.title  = _L("Export");
+                    step.detail = _L(kind->second) + ", " + _L("you choose where in the window of Bambu Studio");
                 } else
                     step.title = _L("Slice");
             }
@@ -2181,15 +2197,28 @@ protected:
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&needed](const Step &step) {
             return step.type == "set" && step.reason.empty() && std::any_of(needed.begin(), needed.end(), [&step](const Step &other) { return other.type == "set" && !other.reason.empty() && other.object == step.object && other.setting == step.setting; });
         }), steps.end());
-        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "arrange", "slice"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "arrange", "slice", "save", "export"};
         auto rank = [](const Step &step) {
             if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
             return position >= 2 && position <= 10 ? 2 : position == 12 ? 11 : position == 15 || position == 16 ? 14 : position; // changes keep the order in which they were proposed
         };
         std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return rank(a) < rank(b); });
-        for (const char *once : {"orient", "arrange", "slice"})
+        for (const char *once : {"orient", "arrange", "slice", "save"})
             if (std::count_if(steps.begin(), steps.end(), [once](const Step &step) { return step.type == once; }) > 1) return _L("The proposal contains a step twice.");
+        for (const auto &step : steps)
+            if (step.type == "export" && std::count_if(steps.begin(), steps.end(), [&step](const Step &other) { return other.type == "export" && other.value == step.value; }) > 1)
+                return _L("The proposal contains a step twice.");
+        // A sliced file or G-code needs a result that belongs to the project as it is by then. Slicing again is quick
+        // when nothing changed. It counts as part of the export when deciding whether the user ordered it.
+        const auto first_export = std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.needs_slice(); });
+        if (first_export != steps.end() && std::none_of(steps.begin(), steps.end(), [](const Step &step) { return step.type == "slice"; })) {
+            Step slice;
+            slice.type   = "slice";
+            slice.title  = _L("Slice");
+            slice.reason = "export";
+            steps.insert(first_export, slice);
+        }
         return {};
     }
 

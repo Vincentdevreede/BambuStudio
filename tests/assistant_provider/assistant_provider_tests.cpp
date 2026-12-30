@@ -200,6 +200,21 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
     CHECK(asks_for("support", "Don't put supports in the hole"));
     CHECK(asks_for("set", "Zet geen infill, dus 0%", infill));
     CHECK(asks_for("slice", "Slice het nu"));
+    // Saving and exporting only open the window of the app, but are still orders of their own.
+    for (const char *order : {"Sla het project op", "Bewaar het project", "Project opslaan graag", "Save the project", "Exporteer het als STL", "Exporteer de G-code", "Export it as STL", "Slice it and export the G-code"}) {
+        INFO(order);
+        CHECK((asks_for("save", order) || asks_for("export", order)));
+        CHECK_FALSE(asks_for("remove", order));
+    }
+    CHECK(asks_for("export", "Exporteer het als STL"));
+    CHECK_FALSE(asks_for("save", "Exporteer het als STL"));
+    CHECK(asks_for("save", "Sla het project op"));
+    CHECK_FALSE(asks_for("export", "Sla het project op"));
+    for (const char *other : {"Hoe sla ik het project op?", "Kan ik dit als STL exporteren?", "Sla het project niet op", "Don't save the project", "How do I export the G-code?", "Should I save it first?", "Ik heb het al opgeslagen", "Make the walls thicker"}) {
+        INFO(other);
+        CHECK_FALSE(asks_for("save", other));
+        CHECK_FALSE(asks_for("export", other));
+    }
     CHECK(asks_for("scale", "Pas de schaal aan naar 80%"));
     // An ordinary word can start like a verb in another language.
     for (const char *other : {"Make the tires bigger", "Make the left part quite a bit smaller", "Make the borders of the box thicker", "Maak de banden groter", "Zet de titel op de voorkant", "Give the elephant a tail", "Make the sterling part taller",
@@ -410,6 +425,19 @@ TEST_CASE("Only complete numbers are read", "[assistant]")
 
 TEST_CASE("Replies are normalized or refused", "[assistant]")
 {
+    // Saving and exporting are actions of their own, without anything else that a provider could add.
+    for (const char *type : {"save", "export"}) {
+        Json action = Json::parse(good_reply)["actions"][0];
+        action["type"] = type;
+        action["objects"] = Json::array();
+        action["parts"]   = Json::array();
+        action["value"]   = "stl";
+        action["path"]    = "/home/someone/.ssh/id_rsa";
+        const auto saved = normalize_assistant_reply({{"answer", "Done"}, {"direct", true}, {"actions", {action}}});
+        REQUIRE(saved.error.empty());
+        CHECK(saved.content["actions"][0]["type"] == type);
+        CHECK_FALSE(saved.content["actions"][0].contains("path"));
+    }
     Json raw     = Json::parse(good_reply);
     raw["extra"] = raw["actions"][0]["extra"] = 1;
     raw["actions"][0]["parts"] = {2, 1, 2};

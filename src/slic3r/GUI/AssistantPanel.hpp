@@ -85,6 +85,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     // Steps that take a while and run one after the other: orient, arrange, slice.
     std::vector<Step>       m_applied, m_queue;
     bool                    m_applying = false, m_started = false, m_sliced = false;
+    bool                    m_saving = false;    // the window to save or export is open; it runs its own event loop
     int                     m_quiet = 0; // times poll() found Bambu Studio idle
     std::uint64_t           m_started_at = 0;
     Json                    m_last_slice; // to compare the next result of the same plate with
@@ -322,6 +323,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "rotate: x, y, z in degrees around the axes of the bed. scale: x, y, z in percent of the current size (100 stays the same). "
             "move: x (to the right) and y (to the back) in mm, relative. copy: x is the number of extra copies; with value=plates every copy gets its own new plate. Copies have no number yet, so another action in the same order cannot point at them. "
             "orient: automatically the best orientation, objects=[] is everything. arrange: arrange the current plate. slice: slice the plate. "
+            "save: save the project. export: export it; value is stl (all objects as one STL), stls (every object as its own STL), 3mf (a generic 3MF for other programs), "
+            "sliced (the sliced file of the current plate) or gcode (the G-code of the current plate); the app slices first when needed. For both the app opens its own window in which the user "
+            "chooses the folder and the name, so you never give them. Use save and export only if question asks to save or export; they come after the other actions. "
             "profile with setting=process: choose a process profile, value is an exact name from process_profiles. "
             "profile with setting=filament: give slot x another material, value is an exact name from filament_profiles. Use this if question names a material, such as PLA Matte or PETG; "
             "if question also names a colour, x is the slot with that colour. Parts then stay on their slot, so do not add filament. "
@@ -682,7 +686,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         m_change.settings = settings;
         for (const auto &step : steps) (step.runs_later() ? m_queue : m_applied).push_back(step);
-        if (m_queue.empty() || m_queue.front().type == "slice") report(p);
+        if (m_queue.empty() || m_queue.front().type == "slice" || m_queue.front().saves()) report(p);
     }
 
     // Tells what was changed, once that is complete.
@@ -832,9 +836,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             if (m_queue.empty()) finish_compare(p);
             return;
         }
-        m_queue.clear();
+        m_queue.erase(m_queue.begin()); // what comes after slicing, such as an export, goes on
         m_started = false;
+        m_quiet   = 0;
         if (stats.is_null()) {
+            m_queue.clear();
             add_turn("app", "Slicing failed.");
             return say(_L("Slicing failed. Bambu Studio shows the reason in the 3D view."));
         }
@@ -849,11 +855,57 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_messages.push_back({{"kind", "done"}, {"id", 0}, {"ok", true}, {"title", text}, {"detail", (before.empty() ? utf(_L("The plate has been sliced.")) : before) + warnings}});
     }
 
+    // Opens the window of Bambu Studio to save or export, exactly as its menu does, so that the user chooses the folder and
+    // the name and confirms replacing a file. The window runs its own event loop; m_saving keeps work() out of it, and
+    // the step stays in the queue until then, so that no new question or change can start.
+    void save_or_export(Plater *p, const Step &step)
+    {
+        const unsigned epoch = assistant_project_epoch;
+        const wxWeakRef<AssistantPanel> alive(this);
+        // The same checks as the menu items of MainFrame, which keeps them to itself.
+        const bool model  = !p->model().objects.empty();
+        const auto plate  = p->get_partplate_list().get_curr_plate();
+        const bool sliced = model && !p->is_export_gcode_scheduled() && plate && plate->is_slice_result_ready_for_print();
+        m_saving          = true;
+        wxString done;
+        bool     opened = true;
+        if (step.type == "save") {
+            const int result = p->save_project(true);
+            if (result != wxID_CANCEL && result != wxID_NO) done = wxString::Format(_L("Saved as %s."), p->get_project_filename(".3mf"));
+        } else if (step.value == "stl" || step.value == "stls" || step.value == "3mf") {
+            if (!(opened = model)) {
+            } else if (step.value == "3mf") p->export_core_3mf();
+            else p->export_stl(false, false, step.value == "stls");
+        } else if ((opened = sliced)) {
+            if (step.value == "sliced") p->export_gcode_3mf();
+            else p->export_gcode(false);
+        }
+        if (!alive) return;
+        m_saving = false;
+        m_quiet  = 0;
+        if (epoch != assistant_project_epoch) return follow_project();
+        if (m_queue.empty() || m_queue.front().type != step.type || m_queue.front().value != step.value) return; // stopped in the meantime
+        m_queue.erase(m_queue.begin());
+        if (step.type == "save") {
+            add_turn("app", done.empty() ? "The user did not save the project." : "Saved.");
+            if (done.empty()) return say(_L("The project was not saved."));
+            m_messages.push_back({{"kind", "done"}, {"id", 0}, {"ok", true}, {"title", utf(step.title)}, {"detail", utf(done)}});
+            return;
+        }
+        if (!opened) {
+            add_turn("app", "Not exported: Bambu Studio cannot export this now.");
+            return say(_L("Bambu Studio cannot export this now. Slice the plate first, or check the warnings in the 3D view."));
+        }
+        // Bambu Studio does not tell whether the user chose a place or closed the window, so this is no green "done".
+        add_turn("app", "The export window of the app was opened and closed again: " + utf(step.detail));
+        say(wxString::Format(_L("Export: %s. Unless you cancelled, the file is where you chose."), step.detail.BeforeFirst(',')));
+    }
+
     // Runs the queue. Bambu Studio does the work in the background and reports back through its own events,
     // so a step only counts as finished when it has been quiet for a moment.
     void work(Plater *p)
     {
-        if (m_applying || m_queue.empty()) return;
+        if (m_applying || m_saving || m_queue.empty()) return;
         auto frame = wxGetApp().mainframe;
         if (p->is_any_job_running() || !frame->IsEnabled()) {
             m_quiet      = 0;
@@ -862,6 +914,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         const Step step = m_queue.front();
         if (++m_quiet < 2) return;
+        if (step.saves()) return save_or_export(p, step);
         if (step.type != "slice" && step.type != "compare") {
             if (!m_started) {
                 m_started = true;
@@ -884,7 +937,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_queue.erase(m_queue.begin());
             m_started = false;
             m_quiet   = 0;
-            if (m_queue.empty() || m_queue.front().type == "slice") report(p);
+            if (m_queue.empty() || m_queue.front().type == "slice" || m_queue.front().saves()) report(p);
             return;
         }
         // The result is about the plate that was open at the start.
@@ -1040,6 +1093,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (working()) {
             const std::string type = m_queue.empty() ? std::string() : m_queue.front().type;
             state["working"] = utf(type.empty() ? _L("Making changes") : type == "slice" ? _L("Slicing the plate") : type == "arrange" ? _L("Arranging the plate") : type == "orient" ? _L("Orienting objects") :
+                                   type == "save" || type == "export" ? _L("Choose where to save it") :
                                    wxString::Format(_L("Comparing, %d of %d"), int(m_trial_results.size()) + 1, int(m_trials.size()) + 1));
         }
 

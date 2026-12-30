@@ -79,6 +79,7 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Draw a model | the assistant designs a new object itself, such as a decoration, holder, box, figure or magnet, in one or more filaments, and changes that drawing when you ask |
 | Simple shapes | block, cylinder, cone, ball, hexagon, ring and eyelet, as a new object or on a side of an object, or a hole in that shape |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
+| Save or export | save the project, or export all objects as one STL, every object as its own STL, a generic 3MF, the sliced file or the G-code of the current plate; you choose where |
 
 **Draw a model.** Say what you want, such as "design a flower with a hole in the back for a magnet of 5 x 5 x 2 mm", or add a
 photo. The assistant describes the model as solid and hollow pieces: blocks, cylinders, balls, rings, drawn outlines,
@@ -113,12 +114,21 @@ input box. The assistant names the likely cause, proposes a few changes at most,
 the filament, such as drying it or cleaning the plate. You always confirm such changes yourself. A photo is only an aid: the
 assistant can be wrong about what it sees.
 
+**Save or export.** Ask "save the project" or "export it as STL", in any language. The app opens its own window, the same
+as in the File menu, with the folder and name that Bambu Studio suggests. You choose where it goes, and Bambu Studio asks
+before it replaces a file. The assistant never gives a folder or a name. Saving always opens the window, also when the
+project already has a file. For a sliced file or G-code the app slices first, which is quick when the plate is sliced
+already. After saving the panel shows the file; after an export it cannot know whether you cancelled, so it only says
+that the window has closed. There is nothing to restore, because the project itself does not change. A question such as
+"can I export this as 3MF?" gives a proposal; the window opens after **Carry out**.
+
 One instruction can contain several actions. The order is fixed: remove, choose a profile, change, cut, split or merge,
-copy, orient, arrange, slice. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
+copy, orient, arrange, slice, save, export. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
 If Bambu Studio asks a question itself, for example about spiral vase, the assistant waits for your answer and then tells
 you what else Bambu Studio has changed.
 
-Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, and opening or saving files.
+Not possible on purpose: starting a print, controlling the printer, changing scripts or G-code, opening files, and saving
+anywhere other than where you choose in the window of the app.
 
 ## What is shared
 
@@ -215,6 +225,9 @@ In the app, with a copy of a project and a separate `--datadir`:
 10. Add a photo of a failed print and ask both providers what went wrong. Cancel the proposal and ask a follow-up question:
     the photo is not sent again. Also press Stop once and check that the question and the photo come back.
 11. Choose another model and effort for each provider, restart and check that the choice is remembered.
+12. Ask "save the project": the save window of the app opens. Cancel it and check that the panel says so, then save. Ask
+    "export the G-code" on a plate that is not sliced: it slices first and opens the G-code window. Ask "can I export this
+    as STL?" and check that only a proposal appears.
 
 ## Limits
 
