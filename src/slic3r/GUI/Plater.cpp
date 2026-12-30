@@ -26375,8 +26375,9 @@ void Plater::load_gcode(const wxString& filename)
     BedType bed_type = current_result->bed_type;
     if (bed_type != BedType::btCount) {
         DynamicPrintConfig &proj_config = wxGetApp().preset_bundle->project_config;
-        proj_config.set_key_value("curr_bed_type", new ConfigOptionEnum<BedType>(bed_type));
         on_bed_type_change(bed_type);
+        // The printer may not support this type. Then the list does not have it, and the project keeps what the list shows.
+        proj_config.set_key_value("curr_bed_type", new ConfigOptionEnum<BedType>(sidebar().get_cur_select_bed_type()));
     }
 
     current_print.apply(this->model(), wxGetApp().preset_bundle->full_config());
