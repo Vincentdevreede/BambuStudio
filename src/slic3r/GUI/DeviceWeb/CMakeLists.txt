@@ -97,9 +97,9 @@ function(prepare_node_env)
 
         message(STATUS "Extracting Node.js...")
         if(WIN32)
+            # Expand-Archive can fail and still report success.
             execute_process(
-                COMMAND powershell -NoProfile -Command
-                        "Expand-Archive -Path '${NODE_CACHE_DIR}/${NODE_ARCHIVE_NAME}' -DestinationPath '${NODE_CACHE_DIR}' -Force"
+                COMMAND ${CMAKE_COMMAND} -E tar xf "${NODE_ARCHIVE_NAME}"
                 WORKING_DIRECTORY "${NODE_CACHE_DIR}"
                 RESULT_VARIABLE extract_result
                 OUTPUT_VARIABLE extract_output
@@ -123,7 +123,7 @@ function(prepare_node_env)
         file(REMOVE "${NODE_CACHE_DIR}/${NODE_ARCHIVE_NAME}")
 
         if(NOT EXISTS "${NODE_EXECUTABLE}")
-            message(FATAL_ERROR "Node.js extraction finished but executable not found: ${NODE_EXECUTABLE}")
+            message(FATAL_ERROR "Node.js extraction finished but executable not found: ${NODE_EXECUTABLE} ${extract_output} ${extract_error}")
         endif()
 
         message(STATUS "Node.js extracted to: ${NODE_EXECUTABLE}")
