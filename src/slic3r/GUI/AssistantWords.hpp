@@ -3,7 +3,9 @@
 //
 // Every line is "key: words". A word is the start of a word in the sentence, so "dreh" also covers "drehen";
 // "_" is a space, and at the end it closes the word. "^" only matches at the start of the sentence, "$" at the end,
-// and "~" matches anywhere, also inside a word. Languages
+// and "~" matches anywhere, also inside a word.
+// "unless" has words that show that the sentence is in another language, in which a word under "not" means something else,
+// such as the Portuguese "no" for "in the". Languages
 // that do not separate words with spaces match anywhere. For an action "verbs / subjects": a verb is enough by
 // itself, a subject counts together with a general verb.
 //   general   verbs that say nothing about what is changed      asking   makes the sentence a question or a remark
@@ -41,6 +43,14 @@ struct AssistantWords
         return std::any_of(list.begin(), list.end(), [&](const std::string &word) { return has(sentence, word); });
     }
 
+    // The sentence without these phrases, which contain another word of the lists but do not mean it.
+    static std::string without(std::string sentence, const List &phrases)
+    {
+        for (const auto &phrase : phrases)
+            for (size_t at = 0; (at = sentence.find(phrase, at)) != std::string::npos;) sentence.replace(at, phrase.size(), " ");
+        return sentence;
+    }
+
     const Entry &operator[](const std::string &key) const
     {
         static const Entry none;
@@ -67,6 +77,7 @@ inline const AssistantWords &assistant_names() // own: words that make a sentenc
 {
     static const AssistantWords names("", true, R"(not: niet_ nooit_ not_ never_ ^dont_ please_dont_ but_dont_ and_dont_ you_dont_ don_t_ doesn_t_ didn_t_ won_t_ can_t_ cannot_ shouldn_t_ wouldn_t_ couldn_t_ mustn_t_ niets_ nothing_ nicht_ inte_ jangan_ não_ не_ μη_ μην_ đừng_
 none: geen_ no_ none_
+aside: не_мог_бы не_могли_бы не_могла_бы не_міг_би не_могли_б не_могли_би не_могла_б อย่าง 不要了
 own: geen_ het_ een_ dit_ deze_ maak_ zet_ graag_ naar_ the_ this_ that_ these_ those_ make_ please_ your_ its_ them_ parts_ of_ and_ with_ bigger_ smaller_
 keep: pause support brim skirt raft
 mm: mm_ millimet
@@ -161,6 +172,7 @@ side: côté derrière bord_ arrière devant)"},
 {"es", true, R"(general: pon_ ponga poner ponle ponlo cambi modific ajust usa_ usar use_ utiliz elig elij escog seleccion aument sub_ sube suba subir baj reduc reduz dismin activ desactiv añad agreg da_ dale dar_ abr ve_ vaya haz haga hacer aplic asign establec coloc quiero_que fij ponme pasa_ pása pasar quiero_ quiere necesito imprim deja_ dejar añade continúa sigue volver vuelve eleg habilit deshabilit
 remove: elimin borr quit suprim sáca saca_ sacar
 not: no_ nunca_ jamás_
+unless: os_ um_ uma_ do_ em_ na_ ao_ com_ ~ã ~õ ~ç eixo_ meio_
 none: ningún ninguna
 keep: pausa cambio_de soporte borde brim falda skirt balsa raft ajuste
 asking: qué cuál cuánt por_qué cómo cuándo dónde quién ^que ^como ^cual ^cuant ^cuando ^por_que debo_ debería_ deberia_ debemos hace_falta vale_la_pena conviene ^es_ ^está ^hay puedo_ ^si_ ^tengo_que se_puede puedo_imprimir última_vez ayer no_sé quizá olvid costaron he_borrado he_quitado ^ya_ ya_lo ya_la ya_he ya_borr ya_quit ya_elimin ya_está ya_estan crees_que
@@ -196,6 +208,7 @@ side: izquierd derech detrás atrás trasera delanter lado borde)"},
 {"it", true, R"(general: metti metta mettere imposta cambi modific usa_ usare usi_ utilizz scegli scelga selezion aument alza_ alzare riduci ridurre riduca abbass diminu attiv disattiv aggiung dai_ dare_ apri vai_ fai_ faccia fare_ applic assegn passa passare port regol togli sostitu sposta rendi voglio vorrei servono stampa_con stampa_in stampa_senza stampare_con stampare_senza torna_ tornare continua_ seleziona inserisci carica_ mettimi abilit disabilit stampa_ porta_
 remove: elimin rimuov cancell togli tolga togliere leva levare
 not: non_ mai_
+unless: ~ă ~ș ~ț
 none: nessun
 keep: pausa cambio_filamento cambio_di cambio_colore support brim bordo skirt raft impostazion
 asking: quale quali_ quanto quanti quanta perché perche cosa_ ^che_ quando_devo ^quando dove_ chi_ dovrei dobbiamo ^è_ ^ha_ ^c_è conviene posso_ serve_ ^sono ha_senso ^come_ come_faccio come_posso come_si ^devo_ devo_usare devo_aument si_può già_ l_altra_volta ultima_volta ieri_ non_so forse dimenticat sono_stati ho_ ho_già ho_elimin ho_rimoss ho_tolto è_già sono_già secondo_te
@@ -302,6 +315,7 @@ side: vänst högra baktill bakifrån framtill framifrån bakre främre sida kan
 {"ro", true, R"(general: pune pun_ puneți seteaz seta_ setați schimb modific folos utiliz alege aleg_ alegeți selecteaz mărește măriți mări_ crește creșt redu_ reduce reduceți scade scădeți micșor activeaz activa dezactiv opreș oprește pornește adaug dă_ dați fă_ faceți deschid mergi aplic atribui ajust treci trece vreau_să pornești vreau_ select adăug inserea insera întoarce_te imprim printeaz printați continu setez setezi opri pornest încarc pui_ am_nevoie_de
 remove: șterg elimin scoate scoateți îndepărt înlătur scoți dă_jos
 not: nu_ niciodată_
+unless: nu$ kör_ den_ det_ och_ alla_ nu_de_ nu_het_ nu_alle_ nu_alles_ nu_een_ nu_op_
 none: niciun nicio_
 keep: pauz schimbarea schimbare suport brim bordur skirt raft setar suporț
 asking: care_ ce_ cât câte_ câți de_ce cum_ când_ unde_ cine_ ar_trebui merită pot_să_ ^pot_ ^este ^e_ ^are ^sunt oare ^trebuie_să se_poate_imprima am_șters deja ieri_ ultima_dată data_trecută nu_știu poate_ că_ am_uitat
@@ -552,7 +566,7 @@ mm: χιλιοστ
 side: αριστερ δεξι πίσω μπροστ πλευρ άκρη)"},
 {"tr", true, R"(general: ayarla değiştir yap_ yapın yapar yapabilir kullan seç arttır artır azalt düşür yükselt etkinleştir devre_dışı aç_ açın açar kapat ekle ver_ verin uygula ata_ geç_ geçin geçir koy_ koyun koyar getir çıkar al_ olsun git_ koyabil yapabil ayarlay yükle oluştur getirin basabil çevir indir lazım bul_ yapıştır bas_ basın
 remove: sil_ kaldır çıkar at_ silin_ siler_ silebil silmek_ silelim
-not: ~me_ ~ma_ ~meyin ~mayın ~meyelim ~mayalım asla_ sakın_ değil_
+not: silme_ kaldırma_ çıkarma_ taşıma_ döndürme_ çevirme_ kesme_ bölme_ kopyalama_ çoğaltma_ büyütme_ küçültme_ ölçekleme_ ölçeklendirme_ değiştirme_ yapma_ koyma_ ekleme_ ayarlama_ kullanma_ boyama_ birleştirme_ ayırma_ dilimleme_ yerleştirme_ dizme_ açma_ kapatma_ artırma_ azaltma_ atma_ etme_ verme_ oynatma_ uygulama_ seçme_ ~meyin ~mayın ~meyelim ~mayalım asla_ sakın_ değil_
 none: hiçbir
 keep: durakla duraklat filament_değiş renk_değiş destek desteğ brim kenar etek skirt raft sal_ ayar duvar dolulu dolgu katman yüzde hız_
 asking: nasıl ne_kadar ne_zaman ne_ nedir neden niçin niye hangi kaç_ kim_ mıyım miyim muyum müyüm gerek_var gerekir mantıklı nerede acaba zaten dün_ geçen_sefer bilmiyorum belki unuttum sildim_ kaldırdım

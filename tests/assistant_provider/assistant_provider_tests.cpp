@@ -342,7 +342,10 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
     }
     // Words that also exist in Dutch or English, or that look like "not", do not get in the way of an order.
     for (const auto &[type, order] : std::vector<std::pair<const char *, const char *>>{{"remove", "Lösche alle blauen Teile"}, {"rotate", "Dreh alle Teile um 90 Grad"}, {"remove", "Elimina alle Teile"}, {"remove", "Supprime la pièce dont le nom est Hart"},
-                                                                                        {"remove", "Quite la pieza azul"}, {"move", "Mets la pièce à part, déplace-la à gauche"}, {"remove", "Bạn xóa phần màu xanh được không?"}}) {
+                                                                                        {"remove", "Quite la pieza azul"}, {"move", "Mets la pièce à part, déplace-la à gauche"}, {"remove", "Bạn xóa phần màu xanh được không?"},
+                                                                                        {"rotate", "Gira a carcaça 90 graus no eixo Z"}, {"cut", "Corta no meio e coloca uns pinos de encaixe."}, {"slice", "Kör slicning nu"}, {"slice", "Slice nu"},
+                                                                                        {"rotate", "Не могли бы вы повернуть фигурку на 90° вокруг оси Z?"}, {"arrange", "จัดเรียงทุกอย่างบนเพลทให้เรียบร้อย"}, {"remove", "这个小模型不要了，帮我去掉"},
+                                                                                        {"orient", "Orientați modelul ca să fie nevoie de cât mai puțini suporți"}, {"orient", "Parçayı baskıya en uygun konuma getirin"}}) {
         INFO(type << ": " << order);
         CHECK(asks_for(type, order));
     }
@@ -351,6 +354,9 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
     CHECK_FALSE(asks_for("set", "不要把填充改成30%", {}, "sparse_infill_density"));
     CHECK_FALSE(asks_for("remove", "Please dont remove the lid"));
     CHECK_FALSE(asks_for("remove", "dont remove lid"));
+    CHECK_FALSE(asks_for("remove", "Не могли бы вы не удалять основание?"));
+    CHECK_FALSE(asks_for("remove", "No elimines la base del modelo"));
+    CHECK_FALSE(asks_for("remove", "Não remova a base no meio"));
     // The name of a setting counts as well, also when it is inflected.
     CHECK(asks_for("set", "Schalte das Bügeln ein", {"bügeln"}, "ironing_type"));
     CHECK(asks_for("set", "Уменьши ширину каймы", {"ширина"}, "brim_width"));

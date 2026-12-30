@@ -189,7 +189,7 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
 // it is about something else in the same sentence, the user just has to confirm.
 inline bool negates(const AssistantWords &words, const std::string &type, const std::string &sentence)
 {
-    if (type == "compare") return false;
+    if (type == "compare" || words.any(sentence, words["unless"].words)) return false;
     // "Don't put support there" is an order to keep support away, "don't remove the support" is not.
     if (type == "support") return words.any(sentence, words["not"].words) && words.any(sentence, words["remove"].words);
     const bool without = type == "set" || type == "pause" || type == "swap"; // "no brim" is an order
@@ -345,7 +345,8 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         if (!end || (c == '.' && i >= 6 && text.compare(i - 6, 6, "\xE0\xB8\xA1\xE0\xB8\xA1") == 0)) continue; // "mm." in Thai
         const auto &names   = assistant_names();
         const bool  removal = std::any_of(sentence.begin(), sentence.end(), [&](const std::string &one) { return starts(one, remove_starts) || listed(one, removes); });
-        const bool  not_so  = type != "compare" && (type != "support" || removal) && names.any(line, names["not"].words);
+        const std::string said = AssistantWords::without(line, names["aside"].words); // to look for "not" in
+        const bool  not_so  = type != "compare" && (type != "support" || removal) && names.any(said, names["not"].words);
         bool        possible = line != " " && !not_so && !rules_out(type, line), order_found = false;
         // A verb of one language can be part of an ordinary word in another one, such as the Portuguese "tirar" in "tires".
         if (possible && !names.any(line, names["own"].words))
@@ -354,14 +355,14 @@ inline bool asks_for(const std::string &type, const std::string &question, const
                 if (asks_for(words, type, line, asked, topics, setting)) {
                     order_found = true;
                     // Related languages share verbs, but not the word for "not".
-                    possible = possible && !negates(words, type, line);
+                    possible = possible && !negates(words, type, said);
                 }
                 // The language of the sentence may only know another order in it: "rotate the lid, but don't remove the base".
-                if (possible && type != "support" && type != "compare" && words.any(line, words["not"].words))
+                if (possible && type != "support" && type != "compare" && words.any(said, words["not"].words) && !words.any(said, words["unless"].words))
                     for (const char *other : {"remove", "rotate", "scale", "move", "copy", "cut", "filament"})
                         possible = possible && !asks_for(words, other, line, asked, {}, {});
             }
-        if (possible && (order_found || ((type == "support" || !negates(names, type, line)) && ordered(c == '?')))) return true;
+        if (possible && (order_found || ((type == "support" || !negates(names, type, said)) && ordered(c == '?')))) return true;
         sentence.clear();
         line = " ";
     }
