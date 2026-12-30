@@ -101,7 +101,7 @@ textarea::placeholder{color:var(--muted)}
 #choice{height:32px;padding:0 8px;border-color:transparent;border-radius:6px;font-size:13px;display:flex;align-items:center;gap:6px}
 #choice[aria-expanded=true]{background:var(--field)}
 #send{flex:none;width:40px;height:34px;padding:0;display:flex;align-items:center;justify-content:center}
-#photo{margin-right:auto}
+#saved{margin-right:auto}
 #preview{position:relative;width:64px;margin:10px 0 0 12px}
 #preview img{display:block;width:64px;height:64px;object-fit:cover;border-radius:6px}
 #preview button{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:var(--bg)}
@@ -118,6 +118,13 @@ textarea::placeholder{color:var(--muted)}
 #menu [aria-pressed=true]{background:var(--tint);font-weight:700}
 #menu .pair [aria-pressed=true],#menu .efforts [aria-pressed=true]{border-color:var(--accent)}
 #menu .ask{padding:10px;border:1px solid var(--warn);border-radius:8px;display:flex;flex-direction:column;gap:8px;font-size:13px}
+#menu .keep{display:flex;align-items:center;gap:4px}
+#menu .pick{flex:1;height:auto;min-height:44px;padding:5px 10px;border-color:transparent;border-radius:6px;text-align:left;line-height:1.35}
+#menu .pick>*{display:block}
+#menu .name{display:flex;gap:6px}
+#menu input[type=text]{flex:1;height:34px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;outline:0;background:var(--bg);color:var(--ink);font:inherit;user-select:text}
+#menu input[type=text]:focus{border-color:var(--accent)}
+#menu .name button{height:34px;border-radius:6px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -137,6 +144,7 @@ textarea::placeholder{color:var(--muted)}
     <div class="tools">
       <button id="choice" type="button" aria-expanded="false" title="Choose provider, model and effort"><span class="cut"></span><svg width="10" height="10"><path d="M2 3.5l3 3 3-3"/></svg></button>
       <button id="photo" class="icon" type="button" title="Add a photo" aria-label="Add a photo"><svg width="18" height="18"><path d="M2.5 5.5h3l1.2-2h4.6l1.2 2h3v9h-13z"/><circle cx="9" cy="9.7" r="2.6"/></svg></button>
+      <button id="saved" class="icon" type="button" aria-expanded="false" title="Saved instructions" aria-label="Saved instructions"><svg width="18" height="18"><path d="M5 2.5h8a.5.5 0 0 1 .5.5v12.5L9 12l-4.5 3.5V3a.5.5 0 0 1 .5-.5z"/></svg></button>
       <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <button id="stop" type="button" data-t hidden>Stop</button>
       <button id="send" class="go" type="button" title="Send (Enter)" aria-label="Send the question"><svg width="18" height="18" style="stroke-width:2"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>
@@ -171,7 +179,10 @@ function translate(translations, language) {
   macTitle();
 }
 
-let state = null, drawn = {}, off = new Set(), menu = false, more = false, asking = null, busySince = 0, restored = 0;
+// menu: '' (closed), 'choice' (provider, model and effort) or 'saved' (saved instructions).
+let state = null, drawn = {}, off = new Set(), menu = '', more = false, asking = null, busySince = 0, restored = 0;
+// The name being typed for a saved instruction, and the one that is about to be removed.
+let naming = '', removing = null;
 // A photo is known by a number. The one that waits to be sent, the last one that was sent, and small versions for the conversation.
 let photo = null, sent = null, wish = '', /* 'failed' or 'design', from the start screen */ reading = 0, afterReading = null;
 
@@ -292,14 +303,57 @@ function menuView() {
     el('div', { className: 'efforts' }, ...s.efforts.map(e => el('button', { type: 'button', pressed: e.on, onclick: () => send('effort', { id: e.id }) }, e.label)))];
 }
 
-function drawMenu() {
-  const top = $('menu').scrollTop;
-  $('menu').hidden = !menu;
-  $('choice').setAttribute('aria-expanded', menu);
-  $('menu').replaceChildren(...(menu && state ? menuView() : []));
-  $('menu').scrollTop = top;
+// Choosing a saved instruction only puts it in the box: the user sends it.
+function savedView() {
+  const list = state.saved || [], text = $('input').value.trim();
+  const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase(); // the app decides, this only names the button
+  const cross = () => { const s = el('span'); s.innerHTML = '<svg width="12" height="12"><path d="M2 2l8 8M10 2l-8 8"/></svg>'; return s.firstChild; };
+  const rows = list.map(s => removing === s.name
+    ? el('div', { className: 'ask' }, el('b', { className: 'cut' }, s.name), t('Remove this instruction?'), el('div', { className: 'pair' },
+        button(t('Keep'), () => { removing = null; drawMenu(); }),
+        button(t('Remove'), () => { removing = null; send('forget', { name: s.name }); })))
+    : el('div', { className: 'keep' },
+        el('button', { type: 'button', className: 'pick', title: s.text, onclick: () => pick(s.text) }, el('b', { className: 'cut' }, s.name), el('span', { className: 'small cut' }, s.text)),
+        el('button', { type: 'button', className: 'icon', title: t('Remove %s', s.name), ariaLabel: t('Remove %s', s.name), onclick: () => { removing = s.name; drawMenu(); } }, cross())));
+  const keepIt = () => { if (!naming.trim() || !$('input').value.trim()) return; send('save', { name: naming, text: $('input').value }); naming = ''; };
+  const save = button('', keepIt, 'go');
+  const label = () => { save.textContent = list.some(s => same(s.name, naming)) ? t('Replace') : t('Save'); save.disabled = !naming.trim(); };
+  const name = el('input', { type: 'text', id: 'naming', maxLength: 60, value: naming, placeholder: t('Name, such as my standard for PETG'), ariaLabel: t('Name'),
+    oninput: e => { naming = e.target.value; label(); },
+    onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); keepIt(); } } });
+  label();
+  return [
+    el('div', { className: 'head' }, el('b', {}, t('Saved instructions'))),
+    ...(list.length ? rows : [el('div', { className: 'small' }, t('Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send.'))]),
+    el('div', { className: 'head' }, el('span', {}, text ? t('Save the question in the box under a name.') : t('Type a question in the box to save it.'))),
+    text ? el('div', { className: 'name' }, name, save) : null].filter(Boolean);
 }
-function openMenu(open) { menu = open; asking = null; drawMenu(); }
+function pick(text) {
+  const input = $('input');
+  input.value = text;
+  keep();
+  fit();
+  openMenu('');
+  focusInput();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+function drawMenu() {
+  const top = $('menu').scrollTop, typing = document.activeElement && document.activeElement.id === 'naming';
+  $('menu').hidden = !menu;
+  $('choice').setAttribute('aria-expanded', menu === 'choice');
+  $('saved').setAttribute('aria-expanded', menu === 'saved');
+  $('menu').setAttribute('aria-label', t(menu === 'saved' ? 'Saved instructions' : 'Provider, model and effort'));
+  $('menu').replaceChildren(...(!state ? [] : menu === 'choice' ? menuView() : menu === 'saved' ? savedView() : []));
+  $('menu').scrollTop = top;
+  if (typing && $('naming')) $('naming').focus();
+}
+function openMenu(open) {
+  if (open !== menu) { naming = ''; removing = null; }
+  menu = open || '';
+  asking = null;
+  drawMenu();
+}
 
 function drawShared() {
   const s = state;
@@ -344,7 +398,8 @@ function show(next) {
   if (changed(['object', 'selection'])) $('context').replaceChildren(...(next.object ? [el('b', {}, next.object), ', '] : []), next.selection);
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
   if (changed(['name'])) { placeholder(); drawShared(); }
-  if (changed(['providers', 'models', 'efforts'])) drawMenu();
+  if (changed(['providers', 'models', 'efforts']) && menu === 'choice') drawMenu();
+  if (changed(['saved']) && menu === 'saved') drawMenu();
   $('stop').hidden = !next.running;
   $('send').hidden = next.running;
   if (next.draft.id !== restored) {
@@ -370,7 +425,7 @@ function ask(text, example = false) {
   if (reading) { afterReading = () => ask(text, example); return false; } // the photo is almost there
   text = text.trim() || (!photo ? '' : wish === 'design' ? t('Design something') : t('What went wrong with this print?'));
   if (!text) return false;
-  openMenu(false);
+  openMenu('');
   if (photo) store('small' + photo.id, photo.small);
   send('ask', { text, example, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
   keepSent(photo ? { ...photo, at: Date.now() } : null);
@@ -434,11 +489,12 @@ $('input').addEventListener('keydown', e => {
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');
-$('new').onclick = () => { openMenu(false); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
+$('new').onclick = () => { openMenu(''); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
 $('close').onclick = () => send('close');
-$('choice').onclick = () => openMenu(!menu);
+$('choice').onclick = () => openMenu(menu === 'choice' ? '' : 'choice');
+$('saved').onclick = () => openMenu(menu === 'saved' ? '' : 'saved');
 $('more').onclick = () => { more = !more; drawShared(); };
-document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target)) openMenu(false); });
+document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target) && !$('saved').contains(e.target)) openMenu(''); });
 // On macOS the menu of the app has shortcuts for the 3D view, so editing the question goes through here.
 const mac = navigator.platform.startsWith('Mac');
 const macTitle = () => { if (mac) $('close').title = $('close').title.replace('Ctrl+Alt+K', '\u2325\u2318K'); };
@@ -449,7 +505,7 @@ document.addEventListener('keydown', e => {
     const edit = { c: 'copy', x: 'cut', a: 'selectAll', z: e.shiftKey ? 'redo' : 'undo', v: 'paste' }[e.key.toLowerCase()];
     if (edit) { e.preventDefault(); edit === 'paste' ? send('paste') : document.execCommand(edit); }
   }
-  if (e.key === 'Escape' && menu) { openMenu(false); $('choice').focus(); }
+  if (e.key === 'Escape' && menu) { const from = menu; openMenu(''); $(from).focus(); }
   if (command && e.altKey && !e.getModifierState('AltGraph') && e.code === 'KeyK') { e.preventDefault(); send('close'); }
   // Browser shortcuts that make no sense in a panel.
   if (e.key === 'F5' || (command && !e.altKey && ['KeyR', 'KeyP', 'KeyF', 'KeyG'].includes(e.code))) e.preventDefault();

@@ -1,6 +1,7 @@
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch.hpp>
 #include "slic3r/GUI/AssistantProviders.hpp"
+#include "slic3r/GUI/AssistantSaved.hpp"
 #include <iostream>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
@@ -835,6 +836,54 @@ static void check_child_is_gone(const FakeTool &tool)
     for (int i = 0; i < 400 && alive(); ++i) AssistantProcess::pause(5);
     CHECK_FALSE(alive());
 #endif
+}
+
+TEST_CASE("Saved instructions are kept under a name and checked when read", "[assistant]")
+{
+    using namespace AssistantSaved;
+    Json list = Json::array();
+    CHECK(save(list, "  My standard for PETG ", "Set the nozzle to 245\r\nand the bed to 80") == Saved::Added);
+    REQUIRE(list.size() == 1);
+    CHECK(list[0]["name"] == "My standard for PETG");
+    CHECK(list[0]["text"] == "Set the nozzle to 245\nand the bed to 80");
+
+    // The same name, in other letters, replaces the text and keeps the place.
+    CHECK(save(list, "Fine", "Layer height 0.12") == Saved::Added);
+    CHECK(save(list, "MY STANDARD FOR petg", "Nozzle 250") == Saved::Replaced);
+    REQUIRE(list.size() == 2);
+    CHECK(list[0]["name"] == "MY STANDARD FOR petg");
+    CHECK(list[0]["text"] == "Nozzle 250");
+    CHECK(same_name("\xC3\x84RGER", "\xC3\xA4rger")); // capitals outside ASCII too
+
+    CHECK(save(list, "   ", "text") == Saved::Empty);
+    CHECK(save(list, "name", " \n\t ") == Saved::Empty);
+    CHECK(save(list, "a\x01" "b\nc", "x") == Saved::Added);
+    CHECK(list[2]["name"] == "a b c"); // a name is one line
+
+    CHECK(forget(list, "fine"));
+    CHECK_FALSE(forget(list, "fine"));
+    CHECK(list.size() == 2);
+
+    // Limits.
+    CHECK(tidy_name(std::string(100, 'n')).size() == name_length);
+    CHECK(tidy_text(std::string(5000, 't')).size() == text_length);
+    CHECK(tidy_name(std::string(70, 'n') + "\xE2\x82\xAC") == std::string(60, 'n'));
+    CHECK(tidy_name(std::string(59, 'n') + "\xE2\x82\xAC" + "zz") == std::string(59, 'n') + "\xE2\x82\xAC"); // counted in characters
+    CHECK(tidy_name("ok\xFF\xC3") == "ok"); // broken bytes become spaces, and spaces at the end go
+    Json full = Json::array();
+    for (size_t i = 0; i < most; ++i) CHECK(save(full, "n" + std::to_string(i), "t") == Saved::Added);
+    CHECK(save(full, "one more", "t") == Saved::Full);
+    CHECK(save(full, "N3", "new") == Saved::Replaced);
+
+    // What is stored is read back the same, and what does not fit is left out.
+    CHECK(read(write(list)) == list);
+    CHECK(read("") == Json::array());
+    CHECK(read("{\"name\":\"a\",\"text\":\"b\"}") == Json::array());
+    const Json odd = read(R"([{"name":"a","text":"b"},{"name":"A","text":"c"},{"name":"","text":"d"},{"name":"e"},{"name":5,"text":"f"},"g",{"name":"h","text":"  i  ","extra":1}])");
+    CHECK(odd == Json::parse(R"([{"name":"a","text":"b"},{"name":"h","text":"i"}])"));
+    Json many = Json::array();
+    for (int i = 0; i < 40; ++i) many.push_back({{"name", "n" + std::to_string(i)}, {"text", "t"}});
+    CHECK(read(many.dump()).size() == most);
 }
 
 TEST_CASE("Texts can be translated without a value taking over a later place", "[assistant]")

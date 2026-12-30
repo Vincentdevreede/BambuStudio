@@ -25,6 +25,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
 - **Add a pause or a filament change** at a layer or height.
+- **Save your own instructions**, such as your standard for PETG, and choose them from the panel later.
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 
@@ -56,7 +57,7 @@ Questions count towards the limits of your subscription. The assistant does not 
 
 ## Privacy
 
-Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
+Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. Saved instructions stay on your computer. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
 
 The full list is in the [documentation of the assistant](doc/AI-assistant.md).
 
