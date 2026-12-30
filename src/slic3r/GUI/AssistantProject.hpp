@@ -191,6 +191,14 @@ protected:
                                         {"size_mm", rounded3(box.size())}, {"offset", {offset.x(), offset.y(), offset.z()}}, {"slot", slot}, {"slots", std::set<int>(used.begin(), used.end())}});
                 if (steers_support(v)) row["parts"].back()["support"] = v->is_support_blocker() ? "block" : "add";
             }
+            // Where the parts are in the object: from its middle to the right and to the back, and from its bottom up.
+            for (size_t k = 0; total.defined && object->volumes.size() > 1 && k < object->volumes.size(); ++k) {
+                const auto  v      = object->volumes[k];
+                const Vec3d center = v->mesh().transformed_bounding_box(placed * v->get_matrix()).center();
+                row["parts"][k]["center_mm"] = rounded3(Vec3d(center.x() - total.center().x(), center.y() - total.center().y(), center.z() - total.min.z()));
+                if (v->is_negative_volume()) row["parts"][k]["kind"] = "negative";
+                else if (v->is_modifier()) row["parts"][k]["kind"] = "modifier";
+            }
             if (total.defined) {
                 row["size_mm"]     = rounded3(total.size());
                 row["position_mm"] = {rounded(total.center().x()), rounded(total.center().y())};
@@ -1053,6 +1061,10 @@ protected:
         int              times = 1;            // how many of them
         bool             hollow = false;       // takes material away
         bool             careful = false;      // never without asking first
+        std::vector<size_t> beside;            // to align with these objects or parts, empty: the plate or the rest of the object
+        bool             on_plate = false;     // align with the plate
+        Vec3d            size = Vec3d::Zero(); // to scale to in mm, 0: as it is
+        bool             even = false;         // all sides along with the ones in size
         std::string      reason;               // the type of the order this step comes with, empty: its own
         bool             back = false;         // a setting as it was before the assistant changed it along with support
         wxString         title, detail;
@@ -1063,38 +1075,6 @@ protected:
         bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "bed" || changes_layers(); }
         bool changes_model() const { return type != "slice" && type != "compare" && !changes_settings(); }
     };
-
-    // Words a user can use for what this step is about. Never from the project, only from Bambu Studio itself.
-    static std::vector<std::string> topics(const Step &step)
-    {
-        std::vector<std::string> words;
-        if (step.type == "text") return {step.value}; // counts if the user wrote it: "put Vincent on the front"
-        if (step.type != "set" && step.type != "range") return words;
-        static const std::vector<std::pair<std::string, std::vector<std::string>>> others = {
-            {"infill", {"infill", "vulling", "opvulling"}}, {"wall", {"wand", "wanden", "muur", "muren", "walls"}}, {"support", {"support", "ondersteuning", "steun"}}, {"brim", {"brim", "rand"}},
-            {"layer", {"laag", "lagen", "laagdikte"}}, {"speed", {"snelheid", "sneller", "langzamer", "trager", "speed", "faster", "slower"}}, {"shell", {"bovenlagen", "onderlagen", "toplagen", "bodemlagen"}},
-            {"seam", {"naad"}}, {"tower", {"toren", "spoeltoren", "tower"}}, {"spiral", {"vaas", "vaasmodus", "spiraalvaas", "vase"}}, {"ironing", {"strijken", "ironing"}}, {"raft", {"raft", "vlot"}},
-            {"temp", {"temperatuur", "temperature", "heter", "warmer", "kouder", "koeler", "hotter", "cooler"}}, {"plate_temp", {"bed", "bedtemperatuur"}}, {"nozzle_temp", {"nozzletemperatuur", "printtemperatuur"}},
-            {"fan", {"ventilator", "ventilatoren", "koeling", "fan", "cooling"}}, {"flow", {"flow", "flowratio", "doorstroming"}}, {"line_width", {"lijnbreedte", "lijndikte", "width"}},
-            {"acceleration", {"versnelling", "acceleratie", "acceleration"}}, {"cost", {"prijs", "kosten", "price", "cost"}}, {"shrink", {"krimp", "shrinkage"}}, {"timelapse", {"timelapse"}}};
-        for (const auto &[part, list] : others)
-            if (step.setting.find(part) != std::string::npos && !(part == "speed" && step.setting.find("fan") != std::string::npos)) words.insert(words.end(), list.begin(), list.end());
-        static const std::set<std::string> common = {"voor", "alleen", "only", "type", "over", "with", "from", "naar", "print", "printen", "inschakelen", "enable", "object", "objects", "aantal", "number", "value",
-            // The same kind of words in the other languages; verbs are left out by asks_for().
-            "anzahl", "nombre", "número", "numero", "numărul", "antal", "počet", "liczba", "ilość", "кількість", "количество", "száma", "αριθμός", "sayısı", "jumlah",
-            "objekt", "objekts", "objektů", "objet", "objeto", "objetos", "oggetto", "obiektów", "obiectului", "obiectelor", "объектом", "объектов", "tárgy", "tárgyak", "αντικειμένου", "αντικειμένων", "nesne", "objek",
-            "druck", "impression", "impresión", "impressão", "stampa", "imprimare", "печати", "nyomtatás", "yazdırma", "cetak", "tipo", "τύπος", "típusa", "jenis", "loại", "kiểu", "dans", "für", "über", "между", "для", "при"};
-        const auto *def = print_config_def.get(step.setting);
-        std::string word;
-        for (char c : step.setting + " " + utf(setting_name(step.setting).Lower()) + " " + (def ? utf(utf(def->label).Lower()) : std::string()) + " " + utf(shown_value(step.setting, step.value).Lower()) + " ") {
-            if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
-            // Short words say too little, but a Chinese or Japanese word of two characters is a long one.
-            const auto letters = std::count_if(word.begin(), word.end(), [](unsigned char part) { return (part & 0xC0) != 0x80; });
-            if ((letters >= 4 || (letters >= 2 && (unsigned char) word[0] >= 0xE3)) && !common.count(word)) words.push_back(word);
-            word.clear();
-        }
-        return words;
-    }
 
     static Transform3d around(const Vec3d &center, const Transform3d &change)
     {
@@ -1108,6 +1088,91 @@ protected:
         const Vec3d turn = step.amount * PI / 180.;
         return around(center, Transform3d(Eigen::AngleAxisd(turn.z(), Vec3d::UnitZ()) * Eigen::AngleAxisd(turn.y(), Vec3d::UnitY()) * Eigen::AngleAxisd(turn.x(), Vec3d::UnitX())));
     }
+    // The box around some parts as they are on the plate; without parts around everything solid.
+    static BoundingBoxf3 box_of(const ModelObject &object, const std::vector<const ModelVolume *> &parts = {}, const Transform3d &change = Transform3d::Identity())
+    {
+        BoundingBoxf3     box;
+        const Transform3d placed = change * (object.instances.empty() ? Transform3d::Identity() : object.instances.front()->get_matrix());
+        for (const auto v : object.volumes)
+            if (parts.empty() ? v->is_model_part() : std::find(parts.begin(), parts.end(), v) != parts.end()) box.merge(v->mesh().transformed_bounding_box(placed * v->get_matrix()));
+        return box;
+    }
+    // Changes one part, given what should happen to it on the plate.
+    static void change_part(const ModelObject &object, ModelVolume &part, const Transform3d &change)
+    {
+        const Transform3d placed = object.instances.empty() ? Transform3d::Identity() : object.instances.front()->get_matrix();
+        part.set_transformation(Geometry::Transformation(Transform3d(placed.inverse() * change * placed * part.get_matrix())));
+    }
+    // A solid part keeps standing where it stands when its size changes; a hole grows from its middle.
+    static Vec3d anchor(const Step &step, const ModelVolume &part, const BoundingBoxf3 &box)
+    {
+        return step.type == "scale" && part.is_model_part() ? Vec3d(box.center().x(), box.center().y(), box.min.z()) : box.center();
+    }
+
+    // The percentages that make something of this size as large as was asked for.
+    static Vec3d percentages(const Step &step, const Vec3d &now)
+    {
+        Vec3d  percent = Vec3d::Constant(100);
+        double least   = 0; // the sides that were given have to fit
+        for (int axis = 0; axis < 3; ++axis) {
+            if (step.size[axis] <= 0 || now[axis] < 0.001) continue;
+            percent[axis] = step.size[axis] / now[axis] * 100;
+            if (least == 0 || percent[axis] < least) least = percent[axis];
+        }
+        return step.even && least > 0 ? Vec3d(Vec3d::Constant(least)) : percent;
+    }
+
+    // Where things go when they are aligned: one word for each direction that changes.
+    static const std::vector<std::string> &align_words()
+    {
+        static const std::vector<std::string> words = {"center", "x", "y", "left", "right", "front", "back", "top", "bottom", "middle", "on"};
+        return words;
+    }
+    static std::vector<std::string> split_words(const std::string &text)
+    {
+        std::vector<std::string> words;
+        std::istringstream       stream(text);
+        for (std::string word; stream >> word;) words.push_back(word);
+        return words;
+    }
+    static bool changes_height(const std::string &word) { return word == "top" || word == "bottom" || word == "middle" || word == "on"; }
+    static Vec3d align_shift(const std::string &where, const BoundingBoxf3 &box, const BoundingBoxf3 &beside)
+    {
+        Vec3d shift = Vec3d::Zero();
+        for (const auto &word : split_words(where)) {
+            if (word == "center" || word == "x") shift.x() = beside.center().x() - box.center().x();
+            if (word == "center" || word == "y") shift.y() = beside.center().y() - box.center().y();
+            if (word == "left") shift.x() = beside.min.x() - box.min.x();
+            if (word == "right") shift.x() = beside.max.x() - box.max.x();
+            if (word == "front") shift.y() = beside.min.y() - box.min.y();
+            if (word == "back") shift.y() = beside.max.y() - box.max.y();
+            if (word == "bottom") shift.z() = beside.min.z() - box.min.z();
+            if (word == "middle") shift.z() = beside.center().z() - box.center().z();
+            if (word == "top") shift.z() = beside.max.z() - box.max.z();
+            if (word == "on") shift.z() = beside.max.z() - box.min.z();
+        }
+        return shift;
+    }
+    static wxString align_text(const std::string &where)
+    {
+        wxString text;
+        auto     add = [&text](const wxString &part) { text += (text.empty() ? "" : ", ") + part; };
+        for (const auto &word : split_words(where)) {
+            if (word == "center") add(_L("centered"));
+            else if (word == "x") add(_L("centered from left to right"));
+            else if (word == "y") add(_L("centered from front to back"));
+            else if (word == "left") add(_L("left sides in line"));
+            else if (word == "right") add(_L("right sides in line"));
+            else if (word == "front") add(_L("fronts in line"));
+            else if (word == "back") add(_L("backs in line"));
+            else if (word == "top") add(_L("tops at the same height"));
+            else if (word == "bottom") add(_L("undersides at the same height"));
+            else if (word == "middle") add(_L("middles at the same height"));
+            else if (word == "on") add(_L("placed on top"));
+        }
+        return text;
+    }
+
     // For the user, so with a decimal comma.
     static wxString comma(wxString text) { if (!is_decimal_separator_point()) text.Replace(".", ","); return text; }
     static wxString number_text(double value) { return comma(utf(float_to_string_decimal_point(rounded(value)))); }
@@ -1526,6 +1591,25 @@ protected:
 
     // Turns proposed actions into steps, built from the live project and never from the text of a
     // provider. Returns why the proposal is refused.
+    // Whether every object that stays also keeps something solid.
+    static bool keeps_solid(Plater *p, const std::vector<Step> &steps)
+    {
+        const auto                          &objects = p->model().objects;
+        std::map<int, std::map<int, bool>>   solid; // object -> its parts
+        std::set<int>                        gone;
+        for (const auto &step : steps) {
+            if (step.object < 0 || (step.type != "remove" && step.type != "kind")) continue;
+            if (step.part < 0) { gone.insert(step.object); continue; }
+            auto &parts = solid[step.object];
+            if (parts.empty())
+                for (size_t i = 0; i < objects[step.object]->volumes.size(); ++i) parts[int(i)] = objects[step.object]->volumes[i]->is_model_part();
+            parts[step.part] = step.type == "kind" && step.value == "solid";
+        }
+        return std::all_of(solid.begin(), solid.end(), [&gone](const auto &object) {
+            return gone.count(object.first) || std::any_of(object.second.begin(), object.second.end(), [](const auto &part) { return part.second; });
+        });
+    }
+
     static wxString plan(Plater *p, const Json &actions, std::vector<Step> &steps, const Checks &checks)
     {
         const auto                  &objects   = p->model().objects;
@@ -1549,18 +1633,31 @@ protected:
             return text.length() > 60 || clean(utf(text)) != text || Plater::has_illegal_filename_characters(text) ? wxString() : text;
         };
 
+        auto about = [](const Json &action, int index) { return std::count(action["objects"].begin(), action["objects"].end(), index) > 0; };
+        // Objects that become one object in this proposal may be above the plate until then.
+        auto joined = [&](int index) { return std::any_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "merge" && about(other, index); }); };
+        // Changes the shape of an object by what happens to its parts.
+        auto reshapes = [](const Json &other) {
+            return other["type"] == "kind" || (!other["parts"].empty() && (other["type"] == "move" || other["type"] == "align" || other["type"] == "rotate" || other["type"] == "scale" || other["type"] == "mirror"));
+        };
+
         for (const auto &action : actions) {
             const std::string type   = action["type"];
-            const auto        chosen = action["objects"].get<std::vector<int>>(), parts = action["parts"].get<std::vector<int>>();
+            const auto        chosen = action["objects"].get<std::vector<int>>();
+            auto              parts  = action["parts"].get<std::vector<int>>();
             const Vec3d       amount(action["x"], action["y"], action["z"]);
             for (int index : chosen)
                 if (size_t(index) >= objects.size()) return _L("An object does not exist.");
-            const bool on_parts = !parts.empty() && (type == "remove" || type == "filament" || type == "rename"); // for support they are overhangs
+            const bool moves_parts = type == "move" || type == "rotate" || type == "scale" || type == "mirror" || type == "align";
+            // All there is of an object is the object itself.
+            if (moves_parts && type != "align" && chosen.size() == 1 && objects[chosen[0]]->volumes.size() == 1 && parts == std::vector<int>{0}) parts.clear();
+            const bool on_parts = !parts.empty() && (type == "remove" || type == "filament" || type == "rename" || type == "kind" || moves_parts); // for support they are overhangs
             if (on_parts) {
                 if (chosen.size() != 1) return _L("Parts have to belong to one object.");
                 for (int part : parts)
                     if (size_t(part) >= objects[chosen[0]]->volumes.size()) return _L("A part does not exist.");
             }
+            if (on_parts && (moves_parts || type == "kind") && objects[chosen[0]]->is_cut()) return _L("Objects with cut connectors are not supported.");
             // The other actions work on whole objects, which is not what an order about one part means.
             if (!parts.empty() && !on_parts && type != "support" && type != "text" && type != "shape")
                 for (int index : chosen)
@@ -1595,7 +1692,6 @@ protected:
                     if (object->instances.size() != 1) return _L("Parts of an object with several copies are not supported.");
                     if (removed.count(index) && removed[index].empty()) continue;
                     for (int part : parts) {
-                        if (!object->volumes[part]->is_model_part()) return _L("Only solid parts can be removed.");
                         if (!removed[index].insert(part).second) continue;
                         const auto &row  = state[index]["parts"][part];
                         const auto &size = row["size_mm"];
@@ -1709,7 +1805,7 @@ protected:
                     for (const auto &other : actions) {
                         static const std::set<std::string> moves = {"rotate", "scale", "mirror", "orient", "remove", "cut", "split", "merge"};
                         const auto about = other["objects"].get<std::vector<int>>();
-                        if (moves.count(other["type"]) && (std::find(about.begin(), about.end(), index) != about.end() || (about.empty() && other["type"] == "orient")))
+                        if ((moves.count(other["type"]) || reshapes(other)) && (std::find(about.begin(), about.end(), index) != about.end() || (about.empty() && other["type"] == "orient")))
                             return _L("Change the object first, and ask for a height range after that.");
                     }
                     if (gone && std::none_of(object->layer_config_ranges.begin(), object->layer_config_ranges.end(), [&](const auto &own) { return own.first.first < to - 0.05 && own.first.second > from + 0.05; }))
@@ -1746,7 +1842,7 @@ protected:
                 for (const auto &other : actions) {
                     static const std::set<std::string> fits = {"set", "filament", "move", "rename", "text", "shape", "copy", "plate"};
                     const auto about = other["objects"].get<std::vector<int>>();
-                    if (index >= 0 && std::find(about.begin(), about.end(), index) != about.end() && !fits.count(other["type"])) return _L("Add this in a separate order: another step in this proposal is about the same object.");
+                    if (index >= 0 && std::find(about.begin(), about.end(), index) != about.end() && (!fits.count(other["type"]) || reshapes(other))) return _L("Add this in a separate order: another step in this proposal is about the same object.");
                 }
                 if (index >= 0 && objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
                 std::vector<std::pair<const TriangleMesh *, bool>> added; // by the steps before this one
@@ -1806,7 +1902,7 @@ protected:
                     if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
                     if (object->instances.size() != 1) return _L("An object with several copies cannot be split or merged.");
                     for (const auto &other : actions) {
-                        static const std::set<std::string> fits = {"set", "filament", "move", "rename", "mirror", "rotate", "scale"};
+                        static const std::set<std::string> fits = {"set", "filament", "move", "rename", "mirror", "rotate", "scale", "align"};
                         const auto about = other["objects"].get<std::vector<int>>();
                         if (&other != &action && std::find(about.begin(), about.end(), index) != about.end() && !fits.count(other["type"]))
                             return _L("Split or merge in a separate order: another step in this proposal is about the same object.");
@@ -1815,6 +1911,47 @@ protected:
                 }
                 if (merge) {
                     if (homes.size() > 1) return _L("These objects are on different plates. Move them to one plate first.");
+                    // "Take the small one away from the large one": the first one stays, and the others become holes in it.
+                    const bool away = action["setting"] == "subtract";
+                    if (!away && action["setting"] != "") return _L("It is not clear how to merge.");
+                    // Bambu Studio puts everything back on the plate before it merges, so what floats is joined here.
+                    const bool floats = std::any_of(actions.begin(), actions.end(), [&](const Json &other) {
+                        const auto words = split_words(other["setting"]);
+                        return std::any_of(chosen.begin(), chosen.end(), [&](int index) { return about(other, index); }) &&
+                               ((other["type"] == "move" && other["z"] != 0) || (other["type"] == "align" && std::any_of(words.begin(), words.end(), changes_height)));
+                    });
+                    if (away || floats) {
+                        for (size_t i = 0; i < chosen.size(); ++i) {
+                            const auto &volumes = objects[chosen[i]]->volumes;
+                            if (std::count(chosen.begin(), chosen.end(), chosen[i]) > 1) return _L("The proposal contains a step twice.");
+                            if (away && i > 0 && std::any_of(volumes.begin(), volumes.end(), [](const ModelVolume *v) { return v->is_negative_volume(); }))
+                                return wxString::Format(_L("%s has a hole of its own, so it cannot be taken away from another object."), object_name(chosen[i]));
+                        }
+                        const auto named = action["value"] != "" ? std::find(actions.begin(), actions.end(), action) : std::find_if(actions.begin(), actions.end(), [&](const Json &other) {
+                            return other["type"] == "rename" && other["parts"].empty() && other["objects"].size() == 1 && std::count(chosen.begin(), chosen.end(), other["objects"][0].get<int>()); });
+                        const wxString text = named == actions.end() ? wxString() : new_name(*named);
+                        if (named != actions.end() && text.empty()) return _L("This name cannot be used.");
+                        Step &step   = add(chosen[0], -1);
+                        step.type    = "join";
+                        step.reason  = away ? "subtract" : "merge";
+                        step.hollow  = away;
+                        step.objects = chosen;
+                        step.value   = utf(text);
+                        wxString names;
+                        for (size_t i = 1; i < chosen.size(); ++i) {
+                            step.ids.push_back(objects[chosen[i]]->id().id);
+                            if (i <= 5) names += (i > 1 ? ", " : "") + object_name(chosen[i]);
+                        }
+                        if (chosen.size() > 6) names += wxString::Format(" +%d", int(chosen.size()) - 6);
+                        step.detail = wxString::Format(away ? _L("take away %s") : _L("make one object with %s"), names);
+                        if (!text.empty()) step.detail += "; " + wxString::Format(_L("new name: %s"), text);
+                        const auto own = [&](int index) { auto config = objects[index]->config.get(); config.erase("extruder"); return config; };
+                        if (!away && std::any_of(chosen.begin(), chosen.end(), [&](int index) { return !objects[index]->layer_config_ranges.empty() || !objects[index]->layer_height_profile.empty() || own(index) != own(chosen[0]); })) {
+                            step.careful = true;
+                            step.detail += " (" + _L("they get the same object settings, height ranges included") + ")";
+                        }
+                        continue;
+                    }
                     Step &step   = add(-1, -1);
                     step.objects = chosen;
                     wxString names;
@@ -1871,7 +2008,7 @@ protected:
                     for (const auto &other : actions) {
                         static const std::set<std::string> fits = {"set", "filament", "move", "cut"};
                         const auto about = other["objects"].get<std::vector<int>>();
-                        if (std::find(about.begin(), about.end(), index) != about.end() && !fits.count(other["type"])) return _L("Cut in a separate order: another step in this proposal is about the same object.");
+                        if (std::find(about.begin(), about.end(), index) != about.end() && (!fits.count(other["type"]) || reshapes(other))) return _L("Cut in a separate order: another step in this proposal is about the same object.");
                     }
                     Step &step = add(index, -1);
                     step.axis   = side == "x" ? 0 : side == "y" ? 1 : 2;
@@ -1978,7 +2115,7 @@ protected:
                     for (const auto &other : actions) {
                         const auto about = other["objects"].get<std::vector<int>>();
                         const bool same  = std::find(about.begin(), about.end(), index) != about.end() || (about.empty() && other["type"] == "orient");
-                        if (same && (other["type"] == "remove" || other["type"] == "rotate" || other["type"] == "scale" || other["type"] == "mirror" || other["type"] == "orient"))
+                        if (same && (reshapes(other) || other["type"] == "remove" || other["type"] == "rotate" || other["type"] == "scale" || other["type"] == "mirror" || other["type"] == "orient"))
                             return _L("Change the object first, and ask for support at a place after that.");
                     }
                     const auto check = checks.find(object->id().id);
@@ -2145,35 +2282,62 @@ protected:
             } else if (type == "mirror") {
                 const std::string side = action["setting"];
                 if (side != "x" && side != "y" && side != "z") return _L("It is not clear in which direction to mirror.");
-                for (int index : chosen) {
+                for (int index : chosen) for (int part : parts.empty() ? std::vector<int>{-1} : parts) {
                     if (objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
                     if (objects[index]->instances.empty()) return _L("An object does not exist.");
-                    Step &step  = add(index, -1);
+                    Step &step  = add(index, part);
                     step.axis   = side[0] - 'x';
                     step.amount = Vec3d::Ones() - 2 * Vec3d::Unit(step.axis);
                     step.detail = step.axis == 0 ? _L("mirror left and right") : step.axis == 1 ? _L("mirror front and back") : _L("mirror top and bottom");
                 }
             } else if (type == "rotate" || type == "scale" || type == "move") {
-                for (int index : chosen) {
+                for (int index : chosen) for (int part : parts.empty() ? std::vector<int>{-1} : parts) {
                     const auto object = objects[index];
                     if (object->is_cut() && type == "scale") return _L("Objects with cut connectors cannot be scaled.");
                     if (object->instances.empty()) return _L("An object does not exist.");
-                    Step &step = add(index, -1);
+                    Step &step = add(index, part);
                     if (type == "scale") {
-                        if (step.amount.y() == 0 && step.amount.z() == 0) step.amount = Vec3d::Constant(amount.x());
+                        const std::string unit = action["value"];
+                        const bool        in_mm = unit == "mm" || unit == "mm even";
+                        // What happens to the parts of an object changes its size, so that is only known later.
+                        const bool        sure = std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return &other != &action && about(other, index) && (reshapes(other) || other["type"] == "remove"); });
+                        if (in_mm) { // the new size, 0: as it is
+                            Transform3d turned = Transform3d::Identity();
+                            for (size_t i = 0; i + 1 < steps.size(); ++i)
+                                if (steps[i].object == index && (steps[i].part < 0 || steps[i].part == part) && (steps[i].type == "rotate" || steps[i].type == "scale" || steps[i].type == "mirror")) turned = transform(steps[i], Vec3d::Zero()) * turned;
+                            const Vec3d now = box_of(*object, part < 0 ? std::vector<const ModelVolume *>() : std::vector<const ModelVolume *>{object->volumes[part]}, turned).size();
+                            if (amount.minCoeff() < 0 || amount.isZero() || now.minCoeff() < 0.001) return _L("No size was given.");
+                            step.size   = amount;
+                            step.even   = unit == "mm even";
+                            step.amount = percentages(step, now);
+                            if (sure && (step.amount - Vec3d::Constant(100)).cwiseAbs().maxCoeff() < 0.01) { steps.pop_back(); continue; } // already so
+                        } else if (!unit.empty())
+                            return _L("No size was given.");
+                        if (!in_mm && step.amount.y() == 0 && step.amount.z() == 0) step.amount = Vec3d::Constant(amount.x());
                         if (step.amount.minCoeff() < 1 || step.amount.maxCoeff() > 10000) return _L("Scaling is possible from 1% to 10000%.");
                         // As it will be after the earlier steps of this proposal.
                         Transform3d placed = object->instances.front()->get_matrix();
+                        if (part >= 0) placed = placed * object->volumes[part]->get_matrix();
                         const bool  skewed = Geometry::Transformation(placed).has_skew();
                         for (size_t i = 0; i + 1 < steps.size(); ++i)
-                            if (steps[i].object == index && (steps[i].type == "rotate" || steps[i].type == "scale" || steps[i].type == "mirror")) placed = transform(steps[i], Vec3d::Zero()) * placed;
+                            if (steps[i].object == index && (steps[i].part < 0 || steps[i].part == part) && (steps[i].type == "rotate" || steps[i].type == "scale" || steps[i].type == "mirror")) placed = transform(steps[i], Vec3d::Zero()) * placed;
                         if (!skewed && Geometry::Transformation(transform(step, Vec3d::Zero()) * placed).has_skew())
-                            return wxString::Format(_L("%s is rotated and can only be scaled equally in all directions."), object_name(index));
+                            return wxString::Format(_L("%s is rotated and can only be scaled equally in all directions."), step.title);
+                        if (in_mm) {
+                            Transform3d turned = Transform3d::Identity();
+                            for (const auto &other : steps)
+                                if (other.object == index && (other.part < 0 || other.part == part) && (other.type == "rotate" || other.type == "scale" || other.type == "mirror")) turned = transform(other, Vec3d::Zero()) * turned;
+                            const Vec3d size = box_of(*object, part < 0 ? std::vector<const ModelVolume *>() : std::vector<const ModelVolume *>{object->volumes[part]}, turned).size();
+                            wxString asked;
+                            for (int axis = 0; axis < 3; ++axis)
+                                if (amount[axis] > 0) asked += (asked.empty() ? "" : ", ") + wxString("XYZ"[axis]) + " " + number(amount[axis]) + " mm";
+                            step.detail = wxString::Format(_L("new size %s"), !sure ? asked : number(size.x()) + L" \x00D7 " + number(size.y()) + L" \x00D7 " + number(size.z()) + " mm");
+                        } else
                         step.detail = step.amount.x() == step.amount.y() && step.amount.y() == step.amount.z() ? wxString::Format(_L("scale to %s%%"), number(step.amount.x())) :
                                       wxString::Format(_L("scale X to %s%%, Y to %s%%, Z to %s%%"), number(step.amount.x()), number(step.amount.y()), number(step.amount.z()));
                     } else {
                         const bool turns = type == "rotate";
-                        if (!turns) step.amount.z() = 0;
+                        if (!turns && part < 0 && !joined(index)) step.amount.z() = 0;
                         if (step.amount.isZero()) return turns ? _L("No rotation was given.") : _L("No movement was given.");
                         if (step.amount.cwiseAbs().maxCoeff() > (turns ? 360 : 2000)) return turns ? _L("Rotating is possible up to 360 degrees.") : _L("That is too far to move.");
                         wxString text;
@@ -2182,6 +2346,67 @@ protected:
                                 text += (text.empty() ? "" : ", ") + wxString("XYZ"[axis]) + " " + (step.amount[axis] > 0 ? "+" : "") + number(step.amount[axis]) + (turns ? wxString(L"\x00B0") : wxString(" mm"));
                         step.detail = wxString::Format(turns ? _L("rotate %s") : _L("move %s"), text);
                     }
+                }
+            } else if (type == "align") {
+                const std::string where = action["setting"], what = action["value"];
+                const auto        words = split_words(where);
+                if (words.empty() || (what != "" && what != "plate") || std::any_of(words.begin(), words.end(), [](const std::string &word) { return std::count(align_words().begin(), align_words().end(), word) == 0; })) return _L("It is not clear how to align.");
+                const bool higher = std::any_of(words.begin(), words.end(), changes_height);
+                if (std::set<int>(chosen.begin(), chosen.end()).size() != chosen.size() || std::set<int>(parts.begin(), parts.end()).size() != parts.size()) return _L("The proposal contains a step twice.");
+                if (!parts.empty()) {
+                    const auto  object  = objects[chosen[0]];
+                    const auto &volumes = object->volumes;
+                    if (what == "plate") return _L("Parts are aligned with each other. To move the whole object, ask for the object.");
+                    if (object->instances.empty()) return _L("An object does not exist.");
+                    // One part goes to the rest of the object, several go to the first one.
+                    std::vector<size_t> beside;
+                    if (parts.size() > 1) beside.push_back(volumes[parts[0]]->id().id);
+                    else
+                        for (size_t i = 0; i < volumes.size(); ++i)
+                            if (volumes[i]->is_model_part() && int(i) != parts[0]) beside.push_back(volumes[i]->id().id);
+                    if (beside.empty()) return _L("There is nothing to align this with.");
+                    for (size_t i = parts.size() > 1 ? 1 : 0; i < parts.size(); ++i) {
+                        Step &step  = add(chosen[0], parts[i]);
+                        step.value  = where;
+                        step.beside = beside;
+                        step.detail = align_text(where) + ", " + wxString::Format(_L("compared with %s"), parts.size() > 1 ? clean(volumes[parts[0]]->name) : object_name(chosen[0]));
+                    }
+                    continue;
+                }
+                std::set<int> homes;
+                for (int index : chosen) {
+                    if (objects[index]->instances.size() != 1) return _L("An object with several copies cannot be aligned.");
+                    if (higher && !joined(index)) return _L("An object cannot float above the plate. Ask to make them one object as well.");
+                    homes.insert(p->get_partplate_list().find_instance_belongs(index, 0));
+                }
+                const bool on_plate = what == "plate";
+                if (on_plate ? higher : chosen.size() < 2) return _L("There is nothing to align this with.");
+                if (homes.size() > 1) return _L("These objects are on different plates. Move them to one plate first.");
+                // On the plate they go as a group, so they keep their places among each other.
+                for (size_t i = on_plate ? 0 : 1; i < (on_plate ? 1 : chosen.size()); ++i) {
+                    Step &step    = add(chosen[i], -1);
+                    step.value    = where;
+                    step.on_plate = on_plate;
+                    step.objects  = on_plate ? chosen : std::vector<int>{chosen[0], chosen[i]};
+                    if (on_plate)
+                        for (int index : chosen) step.ids.push_back(objects[index]->id().id);
+                    else {
+                        step.ids    = {objects[chosen[i]]->id().id};
+                        step.beside = {objects[chosen[0]]->id().id};
+                    }
+                    if (on_plate && chosen.size() > 1) step.title = wxString::Format(_L("%d objects"), int(chosen.size()));
+                    step.detail = align_text(where) + ", " + (on_plate ? _L("on the plate") : wxString::Format(_L("compared with %s"), object_name(chosen[0])));
+                }
+            } else if (type == "kind") {
+                const std::string what = action["value"];
+                if (what != "solid" && what != "negative" && what != "modifier") return _L("It is not clear what the part should become.");
+                if (chosen.size() != 1 || parts.empty()) return _L("Only a part of an object can become negative. To take one object away from another, ask for that.");
+                for (int part : parts) {
+                    const auto volume = objects[chosen[0]]->volumes[part];
+                    if (what == "solid" ? volume->is_model_part() : what == "negative" ? volume->is_negative_volume() : volume->is_modifier()) continue; // already so
+                    Step &step  = add(chosen[0], part);
+                    step.value  = what;
+                    step.detail = what == "solid" ? _L("becomes solid") : what == "negative" ? _L("becomes negative, so it takes material away") : _L("becomes a modifier");
                 }
             } else if (type == "copy") {
                 const int copies = int(amount.x());
@@ -2238,11 +2463,7 @@ protected:
         }
         if (comparing) return {};
 
-        for (const auto &[index, parts] : removed) {
-            const auto &volumes = objects[index]->volumes;
-            const auto  solids  = std::count_if(volumes.begin(), volumes.end(), [](const ModelVolume *v) { return v->is_model_part(); });
-            if (parts.size() >= size_t(solids)) return _L("At least one solid part has to remain.");
-        }
+        if (!keeps_solid(p, steps)) return _L("At least one solid part has to remain.");
         // A removed object or part cannot be changed as well.
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&](const Step &step) { // parts of an object that goes as a whole
             const auto gone = removed.find(step.object);
@@ -2255,6 +2476,9 @@ protected:
                 const auto gone = removed.find(index);
                 if (gone != removed.end() && (gone->second.empty() || gone->second.count(step.part))) return _L("The proposal changes something that is also removed.");
             }
+            for (const auto &other : steps) // support blockers and enforcers that go
+                if (step.part >= 0 && other.type == "support" && other.value == "remove" && other.object == step.object && std::count(other.ids.begin(), other.ids.end(), objects[step.object]->volumes[step.part]->id().id))
+                    return _L("The proposal changes something that is also removed.");
         }
         // The app has a fixed order: remove, change, copy, orient, arrange, slice.
         // What has to change along with the support wins from the same setting elsewhere in the proposal.
@@ -2265,10 +2489,14 @@ protected:
         static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
+            if (step.type == "align" || step.type == "kind") return std::ptrdiff_t(2);
+            if (step.type == "join") return std::ptrdiff_t(3);
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
             return position >= 2 && position <= 10 ? 2 : position == 12 ? 11 : position == 15 || position == 16 ? 14 : position; // changes keep the order in which they were proposed
         };
-        std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return rank(a) < rank(b); });
+        // An object finds its place after it got its size, because turning and scaling put it back on the plate.
+        auto turn = [&](const Step &step) { return rank(step) * 2 + (step.part < 0 && (step.type == "move" || step.type == "align") ? 1 : 0); };
+        std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return turn(a) < turn(b); });
         for (const char *once : {"orient", "arrange", "slice"})
             if (std::count_if(steps.begin(), steps.end(), [once](const Step &step) { return step.type == once; }) > 1) return _L("The proposal contains a step twice.");
         return {};
@@ -2430,6 +2658,9 @@ protected:
 
         list->cancel_item_editing(); // rows of the list can go
         Plater::TakeSnapshot snapshot(p, "AI-assistent");
+        // Bambu Studio takes an object away as soon as nothing solid is left in it, so this comes first.
+        for (const auto &target : targets)
+            if (target.step->type == "kind" && target.step->value == "solid") target.part->set_type(ModelVolumeType::MODEL_PART);
         if (!items.empty()) {
             std::sort(items.begin(), items.end(), [](const ItemForDelete &a, const ItemForDelete &b) { return std::tie(a.obj_idx, a.sub_obj_idx) < std::tie(b.obj_idx, b.sub_obj_idx); });
             list->delete_from_model_and_list(items);
@@ -2443,6 +2674,7 @@ protected:
         for (auto &[object, shift] : moved) shift.z() = 0;
 
         std::set<ModelObject *> changed, extended;
+        std::vector<ModelObject *> joined;
         bool                    colours = false;
         for (const auto &[step, object, part] : targets) {
             if (step->type == "copy" || step->type == "plate" || step->type == "cut" || step->type == "split" || step->type == "merge") continue;
@@ -2521,14 +2753,102 @@ protected:
                 if (whole) // like the object list: the whole object, so also its parts
                     for (auto volume : object->volumes)
                         if (volume->is_model_part()) volume->config.erase("extruder");
+            } else if (step->type == "kind") {
+                part->set_type(step->value == "solid" ? ModelVolumeType::MODEL_PART : step->value == "negative" ? ModelVolumeType::NEGATIVE_VOLUME : ModelVolumeType::PARAMETER_MODIFIER);
+                object->invalidate_bounding_box();
+                object->ensure_on_bed();
+                extended.insert(object);
+                colours = true;
+            } else if (step->type == "align" && part) {
+                std::vector<const ModelVolume *> beside;
+                for (const auto volume : object->volumes)
+                    if (std::count(step->beside.begin(), step->beside.end(), volume->id().id)) beside.push_back(volume);
+                if (beside.empty()) return _L("There is nothing to align this with.");
+                change_part(*object, *part, Transform3d(Eigen::Translation3d(align_shift(step->value, box_of(*object, {part}), box_of(*object, beside)))));
+                object->invalidate_bounding_box();
+                if (part->is_model_part()) object->ensure_on_bed();
+            } else if (step->type == "align") {
+                BoundingBoxf3              box, beside;
+                std::vector<ModelObject *> group;
+                for (const auto other : objects) {
+                    if (std::count(step->ids.begin(), step->ids.end(), other->id().id)) { group.push_back(other); box.merge(box_of(*other)); }
+                    if (std::count(step->beside.begin(), step->beside.end(), other->id().id)) beside.merge(box_of(*other));
+                }
+                if (step->on_plate) {
+                    auto     &plates = p->get_partplate_list();
+                    const int home   = plates.find_instance_belongs(int(index_of(object)), 0);
+                    beside = plates.get_plate(home >= 0 && home < plates.get_plate_count() ? home : plates.get_curr_plate_index())->get_build_volume();
+                }
+                if (!box.defined || !beside.defined) return _L("There is nothing to align this with.");
+                const Vec3d shift = align_shift(step->value, box, beside);
+                for (const auto other : group) {
+                    other->instances.front()->set_offset(other->instances.front()->get_offset() + shift);
+                    other->invalidate_bounding_box();
+                    changed.insert(other);
+                }
+            } else if (step->type == "join") {
+                const Transform3d back = object->instances.front()->get_matrix().inverse();
+                for (const auto other : objects) {
+                    if (!std::count(step->ids.begin(), step->ids.end(), other->id().id)) continue;
+                    for (size_t i = 0; i < other->volumes.size(); ++i) {
+                        const auto volume = other->volumes[i];
+                        if (step->hollow && !volume->is_model_part()) continue;
+                        auto copy = object->add_volume(*volume, step->hollow ? ModelVolumeType::NEGATIVE_VOLUME : volume->type());
+                        copy->set_transformation(Geometry::Transformation(Transform3d(back * other->instances.front()->get_matrix() * volume->get_matrix())));
+                        // Its place in the assembly view, and the brim ears, like ObjectList::merge().
+                        copy->set_assemble_from_transform(Transform3d(object->instances.front()->get_assemble_transformation().get_matrix().inverse() * other->instances.front()->get_assemble_transformation().get_matrix() * volume->get_assemble_transformation().get_matrix()));
+                        for (auto ear : other->brim_points) {
+                            if (step->hollow || ear.volume_idx != int(i)) continue;
+                            ear.set_transform(volume->get_matrix());
+                            ear.set_transform(other->instances.front()->get_matrix());
+                            ear.set_transform(back);
+                            ear.volume_idx = int(object->volumes.size()) - 1;
+                            object->brim_points.push_back(ear);
+                        }
+                        if (other->volumes.size() == 1) copy->name = other->name;
+                        if (step->hollow) copy->config.reset();
+                        else if (volume->is_model_part()) copy->config.set_key_value("extruder", new ConfigOptionInt(std::max(1, slot_of(*other, *volume))));
+                    }
+                    joined.push_back(other);
+                }
+                if (!step->value.empty()) {
+                    object->name = step->value;
+                    list->GetModel()->SetName(utf(step->value), list->GetModel()->GetItemById(int(index_of(object))));
+                }
+                object->invalidate_bounding_box();
+                object->ensure_on_bed();
+                extended.insert(object);
+                colours = true;
+            } else if (part) {
+                const auto box  = box_of(*object, {part});
+                Step       live = *step;
+                if (!live.size.isZero()) live.amount = percentages(live, box.size());
+                change_part(*object, *part, transform(live, anchor(live, *part, box)));
+                object->invalidate_bounding_box();
+                if (part->is_model_part()) object->ensure_on_bed();
             } else {
+                Step live = *step;
+                if (!live.size.isZero()) live.amount = percentages(live, box_of(*object).size());
                 for (size_t i = 0; i < object->instances.size(); ++i) {
                     const Vec3d center = object->instance_bounding_box(i).center();
-                    object->instances[i]->set_transformation(Geometry::Transformation(transform(*step, center) * object->instances[i]->get_matrix()));
+                    object->instances[i]->set_transformation(Geometry::Transformation(transform(live, center) * object->instances[i]->get_matrix()));
                 }
                 object->invalidate_bounding_box();
                 if (step->type != "move") object->ensure_on_bed();
             }
+        }
+        // What became part of another object is not an object of its own anymore.
+        if (!joined.empty()) {
+            std::vector<ItemForDelete> gone;
+            for (const auto object : joined) {
+                changed.erase(object);
+                extended.erase(object);
+                gone.emplace_back(itObject, int(index_of(object)), -1);
+            }
+            std::sort(gone.begin(), gone.end(), [](const ItemForDelete &a, const ItemForDelete &b) { return a.obj_idx < b.obj_idx; });
+            p->set_suppress_assemble_delete_propagation(true);
+            list->delete_from_model_and_list(gone);
+            p->set_suppress_assemble_delete_propagation(false);
         }
         for (auto object : extended) list->reorder_volumes_and_get_selection(int(index_of(object)));
         for (auto object : changed) {

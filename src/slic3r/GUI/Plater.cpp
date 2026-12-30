@@ -27954,6 +27954,48 @@ void Plater::send_to_printer(bool isall)
 }
 
 //BBS export gcode 3mf to file
+boost::filesystem::path Plater::export_plate_for_print()
+{
+    if (assistant_ends_trial && assistant_ends_trial())
+        return {};
+
+    // The other program reads the file again when the print starts, so it stays for a week, also when this app closes.
+    const fs::path            root = fs::path(data_dir()) / "print";
+    boost::system::error_code error;
+    std::vector<fs::path>     old;
+    for (fs::directory_iterator it(root, error), end; !error && it != end; it.increment(error)) {
+        boost::system::error_code unknown;
+        const std::time_t         written = fs::last_write_time(it->path(), unknown);
+        if (!unknown && std::difftime(std::time(nullptr), written) > 7 * 24 * 3600)
+            old.push_back(it->path());
+    }
+    for (const fs::path& path : old)
+        fs::remove_all(path, error);
+
+    const fs::path folder = root / fs::unique_path("%%%%%%%%");
+    wxString       name   = get_export_gcode_filename("", true, false);
+    name.Replace(".gcode", ""); // the project name of an opened sliced file
+    const fs::path file  = folder / into_path(name + ".gcode.3mf");
+    bool           saved = false;
+    if (fs::create_directories(folder, error); !error) {
+        // An opened sliced file already has everything. With more plates, only the current one goes along, because the other
+        // program would select the first.
+        if (using_exported_file() && m_valid_plates_count <= 1 && !m_3mf_path.empty() && fs::exists(m_3mf_path, error)) {
+            fs::copy_file(fs::path(m_3mf_path), file, error);
+            saved = !error;
+        } else {
+            saved = export_3mf(file, SaveStrategy::Silence | SaveStrategy::SplitModel | SaveStrategy::WithGcode | SaveStrategy::SkipModel,
+                               get_partplate_list().get_curr_plate_index()) >= 0;
+        }
+    }
+    if (saved)
+        return file;
+    fs::remove_all(folder, error);
+    MessageDialog(this, _L("Failed to export the sliced file.\nPlease check whether the file is occupied by another program or if there is enough disk space."),
+                  _L("Export sliced file"), wxOK | wxICON_WARNING).ShowModal();
+    return {};
+}
+
 void Plater::export_gcode_3mf(bool export_all)
 {
     if (assistant_ends_trial && assistant_ends_trial())
