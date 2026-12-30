@@ -135,8 +135,9 @@ for one object, select it and use the File menu. Saving always opens the window,
 file, and works under the same conditions as the menu. For a sliced file or G-code the app slices the current plate
 first, which is quick when it is sliced already; together with moving objects to other plates this has to be a separate
 question. After saving the panel shows the file; after an export it cannot know whether you cancelled, so it only says
-that the window has closed. There is nothing to restore, because the project itself does not change. A question such as
-"can I export this as 3MF?" gives a proposal; the window opens after **Carry out**.
+that the window has closed. There is nothing to restore, because the project itself does not change. As with other
+changes, a polite question such as "can I export this as 3MF?" counts as asking for it, and the window itself is where you
+confirm or cancel. When the assistant comes up with saving or exporting by itself, it is a proposal first.
 
 One instruction can contain several actions. The order is fixed: remove, choose a profile, change, cut, split or merge,
 copy, orient, arrange, slice, save, export. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
@@ -296,8 +297,8 @@ In the app, with a copy of a project and a separate `--datadir`:
     check that the line under the input box mentions the log and that the answer can use it. Switch the log off and ask
     again. Remove an entry, clear the log, restart and check the log and the switch.
 14. Ask "save the project": the save window of the app opens. Cancel it and check that the panel says so, then save. Ask
-    "export the G-code" on a plate that is not sliced: it slices first and opens the G-code window. Ask "can I export this
-    as STL?" and check that only a proposal appears.
+    "export the G-code" on a plate that is not sliced: it slices first and opens the G-code window. Ask "how do I export
+    the G-code?" and check that it only explains and opens no window.
 
 ## Limits
 
