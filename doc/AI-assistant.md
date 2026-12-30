@@ -154,6 +154,13 @@ confirm or cancel. When the assistant comes up with saving or exporting by itsel
 
 One instruction can contain several actions. The order is fixed: remove, choose a profile, change, cut, split or merge,
 copy, orient, arrange, slice, save, export. Comparing is done separately, and so is a pause after another layer height. In a proposal you can untick every step.
+
+Actions of an order that do not go together, such as turning an object, making a hole and turning it back, are carried out
+one after the other, in the order of the assistant. Later actions can use what earlier ones added: "make three blocks, put them
+in a row and group them" is one order. It stays one step to restore, and when one of the actions fails, all of them are taken back.
+
+When the app cannot carry out an answer, for example because a piece of a drawing cannot be made, it sends your question once
+more by itself, with the answer and the reason. You only see the second answer. That takes some extra time and usage.
 If Bambu Studio asks a question itself, for example about spiral vase, the assistant waits for your answer and then tells
 you what else Bambu Studio has changed.
 
@@ -215,6 +222,9 @@ the matching entries of the print log if you allow that. No mesh files.
 Entries of the print log go along only as described under [Print log](#print-log).
 
 Saved instructions stay on this computer. Only the one you choose and send is shared, as your question.
+
+When an answer cannot be carried out, the same question goes to the same provider once more, with that answer, the reason and the
+photo if there was one.
 
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
 into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention

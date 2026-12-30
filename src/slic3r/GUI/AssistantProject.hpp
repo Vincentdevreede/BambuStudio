@@ -1688,7 +1688,8 @@ protected:
                     const auto   depth = surface.depth(u, v);
                     if (!depth) return no_place;
                     if (step.hollow && !step.region && own.x() > 0.95 * side.width && own.y() > 0.95 * side.height) return wxString::Format(_L("Nothing of %s would remain around this hole."), clean(object->name));
-                    if (kind == "sphere") pose = side.place(u, v, -*depth);
+                    // Half of it sticks out, or as much of it as was asked. It has to touch what it stands on.
+                    if (kind == "sphere") pose = side.place(u, v, -*depth + (step.amount.z() <= 0 ? 0. : step.hollow ? own.x() / 2 - step.amount.z() : std::min(step.amount.z(), own.x() - 0.2) - own.x() / 2));
                     else if (step.hollow) {
                         // From just above the highest surface around it down to the depth, counted from the middle.
                         const double length = through ? side.through + 2 : own.z() + *depth + 1;
@@ -2026,6 +2027,14 @@ protected:
                     if (index >= 0 && step.object == index && step.mesh) added.emplace_back(step.mesh.get(), step.hollow);
                 const wxString refused = plan_shape(action, index < 0 ? nullptr : objects[index], added, add(index, -1));
                 if (!refused.empty()) return refused;
+                if (index < 0 && type == "shape") { // cylinder, cylinder 2, ...
+                    const wxString first = steps.back().title;
+                    auto known = [&](const wxString &name) {
+                        return std::any_of(objects.begin(), objects.end(), [&name](const ModelObject *object) { return object->name == utf(name); }) ||
+                               std::any_of(steps.begin(), std::prev(steps.end()), [&name](const Step &step) { return step.mesh && step.object < 0 && step.title == name; });
+                    };
+                    for (int i = 2; known(steps.back().title); ++i) steps.back().title = first + wxString::Format(" %d", i);
+                }
             } else if (type == "design") {
                 if (chosen.size() > 1) return _L("It is not clear which object this is about.");
                 const int index   = chosen.empty() ? -1 : chosen[0];
@@ -3047,6 +3056,138 @@ protected:
             if (known.size() > 50) known.erase(known.begin()); // the oldest
         }
         return true;
+    }
+
+    // ---- An order in several rounds -----------------------------------------------------------
+    // The numbers that an order uses: those of the project, and after them what the order itself adds, in the order in
+    // which that comes. A number stays the same during the whole order, also when something before it goes away.
+    class Numbers
+    {
+        struct Row { size_t id; std::vector<ModelVolume *> parts; bool redrawn = false; };
+        std::vector<Row> m_rows;
+
+        static ModelObject *find(const ModelObjectPtrs &objects, size_t id)
+        {
+            const auto object = std::find_if(objects.begin(), objects.end(), [id](const ModelObject *one) { return one->id().id == id; });
+            return object == objects.end() ? nullptr : *object;
+        }
+        template<class T> static void by_age(std::vector<T *> &added) { std::sort(added.begin(), added.end(), [](const T *a, const T *b) { return a->id().id < b->id().id; }); }
+
+    public:
+        explicit Numbers(const Model &model)
+        {
+            for (const auto object : model.objects) m_rows.push_back({object->id().id, object->volumes});
+        }
+
+        // Before the steps are carried out, because a new part can get the address of one that went away.
+        void expect(const std::vector<Step> &steps, const ModelObjectPtrs &objects)
+        {
+            for (const auto &step : steps) {
+                if (step.object < 0 || size_t(step.object) >= objects.size()) continue;
+                const auto object = objects[step.object];
+                const auto row    = std::find_if(m_rows.begin(), m_rows.end(), [object](const Row &one) { return one.id == object->id().id; });
+                if (row == m_rows.end()) continue;
+                if (step.drawing) row->redrawn = true;
+                auto forget = [&](int part) { if (size_t(part) < object->volumes.size()) std::replace(row->parts.begin(), row->parts.end(), object->volumes[part], static_cast<ModelVolume *>(nullptr)); };
+                if ((step.type == "remove" || step.type == "splitpart") && step.part >= 0) forget(step.part);
+                if (step.type == "fuse" || step.type == "detach")
+                    for (int part : step.parts) forget(part);
+            }
+        }
+
+        // After the steps were carried out.
+        void update(const Model &model)
+        {
+            std::vector<ModelObject *> added;
+            for (const auto object : model.objects)
+                if (std::none_of(m_rows.begin(), m_rows.end(), [object](const Row &row) { return row.id == object->id().id; })) added.push_back(object);
+            by_age(added);
+            auto next = added.begin();
+            for (auto &row : m_rows) {
+                if (row.redrawn && next != added.end()) { // the new drawing takes the place of the old one
+                    row = {(*next)->id().id, (*next)->volumes};
+                    ++next;
+                    continue;
+                }
+                const auto object = find(model.objects, row.id);
+                std::vector<ModelVolume *> parts;
+                if (object)
+                    for (const auto part : object->volumes)
+                        if (!std::count(row.parts.begin(), row.parts.end(), part)) parts.push_back(part);
+                by_age(parts);
+                for (auto &part : row.parts)
+                    if (!object || !std::count(object->volumes.begin(), object->volumes.end(), part)) part = nullptr;
+                row.parts.insert(row.parts.end(), parts.begin(), parts.end());
+            }
+            for (; next != added.end(); ++next) m_rows.push_back({(*next)->id().id, (*next)->volumes});
+        }
+
+        // Turns the numbers into the indices of this moment. What is not there yet comes after everything that is.
+        // Returns false if something went away in an earlier round.
+        bool translate(Json &actions, const ModelObjectPtrs &objects) const
+        {
+            static const std::set<std::string> other_parts = {"text", "shape", "design", "support"}; // filaments or overhangs
+            for (auto &action : actions) {
+                const Row   *row    = nullptr;
+                ModelObject *object = nullptr;
+                for (auto &number : action["objects"]) {
+                    const size_t n = number.get<size_t>();
+                    if (n >= m_rows.size()) { number = objects.size() + (n - m_rows.size()); continue; }
+                    row    = &m_rows[n];
+                    object = find(objects, row->id);
+                    if (!object) return false;
+                    number = std::find(objects.begin(), objects.end(), object) - objects.begin();
+                }
+                if (!object || action["objects"].size() != 1 || other_parts.count(action["type"])) continue;
+                for (auto &number : action["parts"]) {
+                    const size_t n = number.get<size_t>();
+                    if (n >= row->parts.size()) { number = object->volumes.size() + (n - row->parts.size()); continue; }
+                    const auto part = std::find(object->volumes.begin(), object->volumes.end(), row->parts[n]);
+                    if (!row->parts[n] || part == object->volumes.end()) return false;
+                    number = part - object->volumes.begin();
+                }
+            }
+            return true;
+        }
+    };
+
+    // The actions in the order for rounds: first the model, then what is outside the undo history, and what runs on its own last.
+    static Json in_turns(const Json &actions)
+    {
+        auto turn = [](const Json &action) {
+            const std::string type = action["type"];
+            if (type == "save" || type == "export") return 4;
+            if (type == "slice") return 3;
+            if (type == "orient" || type == "arrange" || (type == "copy" && action["value"] == "fill")) return 2;
+            return type == "profile" || type == "bed" || type == "pause" || type == "swap" || (type == "set" && action["objects"].empty()) ? 1 : 0;
+        };
+        std::vector<Json> sorted(actions.begin(), actions.end());
+        std::stable_sort(sorted.begin(), sorted.end(), [&turn](const Json &a, const Json &b) { return turn(a) < turn(b); });
+        return sorted;
+    }
+
+    // Takes as many actions off the start of rest as go together, and turns them into steps. Returns why that is not
+    // possible. Nothing in here may need a confirmation, because the rest can only be checked once this is carried out.
+    static wxString next_round(Plater *p, const Numbers &numbers, Json &rest, std::vector<Step> &steps, const Checks &checks)
+    {
+        wxString why;
+        steps.clear();
+        for (size_t n = rest.size(); n > 0; --n) {
+            Json some = Json::array();
+            for (size_t i = 0; i < n; ++i) some.push_back(rest[i]);
+            steps.clear();
+            why = numbers.translate(some, p->model().objects) ? plan(p, some, steps, checks) : _L("An object does not exist.");
+            if (!why.empty()) continue;
+            if (std::any_of(steps.begin(), steps.end(), [&](const Step &step) { return step.careful || step.type == "compare" || (n < rest.size() && (step.runs_later() || !step.changes_model())); })) {
+                why = _L("Add this in a separate order: another step in this proposal is about the same object.");
+                continue;
+            }
+            rest.erase(rest.begin(), rest.begin() + n);
+            if (!steps.empty() || rest.empty()) return {};
+            n = rest.size() + 1; // these were already so
+        }
+        steps.clear();
+        return why;
     }
 
     // Carries out the steps that change the model at once, as one step of the undo history.
