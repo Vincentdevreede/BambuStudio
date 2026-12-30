@@ -210,6 +210,15 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
     CHECK_FALSE(asks_for("save", "Exporteer het als STL"));
     CHECK(asks_for("save", "Sla het project op"));
     CHECK_FALSE(asks_for("export", "Sla het project op"));
+    // Words that look like saving or exporting but mean something else.
+    for (const char *other : {"Use less infill to save filament", "Save some time with faster speeds", "Sla de eerste laag over", "Bewaar de kleuren, maar maak de wanden dikker",
+                              "Hãy lưu ý nhiệt độ, tăng độ đầy lên 20%", "Đề xuất cách in nhanh hơn", "L'exportation est lente, augmente le remplissage", "Exportação falhou, aumente o preenchimento",
+                              "Guarda, le pareti sono troppo sottili", "Es un problema grave, aumenta el relleno", "Grave Vincent sur la face avant", "Grave Vincent na frente",
+                              "Spara filament genom att minska fyllningen", "บันทึก: เพิ่มการเติมเป็น 20%", "The export failed, increase the infill", "Exporteren ging mis, maak de wanden dikker"}) {
+        INFO(other);
+        CHECK_FALSE(asks_for("save", other));
+        CHECK_FALSE(asks_for("export", other));
+    }
     for (const char *other : {"Hoe sla ik het project op?", "Kan ik dit als STL exporteren?", "Sla het project niet op", "Don't save the project", "How do I export the G-code?", "Should I save it first?", "Ik heb het al opgeslagen", "Make the walls thicker"}) {
         INFO(other);
         CHECK_FALSE(asks_for("save", other));
@@ -339,6 +348,12 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
                 ++total;
                 recognised += ordered(type, order);
                 if (type != "remove") CHECK_FALSE(asks_for("remove", order));
+                // Saving and exporting open a window, so no other order may count as one.
+                for (const char *other : {"save", "export"})
+                    if (type != other) {
+                        INFO(other);
+                        CHECK_FALSE(asks_for(other, order));
+                    }
                 // Nor does an order allow one of these when it is about something else. Cutting and splitting share words, and so do a text and a name.
                 CHECK_FALSE(asks_for("text", order, {"Made by the best"}));
                 for (const char *other : {"mirror", "rename", "split", "merge"})

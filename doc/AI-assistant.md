@@ -116,9 +116,12 @@ assistant can be wrong about what it sees.
 
 **Save or export.** Ask "save the project" or "export it as STL", in any language. The app opens its own window, the same
 as in the File menu, with the folder and name that Bambu Studio suggests. You choose where it goes, and Bambu Studio asks
-before it replaces a file. The assistant never gives a folder or a name. Saving always opens the window, also when the
-project already has a file. For a sliced file or G-code the app slices first, which is quick when the plate is sliced
-already. After saving the panel shows the file; after an export it cannot know whether you cancelled, so it only says
+before it replaces a file. For every object as its own STL you choose a folder; the files are named after the objects, and
+a file that exists already gets a number. The assistant never gives a folder or a name. It is always the whole project:
+for one object, select it and use the File menu. Saving always opens the window, also when the project already has a
+file, and works under the same conditions as the menu. For a sliced file or G-code the app slices the current plate
+first, which is quick when it is sliced already; together with moving objects to other plates this has to be a separate
+question. After saving the panel shows the file; after an export it cannot know whether you cancelled, so it only says
 that the window has closed. There is nothing to restore, because the project itself does not change. A question such as
 "can I export this as 3MF?" gives a proposal; the window opens after **Carry out**.
 

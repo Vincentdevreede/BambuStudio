@@ -986,6 +986,13 @@ protected:
         bool changes_model() const { return type != "slice" && type != "compare" && !saves() && !changes_settings(); }
     };
 
+    // What an export makes, for the user; empty if it is not known.
+    static wxString export_kind(const std::string &value)
+    {
+        return value == "stl" ? _L("All objects as one STL") : value == "stls" ? _L("Each object as its own STL") : value == "3mf" ? _L("Generic 3MF") :
+               value == "sliced" ? _L("Sliced file of the current plate") : value == "gcode" ? _L("G-code of the current plate") : wxString();
+    }
+
     // Words a user can use for what this step is about. Never from the project, only from Bambu Studio itself.
     static std::vector<std::string> topics(const Step &step)
     {
@@ -2147,19 +2154,24 @@ protected:
                     if (!new_place && plate->is_locked()) return _L("That plate is locked.");
                     step.title  = _L("Arrange");
                     step.detail = _L("current plate");
-                } else if (type == "save") {
-                    // Never a name or a folder of the provider: the window of the app asks for them.
-                    step.title  = _L("Save project");
-                    step.detail = _L("You choose where in the window of Bambu Studio");
-                } else if (type == "export") {
-                    step.value = action["value"].get<std::string>();
-                    static const std::map<std::string, const char *> kinds = {
-                        {"stl", L("All objects as one STL")}, {"stls", L("Each object as its own STL")}, {"3mf", L("Generic 3MF")},
-                        {"sliced", L("Sliced file of the current plate")}, {"gcode", L("G-code of the current plate")}};
-                    const auto kind = kinds.find(step.value);
-                    if (kind == kinds.end()) return _L("This kind of export is not known.");
-                    step.title  = _L("Export");
-                    step.detail = _L(kind->second) + ", " + _L("you choose where in the window of Bambu Studio");
+                } else if (type == "save" || type == "export") {
+                    // Always the whole project, and never a name or a folder of the provider: the window of the app asks for them.
+                    if (!chosen.empty() || !parts.empty()) return _L("Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it.");
+                    if (type == "save") {
+                        step.title  = _L("Save project");
+                        step.detail = _L("You choose where in the window of Bambu Studio");
+                    } else {
+                        step.value = action["value"].get<std::string>();
+                        std::transform(step.value.begin(), step.value.end(), step.value.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+                        if (export_kind(step.value).empty()) return _L("This kind of export is not known.");
+                        // Bambu Studio names each file after its object, so a name with a folder in it would end up elsewhere.
+                        if (step.value == "stls")
+                            for (const auto object : objects)
+                                if (object->name.find_first_of("/\\") != std::string::npos || object->name.find("..") != std::string::npos)
+                                    return wxString::Format(_L("The name of %s contains a folder. Rename it first."), clean(object->name));
+                        step.title  = _L("Export");
+                        step.detail = wxString::Format(_L("%s, you choose where in the window of Bambu Studio"), export_kind(step.value));
+                    }
                 } else
                     step.title = _L("Slice");
             }
@@ -2210,14 +2222,22 @@ protected:
             if (step.type == "export" && std::count_if(steps.begin(), steps.end(), [&step](const Step &other) { return other.type == "export" && other.value == step.value; }) > 1)
                 return _L("The proposal contains a step twice.");
         // A sliced file or G-code needs a result that belongs to the project as it is by then. Slicing again is quick
-        // when nothing changed. It counts as part of the export when deciding whether the user ordered it.
+        // when nothing changed. Slicing counts as part of the export when deciding whether the user ordered it.
         const auto first_export = std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.needs_slice(); });
-        if (first_export != steps.end() && std::none_of(steps.begin(), steps.end(), [](const Step &step) { return step.type == "slice"; })) {
-            Step slice;
-            slice.type   = "slice";
-            slice.title  = _L("Slice");
-            slice.reason = "export";
-            steps.insert(first_export, slice);
+        if (first_export != steps.end()) {
+            // Another plate is open by then, and "the current plate" would no longer be the one the user had in mind.
+            if (new_place)
+                return _L("Export the sliced file or the G-code separately, after the objects are on their plates.");
+            const auto slice = std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.type == "slice"; });
+            if (slice != steps.end()) slice->reason = "export";
+            else {
+                Step added;
+                added.type   = "slice";
+                added.title  = _L("Slice");
+                added.reason = "export";
+                // Before saving as well, so that the order stays slice, save, export.
+                steps.insert(std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.saves(); }), added);
+            }
         }
         return {};
     }

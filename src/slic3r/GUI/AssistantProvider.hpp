@@ -356,7 +356,13 @@ inline bool asks_for(const std::string &type, const std::string &question, const
                 continue;
             }
             if (order == orders.end()) continue;
-            if (listed(word, order->second.verbs)) return true;
+            // "Save filament" and "the export failed" are no orders to open a file window: these verbs need what is saved.
+            if (listed(word, order->second.verbs)) {
+                static const Words saved = {"project", "projectbestand", "bestand", "bestanden", "file", "files", "werk", "work", "het", "dit", "it", "this", "alles", "everything",
+                                            "model", "modellen", "models", "stl", "stls", "3mf", "gcode", "g", "slicebestand", "sliced"};
+                if ((type != "save" && type != "export") || std::any_of(sentence.begin(), sentence.end(), [&](const std::string &one) { return listed(one, saved); })) return true;
+                continue;
+            }
             own |= listed(word, general) || (takes_away && away) || (type == "plate" && listed(word, orders.at("move").verbs)) || (type == "support" && listed(word, makes)) ||
                    (type == "cut" && (listed(word, orders.at("slice").verbs) || listed(word, orders.at("arrange").verbs)));
             if (known) continue;

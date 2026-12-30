@@ -164,8 +164,8 @@ shape: perce_ percer percez / trou cube bloc cylindre sphère boule cône anneau
 orient: orient / orientation sens_d_impression
 arrange: arrang dispos organis range_ ranger rangez répart réorganis réarrang / disposition proprement
 slice: tranch slic découpe découpez découper / découpage
-save: enregistr sauvegard
-export: export
+save: enregistre_ enregistrez enregistrer_ sauvegarde_ sauvegardez sauvegarder_
+export: exporte_ exportez exporter_
 pause: arrêt stopp / pause
 swap: chang pass remplac / filament changement
 infill: rempliss infill
@@ -204,8 +204,8 @@ shape: taladr perfor / agujero orificio cubo bloque cilindro esfera bola cono an
 orient: orient / orientación mejor_posición
 arrange: organi orden distribu dispon coloca_todo acomod acomód / distribución ordenad quepan quepa
 slice: lamin slic rebana corta_la_placa
-save: guarda_ guardar guárda salvar
-export: export
+save: guarda_el guarda_la guarda_esto guárda guardar_ salvar_
+export: exporta_ exporte_ exportar_ expórta
 pause: paus detén deten para_la_impresión / pausa
 swap: cambi / filamento cambio
 infill: rellen infill
@@ -244,8 +244,8 @@ shape: fora_il fora_la fora_lo fora_al forare trapan / foro_ fori_ buco cubo blo
 orient: orient / orientamento posizione_migliore
 arrange: dispon organizz ordina sistem distribu riordin / ordinat disposizione
 slice: slic affett
-save: salva_ salvare salvalo salvami
-export: esport
+save: salva_il salva_la salva_lo salvalo salvami salvare_
+export: esporta_ esportare_ esportalo esportami
 pause: ferma_ fermare fermati interromp / pausa
 swap: cambi passa sostitu / filamento cambio
 infill: riempiment infill
@@ -283,8 +283,8 @@ shape: fure_ furar fura_ perfur / furo buraco cubo bloco cilindro esfera bola co
 orient: orient / orientação melhor_posição
 arrange: organi arrum dispo distribu arranj orden ajeit reorganiz / organizad distribuição
 slice: fati slic
-save: salve_ salvar salva_o salva_a grave_ gravar
-export: export
+save: salve_ salvar_ salva_o salva_a grava_o gravar_o
+export: exporte_ exporta_ exportar_
 pause: paus para_a_impressão pare_a_impressão parar_a / pausa
 swap: troc mud / filamento troca
 infill: preench infill
@@ -322,8 +322,8 @@ shape: borra / hål kub_ block cylinder klot sfär kon_ ring_ sexkant ögla
 orient: orientera rikta autoorient / orientering bästa_läge utskriftsläge
 arrange: ordna arrangera placera fördela organisera sortera sprid städa_upp / prydligt snyggt
 slice: slic skiva_ bered_ skär
-save: spara_
-export: exportera
+save: spara_projektet spara_filen spara_det spara_den spara_allt
+export: exportera_
 pause: pausa stoppa_utskrift stanna / paus
 swap: byt växla / filament filamentbyte färgbyte
 infill: ifyllnad fyllnad infill fyllning
@@ -363,8 +363,8 @@ shape: găureș găuriți / gaură gaura orificiu cub_ bloc_ cilindru sfer con_ 
 orient: orient / orientare cea_mai_bună_poziție
 arrange: aranj ordon organiz distribui așaz așeaz așez / ordonat ordine
 slice: felia slic secțion feli
-save: salvea salvați
-export: export
+save: salvează salvați
+export: exportă exportați
 pause: oprește_printarea oprește_imprimarea / pauz
 swap: schimb treci / filament schimbare
 infill: umpl infill
@@ -845,7 +845,7 @@ shape: เจาะ / รูขนาด รูตรง รูที่ ลู�
 orient: จัดทิศ ปรับทิศ จัดวางทิศ วางแนว ปรับแนว จัดแนว หันโมเดล / ทิศทาง การวางแนว พิมพ์ได้ดีที่สุด
 arrange: จัดเรียง จัดวาง เรียง จัดระเบียบ จัด / เรียบร้อย ระเบียบ
 slice: สไลซ์ สไลด์ ตัดแบ่ง slice สไลส์
-save: บันทึก
+save: บันทึกโปรเจกต์ บันทึกโปรเจค บันทึกไฟล์ บันทึกงาน
 export: ส่งออก
 pause: หยุด พัก / หยุดชั่วคราว
 swap: เปลี่ยน สลับ / เส้น ฟิลาเมนต์ สี เลเยอร์สุดท้าย
@@ -885,8 +885,8 @@ shape: khoan_ đục_ / lỗ_ khối_ hình_lập_phương hình_trụ hình_c�
 orient: định_hướng tự_định_hướng xoay_hướng về_hướng / hướng_ dễ_in
 arrange: sắp_xếp xếp_ bố_trí dàn_ / gọn_ ngay_ngắn
 slice: slice cắt_lớp cắt_lát
-save: lưu_
-export: xuất_
+save: lưu_lại lưu_dự_án lưu_tệp lưu_file lưu_project
+export: xuất_ra xuất_file xuất_tệp xuất_mô_hình xuất_dự_án
 pause: tạm_dừng dừng_ / tạm_dừng điểm_dừng
 swap: đổi_ thay_ chuyển_ / filament màu_ nhựa_
 infill: infill điền_đầy lấp_đầy độ_đầy độ_đặc

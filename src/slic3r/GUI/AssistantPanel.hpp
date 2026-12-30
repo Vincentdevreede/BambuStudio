@@ -840,9 +840,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_started = false;
         m_quiet   = 0;
         if (stats.is_null()) {
+            const bool saves = std::any_of(m_queue.begin(), m_queue.end(), [](const Step &other) { return other.saves(); });
             m_queue.clear();
             add_turn("app", "Slicing failed.");
-            return say(_L("Slicing failed. Bambu Studio shows the reason in the 3D view."));
+            return say(_L("Slicing failed. Bambu Studio shows the reason in the 3D view.") + (saves ? " " + _L("Nothing was saved or exported.") : wxString()));
         }
         const std::string text   = utf(stats_text(stats));
         const std::string before = m_last_slice.is_object() && m_last_slice_plate == m_slice_plate && m_last_slice != stats ? utf(wxString::Format(_L("Before: %s."), stats_text(m_last_slice))) : std::string();
@@ -862,11 +863,18 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     {
         const unsigned epoch = assistant_project_epoch;
         const wxWeakRef<AssistantPanel> alive(this);
-        // The same checks as the menu items of MainFrame, which keeps them to itself.
-        const bool model  = !p->model().objects.empty();
-        const auto plate  = p->get_partplate_list().get_curr_plate();
-        const bool sliced = model && !p->is_export_gcode_scheduled() && plate && plate->is_slice_result_ready_for_print();
-        m_saving          = true;
+        // The same checks as the menu items of MainFrame, which keeps them to itself. The check of the tools also
+        // finishes what an open tool still has to put in the model, as it does for the menu.
+        const bool model    = !p->model().objects.empty();
+        const auto plate    = p->get_partplate_list().get_curr_plate();
+        const bool sliced   = model && plate && plate->is_slice_result_ready_for_print() && p->get_partplate_list().get_curr_plate_index() == m_slice_plate;
+        const bool can_save = !p->get_view3D_canvas3D()->get_gizmos_manager().is_in_editing_mode(false) && !p->using_exported_file() && !p->only_gcode_mode();
+        if (step.type == "save" && !can_save) {
+            m_queue.clear();
+            add_turn("app", "Not saved: Bambu Studio cannot save the project now.");
+            return say(_L("The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."));
+        }
+        m_saving = true;
         wxString done;
         bool     opened = true;
         if (step.type == "save") {
@@ -894,11 +902,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         if (!opened) {
             add_turn("app", "Not exported: Bambu Studio cannot export this now.");
-            return say(_L("Bambu Studio cannot export this now. Slice the plate first, or check the warnings in the 3D view."));
+            return say(_L("Bambu Studio cannot export this now. Check the warnings in the 3D view, and that the plate that was sliced is still open."));
         }
         // Bambu Studio does not tell whether the user chose a place or closed the window, so this is no green "done".
         add_turn("app", "The export window of the app was opened and closed again: " + utf(step.detail));
-        say(wxString::Format(_L("Export: %s. Unless you cancelled, the file is where you chose."), step.detail.BeforeFirst(',')));
+        say(wxString::Format(_L("Export: %s. Unless you cancelled, the file is where you chose."), export_kind(step.value)));
     }
 
     // Runs the queue. Bambu Studio does the work in the background and reports back through its own events,
@@ -914,7 +922,13 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         const Step step = m_queue.front();
         if (++m_quiet < 2) return;
-        if (step.saves()) return save_or_export(p, step);
+        if (step.saves()) {
+            if (p->is_export_gcode_scheduled()) { // an export before it still writes its file
+                m_quiet = 0;
+                return;
+            }
+            return save_or_export(p, step);
+        }
         if (step.type != "slice" && step.type != "compare") {
             if (!m_started) {
                 m_started = true;
@@ -943,9 +957,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         // The result is about the plate that was open at the start.
         const int plate = p->get_partplate_list().get_curr_plate_index();
         if (plate != m_slice_plate && (m_started || step.type == "compare")) {
+            const bool saves = std::any_of(m_queue.begin(), m_queue.end(), [](const Step &other) { return other.saves(); });
             m_queue.clear();
             m_started = false;
-            if (step.type == "slice") return say(_L("Another plate was opened, so the print time is not shown here."));
+            if (step.type == "slice") return say(saves ? _L("Another plate was opened, so nothing was saved or exported.") : _L("Another plate was opened, so the print time is not shown here."));
             if (try_variant(p, {})) say(_L("The comparison was stopped because another plate was opened. Your own settings are back."));
             return;
         }
