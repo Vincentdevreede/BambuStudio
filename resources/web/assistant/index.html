@@ -205,7 +205,7 @@ function rich(text) {
   return out;
 }
 
-function message(m) {
+function message(m, i, all) {
   if (m.kind === 'user') {
     const [src, width, height] = m.photo ? recall('small' + m.photo) : [];
     return el('div', { className: 'user' }, src ? el('img', { src, width, height, alt: t('Photo') }) : m.photo ? el('div', { className: 'small' }, t('Photo')) : null, m.text);
@@ -224,7 +224,9 @@ function message(m) {
       el('div', { className: 'result' }, el(r.fastest ? 'b' : 'span', { title: r.fastest ? t('Fastest') : '' }, r.time), el(r.leanest ? 'b' : 'span', { title: r.leanest ? t('Least filament') : '' }, r.grams)),
       r.index < 0 || !r.ok ? el('span', { className: 'gap' }) : button(t('Use this'), () => send('use', { id: m.id, index: r.index }), m.id === state.compare ? '' : 'gone')))),
     el('p', {}, t('Bold is the fastest or the most economical. Your settings have not been changed.')));
-  return el('div', { className: 'note' }, m.text, m.next && m.next === state.undo ? el('div', {}, button(t('Also restore: %s', m.title), () => send('undo', { id: m.next }), 'also')) : null);
+  // After several restores in a row, only the last note offers the next one.
+  const last = !all.slice(i + 1).some(o => o.kind === 'note' && o.next === m.next);
+  return el('div', { className: 'note' }, m.text, m.next && m.next === state.undo && last ? el('div', {}, button(t('Also restore: %s', m.title), () => send('undo', { id: m.next }), 'also')) : null);
 }
 
 function startView() {
