@@ -868,7 +868,8 @@ protected:
             if (number < def->min || number > def->max) return refusal;
             if ((key == "support_filament" || key == "support_interface_filament") && number > double(wxGetApp().preset_bundle->filament_presets.size())) return _L("That filament is not in the project.");
             if (key == "layer_height" || key == "initial_layer_print_height") {
-                const auto [low, high] = layer_height_limits();
+                auto [low, high] = layer_height_limits();
+                if (key != "layer_height") high = wxGetApp().preset_bundle->printers.get_edited_preset().config.opt_float("nozzle_diameter", 0u); // as Print::validate() does
                 if (number < low - EPSILON || number > high + EPSILON)
                     return wxString::Format(_L("%s has to stay between %s and %s for %s."), setting_name(key), number_text(low), number_text(high), _L("this nozzle"));
             }
@@ -1242,8 +1243,9 @@ protected:
             // The other actions work on whole objects, which is not what an order about one part means.
             if (!parts.empty() && !on_parts && type != "support")
                 for (int index : chosen)
-                    if (objects[index]->volumes.size() > std::set<int>(parts.begin(), parts.end()).size())
-                        return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
+                    for (size_t i = 0; i < objects[index]->volumes.size(); ++i)
+                        if (objects[index]->volumes[i]->is_model_part() && std::find(parts.begin(), parts.end(), int(i)) == parts.end())
+                            return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
             static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");

@@ -7468,6 +7468,7 @@ bool Tab::select_preset(
 // if the current preset was not dirty, or the user agreed to discard the changes, 1 is returned.
 bool Tab::may_discard_current_dirty_preset(PresetCollection* presets /*= nullptr*/, const std::string& new_printer_name /*= ""*/, bool no_transfer, ForceOption force_op)
 {
+    if (assistant_ends_trial) assistant_ends_trial();
     if (presets == nullptr) presets = m_presets;
 
     // The unsaved-changes dialog builds its list of modified options from the options searcher,

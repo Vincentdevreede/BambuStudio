@@ -2,7 +2,8 @@
 // The words by which asks_for() recognises an order in the languages other than Dutch and English.
 //
 // Every line is "key: words". A word is the start of a word in the sentence, so "dreh" also covers "drehen";
-// "_" is a space, and at the end it closes the word. "^" only matches at the start of the sentence, "$" at the end. Languages
+// "_" is a space, and at the end it closes the word. "^" only matches at the start of the sentence, "$" at the end,
+// and "~" matches anywhere, also inside a word. Languages
 // that do not separate words with spaces match anywhere. For an action "verbs / subjects": a verb is enough by
 // itself, a subject counts together with a general verb.
 //   general   verbs that say nothing about what is changed      asking   makes the sentence a question or a remark
@@ -29,6 +30,7 @@ struct AssistantWords
     // The sentence has a space around every word.
     bool has(const std::string &sentence, const std::string &word) const
     {
+        if (word[0] == '~') return sentence.find(word.substr(1)) != std::string::npos;
         if (word[0] == '^') return sentence.compare(0, word.size(), " " + word.substr(1)) == 0;
         if (word.back() == '$') return sentence.size() >= word.size() && sentence.compare(sentence.size() - word.size(), word.size(), word.substr(0, word.size() - 1) + " ") == 0;
         if (!spaced && word.back() == ' ') return sentence.find(word.substr(0, word.size() - 1)) != std::string::npos;
@@ -63,9 +65,9 @@ struct AssistantWords
 // Names that are the same everywhere, and Dutch and English remarks that other languages could take for an order.
 inline const AssistantWords &assistant_names() // own: words that make a sentence Dutch or English
 {
-    static const AssistantWords names("", true, R"(not: niet_ nooit_ not_ never_ dont_ don_t_ doesn_t_ didn_t_ won_t_ can_t_ cannot_ shouldn_t_ wouldn_t_ couldn_t_ mustn_t_ niets_ nothing_ nicht_ inte_ jangan_ não_ не_ μη_ μην_ đừng_
+    static const AssistantWords names("", true, R"(not: niet_ nooit_ not_ never_ ^dont_ please_dont_ but_dont_ and_dont_ you_dont_ don_t_ doesn_t_ didn_t_ won_t_ can_t_ cannot_ shouldn_t_ wouldn_t_ couldn_t_ mustn_t_ niets_ nothing_ nicht_ inte_ jangan_ não_ не_ μη_ μην_ đừng_
 none: geen_ no_ none_
-own: geen_ het_ een_ dit_ deze_ maak_ zet_ graag_ alle_ naar_ the_ this_ that_ these_ those_ make_ please_ my_ your_ its_ them_ part_ parts_ of_ and_ with_ quite_ bigger_ smaller_
+own: geen_ het_ een_ dit_ deze_ maak_ zet_ graag_ naar_ the_ this_ that_ these_ those_ make_ please_ your_ its_ them_ parts_ of_ and_ with_ bigger_ smaller_
 keep: pause support brim skirt raft
 mm: mm_ millimet
 cut: / onderaan onderkant onderste bovenaan bovenkant bovenste bottom_ top_ across
@@ -299,7 +301,7 @@ mm: millimetr
 side: vänst högra baktill bakifrån framtill framifrån bakre främre sida kant_)"},
 {"ro", true, R"(general: pune pun_ puneți seteaz seta_ setați schimb modific folos utiliz alege aleg_ alegeți selecteaz mărește măriți mări_ crește creșt redu_ reduce reduceți scade scădeți micșor activeaz activa dezactiv opreș oprește pornește adaug dă_ dați fă_ faceți deschid mergi aplic atribui ajust treci trece vreau_să pornești vreau_ select adăug inserea insera întoarce_te imprim printeaz printați continu setez setezi opri pornest încarc pui_ am_nevoie_de
 remove: șterg elimin scoate scoateți îndepărt înlătur scoți dă_jos
-not: ^nu_ rog_nu_ să_nu_ niciodată_
+not: nu_ niciodată_
 none: niciun nicio_
 keep: pauz schimbarea schimbare suport brim bordur skirt raft setar suporț
 asking: care_ ce_ cât câte_ câți de_ce cum_ când_ unde_ cine_ ar_trebui merită pot_să_ ^pot_ ^este ^e_ ^are ^sunt oare ^trebuie_să se_poate_imprima am_șters deja ieri_ ultima_dată data_trecută nu_știu poate_ că_ am_uitat
@@ -550,7 +552,7 @@ mm: χιλιοστ
 side: αριστερ δεξι πίσω μπροστ πλευρ άκρη)"},
 {"tr", true, R"(general: ayarla değiştir yap_ yapın yapar yapabilir kullan seç arttır artır azalt düşür yükselt etkinleştir devre_dışı aç_ açın açar kapat ekle ver_ verin uygula ata_ geç_ geçin geçir koy_ koyun koyar getir çıkar al_ olsun git_ koyabil yapabil ayarlay yükle oluştur getirin basabil çevir indir lazım bul_ yapıştır bas_ basın
 remove: sil_ kaldır çıkar at_ silin_ siler_ silebil silmek_ silelim
-not: me$ ma$ meyin$ mayın$ meyiniz$ mayınız$ me_lütfen$ ma_lütfen$ silme_ kaldırma_ taşıma_ asla_ sakın_ değil_
+not: ~me_ ~ma_ ~meyin ~mayın ~meyelim ~mayalım asla_ sakın_ değil_
 none: hiçbir
 keep: durakla duraklat filament_değiş renk_değiş destek desteğ brim kenar etek skirt raft sal_ ayar duvar dolulu dolgu katman yüzde hız_
 asking: nasıl ne_kadar ne_zaman ne_ nedir neden niçin niye hangi kaç_ kim_ mıyım miyim muyum müyüm gerek_var gerekir mantıklı nerede acaba zaten dün_ geçen_sefer bilmiyorum belki unuttum sildim_ kaldırdım
@@ -586,7 +588,7 @@ cut: kes_ kesin kesip kesebil keser_misin böl_ bölün bölebil böler_misin ik
 side: sol_ solda sağ_ sağda arka ön_ önden taraf yan_ kenar)"},
 {"ja", false, R"(general: して し てください にする 変更 変え 設定 使 選 上げ 下げ 増や 減ら 有効 無効 オン オフ 追加 開い 開く 開け 移動 適用 割り当て 切り替え 替え 付け 外し 置い 置く 入れ 印刷 切っ 持って なるように できる お願い
 remove: 削除 消し 消す 消去 取り除 除去 取って 外し なくし
-not: ないで ないよう なくて るな$ すな$ くな$ むな$
+not: ないで ないよう なくて ~るな_ ~すな_ ~くな_ ~むな_
 keep: 一時停止 ポーズ フィラメント交換 フィラメント変更 色替え サポート ブリム スカート ラフト 設定
 asking: でしょうか べき どう どの どれ なぜ なんで 何 いつ どこ 誰 とは いくら 方がいい ほうがいい のかな かな 必要 もう削除 もう消 ました でした 昨日 前回 知りたい 忘れ かもしれ 気がする
 asks: ですか ますか
@@ -658,7 +660,8 @@ mm: 밀리
 side: 왼 오른 앞 뒤 옆 쪽)"},
 {"zh_CN", false, R"(general: 设 改 换 用 选 调 提高 增加 降低 减少 减小 打开 关闭 开启 启用 禁用 关掉 添加 加 放 应用 切换 变 弄 做 把 给 移 去到 转到 新建 来 降 切到 打印 不要 换成 帮我 我要 我想要
 remove: 删 移除 去掉 去除 清除 拿掉 拿走 砍掉
-not: 不要 勿 不用 不准 不许 ^别 请别 先别 千万别 别删 别动 别移 别切 别把
+not: 勿 不准 不许 ~_别 请别 先别 千万别 别删 别动 别移 别切 别把 不要删 不要移 不要动 不要转 不要旋 不要切 不要缩 不要放 不要复 不要把 不要再 不要改 不要换 不要设 不要去
+none: 不要 不用
 keep: 暂停 换料 换色 更换 支撑 裙边 brim skirt 筏 设置
 asking: 什么 怎么 怎样 如何 为什么 为何 多少 多久 多长 哪 几 是否 应该 要不要 需不需要 该不该 有没有 是不是 会不会 好不好 谁 呢 值得 感觉 好像 的话 什麼 怎麼 怎樣 為什麼 為何 多長 幾 應該 該不該 有沒有 會不會 誰 感覺 的話 已经 昨天 上次 刚才 我觉得 总觉得 不知道 可能 忘了 已經 剛才 我覺得 總覺得 比较好 比較好
 asks: 吗 嗎
@@ -694,7 +697,8 @@ mm: 毫米
 side: 左 右 前 后 侧 边)"},
 {"zh_TW", false, R"(general: 設 改 換 用 選 調 提高 增加 降低 減少 減小 打開 關閉 開啟 啟用 停用 關掉 新增 加 放 套用 切換 變 弄 做 把 將 給 移 轉到 來 降 切到 列印 印 不要 換成 縮 幫我 我要 我想要
 remove: 刪 移除 去掉 去除 清除 拿掉 拿走 砍掉
-not: 不要 勿 不用 不准 不許 ^別 請別 先別 千萬別 別刪 別動 別移 別切 別把
+not: 勿 不准 不許 ~_別 請別 先別 千萬別 別刪 別動 別移 別切 別把 不要刪 不要移 不要動 不要轉 不要旋 不要切 不要縮 不要放 不要複 不要把 不要再 不要改 不要換 不要設 不要去
+none: 不要 不用
 keep: 暫停 換料 換色 更換 支撐 裙邊 brim skirt 筏 設定
 asking: 什麼 怎麼 怎樣 如何 為什麼 為何 多少 多久 多長 哪 幾 是否 應該 要不要 需不需要 該不該 有沒有 是不是 會不會 好不好 誰 呢 值得 感覺 好像 的話 什么 怎么 怎样 为什么 为何 多长 几 应该 该不该 有没有 会不会 谁 感觉 的话 已經 昨天 上次 剛才 我覺得 總覺得 不知道 可能 忘了 已经 刚才 我觉得 总觉得 比較好 比较好
 asks: 嗎 吗
@@ -730,7 +734,8 @@ mm: 毫米 公釐
 side: 左 右 前 後 側 邊)"},
 {"th", false, R"(general: ตั้ง ปรับ เปลี่ยน ทำ ใช้ เลือก เพิ่ม ลด เปิด ปิด ใส่ ให้ ย้าย วาง ไปที่ สลับ กำหนด สร้าง เอา ขอ พิมพ์
 remove: ลบ เอาออก นำออก ถอด ตัดออก
-not: อย่า ไม่ต้อง ห้าม
+not: อย่า ห้าม
+none: ไม่ต้อง
 keep: หยุด การเปลี่ยน ซัพพอร์ต ตัวรองรับ ส่วนรองรับ ขอบยึด brim skirt raft การตั้งค่า หยุดชั่วคราว จุดหยุด
 asking: อย่างไร ยังไง ทำไม เท่าไหร่ เท่าไร กี่ เมื่อไหร่ ที่ไหน ใคร อะไร คืออะไร ควร จำเป็น นานแค่ไหน แค่ไหน อันไหน แบบไหน น่าจะ กลางแจ้ง แล้วครับ แล้วค่ะ ไปแล้ว เมื่อวาน คราวก่อน ครั้งก่อน ลืม เผลอ ไม่แน่ใจ ไม่รู้ อาจจะ ถ้า ตรงไหน ถูกแบ่ง ถูกตัด
 asks: ไหม มั้ย หรือเปล่า หรือไม่
@@ -766,7 +771,8 @@ mm: มม มิลลิเมตร
 side: ซ้าย ขวา หน้า หลัง ด้าน ส่วนบน ส่วนล่าง ก้น ยอด)"},
 {"vi", true, R"(general: đặt_ đổi_ thay_ chỉnh_ điều_chỉnh dùng_ sử_dụng chọn_ tăng_ giảm_ hạ_ nâng_ bật_ tắt_ thêm_ cho_ mở_ chuyển_ áp_dụng làm_ gán_ để_ tạo_ thiết_lập cài_ đưa_ sửa_ in_ qua_ muốn_ chèn_ tải_ giùm_
 remove: xóa_ xoá_ gỡ_ loại_bỏ bỏ_
-not: đừng_ chớ_ ^không_ không_được_ không_cần_
+not: đừng_ chớ_ ^không_ không_được_ không_xóa_ không_xoá_ không_gỡ_ không_bỏ_ không_di_ không_dịch_ không_xoay_ không_cắt_ không_tách_ không_đổi_ không_thay_ không_phóng_ không_làm_ không_sao_ không_slice_ không_in_
+none: không_cần_
 keep: tạm_dừng điểm_dừng thay_filament đổi_màu thay_nhựa hỗ_trợ support giá_đỡ brim viền_ skirt raft cài_đặt
 asking: có_nên bao_nhiêu bao_lâu tại_sao vì_sao thế_nào như_thế_nào làm_sao khi_nào ở_đâu ai_ gì_ nào_ là_gì cần_phải có_cần tôi_có hay_không mấy_ ^có_ đáng_ sao_lại sao_nó xong_rồi_thì chắc_sẽ đã_ hôm_qua lần_trước quên_ lỡ_ mình_thấy tôi_thấy không_biết có_lẽ
 polite: bạn_có_thể giúp_ hãy_ giùm_ hộ_ làm_ơn được_không
