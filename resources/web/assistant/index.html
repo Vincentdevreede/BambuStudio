@@ -40,7 +40,7 @@ svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:roun
 
 header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px}
 header h1{flex:1;font-size:15px}
-#usage,#usage:hover{color:var(--accent)}
+#usage path:not(.rest){stroke:var(--accent)}
 #usage text{fill:var(--ink);stroke:none;font-size:10px;font-weight:700;text-anchor:middle}
 #usage .rest{stroke:var(--line)}
 .high{--accent:var(--warn)}
@@ -162,7 +162,7 @@ textarea::placeholder{color:var(--muted)}
 <body>
 <header>
   <h1 data-t>AI assistant</h1>
-  <button class="icon" id="usage" type="button" aria-expanded="false" hidden><svg width="20" height="18" style="stroke-width:2.5"><path class="rest" d="M2 10.5a8 8 0 0 1 16 0"/><path id="used" pathLength="100" d="M2 10.5a8 8 0 0 1 16 0"/><text x="10" y="17"></text></svg></button>
+  <button class="icon" id="usage" type="button" aria-expanded="false" hidden><svg width="20" height="18" style="stroke-width:2.5;stroke-linecap:butt"><path class="rest" d="M1.25 10a8.75 8.75 0 0 1 17.5 0"/><path id="used" pathLength="100" d="M1.25 10a8.75 8.75 0 0 1 17.5 0"/><g id="long"><path class="rest" d="M3.75 10a6.25 6.25 0 0 1 12.5 0"/><path id="used-long" pathLength="100" d="M3.75 10a6.25 6.25 0 0 1 12.5 0"/></g><text x="10" y="17"></text></svg></button>
   <button class="icon" id="past" type="button" title="Earlier conversations" aria-label="Earlier conversations" aria-expanded="false"><svg width="18" height="18"><path d="M3.2 6.2A6.5 6.5 0 1 1 2.5 9.5M2.5 3v3.5H6M9 5.5V9l2.5 1.8"/></svg></button>
   <button class="icon" id="log" type="button" title="Print log" aria-label="Print log" aria-pressed="false"><svg width="18" height="18"><path d="M4.5 2.5h9v13h-9zM7 6h4M7 9h4M7 12h2.5"/></svg></button>
   <button class="icon" id="new" type="button" title="New conversation" aria-label="New conversation"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
@@ -452,6 +452,7 @@ function pick(text) {
 // How much of the subscription of the chosen provider is used. A limit that started again since it was measured is empty.
 const usedNow = limit => limit.resets && limit.resets * 1000 <= Date.now() ? 0 : limit.used;
 const percent = used => (used > 0 && used < 1 ? '<1' : Math.floor(used)) + '%';
+const period = l => l.minutes === 10080 ? t('Per week') : l.minutes % 1440 ? t('Per %s hours', Math.round(l.minutes / 6) / 10) : t('Per %s days', l.minutes / 1440);
 const level = used => used >= 95 ? 'full' : used >= 75 ? 'high' : '';
 const clock = (seconds, far) => {
   const at = new Date(seconds * 1000), days = Math.abs(at - Date.now()) / 864e5, today = at.toDateString() === new Date().toDateString();
@@ -462,22 +463,27 @@ function drawUsage() {
   const usage = state && state.usage, meter = $('usage');
   meter.hidden = !usage;
   if (!usage) { if (menu === 'usage') openMenu(''); return; }
-  // The one that runs out first; those of one model are only in the list.
-  const general = usage.limits.filter(l => !l.model), used = Math.max(0, ...(general.length ? general : usage.limits).map(usedNow));
+  // The shortest period is what counts from hour to hour. A longer one, such as the week, is the line on the inside. It
+  // has the number once it gets full and is the fullest. Those of one model are only in the list.
+  const general = usage.limits.filter(l => !l.model), shown = (general.length ? general : usage.limits).slice().sort((a, b) => a.minutes - b.minutes);
+  const short = usedNow(shown[0]), long = Math.max(0, ...shown.slice(1).map(usedNow));
   const title = t('Usage of your %s subscription', state.name);
-  meter.title = title + ': ' + percent(used);
+  meter.title = title + ': ' + shown.map(l => period(l) + ' ' + percent(usedNow(l))).join(', ');
   meter.setAttribute('aria-label', meter.title);
-  meter.className = 'icon ' + level(used);
-  meter.querySelector('text').textContent = Math.floor(used); // the title says percent
-  $('used').style.strokeDasharray = used + ' 200';
-  $('used').style.visibility = used > 0 ? '' : 'hidden'; // a round line end shows even without length
+  meter.querySelector('text').textContent = Math.floor(level(long) ? Math.max(short, long) : short); // the title says percent
+  $('used-long').style.opacity = level(short) === level(long) ? .65 : 1; // the lines touch, so equal colours would become one
+  $('long').style.display = shown.length > 1 ? '' : 'none';
+  for (const [id, used] of [['used', short], ['used-long', long]]) {
+    $(id).setAttribute('class', level(used));
+    $(id).style.strokeDasharray = used + ' 200';
+    $(id).style.visibility = used > 0 ? '' : 'hidden';
+  }
   if (menu !== 'usage') return;
   $('usage-box').setAttribute('aria-label', title);
   $('usage-box').replaceChildren(el('h2', {}, title), ...usage.limits.map(l => {
     const now = usedNow(l), bar = el('i');
     bar.style.width = now + '%';
-    const period = l.minutes === 10080 ? t('Per week') : l.minutes % 1440 ? t('Per %s hours', Math.round(l.minutes / 6) / 10) : t('Per %s days', l.minutes / 1440);
-    return el('div', { className: 'limit ' + level(now) }, el('b', {}, period + (l.model ? ', ' + l.model : '')), el('span', {}, t('%s used', percent(now))), el('div', { className: 'bar' }, bar),
+    return el('div', { className: 'limit ' + level(now) }, el('b', {}, period(l) + (l.model ? ', ' + l.model : '')), el('span', {}, t('%s used', percent(now))), el('div', { className: 'bar' }, bar),
       now > 0 && l.resets * 1000 > Date.now() ? el('span', { className: 'small' }, t('Starts again: %s', clock(l.resets, true))) : null);
   }), el('p', { className: 'small' }, t('Measured at %s. Use outside this app counts too.', clock(usage.measured, true))));
 }
