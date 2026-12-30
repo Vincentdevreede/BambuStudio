@@ -167,10 +167,11 @@ public:
 
     struct Range { double from, to; };
     // The highest and the lowest point below a rectangle, or nothing if a part of it has no surface or differs more.
-    // material: how much there has to be below the lowest point, everywhere.
+    // material: how much there has to be below the lowest point, everywhere. A curve is fine, but not a sudden edge,
+    // such as that of the letters of another text.
     std::optional<Range> range(double u, double v, double width, double height, double material, double most) const
     {
-        // First a quick look, and then close enough to notice the letters of another text.
+        // First a quick look, and then close enough to notice such an edge.
         return measure(u, v, width, height, material, most, 1.5, 24) ? measure(u, v, width, height, material, most, 0.4, 250) : std::nullopt;
     }
 
@@ -180,11 +181,15 @@ private:
         Range     found{std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest()};
         double    end = std::numeric_limits<double>::max(); // where the material stops first
         const int columns = std::clamp(int(width / step), 2, limit), rows = std::clamp(int(height / step), 2, limit / 2);
+        const double steep = step < 1 ? 0.75 * std::max(width / columns, height / rows) : std::numeric_limits<double>::max();
+        std::vector<double> above(columns + 1); // the row before this one
         for (int row = 0; row <= rows; ++row)
             for (int column = 0; column <= columns; ++column) {
                 double     thickness = 0;
                 const auto at        = depth(u + width * (double(column) / columns - 0.5), v + height * (double(row) / rows - 0.5), material > 0 ? &thickness : nullptr);
                 if (!at) return {};
+                if ((column && std::abs(*at - above[column - 1]) > steep) || (row && std::abs(*at - above[column]) > steep)) return {};
+                above[column] = *at;
                 end        = std::min(end, *at + thickness);
                 found.from = std::min(found.from, *at);
                 found.to   = std::max(found.to, *at);
