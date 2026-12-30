@@ -22441,6 +22441,36 @@ msgstr "これも元に戻す: %s"
 msgid "The settings are back as they were."
 msgstr "設定は元の状態に戻りました。"
 
+msgid "Drawing"
+msgstr "デザイン"
+
+msgid "drawn again"
+msgstr "描き直しました"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "ばらばらの部品 %d 個"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "デザインがプレートに対して大きすぎます：%s。"
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "デザインの部品 %d を作成できません。もう一度依頼するか、別の表現で説明してください。"
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "デザインに何も残りません。もう一度依頼するか、別の表現で説明してください。"
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "描き直せるのは、このセッションでアシスタントが描き、その後形状が変更されていないものだけです。新しいデザインを依頼してください。"
+
+msgid "Design something"
+msgstr "何かをデザイン"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "作りたいものを説明するか、写真を追加してください"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

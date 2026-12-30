@@ -4,6 +4,7 @@
 // Bambu Studio has itself. No provider code here. Included only through AssistantPanel.hpp.
 #include "AssistantProcess.hpp"
 #include "AssistantProvider.hpp"
+#include "AssistantDrawing.hpp"
 #include "AssistantShapes.hpp"
 #include "DeviceCore/DevConfigUtil.h"
 #include "GUI_Factories.hpp"
@@ -114,6 +115,31 @@ protected:
     }
 
     // Everything a change followed by an undo has to bring back.
+    // The pieces of the drawings of this session, by the shape they became, so also for a copy and after an undo. They
+    // are not in the project file.
+    static std::vector<std::pair<std::string, Json>> &drawings()
+    {
+        static std::vector<std::pair<std::string, Json>> known;
+        return known;
+    }
+    static std::string shape_of(const ModelObject &object)
+    {
+        std::string shape;
+        for (const auto v : object.volumes) {
+            const auto &stats = v->mesh().stats();
+            shape += std::to_string(int(v->type())) + "/" + std::to_string(stats.number_of_facets) + "/" + std::to_string(std::llround(stats.volume * 100)) + " ";
+        }
+        return shape;
+    }
+    // Nothing if its parts were changed since then, because drawing it again would undo that.
+    static const Json *drawing_of(const ModelObject &object)
+    {
+        if (drawings().empty()) return nullptr;
+        const std::string shape = shape_of(object);
+        const auto        found = std::find_if(drawings().begin(), drawings().end(), [&shape](const auto &drawing) { return drawing.first == shape; });
+        return found == drawings().end() ? nullptr : &found->second;
+    }
+
     static Json capture_objects(Plater *p)
     {
         Json objects = Json::array();
@@ -139,6 +165,7 @@ protected:
                 row["size_mm"]     = rounded3(total.size());
                 row["position_mm"] = {rounded(total.center().x()), rounded(total.center().y())};
             }
+            if (const Json *drawing = drawing_of(*object)) row["drawing"] = *drawing;
             row["plate"] = object->instances.empty() ? 0 : p->get_partplate_list().find_instance_belongs(i - 1, 0) + 1;
             for (const auto &key : setting_keys())
                 if (object->config.has(key)) row["settings"][key] = short_value(object->config.opt_serialize(key));
@@ -912,6 +939,9 @@ protected:
         double           pin_radius = 0, pin_height = 0;
         std::shared_ptr<TriangleMesh> mesh, base; // to add, in the coordinates of the object; base: the plate below a new text
         int              base_slot = 0;        // the filament of that plate
+        std::shared_ptr<AssistantDrawing::Result> drawing; // a new object, or what an earlier drawing becomes
+        Json             pieces;               // what it was made from
+        int              times = 1;            // how many of them
         bool             hollow = false;       // takes material away
         bool             careful = false;      // never without asking first
         std::string      reason;               // the type of the order this step comes with, empty: its own
@@ -1410,9 +1440,9 @@ protected:
                         if (objects[index]->volumes[i]->is_model_part() && std::find(parts.begin(), parts.end(), int(i)) == parts.end())
                             return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
-            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape"};
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
-            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && objects.empty()) return _L("There is no object on the plate.");
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && objects.empty()) return _L("There is no object on the plate.");
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -1596,6 +1626,43 @@ protected:
                     if (index >= 0 && step.object == index && step.mesh) added.emplace_back(step.mesh.get(), step.hollow);
                 const wxString refused = plan_shape(action, index < 0 ? nullptr : objects[index], added, add(index, -1));
                 if (!refused.empty()) return refused;
+            } else if (type == "design") {
+                if (chosen.size() > 1) return _L("It is not clear which object this is about.");
+                const int index   = chosen.empty() ? -1 : chosen[0];
+                bool      painted = false;
+                if (index >= 0) {
+                    if (!drawing_of(*objects[index])) return _L("Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead.");
+                    painted = std::any_of(objects[index]->volumes.begin(), objects[index]->volumes.end(), [](const ModelVolume *v) { return v->is_mm_painted() || v->is_seam_painted() || v->is_fdm_support_painted() || v->is_fuzzy_skin_facets_painted(); });
+                    if (objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
+                    for (const auto &other : actions) {
+                        const auto about = other["objects"].get<std::vector<int>>();
+                        if (&other != &action && std::find(about.begin(), about.end(), index) != about.end()) return _L("Add this in a separate order: another step in this proposal is about the same object.");
+                    }
+                }
+                const Json &pieces = action["pieces"];
+                for (const auto &piece : pieces)
+                    if (piece["hole"] == false && piece["slot"] > int(filaments.size())) return _L("That filament is not in the project.");
+                auto drawing = std::make_shared<AssistantDrawing::Result>(AssistantDrawing::build(pieces));
+                if (drawing->failed) BOOST_LOG_TRIVIAL(warning) << "Assistant: piece " << drawing->failed << " cannot be made: " << AssistantDrawing::compact(pieces).dump();
+                if (drawing->failed) return wxString::Format(_L("Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."), drawing->failed);
+                if (drawing->parts.empty()) return _L("Nothing is left of the drawing. Ask for it again, or describe it differently.");
+                const Vec3d         size = drawing->box.size();
+                const wxString      sizes = number(size.x()) + L" \x00D7 " + number(size.y()) + L" \x00D7 " + number(size.z()) + " mm";
+                const BoundingBoxf3 room = plate->get_build_volume();
+                if (index < 0 && (size.x() > room.size().x() || size.y() > room.size().y() || size.z() > room.size().z())) return wxString::Format(_L("The drawing is too large for the plate: %s."), sizes);
+                const wxString name = new_name(action);
+                Step &step   = add(index, -1);
+                step.drawing = drawing;
+                step.pieces  = AssistantDrawing::compact(pieces);
+                step.careful = painted; // that goes away
+                step.times   = index < 0 ? std::clamp(int(std::lround(amount.x())), 1, 20) : 1;
+                step.value   = utf(name);
+                if (!name.empty() || index < 0) step.title = name.empty() ? _L("Drawing") : name;
+                step.detail  = (index < 0 ? _L("new object") : _L("drawn again")) + ", " + sizes;
+                if (step.times > 1) step.detail = wxString::Format(L"%d\x00D7 ", step.times) + step.detail;
+                if (drawing->parts.size() > 1 || drawing->parts[0].slot != 1)
+                    for (const auto &part : drawing->parts) step.detail += ", " + wxString::Format(_L("Filament %d"), part.slot);
+                if (drawing->loose > 1) step.detail += ", " + wxString::Format(_L("%d loose pieces"), drawing->loose);
             } else if (type == "split" || type == "merge") {
                 const bool merge = type == "merge";
                 if (merge && chosen.size() < 2) return _L("At least two objects are needed to merge them.");
@@ -2115,15 +2182,60 @@ protected:
         volume->name = step.base ? step.value : object->name;
         if (step.base && step.slot && !step.hollow) volume->config.set_key_value("extruder", new ConfigOptionInt(step.slot));
         object->sort_volumes(true);
+        put_down(p, object, *place);
+        return true;
+    }
+
+    // The last object of the project, with its parts, gets its place and appears in the list.
+    static void put_down(Plater *p, ModelObject *object, const Vec2d &place, const std::vector<Geometry::Transformation> &earlier = {})
+    {
         object->invalidate_bounding_box();
         const BoundingBoxf3 box = object->raw_mesh_bounding_box();
         object->translate(-box.center());
         Slic3r::save_object_mesh(*object);
-        object->instances[0]->set_offset(Vec3d(place->x(), place->y(), -object->origin_translation.z()));
+        object->instances[0]->set_offset(Vec3d(place.x(), place.y(), -object->origin_translation.z()));
+        for (size_t i = 0; i < earlier.size(); ++i) {
+            if (i > 0) object->add_instance();
+            object->instances[i]->set_transformation(earlier[i]);
+        }
+        object->invalidate_bounding_box();
         object->ensure_on_bed();
-        model.set_assembly_pos(object);
+        p->model().set_assembly_pos(object);
         p->ensure_model_object_volume_assemble_initialized(object);
-        wxGetApp().obj_list()->paste_objects_into_list({model.objects.size() - 1});
+        wxGetApp().obj_list()->paste_objects_into_list({p->model().objects.size() - 1});
+    }
+
+    // What stays the same if a drawing is made again.
+    struct Earlier { std::string name; DynamicPrintConfig config; t_layer_config_ranges ranges; std::vector<Geometry::Transformation> places; };
+
+    static bool add_drawing(Plater *p, const Step &step, const Earlier *earlier)
+    {
+        for (int i = 0; i < step.times; ++i) {
+            const Vec3d size  = step.drawing->box.size();
+            const auto  place = earlier ? std::optional<Vec2d>(Vec2d::Zero()) : free_place(p, size.x(), size.y());
+            if (!place) return false;
+            const auto  &parts  = step.drawing->parts;
+            ModelObject *object = p->model().add_object();
+            object->name        = earlier && step.value.empty() ? earlier->name : utf(step.title);
+            object->add_instance();
+            if (earlier) {
+                object->config.assign_config(earlier->config);
+                for (const auto &[range, config] : earlier->ranges) object->layer_config_ranges[range].assign_config(config);
+            }
+            object->config.set_key_value("extruder", new ConfigOptionInt(parts.front().slot));
+            for (const auto &part : parts) {
+                auto volume  = object->add_volume(TriangleMesh(part.mesh));
+                volume->name = parts.size() == 1 ? object->name : object->name + " " + std::to_string(&part - parts.data() + 1);
+                if (parts.size() > 1) volume->config.set_key_value("extruder", new ConfigOptionInt(part.slot));
+            }
+            put_down(p, object, *place, earlier ? earlier->places : std::vector<Geometry::Transformation>());
+            if (i > 0 || step.pieces.dump().size() > 15000) continue;
+            auto &known = drawings();
+            const std::string shape = shape_of(*object);
+            known.erase(std::remove_if(known.begin(), known.end(), [&shape](const auto &drawing) { return drawing.first == shape; }), known.end());
+            known.emplace_back(shape, step.pieces);
+            if (known.size() > 50) known.erase(known.begin()); // the oldest
+        }
         return true;
     }
 
@@ -2149,9 +2261,21 @@ protected:
         struct Target { const Step *step; ModelObject *object; ModelVolume *part; };
         std::vector<Target>        targets;
         std::vector<ItemForDelete> items;
+        std::map<const Step *, Earlier> redrawn;
         for (const auto &step : steps) {
             if (step.runs_later() || !step.changes_model()) continue;
-            if (step.type == "remove")
+            if (step.drawing) {
+                if (step.object >= 0) { // the new one takes its place
+                    const auto object = objects[step.object];
+                    auto      &old    = redrawn[&step];
+                    old.name          = object->name;
+                    old.config        = object->config.get();
+                    old.ranges        = object->layer_config_ranges;
+                    for (const auto instance : object->instances) old.places.push_back(instance->get_transformation());
+                    items.emplace_back(itObject, step.object, -1);
+                }
+                targets.push_back({&step, nullptr, nullptr});
+            } else if (step.type == "remove")
                 items.emplace_back(step.part >= 0 ? itVolume : itObject, step.object, step.part);
             else if (step.type == "support" && step.value == "remove") {
                 for (size_t i = 0; i < objects[step.object]->volumes.size(); ++i)
@@ -2371,8 +2495,9 @@ protected:
         }
         // On the plate that is open now.
         for (const auto &target : targets) {
-            if (target.object || !target.step->mesh) continue;
-            if (!add_shape(p, *target.step)) return _L("There is no room for this on the plate.");
+            if (target.object || (!target.step->mesh && !target.step->drawing)) continue;
+            const auto old = redrawn.find(target.step);
+            if (target.step->drawing ? !add_drawing(p, *target.step, old == redrawn.end() ? nullptr : &old->second) : !add_shape(p, *target.step)) return _L("There is no room for this on the plate.");
             list->update_filament_values_for_items(wxGetApp().preset_bundle->filament_presets.size());
         }
         p->update();

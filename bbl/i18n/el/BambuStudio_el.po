@@ -22501,6 +22501,36 @@ msgstr "Αναίρεση και του: %s"
 msgid "The settings are back as they were."
 msgstr "Οι ρυθμίσεις είναι ξανά όπως ήταν."
 
+msgid "Drawing"
+msgstr "Σχέδιο"
+
+msgid "drawn again"
+msgstr "σχεδιάστηκε ξανά"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d ξεχωριστά κομμάτια"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Το σχέδιο είναι πολύ μεγάλο για την πλάκα: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Το κομμάτι %d του σχεδίου δεν μπορεί να δημιουργηθεί. Ζητήστε το ξανά ή περιγράψτε το διαφορετικά."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Δεν απομένει τίποτα από το σχέδιο. Ζητήστε το ξανά ή περιγράψτε το διαφορετικά."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Μπορεί να σχεδιαστεί ξανά μόνο ό,τι σχεδίασε ο βοηθός σε αυτή τη συνεδρία, χωρίς μεταγενέστερες αλλαγές στο σχήμα. Ζητήστε ένα νέο σχέδιο."
+
+msgid "Design something"
+msgstr "Σχεδίασε κάτι"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Περιγράψτε τι θέλετε να φτιάξετε ή προσθέστε μια φωτογραφία"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

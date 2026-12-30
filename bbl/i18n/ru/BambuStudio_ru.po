@@ -22741,6 +22741,36 @@ msgstr "Отменить также: %s"
 msgid "The settings are back as they were."
 msgstr "Настройки снова такие, как были."
 
+msgid "Drawing"
+msgstr "Рисунок"
+
+msgid "drawn again"
+msgstr "нарисовано заново"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "отдельных частей: %d"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Модель слишком велика для пластины: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Не удаётся создать часть %d рисунка. Попросите ещё раз или опишите иначе."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "От рисунка ничего не остаётся. Попросите ещё раз или опишите иначе."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Перерисовать можно только то, что ассистент нарисовал в этом сеансе и форма чего с тех пор не менялась. Попросите сделать новый рисунок."
+
+msgid "Design something"
+msgstr "Создать модель"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Опишите, что вы хотите сделать, или добавьте фото"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

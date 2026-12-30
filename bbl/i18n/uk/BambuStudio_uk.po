@@ -22217,6 +22217,36 @@ msgstr "Скасувати також: %s"
 msgid "The settings are back as they were."
 msgstr "Налаштування знову такі, як були."
 
+msgid "Drawing"
+msgstr "Малюнок"
+
+msgid "drawn again"
+msgstr "намальовано заново"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "окремих частин: %d"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Модель завелика для пластини: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Не вдається створити частину %d малюнка. Попросіть ще раз або опишіть інакше."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Від малюнка нічого не залишається. Попросіть ще раз або опишіть інакше."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Перемалювати можна лише те, що асистент намалював у цьому сеансі й форма чого відтоді не змінювалася. Попросіть зробити новий малюнок."
+
+msgid "Design something"
+msgstr "Створити модель"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Опишіть, що ви хочете зробити, або додайте фото"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

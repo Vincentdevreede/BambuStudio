@@ -88,10 +88,14 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape","design"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
-        R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"}},)"
-        R"("required":["type","objects","parts","setting","value","x","y","z","variant"],"additionalProperties":false}}},)"
+        R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"},)"
+        R"("pieces":{"type":"array","items":{"type":"object","properties":{"shape":{"type":"string","enum":["box","cylinder","sphere","ring","outline","turned","text"]},"hole":{"type":"boolean"},"slot":{"type":"integer"},)"
+        R"("size":{"type":"array","items":{"type":"number"}},"at":{"type":"array","items":{"type":"number"}},"turn":{"type":"array","items":{"type":"number"}},)"
+        R"("taper":{"type":"number"},"corner":{"type":"number"},"round":{"type":"number"},"count":{"type":"integer"},"points":{"type":"array","items":{"type":"number"}},"smooth":{"type":"boolean"},"text":{"type":"string"}},)"
+        R"("required":["shape","hole","slot","size","at","turn","taper","corner","round","count","points","smooth","text"],"additionalProperties":false}}},)"
+        R"("required":["type","objects","parts","setting","value","x","y","z","variant","pieces"],"additionalProperties":false}}},)"
         R"("required":["answer","direct","actions"],"additionalProperties":false})";
 };
 
@@ -413,6 +417,54 @@ inline bool parse_assistant_number(std::string text, double &value, bool &percen
     return bool(stream >> value) && stream.peek() == std::istringstream::traits_type::eof() && std::isfinite(value);
 }
 
+// The pieces of a drawing, each with exactly the fields of the contract. Returns false if they cannot be used.
+inline bool normalize_assistant_pieces(const nlohmann::json &raw, nlohmann::json &clean)
+{
+    using Json = nlohmann::json;
+    static const std::vector<std::string> shapes = {"box", "cylinder", "sphere", "ring", "outline", "turned", "text"};
+    clean = Json::array();
+    if (!raw.is_array() || raw.empty() || raw.size() > 80) return false;
+    auto number = [](const Json &value, double most) { return value.is_number() && std::isfinite(value.get<double>()) && std::abs(value.get<double>()) <= most; };
+    int  total  = 0;
+    for (const auto &piece : raw) {
+        if (!piece.is_object()) return false;
+        const Json shape = piece.value("shape", Json());
+        if (!shape.is_string() || std::find(shapes.begin(), shapes.end(), shape.get<std::string>()) == shapes.end()) return false;
+        Json row = {{"shape", shape}};
+        for (const char *key : {"hole", "smooth"}) {
+            row[key] = piece.value(key, Json(false));
+            if (!row[key].is_boolean()) return false;
+        }
+        for (const char *key : {"slot", "count"}) {
+            const Json value = piece.value(key, Json(0));
+            if (!value.is_number_integer() || value < 0 || value > 72) return false;
+            row[key] = value.get<int>();
+        }
+        total += std::max(1, row["count"].get<int>());
+        for (const char *key : {"size", "at", "turn"}) {
+            Json value = piece.value(key, Json::array());
+            if (!value.is_array() || value.size() > 3) return false;
+            while (value.size() < 3) value.push_back(0);
+            for (const auto &one : value)
+                if (!number(one, 1000)) return false;
+            row[key] = value;
+        }
+        for (const char *key : {"taper", "corner", "round"}) {
+            const Json value = piece.value(key, Json(0));
+            if (!number(value, 1000)) return false;
+            row[key] = key == std::string("taper") ? std::clamp(value.get<double>(), -300., 100.) : std::max(0., value.get<double>());
+        }
+        row["points"] = piece.value("points", Json::array());
+        if (!row["points"].is_array() || row["points"].size() > 400 || row["points"].size() % 2) return false;
+        for (const auto &one : row["points"])
+            if (!number(one, 1000)) return false;
+        row["text"] = piece.value("text", Json(""));
+        if (!row["text"].is_string() || row["text"].get_ref<const std::string &>().size() > 120) return false;
+        clean.push_back(row);
+    }
+    return total <= 400;
+}
+
 // Reduces whatever a provider returned to {"answer":string,"direct":bool,"actions":[...]}, in which every
 // action has exactly the fields of the contract. "direct" means that the provider had no doubt about it.
 // Every provider goes through here. Whether an action makes sense for the project is checked by the app.
@@ -426,7 +478,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape", "design"};
     Json clean = Json::array();
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;
@@ -461,6 +513,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
             }
             row[key] = indices;
         }
+        if (row["type"] == "design" && !normalize_assistant_pieces(action.value("pieces", Json()), row["pieces"])) return invalid;
         clean.push_back(row);
     }
     AssistantReply reply;

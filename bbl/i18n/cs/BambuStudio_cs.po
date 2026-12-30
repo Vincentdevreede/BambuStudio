@@ -22565,6 +22565,36 @@ msgstr "Vrátit zpět také: %s"
 msgid "The settings are back as they were."
 msgstr "Nastavení je opět jako předtím."
 
+msgid "Drawing"
+msgstr "Návrh"
+
+msgid "drawn again"
+msgstr "znovu nakresleno"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "volné kusy: %d"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Návrh je pro podložku příliš velký: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Díl %d návrhu nelze vytvořit. Požádejte znovu nebo to popište jinak."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Z návrhu nic nezbývá. Požádejte znovu nebo to popište jinak."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Znovu nakreslit lze jen to, co asistent nakreslil v této relaci a čeho tvar se poté nezměnil. Požádejte o nový návrh."
+
+msgid "Design something"
+msgstr "Navrhnout něco"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Popište, co chcete vytvořit, nebo přidejte fotku"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

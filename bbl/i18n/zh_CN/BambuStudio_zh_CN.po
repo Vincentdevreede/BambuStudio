@@ -22431,6 +22431,36 @@ msgstr "同时撤销：%s"
 msgid "The settings are back as they were."
 msgstr "设置已恢复原样。"
 
+msgid "Drawing"
+msgstr "设计"
+
+msgid "drawn again"
+msgstr "已重新绘制"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d 个分离的部分"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "设计对打印板来说太大：%s。"
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "无法生成设计的第 %d 个部分。请重新提问，或换一种方式描述。"
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "设计没有剩下任何内容。请重新提问，或换一种方式描述。"
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "只能重新绘制助手在本次会话中绘制且之后形状未被更改的内容。请改为要求新的设计。"
+
+msgid "Design something"
+msgstr "设计模型"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "描述你想制作的东西，或添加照片"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

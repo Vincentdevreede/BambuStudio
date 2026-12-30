@@ -21823,3 +21823,33 @@ msgstr ""
 
 msgid "The settings are back as they were."
 msgstr ""
+
+msgid "Drawing"
+msgstr ""
+
+msgid "drawn again"
+msgstr ""
+
+#, c-format
+msgid "%d loose pieces"
+msgstr ""
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr ""
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr ""
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr ""
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr ""
+
+msgid "Design something"
+msgstr ""
+
+msgid "Describe what you want to make, or add a photo"
+msgstr ""

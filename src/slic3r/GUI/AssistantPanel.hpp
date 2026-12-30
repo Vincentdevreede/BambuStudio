@@ -244,6 +244,19 @@ class AssistantPanel final : public wxPanel, private AssistantProject
                 part.erase("offset");
             }
         }
+        // The pieces of drawings: once for copies, and only as many as fit, first those of what is selected.
+        size_t room        = 24000;
+        auto   is_selected = [](const Json &object) { return std::any_of(object["parts"].begin(), object["parts"].end(), [](const Json &part) { return part.value("selected", false); }); };
+        for (const bool selected : {true, false})
+            for (size_t i = project["objects"].size(); i-- > 0;) {
+                auto &object = project["objects"][i];
+                if (!object.contains("drawing") || !object["drawing"].is_array() || is_selected(object) != selected) continue;
+                const size_t size = object["drawing"].dump().size();
+                for (size_t k = i; k-- > 0;)
+                    if (project["objects"][k].value("drawing", Json()) == object["drawing"] && !is_selected(project["objects"][k])) project["objects"][k]["drawing"] = "same as object " + std::to_string(i);
+                if (size > room) object["drawing"] = "too long to show; select only this object and ask again to change it";
+                else room -= size;
+            }
         // With many objects only the largest overhangs of each go along.
         size_t rows = 0;
         for (const auto &check : project["checks"])
@@ -326,6 +339,19 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "value is the side of 1 object, if needed with 2 numbers for the place as with text; empty with objects=[] for a new object. x and y are the width and height seen from that side, for round shapes x is the diameter and for a ring y that of its hole; "
             "z is how far it sticks out, or how deep a hole is, with 0 all the way through. For a new object x, y and z are width, depth and height. "
             "For text and shape parts is [] or 1 filament slot that they get; for a name plate it can also be 2 slots, that of the letters and that of the plate, which is slot 1 otherwise. If the letters go into the plate, 1 slot is that of the plate. The new parts have no number yet. "
+            "design: draw a model yourself, whatever question asks for: a decoration, a holder, a hook, a box, a figure, a magnet. You can really do this, so never send the user to OpenSCAD or other software and never answer with code. "
+            "objects=[] makes a new object, value is its name and x how many of them (0 is one). To change a drawing you made before, give the object that has drawing in project, with all pieces again, including those that stay the same; an object without drawing cannot be changed this way. "
+            "pieces are put together in their order into one body, in mm, z is up and z=0 is the plate. With hole=true a piece takes material away from everything before it, not from what comes after. For every other action pieces is []. "
+            "shape: box; cylinder; sphere; ring (a round tube, size is outer diameter, thickness of the tube, height); outline (points x1,y1,x2,y2,... around it, straight up over size z; smooth=true draws a flowing line through the points, for hearts, leaves, animals and other organic shapes); "
+            "turned (points radius1,height1,radius2,height2,... of half the cross-section, turned around the z axis: vases, bowls, knobs, wheels; start and end at radius 0 for a solid body, or follow the inside back for a hollow one); text (size y is the height of the capitals, size z the thickness). "
+            "size is the full width, depth and height, so a diameter for round shapes; cylinder and sphere can be oval. at is the middle in x and y, and the underside in z. For outline and turned the points count from at, and size x and y are 0. turn is degrees around the x, y and z axis, in that order, around the middle of the piece. "
+            "taper is how much smaller the top is in percent: 0 straight, 100 a point, so a cone is a cylinder with taper 100, and a negative number makes it wider. corner is the radius of the upright edges of a box, round that of the upper edge of a box, cylinder or outline; use round to make shapes softer. "
+            "count repeats a piece evenly around the z axis of the drawing (0 is once), for petals, spokes, teeth and legs: draw the first one away from the middle. slot is the filament of a piece, 0 is the first; give parts another colour only if it is among filaments and it suits the drawing or question asks for it. If answer says that something has a certain colour, its pieces need the slot of that colour. "
+            "Draw with care and in detail, so that it is recognisable at once and looks finished: usually 5 to 40 pieces, with depth by different heights, rounded edges and the right proportions. Work out the place of every piece: solid pieces have to overlap by at least 0.3 mm, or they fall apart. "
+            "Keep it printable without support: a flat underside at z=0, the detail on top, walls of at least 1.2 mm, details of at least 0.8 mm, and no parts that float or stick out far in the air. What has to fit gets room: 0.2 to 0.3 mm around a magnet, screw or part. A magnet goes in a hole from the back, with at least 0.8 mm left above it. Check that a hole does not come through the front. "
+            "Example, a flower with a hole for a magnet of 5x5x2: petals {outline, smooth, points of 1 petal along the x axis, size z 3, round 1.2, count 7}, a heart {cylinder, size 12,12,4.4, round 1.5}, and then {box, hole, size 5.3,5.3,2.2, at 0,0,0}. "
+            "If question asks for something that is not in the project, use design. Choose sizes and details that question does not give yourself and name the main ones in answer; only ask first if it has to fit something and you cannot know the size. direct=true for a design that question asks for, also if you chose the details, and if question agrees to one from history. "
+            "With a photo you can draw what is in it as well as you can, simplified. "
             "If question asks to check the project before printing, go through all of this and only mention what matters: outside_plate, bed_contact_mm2 compared with the height, overhangs while support is off, starts_in_air_at_mm, slice.warnings, a filament with bed temperature 0 (it does not suit this plate type), materials on one plate with very different temperatures, and unusual changed_settings. "
             "Start with a verdict in one sentence, and propose changes only for real problems. "
             "If question asks to make the print as fast, strong or good looking as possible, compare 2 to 4 sensible variants that differ in the settings that matter for it, keep the print usable, and say briefly what each one gives up. "
@@ -339,7 +365,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "direct=false for a proposal of yours, a question, or if you had to choose between possibilities; then the user confirms first. If it is really unclear what is meant, ask for clarification. "
             "Put every change you mention in answer in actions as well; if question asks for more than one change, all of them belong there. "
             "With actions, say briefly in answer what you change and why. The app itself reports what was carried out or that a confirmation is needed, so write nothing about that and never say that something has already been carried out. "
-            "Printing, opening and saving files, painting colour, switching the printer and making free shapes, such as figures, is not possible; say so in that case. "
+            "Printing, opening and saving files, painting colour and switching the printer is not possible; say so in that case. An object that was not drawn here can only be changed with the other actions, so its own shape cannot be drawn again. "
             "Never estimate time or weight yourself. "
             "IMPORTANT: write answer entirely in the language of question, whatever the language of these instructions, of project and of history, and do not mix in words of another language except names from project. "
             "Only if that language is unclear, use the language of the app: " + utf(wxGetApp().current_language_code()) + ".", data, m_options, photo);
@@ -383,7 +409,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         // A clear order is carried out at once, unless the user is in the middle of something else. A comparison
         // changes nothing, so the question alone is enough.
         const bool direct  = steps.front().type == "compare" || (reply.content["direct"] == true && !m_example && !m_question_photo); // text in a photo is no order
-        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return !step.careful && asks_for(step.reason.empty() ? step.type : step.reason, m_question, topics(step), step.setting); });
+        const bool ordered = std::all_of(steps.begin(), steps.end(), [this](const Step &step) { return !step.careful && (step.drawing || asks_for(step.reason.empty() ? step.type : step.reason, m_question, topics(step), step.setting)); }); // a drawing takes nothing away that was not drawn here
         if (direct && ordered && p->IsShownOnScreen() && wxGetApp().mainframe->IsEnabled() && !wxGetMouseState().LeftIsDown() &&
             can_edit(p, false)) {
             std::set<int> all;
@@ -1060,6 +1086,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             L("How can this be printed as fast as possible? Compare a few variants."),
             L("How does this print become as strong as possible? Compare a few variants."),
             L("How does this print look as good as possible? Compare a few variants."),
+            L("Design something"),
+            L("Describe what you want to make, or add a photo"),
             L("My print failed"),
             L("Describe what went wrong, or add a photo"),
             L("What went wrong with this print?"),

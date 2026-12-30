@@ -22477,6 +22477,36 @@ msgstr "Annuler aussi : %s"
 msgid "The settings are back as they were."
 msgstr "Les réglages sont de nouveau comme avant."
 
+msgid "Drawing"
+msgstr "Dessin"
+
+msgid "drawn again"
+msgstr "redessiné"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d morceaux séparés"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Le dessin est trop grand pour le plateau : %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "L’élément %d du dessin ne peut pas être créé. Demandez à nouveau ou décrivez-le autrement."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Il ne reste rien du dessin. Demandez à nouveau ou décrivez-le autrement."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Seul ce que l’assistant a dessiné pendant cette session, sans modification ultérieure de la forme, peut être redessiné. Demandez plutôt un nouveau dessin."
+
+msgid "Design something"
+msgstr "Concevoir un objet"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Décrivez ce que vous voulez créer ou ajoutez une photo"
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 
