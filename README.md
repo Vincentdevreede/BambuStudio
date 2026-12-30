@@ -10,7 +10,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 > [!IMPORTANT]
 > This is an independent project. It is not made, supported or endorsed by Bambu Lab, Anthropic or OpenAI.
 
-![The assistant next to the 3D view](doc/images/assistant.png)
+![The assistant next to the 3D view, after it designed a daisy magnet](doc/images/assistant.png)
 
 ## What the assistant can do
 
