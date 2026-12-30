@@ -40,7 +40,7 @@ svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:roun
 
 header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px}
 header h1{flex:1;font-size:15px}
-#usage{width:44px;color:var(--accent)}
+#usage,#usage:hover{color:var(--accent)}
 #usage text{fill:var(--ink);stroke:none;font-size:10px;font-weight:700;text-anchor:middle}
 #usage .rest{stroke:var(--line)}
 .high{--accent:var(--warn)}
@@ -162,7 +162,7 @@ textarea::placeholder{color:var(--muted)}
 <body>
 <header>
   <h1 data-t>AI assistant</h1>
-  <button class="icon" id="usage" type="button" aria-expanded="false" hidden><svg width="40" height="24" style="stroke-width:3"><path class="rest" d="M4 20a16 16 0 0 1 32 0"/><path id="used" pathLength="100" d="M4 20a16 16 0 0 1 32 0"/><text x="20" y="20"></text></svg></button>
+  <button class="icon" id="usage" type="button" aria-expanded="false" hidden><svg width="20" height="18" style="stroke-width:2.5"><path class="rest" d="M2 10.5a8 8 0 0 1 16 0"/><path id="used" pathLength="100" d="M2 10.5a8 8 0 0 1 16 0"/><text x="10" y="17"></text></svg></button>
   <button class="icon" id="past" type="button" title="Earlier conversations" aria-label="Earlier conversations" aria-expanded="false"><svg width="18" height="18"><path d="M3.2 6.2A6.5 6.5 0 1 1 2.5 9.5M2.5 3v3.5H6M9 5.5V9l2.5 1.8"/></svg></button>
   <button class="icon" id="log" type="button" title="Print log" aria-label="Print log" aria-pressed="false"><svg width="18" height="18"><path d="M4.5 2.5h9v13h-9zM7 6h4M7 9h4M7 12h2.5"/></svg></button>
   <button class="icon" id="new" type="button" title="New conversation" aria-label="New conversation"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
@@ -468,7 +468,7 @@ function drawUsage() {
   meter.title = title + ': ' + percent(used);
   meter.setAttribute('aria-label', meter.title);
   meter.className = 'icon ' + level(used);
-  meter.querySelector('text').textContent = percent(used);
+  meter.querySelector('text').textContent = Math.floor(used); // the title says percent
   $('used').style.strokeDasharray = used + ' 200';
   $('used').style.visibility = used > 0 ? '' : 'hidden'; // a round line end shows even without length
   if (menu !== 'usage') return;
