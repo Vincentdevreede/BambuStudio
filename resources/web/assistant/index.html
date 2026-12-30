@@ -119,12 +119,13 @@ textarea::placeholder{color:var(--muted)}
 #menu .pair [aria-pressed=true],#menu .efforts [aria-pressed=true]{border-color:var(--accent)}
 #menu .ask{padding:10px;border:1px solid var(--warn);border-radius:8px;display:flex;flex-direction:column;gap:8px;font-size:13px}
 #menu .keep{display:flex;align-items:center;gap:4px}
-#menu .pick{flex:1;height:auto;min-height:44px;padding:5px 10px;border-color:transparent;border-radius:6px;text-align:left;line-height:1.35}
+#menu .pick{flex:1;overflow:hidden;height:auto;min-height:44px;padding:5px 10px;border-color:transparent;border-radius:6px;text-align:left;line-height:1.35}
 #menu .pick>*{display:block}
 #menu .name{display:flex;gap:6px}
 #menu input[type=text]{flex:1;height:34px;padding:0 10px;border:1px solid var(--edge);border-radius:6px;outline:0;background:var(--bg);color:var(--ink);font:inherit;user-select:text}
 #menu input[type=text]:focus{border-color:var(--accent)}
 #menu .name button{height:34px;border-radius:6px}
+#menu .warn{color:var(--warn)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -182,7 +183,7 @@ function translate(translations, language) {
 // menu: '' (closed), 'choice' (provider, model and effort) or 'saved' (saved instructions).
 let state = null, drawn = {}, off = new Set(), menu = '', more = false, asking = null, busySince = 0, restored = 0;
 // The name being typed for a saved instruction, and the one that is about to be removed.
-let naming = '', removing = null;
+let naming = '', removing = null, noteSince = 0, cleared = 0;
 // A photo is known by a number. The one that waits to be sent, the last one that was sent, and small versions for the conversation.
 let photo = null, sent = null, wish = '', /* 'failed' or 'design', from the start screen */ reading = 0, afterReading = null;
 
@@ -310,27 +311,34 @@ function savedView() {
   const cross = () => { const s = el('span'); s.innerHTML = '<svg width="12" height="12"><path d="M2 2l8 8M10 2l-8 8"/></svg>'; return s.firstChild; };
   const rows = list.map(s => removing === s.name
     ? el('div', { className: 'ask' }, el('b', { className: 'cut' }, s.name), t('Remove this instruction?'), el('div', { className: 'pair' },
-        button(t('Keep'), () => { removing = null; drawMenu(); }),
-        button(t('Remove'), () => { removing = null; send('forget', { name: s.name }); })))
+        Object.assign(button(t('Keep'), () => { removing = null; drawMenu(); ($('naming') || $('saved')).focus(); }), { id: 'keep-it' }),
+        button(t('Remove'), () => { removing = null; send('forget', { name: s.name }); $('saved').focus(); })))
     : el('div', { className: 'keep' },
-        el('button', { type: 'button', className: 'pick', title: s.text, onclick: () => pick(s.text) }, el('b', { className: 'cut' }, s.name), el('span', { className: 'small cut' }, s.text)),
+        el('button', { type: 'button', className: 'pick', title: s.text, ariaLabel: s.name, onclick: () => pick(s.text) }, el('b', { className: 'cut' }, s.name), el('span', { className: 'small cut' }, s.text)),
         el('button', { type: 'button', className: 'icon', title: t('Remove %s', s.name), ariaLabel: t('Remove %s', s.name), onclick: () => { removing = s.name; drawMenu(); } }, cross())));
-  const keepIt = () => { if (!naming.trim() || !$('input').value.trim()) return; send('save', { name: naming, text: $('input').value }); naming = ''; };
+  // The name stays until the app reports that it was saved.
+  const keepIt = () => { if (naming.trim() && $('input').value.trim()) send('save', { name: naming, text: $('input').value }); };
+  const note = state.saved_note && state.saved_note.id > noteSince ? state.saved_note : null;
   const save = button('', keepIt, 'go');
   const label = () => { save.textContent = list.some(s => same(s.name, naming)) ? t('Replace') : t('Save'); save.disabled = !naming.trim(); };
   const name = el('input', { type: 'text', id: 'naming', maxLength: 60, value: naming, placeholder: t('Name, such as my standard for PETG'), ariaLabel: t('Name'),
     oninput: e => { naming = e.target.value; label(); },
-    onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); keepIt(); } } });
+    onkeydown: e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); keepIt(); } } });
   label();
   return [
     el('div', { className: 'head' }, el('b', {}, t('Saved instructions'))),
     ...(list.length ? rows : [el('div', { className: 'small' }, t('Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send.'))]),
     el('div', { className: 'head' }, el('span', {}, text ? t('Save the question in the box under a name.') : t('Type a question in the box to save it.'))),
-    text ? el('div', { className: 'name' }, name, save) : null].filter(Boolean);
+    text ? el('div', { className: 'name' }, name, save) : null,
+    note ? el('div', { className: note.ok ? 'small' : 'small warn', role: 'status' }, note.text) : null].filter(Boolean);
 }
 function pick(text) {
   const input = $('input');
-  input.value = text;
+  afterReading = null; // a question that waited for a photo is not this one
+  input.focus();
+  input.select();
+  // As if typed, so that Ctrl+Z brings back what was in the box.
+  if (!document.execCommand('insertText', false, text)) input.value = text;
   keep();
   fit();
   openMenu('');
@@ -347,9 +355,10 @@ function drawMenu() {
   $('menu').replaceChildren(...(!state ? [] : menu === 'choice' ? menuView() : menu === 'saved' ? savedView() : []));
   $('menu').scrollTop = top;
   if (typing && $('naming')) $('naming').focus();
+  if (removing && $('keep-it')) $('keep-it').focus();
 }
 function openMenu(open) {
-  if (open !== menu) { naming = ''; removing = null; }
+  if (open !== menu) { naming = ''; removing = null; noteSince = state && state.saved_note ? state.saved_note.id : 0; }
   menu = open || '';
   asking = null;
   drawMenu();
@@ -399,7 +408,11 @@ function show(next) {
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
   if (changed(['name'])) { placeholder(); drawShared(); }
   if (changed(['providers', 'models', 'efforts']) && menu === 'choice') drawMenu();
-  if (changed(['saved']) && menu === 'saved') drawMenu();
+  if (changed(['saved', 'saved_note']) && menu === 'saved') {
+    const note = next.saved_note;
+    if (note.ok && note.id > noteSince && note.id !== cleared) { naming = ''; cleared = note.id; }
+    drawMenu();
+  }
   $('stop').hidden = !next.running;
   $('send').hidden = next.running;
   if (next.draft.id !== restored) {
@@ -483,7 +496,7 @@ function store(key, value) { try { sessionStorage.setItem(key, JSON.stringify(va
 function recall(key) { try { return JSON.parse(sessionStorage.getItem(key)) || []; } catch (e) { return []; } }
 function keep() { store('draft', [$('input').value]); }
 
-$('input').addEventListener('input', () => { keep(); fit(); });
+$('input').addEventListener('input', () => { keep(); fit(); if (menu === 'saved') drawMenu(); });
 $('input').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
 });
@@ -505,7 +518,10 @@ document.addEventListener('keydown', e => {
     const edit = { c: 'copy', x: 'cut', a: 'selectAll', z: e.shiftKey ? 'redo' : 'undo', v: 'paste' }[e.key.toLowerCase()];
     if (edit) { e.preventDefault(); edit === 'paste' ? send('paste') : document.execCommand(edit); }
   }
-  if (e.key === 'Escape' && menu) { const from = menu; openMenu(''); $(from).focus(); }
+  if (e.key === 'Escape' && menu && !e.isComposing) {
+    if (removing) { removing = null; drawMenu(); ($('naming') || $('saved')).focus(); }
+    else { const from = menu; openMenu(''); $(from).focus(); }
+  }
   if (command && e.altKey && !e.getModifierState('AltGraph') && e.code === 'KeyK') { e.preventDefault(); send('close'); }
   // Browser shortcuts that make no sense in a panel.
   if (e.key === 'F5' || (command && !e.altKey && ['KeyR', 'KeyP', 'KeyF', 'KeyG'].includes(e.code))) e.preventDefault();

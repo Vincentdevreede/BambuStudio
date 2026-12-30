@@ -59,6 +59,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     std::uint64_t         m_question_photo = 0; // number of its photo in the page, 0: none
     Json                  m_draft = {{"id", 0}, {"text", ""}, {"photo", 0}}; // question to put back in the input box
     Json                  m_saved = Json::array(); // instructions that the user keeps under a name
+    Json                  m_saved_note = {{"id", 0}, {"ok", true}, {"text", ""}}; // what became of the last one saved, shown in their list
     unsigned              m_epoch = assistant_project_epoch;
     bool                  m_restore = false; // open as soon as the tab is visible
     bool                  m_button_on = false; // the button in the top bar shows an open panel
@@ -996,7 +997,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const auto  last    = running ? nullptr : undoable(p);
         Json state = {{"dark", wxGetApp().dark_mode()}, {"name", name}, {"messages", m_messages}, {"running", running}, {"draft", m_draft},
                       {"undo", last ? last->id : 0}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
-                      {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}, {"saved", m_saved}};
+                      {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}, {"saved", m_saved}, {"saved_note", m_saved_note}};
 
         for (size_t i = 0; i < m_providers.size(); ++i) {
             const auto &provider = m_providers[i];
@@ -1240,11 +1241,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     // Nothing is sent here: the page puts a saved instruction in the input box, and the user sends it.
     void save_instruction(const std::string &name, const std::string &text)
     {
-        const auto saved = AssistantSaved::save(m_saved, name, text);
-        if (saved == AssistantSaved::Saved::Full)
-            say(wxString::Format(_L("You can keep at most %d instructions. Remove one first."), int(AssistantSaved::most)));
-        else if (saved != AssistantSaved::Saved::Empty)
-            keep_instructions();
+        using AssistantSaved::Saved;
+        const auto     saved = AssistantSaved::save(m_saved, name, text);
+        const wxString shown = clean(AssistantSaved::tidy_name(name));
+        const wxString note  = saved == Saved::Added    ? wxString::Format(_L("Saved: %s"), shown) :
+                               saved == Saved::Replaced ? wxString::Format(_L("The text of %s has been replaced."), shown) :
+                               saved == Saved::Same     ? _L("This instruction has been saved already.") :
+                               saved == Saved::Full     ? wxString::Format(_L("You can keep at most %d instructions. Remove one first."), int(AssistantSaved::most)) :
+                                                          _L("Give the instruction a name and a text.");
+        m_saved_note = {{"id", m_saved_note["id"].get<int>() + 1}, {"ok", saved != Saved::Full && saved != Saved::Empty}, {"text", utf(note)}};
+        if (saved == Saved::Added || saved == Saved::Replaced) keep_instructions();
     }
 
     // At once, so that a crash does not lose them.

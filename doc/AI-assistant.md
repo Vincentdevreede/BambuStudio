@@ -131,8 +131,10 @@ the button with the bookmark next to the camera, give it a name and click **Save
 - The cross removes an instruction, after you confirm it.
 - You can keep 30 instructions, with a name of at most 60 characters and a text of at most 2,000.
 
-The instructions are stored on this computer only, in `BambuStudio.conf` under `assistant`, as `saved_instructions`. The
-app checks that list when it starts and leaves out what it cannot use.
+The instructions are stored on this computer only, in `BambuStudio.conf` under `assistant`, as `saved_instructions`: a
+JSON list of objects with `name` and `text`, written as one text value. The app checks that list when it starts and leaves
+out what it cannot use. Names are compared without the difference between capitals and small letters; emoji and
+punctuation count as they are.
 
 ## What is shared
 

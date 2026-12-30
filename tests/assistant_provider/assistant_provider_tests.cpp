@@ -854,6 +854,14 @@ TEST_CASE("Saved instructions are kept under a name and checked when read", "[as
     CHECK(list[0]["name"] == "MY STANDARD FOR petg");
     CHECK(list[0]["text"] == "Nozzle 250");
     CHECK(same_name("\xC3\x84RGER", "\xC3\xA4rger")); // capitals outside ASCII too
+    CHECK(same_name("\xD4\xB1", "\xD5\xA1"));             // Armenian
+    CHECK(same_name("\xD0\x81\xD0\x96", "\xD1\x91\xD0\xB6")); // Cyrillic
+    // Names that only look alike stay apart: emoji, dashes, quotes and other punctuation are not letters.
+    CHECK_FALSE(same_name("PETG \xF0\x9F\x94\xA5", "PETG \xF0\x9F\xA7\x8A"));
+    CHECK_FALSE(same_name("a \xE2\x80\x94 b", "a \xE2\x80\x93 b"));
+    CHECK_FALSE(same_name("\xE2\x80\x9Cx\xE2\x80\x9D", "\xE2\x80\x98x\xE2\x80\x99"));
+    CHECK_FALSE(same_name("a\xC2\xBF", "a\xC2\xA1"));
+    CHECK(save(list, "MY STANDARD FOR petg", "Nozzle 250") == Saved::Same);
 
     CHECK(save(list, "   ", "text") == Saved::Empty);
     CHECK(save(list, "name", " \n\t ") == Saved::Empty);
@@ -870,6 +878,11 @@ TEST_CASE("Saved instructions are kept under a name and checked when read", "[as
     CHECK(tidy_name(std::string(70, 'n') + "\xE2\x82\xAC") == std::string(60, 'n'));
     CHECK(tidy_name(std::string(59, 'n') + "\xE2\x82\xAC" + "zz") == std::string(59, 'n') + "\xE2\x82\xAC"); // counted in characters
     CHECK(tidy_name("ok\xFF\xC3") == "ok"); // broken bytes become spaces, and spaces at the end go
+    CHECK(tidy_name("\xE2\x80\xAE" "abc") == "abc");                       // a bidirectional override
+    CHECK(tidy_name("a\xE2\x80\x8B" "b\xEF\xBB\xBF") == "ab");                  // invisible characters
+    CHECK(tidy_name("\xC2\xA0\xC2\xA0").empty());                              // only a no-break space
+    CHECK(tidy_name("a\xC2\x85" "b\xE2\x80\xA8" "c") == "a b c");              // C1 control and line separator
+    CHECK(save(list, "\xE2\x80\x8B\xE2\x80\x8B", "text") == Saved::Empty);
     Json full = Json::array();
     for (size_t i = 0; i < most; ++i) CHECK(save(full, "n" + std::to_string(i), "t") == Saved::Added);
     CHECK(save(full, "one more", "t") == Saved::Full);
@@ -878,6 +891,7 @@ TEST_CASE("Saved instructions are kept under a name and checked when read", "[as
     // What is stored is read back the same, and what does not fit is left out.
     CHECK(read(write(list)) == list);
     CHECK(read("") == Json::array());
+    CHECK(read("[{\"name\":\"a\\q\",\"text\":\"b\"}]") == Json::array()); // not JSON
     CHECK(read("{\"name\":\"a\",\"text\":\"b\"}") == Json::array());
     const Json odd = read(R"([{"name":"a","text":"b"},{"name":"A","text":"c"},{"name":"","text":"d"},{"name":"e"},{"name":5,"text":"f"},"g",{"name":"h","text":"  i  ","extra":1}])");
     CHECK(odd == Json::parse(R"([{"name":"a","text":"b"},{"name":"h","text":"i"}])"));
