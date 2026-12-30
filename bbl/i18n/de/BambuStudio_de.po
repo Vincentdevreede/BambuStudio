@@ -22529,6 +22529,116 @@ msgstr "Bemalung, Brim-Ohren, eine variable Schichthöhe und Einstellungen einze
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Der Entwurf hat zu viele Details. Bitte um einen einfacheren."
 
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "Das Projekt wurde ersetzt oder geleert, daher ist dies eine neue Unterhaltung. Die vorherige findest du unter Frühere Unterhaltungen."
+
+msgid "This conversation cannot be opened."
+msgstr "Diese Unterhaltung kann nicht geöffnet werden."
+
+msgid "Earlier conversations"
+msgstr "Frühere Unterhaltungen"
+
+msgid "There are no earlier conversations."
+msgstr "Es gibt keine früheren Unterhaltungen."
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "Sie werden nur auf diesem Computer gespeichert, ohne Fotos. Die letzten 50 bleiben erhalten."
+
+msgid "Click again to delete everything"
+msgstr "Zum Löschen aller erneut klicken"
+
+msgid "centered"
+msgstr "zentriert"
+
+msgid "centered from left to right"
+msgstr "von links nach rechts zentriert"
+
+msgid "centered from front to back"
+msgstr "von vorne nach hinten zentriert"
+
+msgid "left sides in line"
+msgstr "linke Seiten bündig"
+
+msgid "right sides in line"
+msgstr "rechte Seiten bündig"
+
+msgid "fronts in line"
+msgstr "Vorderseiten bündig"
+
+msgid "backs in line"
+msgstr "Rückseiten bündig"
+
+msgid "tops at the same height"
+msgstr "Oberseiten auf gleicher Höhe"
+
+msgid "undersides at the same height"
+msgstr "Unterseiten auf gleicher Höhe"
+
+msgid "middles at the same height"
+msgstr "Mitten auf gleicher Höhe"
+
+msgid "placed on top"
+msgstr "oben aufgesetzt"
+
+msgid "It is not clear how to merge."
+msgstr "Es ist nicht klar, wie zusammengefügt werden soll."
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s hat selbst ein Loch und kann daher nicht von einem anderen Objekt abgezogen werden."
+
+#, c-format
+msgid "take away %s"
+msgstr "%s abziehen"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "mit %s zu einem Objekt machen"
+
+msgid "No size was given."
+msgstr "Es wurde keine Größe angegeben."
+
+#, c-format
+msgid "new size %s"
+msgstr "neue Größe %s"
+
+msgid "It is not clear how to align."
+msgstr "Es ist nicht klar, wie ausgerichtet werden soll."
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "Teile werden zueinander ausgerichtet. Um das ganze Objekt zu bewegen, nenne das Objekt."
+
+msgid "There is nothing to align this with."
+msgstr "Es gibt nichts, woran dies ausgerichtet werden kann."
+
+#, c-format
+msgid "compared with %s"
+msgstr "im Verhältnis zu %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "Ein Objekt mit mehreren Kopien kann nicht ausgerichtet werden."
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "Ein Objekt kann nicht über der Platte schweben. Bitte darum, auch ein Objekt daraus zu machen."
+
+msgid "on the plate"
+msgstr "auf der Platte"
+
+msgid "It is not clear what the part should become."
+msgstr "Es ist nicht klar, was aus dem Teil werden soll."
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "Nur ein Teil eines Objekts kann negativ werden. Bitte darum, ein Objekt von einem anderen abzuziehen."
+
+msgid "becomes solid"
+msgstr "wird massiv"
+
+msgid "becomes negative, so it takes material away"
+msgstr "wird negativ und nimmt also Material weg"
+
+msgid "becomes a modifier"
+msgstr "wird ein Modifikator"
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

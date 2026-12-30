@@ -22511,6 +22511,116 @@ msgstr "målning, brim-öron, variabel lagerhöjd och inställningar för enskil
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Ritningen har för många detaljer. Be om en enklare."
 
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "Projektet har ersatts eller tömts, så detta är en ny konversation. Den förra finns under Tidigare konversationer."
+
+msgid "This conversation cannot be opened."
+msgstr "Den här konversationen kan inte öppnas."
+
+msgid "Earlier conversations"
+msgstr "Tidigare konversationer"
+
+msgid "There are no earlier conversations."
+msgstr "Det finns inga tidigare konversationer."
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "De sparas bara på den här datorn, utan foton. De senaste 50 blir kvar."
+
+msgid "Click again to delete everything"
+msgstr "Klicka igen för att ta bort allt"
+
+msgid "centered"
+msgstr "centrerad"
+
+msgid "centered from left to right"
+msgstr "centrerad från vänster till höger"
+
+msgid "centered from front to back"
+msgstr "centrerad framifrån och bakåt"
+
+msgid "left sides in line"
+msgstr "vänstersidorna i linje"
+
+msgid "right sides in line"
+msgstr "högersidorna i linje"
+
+msgid "fronts in line"
+msgstr "framsidorna i linje"
+
+msgid "backs in line"
+msgstr "baksidorna i linje"
+
+msgid "tops at the same height"
+msgstr "ovansidorna på samma höjd"
+
+msgid "undersides at the same height"
+msgstr "undersidorna på samma höjd"
+
+msgid "middles at the same height"
+msgstr "mitten på samma höjd"
+
+msgid "placed on top"
+msgstr "placerad ovanpå"
+
+msgid "It is not clear how to merge."
+msgstr "Det är inte klart hur det ska slås ihop."
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s har ett eget hål och kan därför inte dras bort från ett annat objekt."
+
+#, c-format
+msgid "take away %s"
+msgstr "dra bort %s"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "gör ett objekt med %s"
+
+msgid "No size was given."
+msgstr "Ingen storlek angavs."
+
+#, c-format
+msgid "new size %s"
+msgstr "ny storlek %s"
+
+msgid "It is not clear how to align."
+msgstr "Det är inte klart hur det ska justeras."
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "Delar justeras mot varandra. Be om objektet om du vill flytta hela objektet."
+
+msgid "There is nothing to align this with."
+msgstr "Det finns inget att justera detta mot."
+
+#, c-format
+msgid "compared with %s"
+msgstr "i förhållande till %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "Ett objekt med flera kopior kan inte justeras."
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "Ett objekt kan inte sväva ovanför plattan. Be också om att göra dem till ett objekt."
+
+msgid "on the plate"
+msgstr "på plattan"
+
+msgid "It is not clear what the part should become."
+msgstr "Det är inte klart vad delen ska bli."
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "Bara en del av ett objekt kan bli negativ. Be om att dra bort ett objekt från ett annat."
+
+msgid "becomes solid"
+msgstr "blir solid"
+
+msgid "becomes negative, so it takes material away"
+msgstr "blir negativ och tar alltså bort material"
+
+msgid "becomes a modifier"
+msgstr "blir en modifierare"
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

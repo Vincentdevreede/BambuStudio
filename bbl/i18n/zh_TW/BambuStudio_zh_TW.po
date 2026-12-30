@@ -22461,6 +22461,116 @@ msgstr "繪製內容、耳狀裙邊、可變層高和單獨零件的設定將遺
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "設計的細節過多。請要求更簡單的設計。"
 
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "專案已被取代或清空，因此這是新的對話。先前的對話在「先前的對話」中。"
+
+msgid "This conversation cannot be opened."
+msgstr "無法開啟此對話。"
+
+msgid "Earlier conversations"
+msgstr "先前的對話"
+
+msgid "There are no earlier conversations."
+msgstr "沒有先前的對話。"
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "對話僅儲存在這台電腦上，不含照片。保留最近 50 個。"
+
+msgid "Click again to delete everything"
+msgstr "再按一次以全部刪除"
+
+msgid "centered"
+msgstr "置中"
+
+msgid "centered from left to right"
+msgstr "左右置中"
+
+msgid "centered from front to back"
+msgstr "前後置中"
+
+msgid "left sides in line"
+msgstr "左側對齊"
+
+msgid "right sides in line"
+msgstr "右側對齊"
+
+msgid "fronts in line"
+msgstr "前面對齊"
+
+msgid "backs in line"
+msgstr "後面對齊"
+
+msgid "tops at the same height"
+msgstr "頂面同高"
+
+msgid "undersides at the same height"
+msgstr "底面同高"
+
+msgid "middles at the same height"
+msgstr "中心同高"
+
+msgid "placed on top"
+msgstr "放在上面"
+
+msgid "It is not clear how to merge."
+msgstr "不清楚如何合併。"
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s 本身有孔，因此無法從其他物件中減去。"
+
+#, c-format
+msgid "take away %s"
+msgstr "減去 %s"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "與 %s 合為一個物件"
+
+msgid "No size was given."
+msgstr "未指定尺寸。"
+
+#, c-format
+msgid "new size %s"
+msgstr "新尺寸 %s"
+
+msgid "It is not clear how to align."
+msgstr "不清楚如何對齊。"
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "零件之間互相對齊。若要移動整個物件，請指明物件。"
+
+msgid "There is nothing to align this with."
+msgstr "沒有可以對齊的參照。"
+
+#, c-format
+msgid "compared with %s"
+msgstr "相對於 %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "有多個副本的物件無法對齊。"
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "物件不能懸浮在列印板上方。請同時要求將它們合為一個物件。"
+
+msgid "on the plate"
+msgstr "在列印板上"
+
+msgid "It is not clear what the part should become."
+msgstr "不清楚零件應變成什麼。"
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "只有物件的零件可以變為負零件。請要求從一個物件中減去另一個物件。"
+
+msgid "becomes solid"
+msgstr "變為實體"
+
+msgid "becomes negative, so it takes material away"
+msgstr "變為負零件，即去除材料"
+
+msgid "becomes a modifier"
+msgstr "變為修改器"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

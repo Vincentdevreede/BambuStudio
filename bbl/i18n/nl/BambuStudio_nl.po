@@ -22527,6 +22527,116 @@ msgstr "schilderwerk, brim-oren, een variabele laaghoogte en instellingen van lo
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Het ontwerp heeft te veel details. Vraag om een eenvoudiger ontwerp."
 
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "Het project is vervangen of leeggemaakt, dus dit is een nieuw gesprek. Het vorige staat onder Eerdere gesprekken."
+
+msgid "This conversation cannot be opened."
+msgstr "Dit gesprek kan niet worden geopend."
+
+msgid "Earlier conversations"
+msgstr "Eerdere gesprekken"
+
+msgid "There are no earlier conversations."
+msgstr "Er zijn geen eerdere gesprekken."
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "Ze worden alleen op deze computer bewaard, zonder foto's. De laatste 50 blijven staan."
+
+msgid "Click again to delete everything"
+msgstr "Klik nog een keer om alles te verwijderen"
+
+msgid "centered"
+msgstr "gecentreerd"
+
+msgid "centered from left to right"
+msgstr "gecentreerd van links naar rechts"
+
+msgid "centered from front to back"
+msgstr "gecentreerd van voor naar achter"
+
+msgid "left sides in line"
+msgstr "linkerkanten gelijk"
+
+msgid "right sides in line"
+msgstr "rechterkanten gelijk"
+
+msgid "fronts in line"
+msgstr "voorkanten gelijk"
+
+msgid "backs in line"
+msgstr "achterkanten gelijk"
+
+msgid "tops at the same height"
+msgstr "bovenkanten op dezelfde hoogte"
+
+msgid "undersides at the same height"
+msgstr "onderkanten op dezelfde hoogte"
+
+msgid "middles at the same height"
+msgstr "middens op dezelfde hoogte"
+
+msgid "placed on top"
+msgstr "bovenop gezet"
+
+msgid "It is not clear how to merge."
+msgstr "Het is niet duidelijk hoe er samengevoegd moet worden."
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s heeft zelf een gat en kan daarom niet van een ander object worden afgetrokken."
+
+#, c-format
+msgid "take away %s"
+msgstr "%s eraf getrokken"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "één object gemaakt met %s"
+
+msgid "No size was given."
+msgstr "Er is geen maat opgegeven."
+
+#, c-format
+msgid "new size %s"
+msgstr "nieuwe maat %s"
+
+msgid "It is not clear how to align."
+msgstr "Het is niet duidelijk hoe er uitgelijnd moet worden."
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "Onderdelen worden met elkaar uitgelijnd. Vraag om het object als je het hele object wilt verplaatsen."
+
+msgid "There is nothing to align this with."
+msgstr "Er is niets om dit mee uit te lijnen."
+
+#, c-format
+msgid "compared with %s"
+msgstr "ten opzichte van %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "Een object met meerdere kopieën kan niet worden uitgelijnd."
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "Een object kan niet boven de plaat zweven. Vraag om er ook één object van te maken."
+
+msgid "on the plate"
+msgstr "op de plaat"
+
+msgid "It is not clear what the part should become."
+msgstr "Het is niet duidelijk wat het onderdeel moet worden."
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "Alleen een onderdeel van een object kan negatief worden. Vraag om het ene object van het andere af te trekken."
+
+msgid "becomes solid"
+msgstr "wordt massief"
+
+msgid "becomes negative, so it takes material away"
+msgstr "wordt negatief en haalt dus materiaal weg"
+
+msgid "becomes a modifier"
+msgstr "wordt een modifier"
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 
