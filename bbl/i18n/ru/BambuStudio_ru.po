@@ -22731,6 +22731,13 @@ msgstr "Добавьте это отдельной командой: друго�
 msgid "plate"
 msgstr "табличка"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Вокруг этого отверстия от %s ничего не останется."
+
+msgid "There is no room for this on the plate."
+msgstr "Для этого нет места на печатной пластине."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

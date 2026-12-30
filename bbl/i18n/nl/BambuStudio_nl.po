@@ -22481,6 +22481,13 @@ msgstr "Voeg dit toe in een aparte opdracht: een andere stap in dit voorstel gaa
 msgid "plate"
 msgstr "plaatje"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Rond dit gat zou er niets van %s overblijven."
+
+msgid "There is no room for this on the plate."
+msgstr "Hier is geen ruimte voor op het printbed."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

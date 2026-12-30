@@ -22207,6 +22207,13 @@ msgstr "Додайте це окремою командою: інший крок
 msgid "plate"
 msgstr "табличка"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Навколо цього отвору від %s нічого не залишиться."
+
+msgid "There is no room for this on the plate."
+msgstr "Для цього немає місця на друкарській пластині."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

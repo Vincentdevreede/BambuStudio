@@ -22555,6 +22555,13 @@ msgstr "Přidejte to samostatným pokynem: jiný krok tohoto návrhu se týká s
 msgid "plate"
 msgstr "destička"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Kolem tohoto otvoru by z %s nic nezbylo."
+
+msgid "There is no room for this on the plate."
+msgstr "Na podložce pro to není místo."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

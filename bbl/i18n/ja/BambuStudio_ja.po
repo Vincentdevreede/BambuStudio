@@ -22431,6 +22431,13 @@ msgstr "これは別の指示で追加してください。この提案の別の
 msgid "plate"
 msgstr "プレート"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "この穴の周りに%sが何も残りません。"
+
+msgid "There is no room for this on the plate."
+msgstr "プレートにこれを置く場所がありません。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

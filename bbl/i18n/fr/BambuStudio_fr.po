@@ -22467,6 +22467,13 @@ msgstr "Ajoutez cela dans une demande séparée : une autre étape de cette prop
 msgid "plate"
 msgstr "plaque"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Il ne resterait rien de %s autour de ce trou."
+
+msgid "There is no room for this on the plate."
+msgstr "Il n'y a pas de place pour cela sur le plateau."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

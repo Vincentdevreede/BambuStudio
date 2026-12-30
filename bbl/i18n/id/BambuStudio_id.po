@@ -22470,6 +22470,13 @@ msgstr "Tambahkan ini dalam perintah terpisah: langkah lain dalam usulan ini men
 msgid "plate"
 msgstr "pelat"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Tidak akan ada yang tersisa dari %s di sekitar lubang ini."
+
+msgid "There is no room for this on the plate."
+msgstr "Tidak ada tempat untuk ini di pelat."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

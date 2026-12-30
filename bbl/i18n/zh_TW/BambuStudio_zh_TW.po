@@ -22415,6 +22415,13 @@ msgstr "請單獨下達此新增指令：此提案中的另一個步驟涉及同
 msgid "plate"
 msgstr "底板"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "此孔周圍將不會剩下%s的任何部分。"
+
+msgid "There is no room for this on the plate."
+msgstr "列印板上沒有放置它的空間。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

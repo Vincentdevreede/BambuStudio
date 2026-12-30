@@ -22517,6 +22517,13 @@ msgstr "Dodaj to w osobnym poleceniu: inny krok tej propozycji dotyczy tego same
 msgid "plate"
 msgstr "tabliczka"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Wokół tego otworu nic by nie zostało z %s."
+
+msgid "There is no room for this on the plate."
+msgstr "Na płycie nie ma na to miejsca."
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

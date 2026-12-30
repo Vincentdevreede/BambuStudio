@@ -22485,6 +22485,13 @@ msgstr "Añade esto en una orden aparte: otro paso de esta propuesta trata del m
 msgid "plate"
 msgstr "placa"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "No quedaría nada de %s alrededor de este agujero."
+
+msgid "There is no room for this on the plate."
+msgstr "No hay sitio para esto en la placa."
+
 #~ msgid "Unknown error"
 #~ msgstr "Error desconocido"
 

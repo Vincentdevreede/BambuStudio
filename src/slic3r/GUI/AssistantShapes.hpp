@@ -65,7 +65,8 @@ inline ExPolygons text_outline(const std::string &text, double letter)
         const FontProp   style;
         EmbossShape      shape, capital;
         ExPolygons       outline = Emboss::text2shapes(shape, font, text.c_str(), style, 1.).expolygons;
-        const ExPolygons height  = Emboss::text2shapes(capital, font, "H", style, 1.).expolygons;
+        ExPolygons       height  = Emboss::text2shapes(capital, font, "H", style, 1.).expolygons;
+        if (height.empty()) height = Emboss::text2shapes(capital, font, "\xE0\xB8\x81", style, 1.).expolygons; // the Thai font has no H
         if (outline.empty() || height.empty()) continue;
         const Point middle = get_extents(outline).center();
         const double scale = scale_(letter) / double(get_extents(height).size().y());
@@ -99,6 +100,14 @@ struct Side
         through = std::abs(out.dot(box.size()));
         origin  = box.center() + out * (through / 2);
     }
+    // What is added in the same order can lie outside the object. The middle stays where it was.
+    void extend(const BoundingBoxf3 &box)
+    {
+        const double low = std::min(out.dot(box.min), out.dot(box.max)), high = std::max(out.dot(box.min), out.dot(box.max));
+        const double top = std::max(out.dot(origin), high), bottom = std::min(out.dot(origin) - through, low);
+        origin += out * (top - out.dot(origin));
+        through = top - bottom;
+    }
     static bool known(const std::string &name) { return name == "front" || name == "back" || name == "left" || name == "right" || name == "top" || name == "bottom"; }
 
     // From (right, up, out) on this side to the bed.
@@ -121,7 +130,8 @@ class Surface
     const Side               &m_side;
 
 public:
-    Surface(const ModelObject &object, const Side &side) : m_side(side)
+    // more: the solid and hollow bodies that are added before this one, in the coordinates of the object.
+    Surface(const ModelObject &object, const Side &side, const std::vector<std::pair<const TriangleMesh *, bool>> &more) : m_side(side)
     {
         const Transform3d place = object.instances.front()->get_matrix();
         for (const auto volume : object.volumes) {
@@ -130,12 +140,17 @@ public:
             mesh.transform(place * volume->get_matrix(), true);
             (volume->is_model_part() ? m_solid_mesh : m_hollow_mesh).merge(mesh);
         }
+        for (const auto &[added, hollow] : more) {
+            TriangleMesh mesh(*added);
+            mesh.transform(place, true);
+            (hollow ? m_hollow_mesh : m_solid_mesh).merge(mesh);
+        }
         if (!m_solid_mesh.empty()) m_solid = std::make_unique<AABBMesh>(m_solid_mesh);
         if (!m_hollow_mesh.empty()) m_hollow = std::make_unique<AABBMesh>(m_hollow_mesh);
     }
 
-    // How far the surface lies below the side of the bounding box, if there is at least so much material below it.
-    std::optional<double> depth(double u, double v, double material = 0) const
+    // How far the surface lies below the side of the bounding box, and optionally how thick the material is there.
+    std::optional<double> depth(double u, double v, double *thickness = nullptr) const
     {
         if (!m_solid) return {};
         const Vec3d from = m_side.place(u, v, 1) * Vec3d::Zero(), in = -m_side.out;
@@ -143,26 +158,30 @@ public:
         if (!hit.is_hit()) return {};
         const Vec3d at = from + in * hit.distance();
         if (m_hollow && m_hollow->query_ray_hit(at, in).is_inside()) return {};
-        if (material > 0) {
+        if (thickness) {
             const auto end = m_solid->query_ray_hit(at + in * 0.01, in);
-            if (!end.is_hit() || end.distance() < material) return {};
+            *thickness = end.is_hit() ? end.distance() : 0;
         }
         return hit.distance() - 1;
     }
 
     struct Range { double from, to; };
     // The highest and the lowest point below a rectangle, or nothing if a part of it has no surface or differs more.
+    // material: how much there has to be below the lowest point, everywhere.
     std::optional<Range> range(double u, double v, double width, double height, double material, double most) const
     {
         Range     found{std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest()};
+        double    end = std::numeric_limits<double>::max(); // where the material stops first
         const int columns = std::clamp(int(width / 1.5), 2, 24), rows = std::clamp(int(height / 1.5), 2, 12);
         for (int row = 0; row <= rows; ++row)
             for (int column = 0; column <= columns; ++column) {
-                const auto at = depth(u + width * (double(column) / columns - 0.5), v + height * (double(row) / rows - 0.5), material);
+                double     thickness = 0;
+                const auto at        = depth(u + width * (double(column) / columns - 0.5), v + height * (double(row) / rows - 0.5), material > 0 ? &thickness : nullptr);
                 if (!at) return {};
+                end        = std::min(end, *at + thickness);
                 found.from = std::min(found.from, *at);
                 found.to   = std::max(found.to, *at);
-                if (found.to - found.from > most) return {};
+                if (found.to - found.from > most || (material > 0 && end < found.to + material)) return {};
             }
         return found;
     }
