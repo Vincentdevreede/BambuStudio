@@ -22781,6 +22781,37 @@ msgstr "раскраска, ушки каймы, переменная высот
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "В рисунке слишком много деталей. Попросите сделать проще."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Открывается %s. Выберите там принтер и запустите печать."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "Не удалось открыть %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Печать через %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect не найден. Это небольшая программа Bambu Lab, которая отправляет нарезанные файлы на принтер."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio не найдена. Выберите программу, если она установлена в другом месте."
+
+msgid "Open download page"
+msgstr "Открыть страницу загрузки"
+
+msgid "Choose program"
+msgstr "Выбрать программу"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s не имеет подписи Bambu Lab, поэтому принтер может отклонять команды этого приложения. Выполните нарезку здесь, а для печати выберите Bambu Connect или Bambu Studio в меню кнопки печати."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Это не Bambu Studio, или файл не разрешено запускать как программу."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

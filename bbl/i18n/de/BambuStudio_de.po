@@ -22533,6 +22533,37 @@ msgstr "Bemalung, Brim-Ohren, eine variable Schichthöhe und Einstellungen einze
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Der Entwurf hat zu viele Details. Bitte um einen einfacheren."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "%s wird geöffnet. Wähle dort deinen Drucker und starte den Druck."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "%s konnte nicht geöffnet werden."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Mit %s drucken"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect wurde nicht gefunden. Das ist ein kleines Programm von Bambu Lab, das geslicte Dateien an deinen Drucker sendet."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio wurde nicht gefunden. Wähle das Programm aus, wenn es an einem anderen Ort installiert ist."
+
+msgid "Open download page"
+msgstr "Downloadseite öffnen"
+
+msgid "Choose program"
+msgstr "Programm auswählen"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s ist nicht von Bambu Lab signiert, daher kann dein Drucker Befehle dieser App ablehnen. Slice hier und wähle zum Drucken im Menü der Druckschaltfläche Bambu Connect oder Bambu Studio."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Das ist nicht Bambu Studio, oder die Datei darf nicht als Programm ausgeführt werden."
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

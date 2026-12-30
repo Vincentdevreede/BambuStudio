@@ -21863,3 +21863,34 @@ msgstr ""
 
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr ""
+
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr ""
+
+#, c-format
+msgid "Could not open %s."
+msgstr ""
+
+#, c-format
+msgid "Print with %s"
+msgstr ""
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr ""
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr ""
+
+msgid "Open download page"
+msgstr ""
+
+msgid "Choose program"
+msgstr ""
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr ""
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr ""

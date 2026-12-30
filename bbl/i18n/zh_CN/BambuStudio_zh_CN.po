@@ -22471,6 +22471,37 @@ msgstr "绘制内容、耳状裙边、可变层高和单独零件的设置将丢
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "设计的细节过多。请要求更简单的设计。"
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "正在打开 %s。请在其中选择打印机并开始打印。"
+
+#, c-format
+msgid "Could not open %s."
+msgstr "无法打开 %s。"
+
+#, c-format
+msgid "Print with %s"
+msgstr "使用 %s 打印"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "未找到 Bambu Connect。这是 Bambu Lab 的一个小程序，用于将切片文件发送到打印机。"
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "未找到 Bambu Studio。如果安装在其他位置，请选择该程序。"
+
+msgid "Open download page"
+msgstr "打开下载页面"
+
+msgid "Choose program"
+msgstr "选择程序"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s 没有 Bambu Lab 的签名，因此打印机可能会拒绝此应用的命令。请在此切片，然后在打印按钮的菜单中选择 Bambu Connect 或 Bambu Studio 进行打印。"
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "这不是 Bambu Studio，或者该文件没有作为程序运行的权限。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

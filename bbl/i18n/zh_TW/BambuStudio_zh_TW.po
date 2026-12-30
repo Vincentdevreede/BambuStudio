@@ -22465,6 +22465,37 @@ msgstr "繪製內容、耳狀裙邊、可變層高和單獨零件的設定將遺
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "設計的細節過多。請要求更簡單的設計。"
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "正在開啟 %s。請在其中選擇列印機並開始列印。"
+
+#, c-format
+msgid "Could not open %s."
+msgstr "無法開啟 %s。"
+
+#, c-format
+msgid "Print with %s"
+msgstr "使用 %s 列印"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "找不到 Bambu Connect。這是 Bambu Lab 的小程式，用來將切片檔案傳送到列印機。"
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "找不到 Bambu Studio。如果安裝在其他位置，請選擇該程式。"
+
+msgid "Open download page"
+msgstr "開啟下載頁面"
+
+msgid "Choose program"
+msgstr "選擇程式"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s 沒有 Bambu Lab 的簽章，因此列印機可能會拒絕此應用程式的指令。請在此切片，然後在列印按鈕的選單中選擇 Bambu Connect 或 Bambu Studio 來列印。"
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "這不是 Bambu Studio，或者該檔案沒有作為程式執行的權限。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

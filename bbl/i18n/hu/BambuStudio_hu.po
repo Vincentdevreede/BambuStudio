@@ -22526,6 +22526,37 @@ msgstr "a festés, a peremfülek, a változó rétegmagasság és az egyes rész
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "A terv túl részletes. Kérjen egyszerűbbet."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "%s megnyitása. Ott válaszd ki a nyomtatót, és indítsd el a nyomtatást."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "A(z) %s nem nyitható meg."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Nyomtatás ezzel: %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "A Bambu Connect nem található. Ez a Bambu Lab kis programja, amely a szeletelt fájlokat a nyomtatóra küldi."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "A Bambu Studio nem található. Válaszd ki a programot, ha máshová van telepítve."
+
+msgid "Open download page"
+msgstr "Letöltési oldal megnyitása"
+
+msgid "Choose program"
+msgstr "Program kiválasztása"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "A(z) %s nincs a Bambu Lab által aláírva, ezért a nyomtató elutasíthatja az alkalmazás parancsait. Szeletelj itt, majd a nyomtatáshoz válaszd a Bambu Connect vagy a Bambu Studio lehetőséget a nyomtatás gomb menüjében."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Ez nem a Bambu Studio, vagy a fájl nem futtatható programként."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

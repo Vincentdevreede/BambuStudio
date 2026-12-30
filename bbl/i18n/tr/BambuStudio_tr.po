@@ -22527,6 +22527,37 @@ msgstr "boyama, kenar kulakları, değişken katman yüksekliği ve ayrı parça
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Tasarımda çok fazla ayrıntı var. Daha basit bir tasarım isteyin."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "%s açılıyor. Yazıcınızı orada seçin ve baskıyı başlatın."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "%s açılamadı."
+
+#, c-format
+msgid "Print with %s"
+msgstr "%s ile yazdır"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect bulunamadı. Dilimlenmiş dosyaları yazıcınıza gönderen, Bambu Lab'e ait küçük bir programdır."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio bulunamadı. Başka bir yerde kuruluysa programı seçin."
+
+msgid "Open download page"
+msgstr "İndirme sayfasını aç"
+
+msgid "Choose program"
+msgstr "Program seç"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s, Bambu Lab tarafından imzalanmadı; bu nedenle yazıcınız bu uygulamanın komutlarını reddedebilir. Burada dilimleyin ve yazdırmak için yazdırma düğmesinin menüsünden Bambu Connect veya Bambu Studio'yu seçin."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Bu, Bambu Studio değil veya dosyanın program olarak çalıştırılmasına izin verilmiyor."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

@@ -22481,6 +22481,37 @@ msgstr "ペイント、ブリムイヤー、可変レイヤー高さ、個別パ
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "デザインが細かすぎます。もっとシンプルなデザインを依頼してください。"
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "%s を開いています。そこでプリンターを選び、造形を開始してください。"
+
+#, c-format
+msgid "Could not open %s."
+msgstr "%s を開けませんでした。"
+
+#, c-format
+msgid "Print with %s"
+msgstr "%s で造形"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect が見つかりません。スライス済みファイルをプリンターに送る、Bambu Lab の小さなプログラムです。"
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio が見つかりません。別の場所にインストールされている場合は、プログラムを選択してください。"
+
+msgid "Open download page"
+msgstr "ダウンロードページを開く"
+
+msgid "Choose program"
+msgstr "プログラムを選択"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s は Bambu Lab の署名がないため、プリンターがこのアプリからのコマンドを拒否することがあります。ここでスライスし、造形ボタンのメニューで Bambu Connect または Bambu Studio を選んで造形してください。"
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "これは Bambu Studio ではないか、ファイルをプログラムとして実行する権限がありません。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

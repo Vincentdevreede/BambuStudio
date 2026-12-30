@@ -22558,6 +22558,37 @@ msgstr "se pierd pictura, urechile de brim, înălțimea variabilă a stratului 
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Desenul are prea multe detalii. Cere unul mai simplu."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Se deschide %s. Alege acolo imprimanta și pornește imprimarea."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "%s nu a putut fi deschis."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Imprimă cu %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect nu a fost găsit. Este un program mic de la Bambu Lab care trimite fișierele feliate la imprimantă."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio nu a fost găsit. Alege programul dacă este instalat în alt loc."
+
+msgid "Open download page"
+msgstr "Deschide pagina de descărcare"
+
+msgid "Choose program"
+msgstr "Alege programul"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s nu este semnat de Bambu Lab, așa că imprimanta poate refuza comenzile acestei aplicații. Feliază aici și alege Bambu Connect sau Bambu Studio din meniul butonului de imprimare pentru a imprima."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Acesta nu este Bambu Studio sau fișierul nu are permisiunea de a rula ca program."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

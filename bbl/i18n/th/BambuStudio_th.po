@@ -22521,6 +22521,37 @@ msgstr "การระบายสี หูขอบ ความสูงข�
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "แบบมีรายละเอียดมากเกินไป โปรดขอแบบที่เรียบง่ายกว่านี้"
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "กำลังเปิด %s เลือกเครื่องพิมพ์และเริ่มพิมพ์ที่นั่น"
+
+#, c-format
+msgid "Could not open %s."
+msgstr "เปิด %s ไม่ได้"
+
+#, c-format
+msgid "Print with %s"
+msgstr "พิมพ์ด้วย %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "ไม่พบ Bambu Connect ซึ่งเป็นโปรแกรมขนาดเล็กของ Bambu Lab ที่ส่งไฟล์ที่สไลซ์แล้วไปยังเครื่องพิมพ์ของคุณ"
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "ไม่พบ Bambu Studio เลือกโปรแกรมหากติดตั้งไว้ที่อื่น"
+
+msgid "Open download page"
+msgstr "เปิดหน้าดาวน์โหลด"
+
+msgid "Choose program"
+msgstr "เลือกโปรแกรม"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s ไม่ได้ลงนามโดย Bambu Lab เครื่องพิมพ์ของคุณจึงอาจปฏิเสธคำสั่งจากแอปนี้ สไลซ์ที่นี่ แล้วเลือก Bambu Connect หรือ Bambu Studio ในเมนูของปุ่มพิมพ์เพื่อพิมพ์"
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "นี่ไม่ใช่ Bambu Studio หรือไฟล์ไม่ได้รับอนุญาตให้ทำงานเป็นโปรแกรม"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

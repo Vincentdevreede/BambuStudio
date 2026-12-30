@@ -22535,6 +22535,37 @@ msgstr "se pierden la pintura, las orejas del borde, la altura de capa variable 
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "El diseño tiene demasiados detalles. Pide uno más sencillo."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Abriendo %s. Elige allí tu impresora e inicia la impresión."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "No se pudo abrir %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Imprimir con %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "No se encontró Bambu Connect. Es un pequeño programa de Bambu Lab que envía archivos laminados a tu impresora."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "No se encontró Bambu Studio. Elige el programa si está instalado en otro lugar."
+
+msgid "Open download page"
+msgstr "Abrir página de descarga"
+
+msgid "Choose program"
+msgstr "Elegir programa"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s no está firmado por Bambu Lab, por lo que tu impresora puede rechazar órdenes de esta aplicación. Lamina aquí y elige Bambu Connect o Bambu Studio en el menú del botón de impresión para imprimir."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Esto no es Bambu Studio, o el archivo no tiene permiso para ejecutarse como programa."
+
 #~ msgid "Unknown error"
 #~ msgstr "Error desconocido"
 

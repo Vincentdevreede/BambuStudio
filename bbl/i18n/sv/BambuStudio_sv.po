@@ -22515,6 +22515,37 @@ msgstr "målning, brim-öron, variabel lagerhöjd och inställningar för enskil
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Ritningen har för många detaljer. Be om en enklare."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "%s öppnas. Välj din skrivare och starta utskriften där."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "%s kunde inte öppnas."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Skriv ut med %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect hittades inte. Det är ett litet program från Bambu Lab som skickar beredda filer till din skrivare."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio hittades inte. Välj programmet om det är installerat på en annan plats."
+
+msgid "Open download page"
+msgstr "Öppna nedladdningssidan"
+
+msgid "Choose program"
+msgstr "Välj program"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s är inte signerat av Bambu Lab, så din skrivare kan neka kommandon från den här appen. Bered här och välj Bambu Connect eller Bambu Studio i utskriftsknappens meny för att skriva ut."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Det här är inte Bambu Studio, eller så får filen inte köras som program."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

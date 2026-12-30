@@ -22541,6 +22541,37 @@ msgstr "χάνονται η βαφή, τα αυτιά του brim, το μετα
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Το σχέδιο έχει πάρα πολλές λεπτομέρειες. Ζητήστε ένα πιο απλό."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Άνοιγμα του %s. Επιλέξτε εκεί τον εκτυπωτή σας και ξεκινήστε την εκτύπωση."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Εκτύπωση με %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Το Bambu Connect δεν βρέθηκε. Είναι ένα μικρό πρόγραμμα της Bambu Lab που στέλνει τα τεμαχισμένα αρχεία στον εκτυπωτή σας."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Το Bambu Studio δεν βρέθηκε. Επιλέξτε το πρόγραμμα αν είναι εγκατεστημένο σε άλλη θέση."
+
+msgid "Open download page"
+msgstr "Άνοιγμα σελίδας λήψης"
+
+msgid "Choose program"
+msgstr "Επιλογή προγράμματος"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "Το %s δεν είναι υπογεγραμμένο από την Bambu Lab, οπότε ο εκτυπωτής μπορεί να απορρίψει εντολές αυτής της εφαρμογής. Κάντε τον τεμαχισμό εδώ και επιλέξτε Bambu Connect ή Bambu Studio στο μενού του κουμπιού εκτύπωσης για να εκτυπώσετε."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Αυτό δεν είναι το Bambu Studio ή το αρχείο δεν επιτρέπεται να εκτελεστεί ως πρόγραμμα."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

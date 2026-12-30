@@ -44,6 +44,20 @@ Do you use macOS or another version of Linux? Then it helps a lot if you try it 
 
 There are no ready-made downloads yet, so you have to [build the app yourself](#build).
 
+## Print
+
+Bambu Lab only accepts some print commands from software that it signed itself. Mosu Studio AI is not, so a printer can refuse a print that you start directly from this app. Slice in Mosu Studio AI, and print in one of these ways:
+
+| Way | How | Works on |
+| - | - | - |
+| Bambu Connect | Choose **Print with Bambu Connect** in the menu of the print button. This [small program by Bambu Lab](https://wiki.bambulab.com/en/software/bambu-connect) opens with your sliced plate | Windows, macOS |
+| Bambu Studio | Choose **Print with Bambu Studio** in the same menu. The official version opens with your sliced plate | Windows, macOS, Linux |
+| SD card or USB drive | Choose **Export plate sliced file**, and start the print on the printer | All systems |
+
+The app chooses Bambu Connect if it is installed, and otherwise Bambu Studio. You choose the printer and start the print there. The other options stay in the menu, for example for a printer in LAN mode with Developer Mode on.
+
+The hand-over is new. So far it has only been tested on Windows, with Bambu Studio.
+
 ## Use the assistant
 
 1. Install at least one of the two tools and sign in with your own account:
@@ -92,4 +106,4 @@ Mosu Studio AI is licensed under the [GNU Affero General Public License, version
 
 If you share this software or a modified version of it, or let others use a modified version over a network, you must make its source code available under the same license.
 
-The Bambu networking plugin is based on non-free libraries. It is optional and adds network functions. Without it you can still print from an SD card after slicing.
+The Bambu networking plugin is based on non-free libraries. It is optional and adds network functions. Without it you can still [print in other ways](#print).

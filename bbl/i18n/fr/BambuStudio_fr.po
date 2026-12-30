@@ -22517,6 +22517,37 @@ msgstr "la peinture, les oreilles de bordure, une hauteur de couche variable et 
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Le dessin a trop de détails. Demandez-en un plus simple."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Ouverture de %s. Choisissez-y votre imprimante et lancez l'impression."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "Impossible d'ouvrir %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Imprimer avec %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect est introuvable. C'est un petit programme de Bambu Lab qui envoie les fichiers découpés à votre imprimante."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio est introuvable. Choisissez le programme s'il est installé à un autre endroit."
+
+msgid "Open download page"
+msgstr "Ouvrir la page de téléchargement"
+
+msgid "Choose program"
+msgstr "Choisir le programme"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s n'est pas signé par Bambu Lab, votre imprimante peut donc refuser les commandes de cette application. Découpez ici, puis choisissez Bambu Connect ou Bambu Studio dans le menu du bouton d'impression pour imprimer."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Ce n'est pas Bambu Studio, ou le fichier n'est pas autorisé à s'exécuter comme programme."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

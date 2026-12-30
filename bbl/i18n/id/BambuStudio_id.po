@@ -22520,6 +22520,37 @@ msgstr "pengecatan, telinga brim, tinggi lapisan variabel, dan pengaturan bagian
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Desain terlalu detail. Minta yang lebih sederhana."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Membuka %s. Pilih printer dan mulai pencetakan di sana."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "Tidak dapat membuka %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Cetak dengan %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect tidak ditemukan. Ini adalah program kecil dari Bambu Lab yang mengirim file hasil slice ke printer Anda."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio tidak ditemukan. Pilih programnya jika terpasang di tempat lain."
+
+msgid "Open download page"
+msgstr "Buka halaman unduhan"
+
+msgid "Choose program"
+msgstr "Pilih program"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s tidak ditandatangani oleh Bambu Lab, sehingga printer Anda dapat menolak perintah dari aplikasi ini. Lakukan slice di sini, lalu pilih Bambu Connect atau Bambu Studio di menu tombol cetak untuk mencetak."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Ini bukan Bambu Studio, atau file tidak diizinkan berjalan sebagai program."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

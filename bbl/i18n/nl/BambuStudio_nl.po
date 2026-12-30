@@ -22531,6 +22531,37 @@ msgstr "schilderwerk, brim-oren, een variabele laaghoogte en instellingen van lo
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Het ontwerp heeft te veel details. Vraag om een eenvoudiger ontwerp."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "%s wordt geopend. Kies daar je printer en start de print."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "%s kon niet worden geopend."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Printen met %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect is niet gevonden. Dit is een klein programma van Bambu Lab dat gesliceerde bestanden naar je printer stuurt."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio is niet gevonden. Kies het programma als het op een andere plek is geïnstalleerd."
+
+msgid "Open download page"
+msgstr "Downloadpagina openen"
+
+msgid "Choose program"
+msgstr "Programma kiezen"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s is niet door Bambu Lab ondertekend, dus je printer kan opdrachten van deze app weigeren. Slice hier en kies Bambu Connect of Bambu Studio in het menu van de printknop om te printen."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Dit is niet Bambu Studio, of het bestand mag niet als programma worden uitgevoerd."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

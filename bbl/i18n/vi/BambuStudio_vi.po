@@ -22524,6 +22524,37 @@ msgstr "phần tô vẽ, tai viền, chiều cao lớp thay đổi và cài đ�
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Bản vẽ có quá nhiều chi tiết. Hãy yêu cầu một bản đơn giản hơn."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Đang mở %s. Hãy chọn máy in và bắt đầu in ở đó."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "Không thể mở %s."
+
+#, c-format
+msgid "Print with %s"
+msgstr "In bằng %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Không tìm thấy Bambu Connect. Đây là chương trình nhỏ của Bambu Lab dùng để gửi tệp đã cắt lớp đến máy in của bạn."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Không tìm thấy Bambu Studio. Hãy chọn chương trình nếu nó được cài ở nơi khác."
+
+msgid "Open download page"
+msgstr "Mở trang tải xuống"
+
+msgid "Choose program"
+msgstr "Chọn chương trình"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s không được Bambu Lab ký, vì vậy máy in có thể từ chối lệnh từ ứng dụng này. Hãy cắt lớp ở đây rồi chọn Bambu Connect hoặc Bambu Studio trong menu của nút in để in."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Đây không phải là Bambu Studio, hoặc tệp không được phép chạy như một chương trình."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

@@ -22605,6 +22605,37 @@ msgstr "malování, uši límce, proměnná výška vrstvy a nastavení jednotli
 msgid "The drawing has too much detail. Ask for a simpler one."
 msgstr "Návrh má příliš mnoho detailů. Požádejte o jednodušší."
 
+#, c-format
+msgid "Opening %s. Choose your printer and start the print there."
+msgstr "Otevírá se %s. Vyberte tam tiskárnu a spusťte tisk."
+
+#, c-format
+msgid "Could not open %s."
+msgstr "%s se nepodařilo otevřít."
+
+#, c-format
+msgid "Print with %s"
+msgstr "Tisknout pomocí %s"
+
+msgid "Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer."
+msgstr "Bambu Connect nebyl nalezen. Je to malý program od Bambu Lab, který odesílá slicované soubory do tiskárny."
+
+msgid "Bambu Studio was not found. Choose the program if it is installed in another place."
+msgstr "Bambu Studio nebylo nalezeno. Vyberte program, pokud je nainstalován jinde."
+
+msgid "Open download page"
+msgstr "Otevřít stránku ke stažení"
+
+msgid "Choose program"
+msgstr "Vybrat program"
+
+#, c-format
+msgid "Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."
+msgstr "%s není podepsáno společností Bambu Lab, takže tiskárna může příkazy z této aplikace odmítnout. Slicujte zde a pro tisk zvolte v nabídce tlačítka tisku Bambu Connect nebo Bambu Studio."
+
+msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
+msgstr "Toto není Bambu Studio nebo soubor nemá povoleno spouštění jako program."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"
