@@ -63,16 +63,21 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 
 | Action | Details |
 | - | - |
-| Change print settings | a fixed list of about 120 settings, for the project or per object |
+| Change print settings | a fixed list of about 150 settings, for the project, per object, or for one part or modifier of an object; an own value can go away again |
+| Different settings in a part of the volume | puts a modifier in place, such as a block or cylinder, and gives it settings of its own, such as more infill in one corner |
 | Change settings between two heights | such as finer layers at a curved top; per object |
 | Change filament settings | temperatures, flow, speed limit, cooling, shrinkage and price, within safe limits |
 | Assign filament | to an object or part; painted surfaces keep their colour |
 | Rotate, scale, mirror, move | whole objects or parts of an object, by percent or to a size in mm |
 | Align | center objects on each other or on the plate, put sides in line, or stack them; also the parts of an object |
-| Copy | whole objects; up to 50 copies at a time |
+| Distribute | the same space between objects, or between parts of an object, from left to right, front to back or bottom to top; evenly between the outermost ones, or with a space you give |
+| Copy | whole objects, up to 50 copies at a time, or as many as fit on the plate; parts of an object in a row within that object |
+| Print or not | leave an object on the plate without printing it, and back |
+| Repair, simplify, smooth | repair a model with errors (only on Windows, with the repair service of Windows), keep a percentage of the triangles, or make it rounder with four times as many; also for one part |
+| Other units | a model that was made in inches or metres gets its right size, and back |
 | Holes and negative parts | take one object away from another, or make a part negative, solid or a modifier |
 | Rename | an object, or a part of it |
-| Split and merge | an object of loose pieces into objects or parts, or several objects into one |
+| Split and merge | an object of loose pieces into objects or parts, or several objects into one; also one part into its loose pieces, parts into an object of their own, or several parts into one part |
 | Remove | objects, or parts of an object, negative parts and modifiers included |
 | Orient and arrange automatically | with the functions of Bambu Studio; arranging applies to the current plate |
 | Slice | shows time, filament and warnings, and compares with the previous time |
@@ -83,6 +88,7 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Cut | cut an object horizontally, from left to right or from front to back, also into more than two pieces; with or without connectors, or keep only one side |
 | Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
 | Text | raised or engraved on a side of an object, at the best place for it or one you give, or as a name plate, with or without a hole to hang it |
+| Change a text | other letters at the same place, in the same size, depth and font; for a text of the assistant and for a flat one of the text tool of Bambu Studio |
 | Draw a model | the assistant designs a new object itself, such as a decoration, holder, box, figure or magnet, in one or more filaments, and changes that drawing when you ask |
 | Simple shapes | block, cylinder, cone, ball, hexagon, ring and eyelet, as a new object or on a side of an object, or a hole in that shape |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |

@@ -44,9 +44,7 @@ inline TriangleMesh body(const ExPolygons &outline, double height)
     return mesh;
 }
 
-// The outline of one line of text. Capitals are letter mm high, and the middle of the text is the origin. Empty if
-// no font has all characters.
-inline ExPolygons text_outline(const std::string &text, double letter)
+inline std::vector<Emboss::FontFileWithCache> &text_fonts()
 {
     static std::vector<Emboss::FontFileWithCache> fonts = [] {
         std::vector<Emboss::FontFileWithCache> found;
@@ -58,15 +56,26 @@ inline ExPolygons text_outline(const std::string &text, double letter)
         }
         return found;
     }();
-    for (auto &font : fonts) {
-        bool unknown = false;
-        Emboss::create_range_text(text, *font.font_file, 0, &unknown);
-        if (unknown) continue;
-        const FontProp   style;
-        EmbossShape      shape, capital;
-        ExPolygons       outline = Emboss::text2shapes(shape, font, text.c_str(), style, 1.).expolygons;
-        ExPolygons       height  = Emboss::text2shapes(capital, font, "H", style, 1.).expolygons;
-        if (height.empty()) height = Emboss::text2shapes(capital, font, "\xE0\xB8\x81", style, 1.).expolygons; // the Thai font has no H
+    return fonts;
+}
+// In the units of the font. Empty if the font misses a character.
+inline ExPolygons text_shapes(Emboss::FontFileWithCache &font, const std::string &text, const FontProp &style)
+{
+    bool unknown = false;
+    Emboss::create_range_text(text, *font.font_file, style.collection_number.value_or(0), &unknown);
+    if (unknown) return {};
+    EmbossShape shape;
+    return Emboss::text2shapes(shape, font, text.c_str(), style, 1.).expolygons;
+}
+
+// The outline of one line of text. Capitals are letter mm high, and the middle of the text is the origin. Empty if
+// no font has all characters.
+inline ExPolygons text_outline(const std::string &text, double letter)
+{
+    for (auto &font : text_fonts()) {
+        const FontProp style;
+        ExPolygons     outline = text_shapes(font, text, style), height = text_shapes(font, "H", style);
+        if (height.empty()) height = text_shapes(font, "\xE0\xB8\x81", style); // the Thai font has no H
         if (outline.empty() || height.empty()) continue;
         const Point middle = get_extents(outline).center();
         const double scale = scale_(letter) / double(get_extents(height).size().y());

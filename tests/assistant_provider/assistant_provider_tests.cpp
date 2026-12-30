@@ -270,7 +270,7 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     refused("/answer", 1);
     refused("/actions", nullptr);
     refused("/actions/0", 1);
-    for (const char *type : {"align", "kind", "merge"}) {
+    for (const char *type : {"align", "kind", "merge", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"}) {
         Json known = Json::parse(good_reply);
         known["actions"][0]["type"] = type;
         CHECK(normalize_assistant_reply(known).content["actions"][0]["type"] == type);

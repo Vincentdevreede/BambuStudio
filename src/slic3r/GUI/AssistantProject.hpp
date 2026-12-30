@@ -6,6 +6,7 @@
 #include "AssistantProvider.hpp"
 #include "AssistantDrawing.hpp"
 #include "AssistantShapes.hpp"
+#include "AssistantParts.hpp"
 #include "AssistantLog.hpp"
 #include "DeviceCore/DevConfigUtil.h"
 #include "GUI_Factories.hpp"
@@ -14,6 +15,7 @@
 #include "Selection.hpp"
 #include "Tab.hpp"
 #include "Widgets/ProgressDialog.hpp"
+#include "slic3r/Utils/FixModelByWin10.hpp"
 #include "slic3r/Utils/UndoRedo.hpp"
 #include "libslic3r/ClipperUtils.hpp"
 #include "libslic3r/CutUtils.hpp"
@@ -189,7 +191,13 @@ protected:
                 const auto used = v->get_extruders(GlobalFeatureFilaments{}); // includes painted colours
                 row["parts"].push_back({{"index", j++}, {"id", v->id().id}, {"name", v->name}, {"solid", v->is_model_part()},
                                         {"size_mm", rounded3(box.size())}, {"offset", {offset.x(), offset.y(), offset.z()}}, {"slot", slot}, {"slots", std::set<int>(used.begin(), used.end())}});
-                if (steers_support(v)) row["parts"].back()["support"] = v->is_support_blocker() ? "block" : "add";
+                auto &one = row["parts"].back();
+                if (steers_support(v)) one["support"] = v->is_support_blocker() ? "block" : "add";
+                if (v->is_text()) one["text"] = v->get_text_info().m_text;
+                if (const int errors = errors_of(*v)) one["errors"] = errors;
+                if (object->volumes.size() > 1)
+                    for (const auto &key : setting_keys())
+                        if (v->config.has(key)) one["settings"][key] = short_value(v->config.opt_serialize(key));
             }
             // Where the parts are in the object: from its middle to the right and to the back, and from its bottom up.
             for (size_t k = 0; total.defined && object->volumes.size() > 1 && k < object->volumes.size(); ++k) {
@@ -203,6 +211,8 @@ protected:
                 row["size_mm"]     = rounded3(total.size());
                 row["position_mm"] = {rounded(total.center().x()), rounded(total.center().y())};
             }
+            row["triangles"] = object->facets_count();
+            if (!is_printable(*object)) row["printable"] = false;
             if (const auto drawing = drawing_of(*object)) row["drawing"] = *drawing;
             row["plate"] = object->instances.empty() ? 0 : p->get_partplate_list().find_instance_belongs(i - 1, 0) + 1;
             for (const auto &key : setting_keys())
@@ -252,6 +262,16 @@ protected:
         return keys;
     }
 
+    static bool is_printable(const ModelObject &object)
+    {
+        return object.instances.empty() || std::any_of(object.instances.begin(), object.instances.end(), [](const ModelInstance *instance) { return instance->printable; });
+    }
+    // How many mistakes the mesh of a part has, as the warning in the object list counts them.
+    static int errors_of(const ModelVolume &part)
+    {
+        const auto &stats = part.mesh().stats();
+        return part.get_repaired_errors_count() + stats.open_edges + (stats.has_any_issue() && !stats.open_edges ? 1 : 0);
+    }
     static bool steers_support(const ModelVolume *v) { return v->is_support_blocker() || v->is_support_enforcer(); }
 
     // A surface that sticks out too far: its outline seen from above, without the place of the object on the plate,
@@ -658,7 +678,25 @@ protected:
         static const std::vector<std::string> keys = [] {
             auto all = main_setting_keys();
             append(all, more_setting_keys());
+            append(all, rare_setting_keys());
             return all;
+        }();
+        return keys;
+    }
+    // What the menus of an object, a part and a height range offer besides these. The provider only gets their value.
+    static const std::vector<std::string> &rare_setting_keys()
+    {
+        static const std::vector<std::string> keys = [] {
+            std::vector<std::string> rare, known = main_setting_keys();
+            append(known, more_setting_keys());
+            for (const auto *settings : {&SettingsFactory::PART_CATEGORY_SETTINGS, &SettingsFactory::OBJECT_CATEGORY_SETTINGS})
+                for (const auto &[category, options] : *settings)
+                    for (const auto &option : options)
+                        if (print_config_def.get(option.name) && std::find(known.begin(), known.end(), option.name) == known.end()) {
+                            rare.push_back(option.name);
+                            known.push_back(option.name);
+                        }
+            return rare;
         }();
         return keys;
     }
@@ -878,6 +916,13 @@ protected:
         return key != "spiral_mode" && std::find(keys.begin(), keys.end(), key) != keys.end();
     }
 
+    // Settings that a part or a modifier can have for itself.
+    static bool per_part(const std::string &key)
+    {
+        static const std::vector<std::string> keys = SettingsFactory::get_options(true);
+        return key != "layer_height" && key != "spiral_mode" && std::find(keys.begin(), keys.end(), key) != keys.end();
+    }
+
     // Settings that can be different between two heights of an object.
     static bool per_range(const std::string &key)
     {
@@ -964,6 +1009,7 @@ protected:
         auto ends = [&key](const std::string &end) { return key.size() > end.size() && key.compare(key.size() - end.size(), end.size(), end) == 0; };
         if (is_temperature(key) && !def->full_label.empty()) return _L(def->full_label);
         if (ends("_line_width")) return _L("Line width") + ": " + _L(def->label);
+        if (key.rfind("overhang_", 0) == 0 && ends("_speed")) return _L("Overhang speed") + ": " + _L(def->label);
         if (ends("_acceleration")) return _L("Acceleration") + ": " + _L(def->label);
         return _L(def->label);
     }
@@ -975,14 +1021,17 @@ protected:
         for (const auto &key : setting_keys()) {
             const auto *def = print_config_def.get(key);
             if (!def || !config.has(key)) continue;
-            Json row = {{"name", utf(setting_name(key))}, {"value", short_value(config.opt_serialize(key))}};
+            const bool rare = std::find(rare_setting_keys().begin(), rare_setting_keys().end(), key) != rare_setting_keys().end();
+            Json       row  = {{"value", short_value(config.opt_serialize(key))}};
+            if (!rare) row["name"] = utf(setting_name(key));
             if (base_type(*def) == coEnum) row["options"] = def->enum_values;
-            else if (base_type(*def) != coBool) {
+            else if (base_type(*def) != coBool && !rare) {
                 if (def->min > ConfigOptionDef::min_default) row["min"] = def->min;
                 if (def->max < ConfigOptionDef::max_default) row["max"] = def->max;
                 if (!def->sidetext.empty()) row["unit"] = def->sidetext;
             }
             if (per_object(key)) row["per_object"] = true;
+            if (per_part(key)) row["per_part"] = true;
             settings[key] = row;
         }
         return settings;
@@ -1048,6 +1097,11 @@ protected:
         int              object = -1, part = -1, slot = 0; // set with a slot: of the filament in it
         std::vector<int> objects;              // to orient, empty: all
         std::vector<size_t> ids;               // of these objects, because removing shifts every index
+        std::vector<int> parts;                // of the object, that the step takes together; ids are theirs then
+        int              fresh = -1;           // the how manieth part that this proposal adds to the object
+        bool             drop = false;         // the setting goes away, so that of the object or the project counts again
+        bool             region = false;       // a modifier
+        std::optional<Transform3d> pose;       // of mesh in the object: a text keeps its own directions, so it can be changed later
         Vec3d            amount = Vec3d::Zero();
         std::vector<Step> variant;             // settings to try out, for a comparison
         Overhang         overhang;             // to block or to support
@@ -1069,7 +1123,7 @@ protected:
         bool             back = false;         // a setting as it was before the assistant changed it along with support
         wxString         title, detail;
         Json             filaments = Json::array();
-        bool runs_later() const { return type == "orient" || type == "arrange" || type == "slice" || saves(); }
+        bool runs_later() const { return type == "orient" || type == "fill" || type == "arrange" || type == "slice" || saves(); }
         // Opens the window of the app to save the project or to export it; the user chooses where.
         bool saves() const { return type == "save" || type == "export"; }
         bool needs_slice() const { return type == "export" && (value == "sliced" || value == "gcode"); }
@@ -1163,6 +1217,30 @@ protected:
         }
         return shift;
     }
+    // How far each of these has to move for the same space between them. The outermost ones stay, or with a given space the
+    // middle of all together.
+    static std::vector<double> equal_space(const std::vector<BoundingBoxf3> &boxes, int axis, double space)
+    {
+        std::vector<size_t> row(boxes.size());
+        for (size_t i = 0; i < row.size(); ++i) row[i] = i;
+        std::stable_sort(row.begin(), row.end(), [&](size_t a, size_t b) { return boxes[a].center()[axis] < boxes[b].center()[axis]; });
+        double sizes = 0, low = boxes[row[0]].min[axis], high = low;
+        for (const auto &box : boxes) {
+            sizes += box.size()[axis];
+            low  = std::min(low, box.min[axis]);
+            high = std::max(high, box.max[axis]);
+        }
+        const double between = double(boxes.size() - 1);
+        double       from    = space > 0 ? (low + high - sizes - space * between) / 2 : boxes[row.front()].min[axis];
+        if (space <= 0) space = (boxes[row.back()].max[axis] - from - sizes) / between;
+        std::vector<double> shifts(boxes.size());
+        for (const size_t i : row) {
+            shifts[i] = from - boxes[i].min[axis];
+            from += boxes[i].size()[axis] + space;
+        }
+        return shifts;
+    }
+
     static wxString align_text(const std::string &where)
     {
         wxString text;
@@ -1456,6 +1534,7 @@ protected:
             double value   = 0;
             bool   percent = false;
             if (word == "hole") hole = true;
+            else if (word == "modifier") step.region = hole = true; // where a hole would come, but it only changes settings
             else if (word == "engraved") engraved = true;
             else if (Side::known(word) && side_name.empty()) side_name = word;
             else if (kinds.count(word) && kind.empty()) kind = word;
@@ -1467,7 +1546,7 @@ protected:
         for (int i = 0; i < 3; ++i)
             if (step.amount[i] != 0 && (step.amount[i] < 0.2 || step.amount[i] > 500)) return wxString::Format(_L("A size has to be between %s and %s mm."), number(0.2), number(500));
 
-        if (is_text && object && hole) return _L("It is not clear what should be added.");
+        if ((is_text && object && hole) || (step.region && !object)) return _L("It is not clear what should be added.");
         step.hollow = engraved || (object && hole);
         auto side_of = [&]() {
             Side side(side_name, object->instance_bounding_box(0));
@@ -1520,7 +1599,9 @@ protected:
                 // Raised letters start a bit below the surface and engraved ones a bit above it.
                 const double from = step.hollow ? -found->range.to - tall : -found->range.to - 0.2, to = step.hollow ? -found->range.from + 0.2 : -found->range.from + tall;
                 step.mesh = std::make_shared<TriangleMesh>(body(letters(letter), to - from));
-                step.mesh->transform(object->instances.front()->get_matrix().inverse() * side.place(found->u, found->v, from), true);
+                const Transform3d pose = object->instances.front()->get_matrix().inverse() * side.place(found->u, found->v, from);
+                step.mesh->transform(pose, true);
+                if (const Matrix3d turned = pose.linear(); (turned * turned.transpose()).isIdentity(1e-6) && turned.determinant() > 0) step.pose = pose;
                 mention(sides.at(side_name));
             }
             mention(wxString::Format(_L("letters of %s mm"), number(letter)));
@@ -1539,8 +1620,9 @@ protected:
             if (ring && own.y() > own.x() - 0.8) return _L("The hole in the ring is too large.");
             if (kind == "loop" && (!object || step.hollow)) return _L("It is not clear where this should go.");
             step.setting = kind;
-            step.value   = utf(step.hollow ? _L("hole") : names.at(kind));
-            mention(step.hollow ? _L("hole") + " (" + names.at(kind) + ")" : names.at(kind));
+            const wxString what = step.region ? _L("Modifier") : _L("hole");
+            step.value   = utf(step.hollow ? what : names.at(kind));
+            mention(step.hollow ? what + " (" + names.at(kind) + ")" : names.at(kind));
             if (!object) {
                 step.title = names.at(kind);
                 step.mesh  = std::make_shared<TriangleMesh>(make_shape(kind, own));
@@ -1562,7 +1644,7 @@ protected:
                     const double u = at ? at->x() : 0., v = at ? at->y() : 0.;
                     const auto   depth = surface.depth(u, v);
                     if (!depth) return no_place;
-                    if (step.hollow && own.x() > 0.95 * side.width && own.y() > 0.95 * side.height) return wxString::Format(_L("Nothing of %s would remain around this hole."), clean(object->name));
+                    if (step.hollow && !step.region && own.x() > 0.95 * side.width && own.y() > 0.95 * side.height) return wxString::Format(_L("Nothing of %s would remain around this hole."), clean(object->name));
                     if (kind == "sphere") pose = side.place(u, v, -*depth);
                     else if (step.hollow) {
                         // From just above the highest surface around it down to the depth, counted from the middle.
@@ -1608,12 +1690,13 @@ protected:
         std::map<int, std::map<int, bool>>   solid; // object -> its parts
         std::set<int>                        gone;
         for (const auto &step : steps) {
-            if (step.object < 0 || (step.type != "remove" && step.type != "kind")) continue;
-            if (step.part < 0) { gone.insert(step.object); continue; }
+            if (step.object < 0 || (step.type != "remove" && step.type != "kind" && step.type != "detach")) continue;
+            if (step.part < 0 && step.type != "detach") { gone.insert(step.object); continue; }
             auto &parts = solid[step.object];
             if (parts.empty())
                 for (size_t i = 0; i < objects[step.object]->volumes.size(); ++i) parts[int(i)] = objects[step.object]->volumes[i]->is_model_part();
-            parts[step.part] = step.type == "kind" && step.value == "solid";
+            for (int part : step.parts) parts[part] = false;
+            if (step.part >= 0) parts[step.part] = step.type == "kind" && step.value == "solid";
         }
         return std::all_of(solid.begin(), solid.end(), [&gone](const auto &object) {
             return gone.count(object.first) || std::any_of(object.second.begin(), object.second.end(), [](const auto &part) { return part.second; });
@@ -1636,6 +1719,7 @@ protected:
             return (action["type"] == "range" && (action["setting"] == "layer_height" || action["setting"] == "")) || (action["type"] == "set" && (action["setting"] == "layer_height" || action["setting"] == "initial_layer_print_height" || action["setting"] == "raft_layers")); });
         const bool new_place   = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "plate" || (action["type"] == "copy" && action["value"] == "plates"); });
         auto       changes     = layer_changes(p).gcodes; // as they are after the steps so far
+        std::set<std::pair<int, int>> taken; // parts that stop being a part of their own
         auto object_name = [&](int index) { return clean(objects[index]->name); };
         auto new_name    = [](const Json &action) { // empty if it cannot be used
             const std::string value = action["value"];
@@ -1648,7 +1732,8 @@ protected:
         auto joined = [&](int index) { return std::any_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "merge" && about(other, index); }); };
         // Changes the shape of an object by what happens to its parts.
         auto reshapes = [](const Json &other) {
-            return other["type"] == "kind" || (!other["parts"].empty() && (other["type"] == "move" || other["type"] == "align" || other["type"] == "rotate" || other["type"] == "scale" || other["type"] == "mirror"));
+            static const std::set<std::string> always = {"kind", "units", "smooth"}, with_parts = {"move", "align", "rotate", "scale", "mirror", "distribute", "copy", "split", "merge", "retext"};
+            return always.count(other["type"]) > 0 || (!other["parts"].empty() && with_parts.count(other["type"]) > 0);
         };
 
         for (const auto &action : actions) {
@@ -1658,14 +1743,19 @@ protected:
             const Vec3d       amount(action["x"], action["y"], action["z"]);
             for (int index : chosen)
                 if (size_t(index) >= objects.size()) return _L("An object does not exist.");
-            const bool moves_parts = type == "move" || type == "rotate" || type == "scale" || type == "mirror" || type == "align";
+            // What changes the shape of an object, also for one of its parts.
+            static const std::set<std::string> moving = {"move", "rotate", "scale", "mirror", "align", "distribute", "copy", "split", "merge", "repair", "simplify", "smooth", "units", "retext"};
+            static const std::set<std::string> for_parts = {"remove", "filament", "rename", "kind", "set"};
+            const bool moves_parts = moving.count(type) > 0;
             // All there is of an object is the object itself.
-            if (moves_parts && type != "align" && chosen.size() == 1 && objects[chosen[0]]->volumes.size() == 1 && parts == std::vector<int>{0}) parts.clear();
-            const bool on_parts = !parts.empty() && (type == "remove" || type == "filament" || type == "rename" || type == "kind" || moves_parts); // for support they are overhangs
+            if ((moves_parts || type == "set") && type != "align" && type != "retext" && chosen.size() == 1 && objects[chosen[0]]->volumes.size() == 1 && parts == std::vector<int>{0}) parts.clear();
+            const bool on_parts = !parts.empty() && (moves_parts || for_parts.count(type) > 0); // for support they are overhangs
             if (on_parts) {
                 if (chosen.size() != 1) return _L("Parts have to belong to one object.");
+                // The parts that this proposal adds follow after those that are there.
+                const size_t added = type != "set" ? 0 : std::count_if(actions.begin(), actions.end(), [&](const Json &other) { return (other["type"] == "text" || other["type"] == "shape") && about(other, chosen[0]); });
                 for (int part : parts)
-                    if (size_t(part) >= objects[chosen[0]]->volumes.size()) return _L("A part does not exist.");
+                    if (size_t(part) >= objects[chosen[0]]->volumes.size() + added) return _L("A part does not exist.");
             }
             if (on_parts && (moves_parts || type == "kind") && objects[chosen[0]]->is_cut()) return _L("Objects with cut connectors are not supported.");
             // The other actions work on whole objects, which is not what an order about one part means.
@@ -1746,16 +1836,39 @@ protected:
                     step.filaments = Json::array({filaments[slot - 1]});
                     continue;
                 }
-                const wxString                refusal = read_setting(key, action["value"], option);
+                const bool                    drop    = action["value"] == "project" && !chosen.empty();
+                const wxString                refusal = read_setting(key, drop && print_config().has(key) ? short_value(print_config().opt_serialize(key)) : action["value"].get<std::string>(), option);
                 if (!refusal.empty()) return refusal;
                 if (!chosen.empty() && !per_object(key)) return wxString::Format(_L("%s always applies to the whole project."), setting_name(key));
+                if (!parts.empty() && !per_part(key)) return wxString::Format(_L("%s cannot be different for one part of an object."), setting_name(key));
+                for (int part : parts) {
+                    const auto  object = objects[chosen[0]];
+                    const int   fresh  = part - int(object->volumes.size());
+                    const auto  volume = fresh < 0 ? object->volumes[part] : nullptr;
+                    if (volume && !volume->is_model_part() && !volume->is_modifier() &&
+                        std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "kind" && about(other, chosen[0]) && std::count(other["parts"].begin(), other["parts"].end(), part) && other["value"] != "negative"; }))
+                        return wxString::Format(_L("%s has no print settings of its own, because it is not printed."), clean(volume->name));
+                    const bool        own   = volume && volume->config.has(key);
+                    const std::string above = object->config.has(key) ? object->config.opt_serialize(key) : print_config().opt_serialize(key);
+                    const std::string before = own ? volume->config.opt_serialize(key) : above, after = drop ? above : option->serialize();
+                    if (drop ? !own : before == after) continue; // already so
+                    Step &step   = add(chosen[0], fresh < 0 ? part : -1);
+                    step.fresh   = std::max(-1, fresh);
+                    step.setting = key;
+                    step.drop    = drop;
+                    step.value   = drop ? std::string() : after;
+                    step.title   = setting_name(key) + " (" + (volume ? clean(volume->name) : wxString(_L("new part"))) + ")";
+                    step.detail  = shown_value(key, before) + L" \x2192 " + shown_value(key, after) + (drop ? ", " + _L("no value of its own anymore") : wxString());
+                }
+                if (!parts.empty()) continue;
                 if (chosen.empty() && plate_has_own(plate, key)) return wxString::Format(_L("This plate has its own setting for %s. Change it in the settings of the plate."), setting_name(key));
                 std::vector<int> targets = chosen;
                 if (targets.empty()) targets.push_back(-1);
                 for (int index : targets) {
                     const bool        own    = index >= 0 && objects[index]->config.has(key);
                     const std::string before = own ? objects[index]->config.opt_serialize(key) : print_config().opt_serialize(key);
-                    if (before == option->serialize() && !(new_process && index < 0)) continue; // already so
+                    if (drop && !own) continue;
+                    if (!drop && before == option->serialize() && !(new_process && index < 0)) continue; // already so
                     if (comparing) {
                         Step &variant = variants[action["variant"].get<int>()];
                         Step  step;
@@ -1769,9 +1882,11 @@ protected:
                     Step &step  = add(index, -1);
                     step.setting = key;
                     step.value   = option->serialize();
+                    step.drop    = drop;
                     step.title   = setting_name(key) + (index >= 0 ? " (" + object_name(index) + ")" : wxString());
                     // With another profile the old value says nothing.
                     step.detail  = new_process && index < 0 ? shown_value(key, step.value) : shown_value(key, before) + L" \x2192 " + shown_value(key, step.value);
+                    if (drop) step.detail += ", " + _L("no value of its own anymore");
                     if (index < 0) step.detail += keep_their_own(p, actions, key, step.value);
                 }
             } else if (type == "filament") {
@@ -1903,6 +2018,76 @@ protected:
                     for (const auto &part : drawing->parts) step.detail += ", " + wxString::Format(_L("Filament %d"), part.slot);
                 if (drawing->loose > 1) step.detail += ", " + wxString::Format(_L("%d loose pieces"), drawing->loose);
                 if (step.careful) step.detail += " (" + _L("painting, brim ears, a variable layer height and settings of separate parts are lost") + ")";
+            } else if ((type == "split" || type == "merge" || type == "copy") && !parts.empty()) {
+                const auto  object  = objects[chosen[0]];
+                const auto &volumes = object->volumes;
+                auto together = [&](Step &step) { // a step that is about all these parts
+                    step.part   = -1;
+                    step.parts  = parts;
+                    step.reason = type;
+                    for (int part : parts) step.ids.push_back(volumes[part]->id().id);
+                    step.title  = clean(volumes[parts[0]]->name) + (parts.size() > 1 ? wxString::Format(" +%d", int(parts.size()) - 1) : wxString());
+                };
+                if (type == "copy") {
+                    const int copies = int(amount.x());
+                    if (copies != amount.x() || copies < 1 || copies * parts.size() > 50) return _L("1 to 50 copies can be added at once.");
+                    if (action["value"] != "") return _L("Only a whole object can be copied to other plates.");
+                    for (int part : parts) {
+                        Step &step  = add(chosen[0], part);
+                        step.type   = "copypart";
+                        step.reason = type;
+                        step.times  = copies;
+                        step.amount = Vec3d(amount.y(), amount.z(), 0);
+                        step.detail = wxString::Format(copies == 1 ? _L("%d extra copy") : _L("%d extra copies"), copies) + ", " + _L("in the same object");
+                        for (int axis = 0; axis < 2; ++axis)
+                            if (step.amount[axis] != 0) step.detail += ", " + wxString("XY"[axis]) + " " + (step.amount[axis] > 0 ? "+" : "") + number(step.amount[axis]) + " mm";
+                    }
+                } else if (type == "merge") {
+                    if (action["setting"] != "") return _L("It is not clear how to merge.");
+                    if (parts.size() < 2) return _L("At least two parts are needed to merge them.");
+                    if (std::any_of(parts.begin(), parts.end(), [&](int part) { return volumes[part]->type() != volumes[parts[0]]->type(); }) &&
+                        std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "kind" && about(other, chosen[0]); }))
+                        return _L("Only parts of the same kind can become one part.");
+                    Step &step = add(chosen[0], parts[0]);
+                    step.type  = "fuse";
+                    together(step);
+                    const wxString text = action["value"] == "" ? wxString() : new_name(action);
+                    if (action["value"] != "" && text.empty()) return _L("This name cannot be used.");
+                    step.value = utf(text);
+                    wxString names;
+                    for (size_t i = 0; i < std::min<size_t>(parts.size(), 5); ++i) names += (i ? ", " : "") + clean(volumes[parts[i]]->name);
+                    if (parts.size() > 5) names += wxString::Format(" +%d", int(parts.size()) - 5);
+                    step.title  = _L("Merge into one part");
+                    step.detail = names;
+                    if (!text.empty()) step.detail += "; " + wxString::Format(_L("new name: %s"), text);
+                    if (!object->brim_points.empty()) {
+                        step.careful = true;
+                        step.detail += " (" + _L("their brim ears are lost") + ")";
+                    }
+                    const auto own = [&](int part) { auto config = volumes[part]->config.get(); config.erase("extruder"); return config; };
+                    if (std::any_of(parts.begin(), parts.end(), [&](int part) { return own(part) != own(parts[0]); })) {
+                        step.careful = true;
+                        step.detail += " (" + wxString::Format(_L("they all get the settings of %s"), clean(volumes[parts[0]]->name)) + ")";
+                    }
+                } else if (action["value"] == "objects") {
+                    if (std::none_of(parts.begin(), parts.end(), [&](int part) { return volumes[part]->is_model_part(); })) return _L("At least one solid part is needed for an object of its own.");
+                    Step &step  = add(chosen[0], parts[0]);
+                    step.type   = "detach";
+                    together(step);
+                    step.detail = _L("becomes an object of its own");
+                } else if (action["value"] == "" || action["value"] == "parts") {
+                    for (int part : parts) {
+                        if (!volumes[part]->is_splittable()) return wxString::Format(_L("%s cannot be split any further."), clean(volumes[part]->name));
+                        Step &step  = add(chosen[0], part);
+                        step.type   = "splitpart";
+                        step.reason = type;
+                        step.detail = _L("split into its loose pieces");
+                    }
+                } else
+                    return _L("It is not clear how to split.");
+                if (steps.empty() || (steps.back().type != "fuse" && steps.back().type != "detach")) continue;
+                for (int part : parts)
+                    if (!taken.insert({chosen[0], part}).second) return _L("The proposal contains a step twice.");
             } else if (type == "split" || type == "merge") {
                 const bool merge = type == "merge";
                 if (merge && chosen.size() < 2) return _L("At least two objects are needed to merge them.");
@@ -1912,7 +2097,7 @@ protected:
                     if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
                     if (object->instances.size() != 1) return _L("An object with several copies cannot be split or merged.");
                     for (const auto &other : actions) {
-                        static const std::set<std::string> fits = {"set", "filament", "move", "rename", "mirror", "rotate", "scale", "align"};
+                        static const std::set<std::string> fits = {"set", "filament", "move", "rename", "mirror", "rotate", "scale", "align", "distribute", "units", "repair", "simplify", "smooth"};
                         const auto about = other["objects"].get<std::vector<int>>();
                         if (&other != &action && std::find(about.begin(), about.end(), index) != about.end() && !fits.count(other["type"]))
                             return _L("Split or merge in a separate order: another step in this proposal is about the same object.");
@@ -2418,6 +2603,130 @@ protected:
                     step.value  = what;
                     step.detail = what == "solid" ? _L("becomes solid") : what == "negative" ? _L("becomes negative, so it takes material away") : _L("becomes a modifier");
                 }
+            } else if (type == "distribute") {
+                const std::string where = action["setting"];
+                const int         axis  = where == "x" ? 0 : where == "y" ? 1 : where == "z" ? 2 : -1;
+                const auto       &which = parts.empty() ? chosen : parts;
+                if (axis < 0 || amount.x() < 0 || amount.x() > 1000) return _L("It is not clear how to distribute.");
+                if (std::set<int>(which.begin(), which.end()).size() != which.size()) return _L("The proposal contains a step twice.");
+                if (which.size() < (amount.x() > 0 ? 2u : 3u)) return _L("At least three objects or parts are needed for equal space between them, or two with a given space.");
+                if (parts.empty()) {
+                    std::set<int> homes;
+                    for (int index : chosen) {
+                        if (objects[index]->instances.size() != 1) return _L("An object with several copies cannot be aligned.");
+                        homes.insert(p->get_partplate_list().find_instance_belongs(index, 0));
+                    }
+                    if (axis == 2) return _L("An object cannot float above the plate. Ask to make them one object as well.");
+                    if (homes.size() > 1) return _L("These objects are on different plates. Move them to one plate first.");
+                }
+                Step &step  = add(chosen[0], -1);
+                step.axis   = axis;
+                step.amount = Vec3d(amount.x(), 0, 0);
+                step.parts  = parts;
+                if (parts.empty()) step.objects = chosen;
+                for (int one : which) step.ids.push_back(parts.empty() ? objects[one]->id().id : objects[chosen[0]]->volumes[one]->id().id);
+                step.title  = parts.empty() ? wxString::Format(_L("%d objects"), int(which.size())) : parts_text(int(which.size()));
+                step.detail = axis == 0 ? _L("equal space from left to right") : axis == 1 ? _L("equal space from front to back") : _L("equal space from bottom to top");
+                if (amount.x() > 0) step.detail += ", " + number(amount.x()) + " mm";
+            } else if (type == "printable") {
+                const std::string what = action["value"];
+                if (what != "on" && what != "off") return _L("It is not clear whether this should be printed.");
+                for (int index : chosen) {
+                    const auto &instances = objects[index]->instances;
+                    if (std::all_of(instances.begin(), instances.end(), [&](const ModelInstance *instance) { return instance->printable == (what == "on"); })) continue; // already so
+                    Step &step  = add(index, -1);
+                    step.value  = what;
+                    step.detail = what == "on" ? _L("will be printed") : _L("stays on the plate, but is not printed");
+                }
+            } else if (type == "repair" || type == "simplify" || type == "smooth" || type == "units") {
+                if (type == "repair" && !is_windows10()) return _L("Repairing a model only works on Windows.");
+                const double percent = amount.x() == 0 ? 50 : amount.x();
+                if (type == "simplify" && (percent < 1 || percent > 95)) return _L("From 1 to 95 percent of the triangles can stay.");
+                const auto unit = AssistantParts::unit(action["value"]);
+                if (type == "units" && !unit) return _L("It is not clear in which unit the model was made.");
+                const size_t earlier = steps.size();
+                wxString     useless; // why nothing had to happen
+                for (int index : chosen) {
+                    const auto object = objects[index];
+                    if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
+                    std::vector<const ModelVolume *> about;
+                    for (size_t i = 0; i < object->volumes.size(); ++i)
+                        if (parts.empty() || std::count(parts.begin(), parts.end(), int(i))) about.push_back(object->volumes[i]);
+                    const wxString name  = parts.empty() ? object_name(index) : clean(about.front()->name);
+                    const bool     paint = std::any_of(about.begin(), about.end(), [](const ModelVolume *part) { return AssistantParts::painted(*part); });
+                    size_t         now = 0, then = 0, most = 0;
+                    for (const auto part : about) {
+                        now += part->mesh().facets_count();
+                        then += AssistantParts::simplified(part->mesh().facets_count(), percent);
+                        most = std::max(most, part->mesh().facets_count());
+                    }
+                    wxString detail;
+                    if (type == "repair") {
+                        int errors = 0;
+                        for (const auto part : about) errors += errors_of(*part);
+                        if (!errors) { useless = wxString::Format(_L("%s has no errors that need repair."), name); continue; }
+                        detail = wxString::Format(_L("repair the model (%d errors)"), errors);
+                    } else if (type == "simplify") {
+                        if (then >= now) { useless = wxString::Format(_L("%s has too few triangles to make it simpler."), name); continue; }
+                        detail = wxString::Format(_L("from %d to about %d triangles"), int(now), int(then));
+                    } else if (type == "smooth") {
+                        if (now * 4 > 1000000) return wxString::Format(_L("%s would get too many triangles. Make it simpler first."), name);
+                        detail = wxString::Format(_L("smoother and rounder, from %d to %d triangles"), int(now), int(now * 4));
+                    } else {
+                        if (std::all_of(about.begin(), about.end(), [&](const ModelVolume *part) { return AssistantParts::converted(*part, *unit) != unit->back; })) continue; // already so
+                        const Vec3d size = box_of(*object, about).size() * unit->factor;
+                        if (size.maxCoeff() > 5000 || size.maxCoeff() < 0.1) return wxString::Format(_L("%s would become %s mm, so that is not the right unit."), name, number(size.maxCoeff()));
+                        const wxString other = unit->inches ? _L("inches") : _L("metres");
+                        detail = wxString::Format(unit->back ? _L("from mm back to %s") : _L("from %s to mm"), other) + ", " + number(size.x()) + L" \x00D7 " + number(size.y()) + L" \x00D7 " + number(size.z()) + " mm";
+                    }
+                    for (int part : parts.empty() ? std::vector<int>{-1} : parts) {
+                        Step &step   = add(index, part);
+                        step.setting = type;
+                        step.value   = action["value"];
+                        step.amount  = Vec3d(percent, 0, 0);
+                        step.detail  = parts.size() < 2 ? detail : type == "repair" ? wxString(_L("repair the model")) : type == "simplify" ? wxString::Format(_L("keep %s%% of the triangles"), number(percent)) : detail;
+                        step.careful = paint && type != "units";
+                        if (step.careful) step.detail += " (" + _L("Painting may change") + ")";
+                    }
+                }
+                if (steps.size() == earlier && !useless.empty()) return useless;
+            } else if (type == "retext") {
+                if (chosen.size() != 1 || parts.size() > 1) return _L("The text of one part can be changed at a time.");
+                const auto     object = objects[chosen[0]];
+                const int      part   = parts.empty() ? (object->volumes.size() == 1 ? 0 : -1) : parts[0];
+                const wxString text   = wxString(utf(action["value"].get<std::string>())).Trim().Trim(false);
+                if (part < 0) return _L("It is not clear which text should change.");
+                if (text.empty() || text.length() > 60 || clean(utf(text)) != text) return _L("This text cannot be used.");
+                const auto        volume = object->volumes[part];
+                const std::string before = volume->is_text() ? volume->get_text_info().m_text : volume->name;
+                if (before == utf(text)) continue; // already so
+                // How wide the object is there, as seen along the text.
+                BoundingBoxf3 room;
+                for (const auto other : object->volumes)
+                    if (other != volume && other->is_model_part()) room.merge(other->mesh().transformed_bounding_box(volume->get_matrix().inverse() * other->get_matrix()));
+                // The middle of the text stays, so the nearest side counts.
+                const double middle  = volume->mesh().bounding_box().center().x();
+                const auto   changed = AssistantParts::change_text(*volume, before, utf(text), room.defined ? 1.92 * std::min(middle - room.min.x(), room.max.x() - middle) : 0.);
+                if (!changed) return wxString::Format(_L("%s is not a text that can be changed here. Remove it and add a new text instead."), clean(volume->name));
+                Step &step  = add(chosen[0], part);
+                step.value  = utf(text);
+                step.mesh   = std::make_shared<TriangleMesh>(changed->mesh);
+                step.title  = clean(before);
+                step.detail = wxString::Format(_L("text \"%s\""), text);
+                if (changed->smaller < 0.995) step.detail += ", " + wxString::Format(_L("letters at %s%% of their size, so that it fits"), number(changed->smaller * 100));
+            } else if (type == "copy" && action["value"] == "fill") {
+                if (chosen.size() != 1) return _L("The plate can be filled with copies of one object.");
+                const auto object = objects[chosen[0]];
+                if (object->is_cut()) return _L("Objects with cut connectors are not supported.");
+                if (!is_printable(*object)) return _L("This object is set to not printable, so the plate cannot be filled with it.");
+                if (std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.type == "fill"; })) return _L("The plate can be filled with copies of one object.");
+                const int home = p->get_partplate_list().find_instance_belongs(chosen[0], 0);
+                if (home >= 0 && home < p->get_partplate_list().get_plate_count() && p->get_partplate_list().is_locked(home)) return _L("That plate is locked.");
+                Step &step  = add(chosen[0], -1);
+                step.type   = "fill";
+                step.reason = type;
+                step.ids    = {object->id().id};
+                step.detail = _L("fill the plate with copies");
             } else if (type == "copy") {
                 const int copies = int(amount.x());
                 if (copies != amount.x() || copies < 1 || copies * chosen.size() > 50) return _L("1 to 50 copies can be added at once.");
@@ -2502,7 +2811,7 @@ protected:
             touched.push_back(step.object);
             for (int index : touched) {
                 const auto gone = removed.find(index);
-                if (gone != removed.end() && (gone->second.empty() || gone->second.count(step.part))) return _L("The proposal changes something that is also removed.");
+                if (gone != removed.end() && (gone->second.empty() || gone->second.count(step.part) || std::any_of(step.parts.begin(), step.parts.end(), [&](int part) { return gone->second.count(part) > 0; }))) return _L("The proposal changes something that is also removed.");
             }
             for (const auto &other : steps) // support blockers and enforcers that go
                 if (step.part >= 0 && other.type == "support" && other.value == "remove" && other.object == step.object && std::count(other.ids.begin(), other.ids.end(), objects[step.object]->volumes[step.part]->id().id))
@@ -2514,16 +2823,26 @@ protected:
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&needed](const Step &step) {
             return step.type == "set" && step.reason.empty() && std::any_of(needed.begin(), needed.end(), [&step](const Step &other) { return other.type == "set" && !other.reason.empty() && other.object == step.object && other.setting == step.setting; });
         }), steps.end());
-        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "arrange", "slice", "save", "export"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "fill", "arrange", "slice", "save", "export"};
         auto rank = [](const Step &step) {
             if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
-            if (step.type == "align" || step.type == "kind") return std::ptrdiff_t(2);
+            static const std::set<std::string> changes = {"align", "kind", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"};
+            if (changes.count(step.type)) return std::ptrdiff_t(2);
             if (step.type == "join") return std::ptrdiff_t(3);
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
             return position >= 2 && position <= 10 ? 2 : position == 12 ? 11 : position == 15 || position == 16 ? 14 : position; // changes keep the order in which they were proposed
         };
         // An object finds its place after it got its size, because turning and scaling put it back on the plate.
-        auto turn = [&](const Step &step) { return rank(step) * 2 + (step.part < 0 && (step.type == "move" || step.type == "align") ? 1 : 0); };
+        // Other units come before any size, and what makes parts or takes them together after everything about those parts.
+        auto turn = [&](const Step &step) -> std::ptrdiff_t {
+            if (step.type == "units") return 3;
+            if (step.type == "set" && step.fresh >= 0) return 7;
+            if (step.type == "copypart") return 8;
+            if (step.type == "splitpart") return 9;
+            if (step.type == "fuse") return 10;
+            if (step.type == "detach") return 11;
+            return rank(step) * 2 + (step.part < 0 && step.parts.empty() && (step.type == "move" || step.type == "align" || step.type == "distribute") ? 1 : 0);
+        };
         std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return turn(a) < turn(b); });
         for (const char *once : {"orient", "arrange", "slice", "save"})
             if (std::count_if(steps.begin(), steps.end(), [once](const Step &step) { return step.type == once; }) > 1) return _L("The proposal contains a step twice.");
@@ -2722,14 +3041,158 @@ protected:
             if (target.step->type == "support") moved[target.object] = before[target.object].offset - target.object->instances.front()->get_offset();
         for (auto &[object, shift] : moved) shift.z() = 0;
 
-        std::set<ModelObject *> changed, extended;
+        std::set<ModelObject *> changed, extended, remeshed, detached;
         std::vector<ModelObject *> joined;
+        std::map<ModelObject *, std::vector<ModelVolume *>> fresh; // the parts that were added
+        std::vector<std::pair<ModelObject *, ModelVolume *>> fused, moved_out; // are in another part or another object now
         bool                    colours = false;
+        auto                    volumes_of = [](const Step &step, const ModelObject &object) { // in the order of the step
+            std::vector<ModelVolume *> found;
+            for (const size_t id : step.ids)
+                for (const auto volume : object.volumes)
+                    if (volume->id().id == id) found.push_back(volume);
+            return found;
+        };
         for (const auto &[step, object, part] : targets) {
             if (step->type == "copy" || step->type == "plate" || step->type == "cut" || step->type == "split" || step->type == "merge") continue;
             if (!object) continue; // a new one, see below
             changed.insert(object);
-            if (step->type == "set") {
+            if (step->type == "set" && (part || step->fresh >= 0)) {
+                auto &added = fresh[object];
+                if (!part && size_t(step->fresh) >= added.size()) return _L("A part does not exist.");
+                ModelVolume *volume = part ? part : added[step->fresh];
+                if (step->drop) volume->config.erase(step->setting);
+                else {
+                    std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
+                    option->deserialize(step->value);
+                    DynamicPrintConfig values;
+                    values.set_key_value(step->setting, option.release());
+                    std::set<std::string> asked;
+                    for (const auto &other : targets)
+                        if (other.object == object && other.part == part && other.step->type == "set" && other.step->fresh == step->fresh) asked.insert(other.step->setting);
+                    add_linked(values, asked);
+                    for (const auto &key : values.keys())
+                        if (per_part(key)) volume->config.set_key_value(key, values.option(key)->clone());
+                }
+                ObjectVolumeID id;
+                id.object = object;
+                id.volume = volume;
+                if (part) list->object_config_options_changed(id); // the list does not know the others yet, and shows their settings then
+            } else if (step->type == "set" && step->drop) {
+                object->config.erase(step->setting);
+                auto &known = before[object].support.values; // the choice of the user from now on
+                known.erase(std::remove_if(known.begin(), known.end(), [&](const SupportChange::Value &value) { return value.key == step->setting; }), known.end());
+                ObjectVolumeID id;
+                id.object = object;
+                list->object_config_options_changed(id);
+            } else if (step->type == "printable") {
+                for (auto instance : object->instances) instance->printable = step->value == "on";
+                const size_t index = index_of(object);
+                list->GetModel()->SetObjectPrintableState(step->value == "on" ? piPrintable : piUnprintable, list->GetModel()->GetItemById(int(index)));
+                p->get_view3D_canvas3D()->update_instance_printable_state_for_objects({index});
+            } else if (step->type == "repair") {
+                ProgressDialog dialog(_L("Repairing model object"), "", 100, wxGetApp().mainframe, wxPD_AUTO_HIDE | wxPD_APP_MODAL | wxPD_CAN_ABORT | wxPD_SHOW_PERCENT);
+                std::string    problem;
+                const int      place    = part ? int(std::find(object->volumes.begin(), object->volumes.end(), part) - object->volumes.begin()) : -1;
+                const bool     finished = fix_model_by_win10_sdk_gui(*object, place, dialog, wxString::Format(_L("Repair object: %s"), step->title), problem);
+                dialog.Update(100, "");
+                if (!finished) return cancelled();
+                if (!problem.empty()) return _L("The model could not be repaired.") + " " + _(problem);
+                remeshed.insert(object);
+            } else if (step->type == "simplify" || step->type == "smooth" || step->type == "units") {
+                wxBusyCursor wait;
+                for (auto volume : object->volumes) {
+                    if (part && volume != part) continue;
+                    if (step->type == "simplify") AssistantParts::simplify(*volume, step->amount.x());
+                    else if (step->type == "smooth") {
+                        if (!AssistantParts::smooth(*volume)) return wxString::Format(_L("\"%s\" part's mesh contains errors. Please repair it first."), clean(volume->name));
+                    } else if (const auto unit = AssistantParts::unit(step->value); AssistantParts::converted(*volume, *unit) == unit->back)
+                        AssistantParts::convert(*volume, *unit);
+                }
+                if (step->type == "units") object->brim_points.clear(); // as Bambu Studio does
+                remeshed.insert(object);
+            } else if (step->type == "retext") {
+                auto info = part->get_text_info();
+                part->reset_extra_facets();
+                part->set_mesh(TriangleMesh(*step->mesh));
+                AssistantParts::new_mesh(*part);
+                if (part->is_text()) {
+                    info.m_text = info.text_configuration.text = step->value;
+                    part->set_text_info(info);
+                }
+                part->name = step->value;
+                if (object->volumes.size() > 1) {
+                    const auto place = std::find(object->volumes.begin(), object->volumes.end(), part) - object->volumes.begin();
+                    list->GetModel()->SetName(utf(step->value), list->GetModel()->GetVolumeItem(list->GetModel()->GetItemById(int(index_of(object))), int(place)));
+                }
+                remeshed.insert(object);
+            } else if (step->type == "copypart") {
+                Vec3d away(step->amount);
+                if (away.isZero()) away.x() = box_of(*object, {part}).size().x() + 2;
+                const Transform3d placed = object->instances.empty() ? Transform3d::Identity() : object->instances.front()->get_matrix();
+                for (int i = 1; i <= step->times; ++i) {
+                    const Vec3d shift = placed.linear().inverse() * Vec3d(away * i);
+                    auto        copy  = object->add_volume(*part);
+                    copy->set_new_unique_id(); // a copy starts with the identity of its original
+                    copy->ensure_part_guid(true);
+                    copy->set_offset(copy->get_offset() + shift);
+                    copy->set_assemble_from_transform(Transform3d(Eigen::Translation3d(shift) * part->get_assemble_transformation().get_matrix()));
+                }
+                object->invalidate_bounding_box();
+                object->ensure_on_bed();
+                extended.insert(object);
+                colours = true;
+            } else if (step->type == "splitpart") {
+                if (!AssistantParts::split(*object, *part, wxGetApp().preset_bundle->filament_presets.size())) return wxString::Format(_L("%s could not be split."), step->title);
+                object->invalidate_bounding_box();
+                extended.insert(object);
+                remeshed.insert(object);
+                colours = true;
+            } else if (step->type == "fuse") {
+                const auto parts = volumes_of(*step, *object);
+                if (parts.size() != step->ids.size() || std::any_of(parts.begin(), parts.end(), [&](const ModelVolume *one) { return one->type() != parts[0]->type(); })) return _L("Only parts of the same kind can become one part.");
+                auto merged = AssistantParts::merge(*object, parts, [&](const ModelVolume &one) { return slot_of(*object, one); });
+                if (!step->value.empty()) merged->name = step->value;
+                for (const auto one : parts) fused.emplace_back(object, one);
+                extended.insert(object);
+                remeshed.insert(object);
+                colours = true;
+            } else if (step->type == "detach") {
+                const auto parts = volumes_of(*step, *object);
+                auto       other = p->model().add_object(*object); // with everything of the object, and then without its other parts
+                for (size_t i = object->volumes.size(); i-- > 0;)
+                    if (std::find(parts.begin(), parts.end(), object->volumes[i]) == parts.end()) other->delete_volume(i);
+                if (other->volumes.size() == 1) { // the only part goes by what its object says
+                    other->config.apply(other->volumes.front()->config.get());
+                    other->volumes.front()->config.reset();
+                }
+                other->name = parts.front()->name;
+                other->input_file.clear();
+                for (const auto one : parts) moved_out.emplace_back(object, one);
+                detached.insert(other);
+                colours = true;
+            } else if (step->type == "distribute") {
+                std::vector<BoundingBoxf3> boxes;
+                std::vector<ModelObject *> group;
+                const auto                 parts = step->parts.empty() ? std::vector<ModelVolume *>() : volumes_of(*step, *object);
+                for (const size_t id : step->ids)
+                    for (const auto other : objects)
+                        if (step->parts.empty() && other->id().id == id) group.push_back(other);
+                for (const auto one : parts) boxes.push_back(box_of(*object, {one}));
+                for (const auto other : group) boxes.push_back(box_of(*other));
+                if (boxes.size() < 2) return _L("It is not clear how to distribute.");
+                const auto shifts = equal_space(boxes, step->axis, step->amount.x());
+                for (size_t i = 0; i < parts.size(); ++i) change_part(*object, *parts[i], Transform3d(Eigen::Translation3d(Vec3d(Vec3d::Unit(step->axis) * shifts[i]))));
+                for (size_t i = 0; i < group.size(); ++i) {
+                    group[i]->instances.front()->set_offset(group[i]->instances.front()->get_offset() + Vec3d::Unit(step->axis) * shifts[i]);
+                    group[i]->invalidate_bounding_box();
+                    changed.insert(group[i]);
+                }
+                if (!parts.empty()) {
+                    object->invalidate_bounding_box();
+                    object->ensure_on_bed();
+                }
+            } else if (step->type == "set") {
                 std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
                 option->deserialize(step->value);
                 DynamicPrintConfig values;
@@ -2787,7 +3250,11 @@ protected:
                 volume->name      = utf(blocks ? _L("Support Blocker") : _L("Support Enforcer")) + " " + utf(number(step->overhang.from)) + " mm";
                 extended.insert(object);
             } else if (step->mesh) {
-                auto volume  = object->add_volume(TriangleMesh(*step->mesh), step->hollow ? ModelVolumeType::NEGATIVE_VOLUME : ModelVolumeType::MODEL_PART);
+                TriangleMesh mesh(*step->mesh);
+                if (step->pose) mesh.transform(step->pose->inverse(), true);
+                auto volume  = object->add_volume(std::move(mesh), step->region ? ModelVolumeType::PARAMETER_MODIFIER : step->hollow ? ModelVolumeType::NEGATIVE_VOLUME : ModelVolumeType::MODEL_PART);
+                if (step->pose) volume->set_transformation(Geometry::Transformation(Transform3d(*step->pose * volume->get_matrix())));
+                fresh[object].push_back(volume);
                 volume->name = step->value;
                 if (step->slot && !step->hollow) volume->config.set_key_value("extruder", new ConfigOptionInt(step->slot));
                 object->invalidate_bounding_box();
@@ -2899,7 +3366,31 @@ protected:
             list->delete_from_model_and_list(gone);
             p->set_suppress_assemble_delete_propagation(false);
         }
+        for (auto object : remeshed) {
+            object->invalidate_bounding_box();
+            object->ensure_on_bed();
+            Slic3r::save_object_mesh(*object);
+        }
         for (auto object : extended) list->reorder_volumes_and_get_selection(int(index_of(object)));
+        for (const auto *parts : {&fused, &moved_out}) {
+            if (parts->empty()) continue;
+            std::vector<ItemForDelete> gone;
+            for (const auto &[object, volume] : *parts) gone.emplace_back(itVolume, int(index_of(object)), int(std::find(object->volumes.begin(), object->volumes.end(), volume) - object->volumes.begin()));
+            std::sort(gone.begin(), gone.end(), [](const ItemForDelete &a, const ItemForDelete &b) { return std::tie(a.obj_idx, a.sub_obj_idx) < std::tie(b.obj_idx, b.sub_obj_idx); });
+            // In the assembly view a part that moved to another object is still the same part.
+            p->set_suppress_assemble_delete_propagation(parts == &moved_out);
+            list->delete_from_model_and_list(gone);
+            p->set_suppress_assemble_delete_propagation(false);
+        }
+        for (auto object : detached) {
+            object->invalidate_bounding_box();
+            object->ensure_on_bed();
+            Slic3r::save_object_mesh(*object);
+            p->model().set_assembly_pos(object);
+            p->ensure_model_object_volume_assemble_initialized(object);
+            list->paste_objects_into_list({index_of(object)});
+        }
+        for (auto object : remeshed) list->update_item_error_icon(int(index_of(object)), -1);
         for (auto object : changed) {
             const auto known = before.find(object);
             if (known == before.end()) continue;
