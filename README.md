@@ -17,7 +17,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Check a project before you print it**, and propose fixes for real problems.
 - **Change print settings**, for the whole project, for one object, or only between two heights.
 - **Change filament settings** such as the temperature, within the limits of the filament.
-- **Edit the plate:** move, rotate, scale, mirror, copy, rename, remove, orient and arrange objects, and assign filaments.
+- **Edit the plate:** move, rotate, scale, mirror, align, copy, rename, remove, orient and arrange objects, and assign filaments. Also one part of an object, a size in mm, or a hole made by taking one object away from another.
 - **Compare:** slice several variants and show the difference in time and filament, for example to print faster, stronger or nicer.
 - **Cut** an object into pieces, with or without connectors, **split** it into its loose parts, or **merge** objects.
 - **Draw a model:** describe what you want, such as a flower with a hole for a magnet, a phone stand or a key ring. The assistant draws it in one or more filaments, and changes it when you ask.
@@ -29,7 +29,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 
-The assistant cannot start a print, control the printer, change G-code, or open and save files. It can make mistakes, so check the result before you print.
+The assistant cannot start a print, control the printer, change G-code, or open files. It saves or exports only through the usual window, where you choose the place. It can make mistakes, so check the result before you print.
 
 ## Status
 
@@ -44,6 +44,20 @@ Mosu Studio AI is in **alpha**.
 Do you use macOS or another version of Linux? Then it helps a lot if you try it and tell us what works and what does not. Use the latest version of Claude Code or Codex.
 
 There are no ready-made downloads yet, so you have to [build the app yourself](#build).
+
+## Print
+
+Bambu Lab only accepts some print commands from software that it signed itself. Mosu Studio AI is not, so a printer can refuse a print that you start directly from this app. Slice in Mosu Studio AI, and print in one of these ways:
+
+| Way | How | Works on |
+| - | - | - |
+| Bambu Connect | Choose **Print with Bambu Connect** in the menu of the print button. This [small program by Bambu Lab](https://wiki.bambulab.com/en/software/bambu-connect) opens with your sliced plate | Windows, macOS |
+| Bambu Studio | Choose **Print with Bambu Studio** in the same menu. The official version opens with your sliced plate | Windows, macOS, Linux |
+| SD card or USB drive | Choose **Export plate sliced file**, and start the print on the printer | All systems |
+
+The app chooses Bambu Connect if it is installed, and otherwise Bambu Studio. You choose the printer and start the print there. The other options stay in the menu, for example for a printer in LAN mode with Developer Mode on.
+
+The hand-over is new. So far it has only been tested on Windows, with Bambu Studio.
 
 ## Use the assistant
 
@@ -93,4 +107,4 @@ Mosu Studio AI is licensed under the [GNU Affero General Public License, version
 
 If you share this software or a modified version of it, or let others use a modified version over a network, you must make its source code available under the same license.
 
-The Bambu networking plugin is based on non-free libraries. It is optional and adds network functions. Without it you can still print from an SD card after slicing.
+The Bambu networking plugin is based on non-free libraries. It is optional and adds network functions. Without it you can still [print in other ways](#print).

@@ -47,6 +47,10 @@ There is one conversation. After you switch, the other provider gets the convers
 including answers of the previous provider and changes that were made or restored. In long conversations the oldest
 messages are left out. The pencil at the top starts an empty conversation.
 
+The clock next to it shows **earlier conversations**. They are kept on this computer only, in the folder `assistant` of the data
+folder of the app, without photos. The last 50 stay, and you can delete one or all of them. When you open one again, you can read
+it and continue with it; changes from back then can no longer be restored. It only goes to a provider with your next question.
+
 - **Model**: for Codex the list comes from the CLI (`codex debug models`). For Claude these are fixed names that follow
   the newest version. *Default* leaves the choice to the CLI.
 - **Effort**: from low (fast) to maximum (slow, and counts more towards your limit).
@@ -63,10 +67,13 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Change settings between two heights | such as finer layers at a curved top; per object |
 | Change filament settings | temperatures, flow, speed limit, cooling, shrinkage and price, within safe limits |
 | Assign filament | to an object or part; painted surfaces keep their colour |
-| Rotate, scale, mirror, move, copy | whole objects; up to 50 copies at a time |
+| Rotate, scale, mirror, move | whole objects or parts of an object, by percent or to a size in mm |
+| Align | center objects on each other or on the plate, put sides in line, or stack them; also the parts of an object |
+| Copy | whole objects; up to 50 copies at a time |
+| Holes and negative parts | take one object away from another, or make a part negative, solid or a modifier |
 | Rename | an object, or a part of it |
 | Split and merge | an object of loose pieces into objects or parts, or several objects into one |
-| Remove | objects, or solid parts of an object |
+| Remove | objects, or parts of an object, negative parts and modifiers included |
 | Orient and arrange automatically | with the functions of Bambu Studio; arranging applies to the current plate |
 | Slice | shows time, filament and warnings, and compares with the previous time |
 | Compare variants | slices the current settings and up to 4 variants, and then puts everything back; **Use this** chooses a variant |
@@ -144,19 +151,19 @@ into a new JPEG, so its location and camera details are left out. Later question
 that there was a photo.
 
 The conversation can contain answers of the other provider. Switching provider stops a running question. Opening another
-project clears the conversation and the proposal.
+project starts a new conversation and clears the proposal.
 
 ## Safety
 
 - The provider only delivers text and proposed actions. The app checks these against the open project and lets Bambu Studio
   carry them out. Unknown actions, settings, values, objects and filaments are refused.
-- A clear instruction, such as "remove the blue part", is carried out at once. **Restore** undoes it, including print
-  settings, profiles and pauses. Comparing changes nothing, so it also starts without confirmation.
-- You have to confirm first in case of doubt, with an example question, when your question does not ask for that action
-  itself, or when another window of Bambu Studio is open. For this the app looks in every sentence for a verb that fits the
-  action, or for a general verb such as "set" together with the subject. So "Set the infill to 30%" gives no permission to
-  change the walls, and "Should I increase the infill?" is not an instruction. This works in all languages of Bambu Studio.
-  If the app does not recognise an instruction, you simply confirm it. That also goes for a sentence that says "not".
+- When you ask for a change, it is carried out at once, in every language. **Restore** undoes it, including print settings,
+  profiles and pauses. Comparing changes nothing.
+- You only confirm what the assistant proposes by itself, what follows from an example button or a photo, a change that loses
+  work such as painting, and a change while another window of Bambu Studio is open.
+- The provider decides whether your question asks for a change. A text in a project could try to mislead it, so look at what was
+  carried out: the panel always shows it. The assistant cannot print. It saves or exports only through the window of the app,
+  where you choose the place or cancel, so nothing leaves the project without you.
 - Claude gets no tools, MCP servers or user settings. For Codex the shell, apps, plugins, browser, subagents and web search
   are switched off, and the sandbox stays read-only.
 - The process gets a fixed list of environment variables, so no API keys or tokens of other programs. Proxy settings are
@@ -178,23 +185,18 @@ For a new or changed text:
 2. Add the text to `BambuStudio.pot` and to the `.po` files, and make the `.mo` files again. Keep places such as `%s` and
    `%d` in the same order. Without a translation the panel shows the English text.
 
-The app uses words per language to check whether a question is an instruction: Dutch and English in `asks_for()`, the other
-languages in `AssistantWords.hpp`. The test measures this with the sentences in `tests/assistant_provider/sentences.json`:
-at least 90% of the instructions per language, and not a single question or remark. If something goes wrong, add a sentence
-first and only then change the words.
-
-The translations, words and sentences in languages other than Dutch and English have not been checked by native speakers yet.
+The translations in languages other than Dutch and English have not been checked by native speakers yet.
 
 ## Code
 
 | File in `src/slic3r/GUI` | Contents |
 | - | - |
 | `AssistantProvider.hpp` | interface, JSON contract and normalisation |
-| `AssistantWords.hpp` | the words by which the app recognises an instruction, per language |
 | `AssistantProcess.hpp` | starting a program and stopping it together with everything it started, per system |
 | `AssistantCli.hpp` | call, environment, time-out and temporary files |
 | `AssistantProviders.hpp` | adapters for Claude and Codex, and the list of providers |
 | `../../../resources/web/assistant/index.html` | what the panel shows (WebView2 or WebKit), without network access |
+| `AssistantHistory.hpp` | earlier conversations on this computer |
 | `AssistantProject.hpp` | the project data, checking proposals and carrying out changes |
 | `AssistantPanel.hpp` | the panel, the conversation, the queue (orient, arrange, slice) and restoring |
 
@@ -213,6 +215,8 @@ In the app, with a copy of a project and a separate `--datadir`:
    proposal expires. Ask once more, untick a part, confirm and click Restore.
    Do this with a painted model in several colours, and click in the 3D view before you click Restore.
 3. Ask to remove all parts. This must be refused.
+   Add two cylinders, ask to center them, to make the small one 12 mm wide, to take it away from the large one, to change
+   the size of the hole and to remove it again. Click Restore after each. Open the conversation again under the clock.
    With a model in several colours, also ask to remove a part by colour, and check the colour dots.
 4. Mention a code word, switch provider and ask for it. Switch back again.
 5. Switch provider and open another project while a question is running.
