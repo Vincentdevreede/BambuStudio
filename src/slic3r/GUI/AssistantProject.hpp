@@ -1278,12 +1278,25 @@ protected:
         return wxString::Format(step.slot > count ? _L("to new plate %d") : _L("to plate %d"), step.slot);
     }
     // New plates follow the existing ones, also when the user leaves out some of the steps.
+    // The first object whose name cannot be that of a file, if there is one.
+    static wxString bad_file_name(Plater *p)
+    {
+        for (const auto object : p->model().objects)
+            if (object->name.empty() || Plater::has_illegal_filename_characters(object->name) || object->name.find("..") != std::string::npos ||
+                std::any_of(object->name.begin(), object->name.end(), [](unsigned char c) { return c < 0x20; }))
+                return object->name.empty() ? wxString("\"\"") : clean(object->name);
+        return {};
+    }
+
     // The chosen steps. A setting for a part that is not added after all goes as well, and the others count along.
     static std::vector<Step> chosen_steps(const std::vector<Step> &all, const std::set<int> &chosen)
     {
+        // An export of a sliced plate always slices first, which is quick when nothing changed.
+        bool sliced = false;
+        for (const int i : chosen) sliced |= i >= 0 && size_t(i) < all.size() && all[i].needs_slice();
         std::vector<Step> steps;
         for (size_t i = 0; i < all.size(); ++i) {
-            if (!chosen.count(int(i))) continue;
+            if (!chosen.count(int(i)) && !(sliced && all[i].type == "slice")) continue;
             Step step  = all[i];
             int  place = 0, still = 0;
             bool there = step.fresh < 0;
@@ -1773,7 +1786,10 @@ protected:
             static const std::set<std::string> for_parts = {"remove", "filament", "rename", "kind", "set"};
             const bool moves_parts = moving.count(type) > 0;
             // All there is of an object is the object itself.
-            if ((moves_parts || type == "set") && type != "align" && type != "retext" && chosen.size() == 1 && objects[chosen[0]]->volumes.size() == 1 && parts == std::vector<int>{0}) parts.clear();
+            if ((moves_parts || type == "set") && type != "align" && type != "retext" && chosen.size() == 1 && objects[chosen[0]]->volumes.size() == 1 && parts == std::vector<int>{0} &&
+                // Next to a part that this proposal adds, "only the base" is something else than the whole object.
+                (type != "set" || !per_part(action["setting"]) || std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return (other["type"] == "text" || other["type"] == "shape") && about(other, chosen[0]); })))
+                parts.clear();
             const bool on_parts = !parts.empty() && (moves_parts || for_parts.count(type) > 0); // for support they are overhangs
             if (on_parts) {
                 if (chosen.size() != 1) return _L("Parts have to belong to one object.");
@@ -2830,9 +2846,7 @@ protected:
                         if (export_kind(step.value).empty()) return _L("This kind of export is not known.");
                         // Bambu Studio names each file after its object, so a name with a folder in it would end up elsewhere.
                         if (step.value == "stls")
-                            for (const auto object : objects)
-                                if (object->name.find_first_of("/\\") != std::string::npos || object->name.find("..") != std::string::npos)
-                                    return wxString::Format(_L("The name of %s contains a folder. Rename it first."), clean(object->name));
+                            if (const wxString name = bad_file_name(p); !name.empty()) return wxString::Format(_L("The name of %s has characters that the name of a file cannot have. Rename it first."), name);
                         step.title  = _L("Export");
                         step.detail = wxString::Format(_L("%s, you choose where in the save window"), export_kind(step.value));
                     }
@@ -2904,7 +2918,8 @@ protected:
         const auto first_export = std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.needs_slice(); });
         if (first_export != steps.end()) {
             // Another plate is open by then, and "the current plate" would no longer be the one the user had in mind.
-            if (new_place)
+            const bool elsewhere = std::any_of(steps.begin(), steps.end(), [&](const Step &step) { return step.type == "fill" && p->get_partplate_list().find_instance_belongs(step.object, 0) != p->get_partplate_list().get_curr_plate_index(); });
+            if (new_place || elsewhere)
                 return _L("Export the sliced file or the G-code separately, after the objects are on their plates.");
             const auto slice = std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.type == "slice"; });
             if (slice != steps.end()) slice->reason = "export";
@@ -3116,7 +3131,8 @@ protected:
                 if (!part && size_t(step->fresh) >= added.size()) return _L("A part does not exist.");
                 ModelVolume *volume = part ? part : added[step->fresh];
                 // The only part that is left goes by the settings of its object.
-                const bool   whole  = object->volumes.size() == 1;
+                const bool   grows  = std::any_of(targets.begin(), targets.end(), [object = object](const Target &other) { return other.object == object && (other.step->type == "text" || other.step->type == "shape"); });
+                const bool   whole  = object->volumes.size() == 1 && !grows;
                 auto        &config = whole ? object->config : volume->config;
                 if (step->drop) drop_setting(config, step->setting);
                 else {
@@ -3134,7 +3150,7 @@ protected:
                 ObjectVolumeID id;
                 id.object = object;
                 id.volume = whole ? nullptr : volume;
-                if (part) list->object_config_options_changed(id); // the list does not know the others yet, and shows their settings then
+                if (part && (whole || object->volumes.size() > 1)) list->object_config_options_changed(id); // the list does not know the others yet, and shows their settings then
             } else if (step->type == "set" && step->drop) {
                 drop_setting(object->config, step->setting);
                 auto &known = before[object].support.values; // the choice of the user from now on
@@ -3599,6 +3615,7 @@ protected:
             for (const char *linked : {"skin_infill_density", "skeleton_infill_density"})
                 if (const auto own = config.get().option<ConfigOptionPercent>(linked); own && own->value == value) config.erase(linked);
         }
+        if (key == "enable_support" && config.has(key) && config.get().opt_bool(key) && config.has("detect_overhang_wall") && config.get().opt_bool("detect_overhang_wall")) config.erase("detect_overhang_wall");
         config.erase(key);
     }
 

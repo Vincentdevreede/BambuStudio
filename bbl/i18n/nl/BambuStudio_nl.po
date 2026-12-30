@@ -22997,10 +22997,6 @@ msgid "This kind of export is not known."
 msgstr "Deze soort export is niet bekend."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "De naam van %s bevat een map. Wijzig eerst de naam."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, je kiest de plek in het opslagvenster"
 
@@ -23009,6 +23005,16 @@ msgstr "Exporteer het geslicede bestand of de G-code apart, nadat de objecten op
 
 msgid "The model could not be repaired."
 msgstr "Het model kon niet worden gerepareerd."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "De naam van %s bevat tekens die niet in een bestandsnaam kunnen. Wijzig eerst de naam."
+
+msgid "The instructions could not be saved."
+msgstr "De instructies konden niet worden opgeslagen."
+
+msgid "This setting is for a part that is not added."
+msgstr "Deze instelling is voor een onderdeel dat niet wordt toegevoegd."
 
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"

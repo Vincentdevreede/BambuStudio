@@ -23007,10 +23007,6 @@ msgid "This kind of export is not known."
 msgstr "Αυτό το είδος εξαγωγής δεν είναι γνωστό."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Το όνομα «%s» περιέχει φάκελο. Αλλάξτε το πρώτα."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, επιλέγετε τη θέση στο παράθυρο αποθήκευσης"
 
@@ -23019,6 +23015,16 @@ msgstr "Εξαγάγετε το τεμαχισμένο αρχείο ή το G-co
 
 msgid "The model could not be repaired."
 msgstr "Δεν ήταν δυνατή η επιδιόρθωση του μοντέλου."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Το όνομα %s έχει χαρακτήρες που δεν επιτρέπονται σε όνομα αρχείου. Μετονομάστε το πρώτα."
+
+msgid "The instructions could not be saved."
+msgstr "Δεν ήταν δυνατή η αποθήκευση των οδηγιών."
+
+msgid "This setting is for a part that is not added."
+msgstr "Αυτή η ρύθμιση αφορά ένα τμήμα που δεν προστίθεται."
 
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"

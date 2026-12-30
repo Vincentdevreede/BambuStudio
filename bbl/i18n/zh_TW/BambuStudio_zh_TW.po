@@ -22931,10 +22931,6 @@ msgid "This kind of export is not known."
 msgstr "未知的匯出類型。"
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "%s 的名稱中包含資料夾。請先重新命名。"
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s，您可在儲存視窗中選擇位置"
 
@@ -22943,6 +22939,16 @@ msgstr "請在物件放到各自的盤上之後，再單獨匯出切片檔案或
 
 msgid "The model could not be repaired."
 msgstr "無法修復模型。"
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "%s 的名稱包含檔案名稱不能使用的字元。請先重新命名。"
+
+msgid "The instructions could not be saved."
+msgstr "無法儲存指令。"
+
+msgid "This setting is for a part that is not added."
+msgstr "此設定針對的零件不會被加入。"
 
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"

@@ -23024,10 +23024,6 @@ msgid "This kind of export is not known."
 msgstr "Acest tip de export nu este cunoscut."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Numele %s conține un dosar. Redenumiți mai întâi."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, alegeți locul în fereastra de salvare"
 
@@ -23036,6 +23032,16 @@ msgstr "Exportați separat fișierul feliat sau G-code-ul, după ce obiectele su
 
 msgid "The model could not be repaired."
 msgstr "Modelul nu a putut fi reparat."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Numele %s conține caractere care nu pot apărea în numele unui fișier. Redenumiți mai întâi."
+
+msgid "The instructions could not be saved."
+msgstr "Instrucțiunile nu au putut fi salvate."
+
+msgid "This setting is for a part that is not added."
+msgstr "Această setare este pentru o piesă care nu se adaugă."
 
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"

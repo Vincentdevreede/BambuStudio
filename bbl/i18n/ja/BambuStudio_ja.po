@@ -22947,10 +22947,6 @@ msgid "This kind of export is not known."
 msgstr "この種類のエクスポートには対応していません。"
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "%s の名前にフォルダーが含まれています。先に名前を変更してください。"
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s、保存先は保存ウィンドウで選択します"
 
@@ -22959,6 +22955,16 @@ msgstr "スライス済みファイルや G-code は、オブジェクトをプ�
 
 msgid "The model could not be repaired."
 msgstr "モデルを修復できませんでした。"
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "%s の名前には、ファイル名に使えない文字が含まれています。先に名前を変更してください。"
+
+msgid "The instructions could not be saved."
+msgstr "指示を保存できませんでした。"
+
+msgid "This setting is for a part that is not added."
+msgstr "この設定は、追加されないパーツのものです。"
 
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"

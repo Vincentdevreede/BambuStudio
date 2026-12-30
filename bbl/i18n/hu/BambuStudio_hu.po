@@ -22992,10 +22992,6 @@ msgid "This kind of export is not known."
 msgstr "Ez az exportálási típus ismeretlen."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "A(z) %s neve mappát tartalmaz. Előbb nevezd át."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, a helyet a mentési ablakban választod ki"
 
@@ -23004,6 +23000,16 @@ msgstr "A szeletelt fájlt vagy a G-code-ot külön exportáld, miután az objek
 
 msgid "The model could not be repaired."
 msgstr "A modellt nem sikerült kijavítani."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "%s neve olyan karaktereket tartalmaz, amelyek fájlnévben nem lehetnek. Előbb nevezd át."
+
+msgid "The instructions could not be saved."
+msgstr "Az utasításokat nem sikerült menteni."
+
+msgid "This setting is for a part that is not added."
+msgstr "Ez a beállítás egy olyan részre vonatkozik, amely nem kerül hozzáadásra."
 
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"

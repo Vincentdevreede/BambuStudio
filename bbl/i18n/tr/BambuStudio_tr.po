@@ -22993,10 +22993,6 @@ msgid "This kind of export is not known."
 msgstr "Bu dışa aktarma türü bilinmiyor."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "%s adı bir klasör içeriyor. Önce yeniden adlandır."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, yeri kaydetme penceresinde seçersin"
 
@@ -23005,6 +23001,16 @@ msgstr "Dilimlenmiş dosyayı veya G-code dosyasını, nesneler tablalarına yer
 
 msgid "The model could not be repaired."
 msgstr "Model onarılamadı."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "%s adında dosya adında kullanılamayan karakterler var. Önce adını değiştirin."
+
+msgid "The instructions could not be saved."
+msgstr "Talimatlar kaydedilemedi."
+
+msgid "This setting is for a part that is not added."
+msgstr "Bu ayar, eklenmeyen bir parça için."
 
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"

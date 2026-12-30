@@ -15,13 +15,14 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 ## What the assistant can do
 
 - **Check a project before you print it**, and propose fixes for real problems.
-- **Change print settings**, for the whole project, for one object, or only between two heights.
+- **Change print settings**, for the whole project, for one object or one part of it, or only between two heights.
 - **Change filament settings** such as the temperature, within the limits of the filament.
-- **Edit the plate:** move, rotate, scale, mirror, align, copy, rename, remove, orient and arrange objects, and assign filaments. Also one part of an object, a size in mm, or a hole made by taking one object away from another.
+- **Edit the plate:** move, rotate, scale, mirror, align, distribute, copy, rename, remove, orient and arrange objects, fill the plate with copies, leave an object out of the print, and assign filaments. Also one part of an object, a size in mm, or a hole made by taking one object away from another.
 - **Compare:** slice several variants and show the difference in time and filament, for example to print faster, stronger or nicer.
 - **Cut** an object into pieces, with or without connectors, **split** it into its loose parts, or **merge** objects.
+- **Repair a model**, simplify it, make it smoother, or give a model in inches its right size. Repairing only works on Windows.
 - **Draw a model:** describe what you want, such as a flower with a hole for a magnet, a phone stand or a key ring. The assistant draws it in one or more filaments, and changes it when you ask.
-- **Add text and simple shapes:** a name on a side of an object, a name plate, a hole, or an eyelet to hang it.
+- **Add text and simple shapes:** a name on a side of an object, a name plate, a hole, or an eyelet to hang it. You can also change the text later.
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
 - **Add a pause or a filament change** at a layer or height.

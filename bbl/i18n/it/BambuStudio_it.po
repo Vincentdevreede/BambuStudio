@@ -22988,10 +22988,6 @@ msgid "This kind of export is not known."
 msgstr "Questo tipo di esportazione non è noto."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Il nome di %s contiene una cartella. Rinominalo prima."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, scegli tu dove nella finestra di salvataggio"
 
@@ -23000,6 +22996,16 @@ msgstr "Esporta il file di slicing o il G-code separatamente, quando gli oggetti
 
 msgid "The model could not be repaired."
 msgstr "Impossibile riparare il modello."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Il nome di %s contiene caratteri non ammessi nel nome di un file. Rinominalo prima."
+
+msgid "The instructions could not be saved."
+msgstr "Non è stato possibile salvare le istruzioni."
+
+msgid "This setting is for a part that is not added."
+msgstr "Questa impostazione riguarda una parte che non viene aggiunta."
 
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"

@@ -22723,10 +22723,6 @@ msgid "This kind of export is not known."
 msgstr "Такий тип експорту невідомий."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Назва %s містить папку. Спочатку змініть назву."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, місце ви виберете у вікні збереження"
 
@@ -22735,6 +22731,16 @@ msgstr "Експортуйте нарізаний файл або G-code окр�
 
 msgid "The model could not be repaired."
 msgstr "Не вдалося виправити модель."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Назва %s містить символи, неприпустимі в імені файлу. Спершу змініть її."
+
+msgid "The instructions could not be saved."
+msgstr "Не вдалося зберегти інструкції."
+
+msgid "This setting is for a part that is not added."
+msgstr "Це налаштування стосується частини, яку не буде додано."
 
 #~ msgid ""
 #~ "Change these settings automatically? \n"

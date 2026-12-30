@@ -70,6 +70,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     bool                  m_log_open = false;    // whether the page shows the log
     std::string           m_log_note;            // why the last change of the log failed
     int                   m_log_added = 0;       // counts the entries added, so that the page knows when to clear the form
+    bool                  m_share_log  = true;   // whether the print log may go along with a question
+    bool                  m_saved_locked = false; // as m_log_locked
     bool                  m_log_locked = false;  // the file could not be read nor kept aside, so it must not be written over
     mutable Json          m_log_rows;            // the list as the page shows it, made again after a change of the log
     unsigned              m_epoch = assistant_project_epoch;
@@ -81,6 +83,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     std::vector<Step>      m_steps;       // of the proposal
     int                    m_last_id = 0; // proposals and changes have an id, so a late click cannot hit another one
     size_t                 m_requested_at = 0;
+    int                    m_requested_plate = 0;
     CustomGCode::Info      m_requested_layers;
     Selection::IndicesList m_requested_selection;
 
@@ -293,6 +296,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_last_slice_plate = p->get_partplate_list().get_curr_plate_index();
         }
         m_requested_at        = p->get_active_snapshot_time();
+        m_requested_plate     = p->get_partplate_list().get_curr_plate_index();
         m_requested_layers    = layer_changes(p);
         m_requested_selection = p->get_selection().get_volume_idxs();
         // What only the app needs stays here.
@@ -343,7 +347,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         // Earlier prints with this printer and these filaments, if the user allows it, in the room that the project leaves;
         // the oldest stay behind first. Not in m_original: they are no project data.
-        if (Json rows = log_shared() && data.size() <= 80000 ? log_for_provider(p) : Json::array(); !rows.empty()) {
+        refresh_stored(); // another window of the app can have changed them
+        if (Json rows = m_share_log && data.size() <= 80000 ? log_for_provider(p) : Json::array(); !rows.empty()) {
             project["print_log"] = std::move(rows);
             for (data = packed(); data.size() > 80000 && !project["print_log"].empty(); data = packed()) project["print_log"].erase(project["print_log"].size() - 1);
             if (project["print_log"].empty()) {
@@ -724,11 +729,14 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         auto p = wxGetApp().plater();
         if (!p || working()) return;
         std::vector<Step> steps = chosen_steps(m_steps, chosen);
-        if (steps.empty()) return;
+        if (steps.empty()) return chosen.empty() ? void() : say(_L("This setting is for a part that is not added."));
         renumber_plates(p, steps);
         if (!keeps_solid(p, steps)) return say(_L("Nothing was changed.") + " " + _L("At least one solid part has to remain."));
         const bool model = changes_model(steps);
-        if (outdated(p, model, changes_settings(steps))) {
+        // Slicing, comparing and arranging are about the plate that was open when the user asked.
+        const bool other_plate = p->get_partplate_list().get_curr_plate_index() != m_requested_plate &&
+                                 std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.type == "slice" || step.type == "compare" || step.type == "arrange" || step.needs_slice(); });
+        if (other_plate || outdated(p, model, changes_settings(steps))) {
             m_proposal = nullptr;
             return say(changed_text());
         }
@@ -736,9 +744,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         // The layer slider of the preview has its own copy of the layer changes.
         if (!make_ready(p, model || changes_layers(steps))) return say(_L("That is not possible now. Close any open tool and wait until slicing is done. Then confirm again."));
 
-        m_proposal = nullptr;
-        m_started  = false;
-        m_quiet    = 0;
+        m_proposal    = nullptr;
+        m_started     = false;
+        m_quiet       = 0;
+        m_slice_plate = p->get_partplate_list().get_curr_plate_index();
         m_applied.clear();
         if (steps.front().type == "compare") {
             Step now;
@@ -747,7 +756,6 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             now.detail      = _L("current settings");
             m_trials        = steps;
             m_compare_id    = 0; // the buttons of an earlier comparison are about other variants
-            m_slice_plate   = p->get_partplate_list().get_curr_plate_index();
             m_trial_results = Json::array();
             m_queue         = steps;
             m_queue.insert(m_queue.begin(), now);
@@ -782,6 +790,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             return say(failure == cancelled() ? failure : _L("Nothing was changed.") + " " + failure);
         }
         m_change.settings = settings;
+        m_slice_plate     = p->get_partplate_list().get_curr_plate_index(); // the change can have opened another one
         for (const auto &step : steps) (step.runs_later() ? m_queue : m_applied).push_back(step);
         if (m_queue.empty() || m_queue.front().type == "slice" || m_queue.front().saves()) report(p);
     }
@@ -971,7 +980,14 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             add_turn("app", "Not saved: Bambu Studio cannot save the project now.");
             return say(_L("The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."));
         }
+        // Checked again, because the names can have changed since the proposal.
+        if (const wxString name = step.value == "stls" ? bad_file_name(p) : wxString(); !name.empty()) {
+            m_queue.clear();
+            add_turn("app", "Not exported: the name of an object cannot be the name of a file.");
+            return say(wxString::Format(_L("The name of %s has characters that the name of a file cannot have. Rename it first."), name));
+        }
         m_saving = true;
+        ScopeGuard saved([alive] { if (alive) alive->m_saving = false; }); // also if exporting fails with an exception
         wxString done;
         bool     opened = true;
         if (step.type == "save") {
@@ -986,8 +1002,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             else p->export_gcode(false);
         }
         if (!alive) return;
-        m_saving = false;
-        m_quiet  = 0;
+        m_quiet = 0;
         if (epoch != assistant_project_epoch) return follow_project();
         if (m_queue.empty() || m_queue.front().type != step.type || m_queue.front().value != step.value) return; // stopped in the meantime
         m_queue.erase(m_queue.begin());
@@ -1061,6 +1076,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
                 m_applied.back().detail = more < 1 ? wxString(_L("there was no room for more copies")) : wxString::Format(more == 1 ? _L("%d extra copy") : _L("%d extra copies"), more);
                 if (const auto change = source == objects.end() ? nullptr : support_change(**source))
                     for (size_t i = m_fill_before; i < objects.size(); ++i) inherit_support_change(SupportChange(*change), *objects[i]);
+                m_slice_plate = p->get_partplate_list().get_curr_plate_index(); // filling opens the plate of the object
             }
             m_queue.erase(m_queue.begin());
             m_started = false;
@@ -1070,7 +1086,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         // The result is about the plate that was open at the start.
         const int plate = p->get_partplate_list().get_curr_plate_index();
-        if (plate != m_slice_plate && (m_started || step.type == "compare")) {
+        if (plate != m_slice_plate) {
             const bool saves = std::any_of(m_queue.begin(), m_queue.end(), [](const Step &other) { return other.saves(); });
             m_queue.clear();
             m_started = false;
@@ -1078,7 +1094,6 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             if (try_variant(p, {})) say(_L("The comparison was stopped because another plate was opened. Your own settings are back."));
             return;
         }
-        m_slice_plate = plate;
         // The result would no longer belong to this variant.
         if (step.type == "compare" && m_started && (!print_config().diff(m_trial_config).empty() || next_undo(p) != m_trial_step)) {
             m_queue.clear();
@@ -1177,7 +1192,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         Json state = {{"dark", wxGetApp().dark_mode()}, {"name", name}, {"messages", m_messages}, {"running", running}, {"draft", m_draft},
                       {"undo", last ? last->id : 0}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
                       {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}, {"saved", m_saved}, {"saved_note", m_saved_note},
-                      {"log", nullptr}, {"log_shared", log_shared()}, {"log_matches", log_shared() ? log_for_provider(p).size() : 0}, {"log_added", m_log_added}};
+                      {"log", nullptr}, {"log_shared", m_share_log}, {"log_matches", m_share_log ? log_for_provider(p).size() : 0}, {"log_added", m_log_added}};
         if (m_log_open) view_log(p, state);
 
         for (size_t i = 0; i < m_providers.size(); ++i) {
@@ -1440,21 +1455,27 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             set_effort(text("id"));
         else if (action == "save")
             save_instruction(text("name"), text("text"));
-        else if (action == "forget-instruction" && AssistantSaved::forget(m_saved, text("name")))
-            keep_instructions();
-        else if (action == "log-open" || action == "log-close") {
+        else if (action == "forget-instruction") {
+            refresh_stored();
+            if (AssistantSaved::forget(m_saved, text("name")) && !keep_saved()) m_saved_note = {{"id", m_saved_note["id"].get<int>() + 1}, {"ok", false}, {"text", utf(_L("The instructions could not be saved."))}};
+        } else if (action == "log-open" || action == "log-close") {
             m_log_open = action == "log-open";
+            if (m_log_open) refresh_stored();
             if (!m_log_open && !m_log_locked) m_log_note.clear(); // a note from starting up is shown once
         } else if (action == "log-add" && (text("outcome") == "good" || text("outcome") == "bad"))
             add_to_log(p, text("outcome"), text("note"));
         else if (action == "log-forget" && message.contains("id") && message["id"].is_number_integer()) {
+            refresh_log();
             if (AssistantLog::forget(m_log, message["id"].get<std::int64_t>())) save_log();
         } else if (action == "log-clear") {
+            refresh_log();
             m_log = Json::array();
             save_log();
-        } else if (action == "log-share" && message.contains("on") && message["on"].is_boolean())
-            remember("share_print_log", std::string(message["on"].get<bool>() ? "1" : "0"));
-        else if (action == "recheck")
+        } else if (action == "log-share" && message.contains("on") && message["on"].is_boolean()) {
+            refresh_saved();
+            m_share_log = message["on"].get<bool>();
+            if (!keep_saved()) m_log_note = utf(_L("The print log could not be saved."));
+        } else if (action == "recheck")
             check_provider(m_choice);
         else if (action == "other")
             pick(other_provider());
@@ -1473,37 +1494,91 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     void save_instruction(const std::string &name, const std::string &text)
     {
         using AssistantSaved::Saved;
+        refresh_saved();
         const auto     saved = AssistantSaved::save(m_saved, name, text);
+        const bool     kept  = (saved != Saved::Added && saved != Saved::Replaced) || keep_saved();
         const wxString shown = clean(AssistantSaved::tidy_name(name));
-        const wxString note  = saved == Saved::Added    ? wxString::Format(_L("Saved: %s"), shown) :
+        const wxString note  = !kept                    ? _L("The instructions could not be saved.") :
+                               saved == Saved::Added    ? wxString::Format(_L("Saved: %s"), shown) :
                                saved == Saved::Replaced ? wxString::Format(_L("The text of %s has been replaced."), shown) :
                                saved == Saved::Same     ? _L("This instruction has been saved already.") :
                                saved == Saved::Full     ? wxString::Format(_L("You can keep at most %d instructions. Remove one first."), int(AssistantSaved::most)) :
                                                           _L("Give the instruction a name and a text.");
-        m_saved_note = {{"id", m_saved_note["id"].get<int>() + 1}, {"ok", saved != Saved::Full && saved != Saved::Empty}, {"text", utf(note)}};
-        if (saved == Saved::Added || saved == Saved::Replaced) keep_instructions();
+        m_saved_note = {{"id", m_saved_note["id"].get<int>() + 1}, {"ok", kept && saved != Saved::Full && saved != Saved::Empty}, {"text", utf(note)}};
     }
 
-    // At once, so that a crash does not lose them.
-    void keep_instructions()
+    // ---- Files of the assistant ---------------------------------------------------------------
+    // Two windows of the app can be open. So a file is read again before every change, and only that change is made in it.
+    enum class Found { Missing, Unreadable, Read };
+    static Found read_file(const std::string &path, std::string &text)
     {
-        remember("saved_instructions", AssistantSaved::write(m_saved));
-        config().save();
+        boost::nowide::ifstream file(path, std::ios::binary);
+        if (!file) {
+            boost::system::error_code error;
+            return boost::filesystem::exists(boost::filesystem::path(from_u8(path).ToStdWstring()), error) || (error && error != boost::system::errc::no_such_file_or_directory) ? Found::Unreadable : Found::Missing;
+        }
+        text.assign(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+        return file.bad() ? Found::Unreadable : Found::Read;
     }
+
+    // Through a new file, so that a crash while writing does not damage the old one.
+    static bool write_file(const std::string &path, const std::string &text)
+    {
+        const std::string written = path + "." + std::to_string(get_current_pid()) + ".new";
+        bool              ok      = false;
+        {
+            boost::nowide::ofstream file(written, std::ios::binary | std::ios::trunc);
+            ok = file && (file << text) && file.flush();
+        }
+        // rename_file tries again while another program, such as a virus scanner, briefly holds the file.
+        ok = ok && !Slic3r::rename_file(written, path);
+        if (!ok) boost::nowide::remove(written.c_str());
+        return ok;
+    }
+
+    static std::string saved_path() { return data_dir() + "/assistant_saved.json"; }
+    void refresh_stored()
+    {
+        refresh_saved();
+        refresh_log();
+    }
+
+    void refresh_saved()
+    {
+        std::string stored;
+        const Found found = read_file(saved_path(), stored);
+        m_saved_locked    = found == Found::Unreadable;
+        if (found == Found::Missing) return;
+        if (auto file = found == Found::Read ? AssistantSaved::read_file(stored) : std::nullopt) {
+            m_saved     = file->instructions;
+            m_share_log = file->share_log;
+        } else {
+            m_share_log = false; // it is not known whether the user allows it
+            // A damaged file is kept aside, so that nothing is written over it.
+            if (found == Found::Read) m_saved_locked = bool(Slic3r::rename_file(saved_path(), data_dir() + "/assistant_saved.bad.json"));
+        }
+    }
+
+    bool keep_saved() { return !m_saved_locked && write_file(saved_path(), AssistantSaved::write_file({m_saved, m_share_log})); }
 
     // ---- Print log ----------------------------------------------------------------------------
     static std::string log_path() { return data_dir() + "/assistant_print_log.json"; }
-    static bool        log_shared() { return config().get("assistant", "share_print_log") != "0"; }
 
-    void load_log()
+    void refresh_log()
     {
         std::string stored;
-        {
-            boost::nowide::ifstream file(log_path(), std::ios::binary);
-            if (!file) return;
-            std::stringstream all;
-            all << file.rdbuf();
-            stored = all.str();
+        const Found found = read_file(log_path(), stored);
+        if (found == Found::Unreadable) { // perhaps only now, so the next change tries again
+            m_log_locked = true;
+            m_log_note   = utf(wxString::Format(_L("The print log could not be read, so it is left as it is. Repair or remove %s."), from_u8(log_path())));
+            return;
+        }
+        if (m_log_locked) m_log_note.clear();
+        m_log_locked = false;
+        m_log_rows   = nullptr;
+        if (found == Found::Missing) { // removed by hand, or there never was one
+            m_log = Json::array();
+            return;
         }
         // A file that was edited by hand or damaged is kept aside, so that the next entry does not write over it.
         if (!stored.empty() && !AssistantLog::parses(stored)) {
@@ -1517,20 +1592,12 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_log = AssistantLog::read(stored);
     }
 
-    // Through a new file, so that a crash while writing does not damage the log.
+    // After refresh_log() and one change.
     void save_log()
     {
         m_log_rows = nullptr;
-        if (m_log_locked) return; // the note of load_log() stays
-        const std::string path = log_path(), written = path + ".new";
-        bool              ok   = false;
-        {
-            boost::nowide::ofstream file(written, std::ios::binary | std::ios::trunc);
-            ok = file && (file << AssistantLog::write(m_log)) && file.flush();
-        }
-        // rename_file tries again while another program, such as a virus scanner, briefly holds the file.
-        ok         = ok && !Slic3r::rename_file(written, path);
-        m_log_note = ok ? std::string() : utf(_L("The print log could not be saved."));
+        if (m_log_locked) return; // the note of refresh_log() stays
+        m_log_note = write_file(log_path(), AssistantLog::write(m_log)) ? std::string() : utf(_L("The print log could not be saved."));
     }
 
     // For the filaments that a log entry of now would hold.
@@ -1547,6 +1614,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     {
         // The settings of a variant that is being tried out are not those of the print.
         if (working()) { m_log_note = utf(_L("Wait until the assistant has finished.")); return; }
+        refresh_log();
+        if (m_log_locked) return;
         std::int64_t id = wxGetUTCTimeMillis().GetValue();
         if (!m_log.empty() && id <= m_log.back()["id"].get<std::int64_t>()) id = m_log.back()["id"].get<std::int64_t>() + 1;
         if (!AssistantLog::add(m_log, log_entry(p, outcome, AssistantLog::tidy(note, AssistantLog::note_length), id))) {
@@ -1664,12 +1733,15 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         if (!IsShown() && !m_applying) return;
         if (m_applying) return draw(p);
+        const wxWeakRef<AssistantPanel> alive(this); // both can show a window of the app, in which it can be closed
         work(p);
+        if (!alive) return;
         if (m_proposal.is_object() && changes_model(m_steps) && (p->get_active_snapshot_time() != m_requested_at || p->get_selection().get_volume_idxs() != m_requested_selection)) {
             m_proposal = nullptr;
             say(_L("Proposal expired: the project or the selection has changed."));
         }
         if (m_provider->poll() == AssistantProvider::State::Finished) receive(p);
+        if (!alive) return;
         draw(p);
     }
 
@@ -1703,8 +1775,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         for (size_t i = 0; i < assistant_providers().size(); ++i)
             if (wanted == assistant_providers()[i].id) choice = i;
         choose(choice);
-        m_saved = AssistantSaved::read(config().get("assistant", "saved_instructions"));
-        load_log();
+        refresh_stored();
 
         // Closing during a comparison would leave the settings of a variant in the project.
         const wxWeakRef<AssistantPanel> alive(this);
