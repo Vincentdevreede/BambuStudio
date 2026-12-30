@@ -64,7 +64,7 @@ The full list is in the [documentation of the assistant](doc/AI-assistant.md).
 Get the code of this version:
 
 ```
-git clone https://github.com/Vincentdevreede/BambuStudio.git
+git clone https://github.com/Vincentdevreede/MosuStudioAI.git
 ```
 
 Then follow the guide of Bambu Studio for your system:

@@ -3074,7 +3074,7 @@ static wxMenu* generate_help_menu()
         });
 
     append_menu_item(helpMenu, wxID_ANY, _L("Report issue"), _L("Report issue"), [](wxCommandEvent &) {
-        std::string url = "https://github.com/bambulab/BambuStudio/issues/new/choose";
+        std::string url = "https://github.com/Vincentdevreede/MosuStudioAI/issues/new/choose";
         wxLaunchDefaultBrowser(url);
     });
 
