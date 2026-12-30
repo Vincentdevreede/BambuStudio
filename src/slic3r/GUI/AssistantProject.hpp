@@ -272,6 +272,13 @@ protected:
         const auto &stats = part.mesh().stats();
         return part.get_repaired_errors_count() + stats.open_edges + (stats.has_any_issue() && !stats.open_edges ? 1 : 0);
     }
+    static std::optional<ModelVolumeType> part_kind(const std::string &name)
+    {
+        static const std::map<std::string, ModelVolumeType> kinds = {{"solid", ModelVolumeType::MODEL_PART}, {"negative", ModelVolumeType::NEGATIVE_VOLUME}, {"modifier", ModelVolumeType::PARAMETER_MODIFIER},
+                                                                     {"support blocker", ModelVolumeType::SUPPORT_BLOCKER}, {"support enforcer", ModelVolumeType::SUPPORT_ENFORCER}};
+        const auto kind = kinds.find(name);
+        return kind == kinds.end() ? std::nullopt : std::optional<ModelVolumeType>(kind->second);
+    }
     static bool steers_support(const ModelVolume *v) { return v->is_support_blocker() || v->is_support_enforcer(); }
 
     // A surface that sticks out too far: its outline seen from above, without the place of the object on the plate,
@@ -1890,7 +1897,7 @@ protected:
                     const int   fresh  = part - int(object->volumes.size());
                     const auto  volume = fresh < 0 ? object->volumes[part] : nullptr;
                     if (volume && !volume->is_model_part() && !volume->is_modifier() &&
-                        std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "kind" && about(other, chosen[0]) && std::count(other["parts"].begin(), other["parts"].end(), part) && other["value"] != "negative"; }))
+                        std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "kind" && about(other, chosen[0]) && std::count(other["parts"].begin(), other["parts"].end(), part) && (other["value"] == "solid" || other["value"] == "modifier"); }))
                         return wxString::Format(_L("%s has no print settings of its own, because it is not printed."), clean(volume->name));
                     const bool        own   = volume && volume->config.has(key);
                     const std::string above = object->config.has(key) ? object->config.opt_serialize(key) : print_config().opt_serialize(key);
@@ -2649,14 +2656,17 @@ protected:
                 }
             } else if (type == "kind") {
                 const std::string what = action["value"];
-                if (what != "solid" && what != "negative" && what != "modifier") return _L("It is not clear what the part should become.");
+                const auto        kind = part_kind(what);
+                if (!kind) return _L("It is not clear what the part should become.");
                 if (chosen.size() != 1 || parts.empty()) return _L("Only a part of an object can become negative. To take one object away from another, ask for that.");
                 for (int part : parts) {
                     const auto volume = objects[chosen[0]]->volumes[part];
-                    if (what == "solid" ? volume->is_model_part() : what == "negative" ? volume->is_negative_volume() : volume->is_modifier()) continue; // already so
+                    if (volume->type() == *kind) continue; // already so
+                    if (volume->is_svg() && what.rfind("support", 0) == 0) return _L("It is not clear what the part should become."); // as in the menu of Bambu Studio
                     Step &step  = add(chosen[0], part);
                     step.value  = what;
-                    step.detail = what == "solid" ? _L("becomes solid") : what == "negative" ? _L("becomes negative, so it takes material away") : _L("becomes a modifier");
+                    step.detail = what == "solid" ? _L("becomes solid") : what == "negative" ? _L("becomes negative, so it takes material away") : what == "modifier" ? _L("becomes a modifier") :
+                                  _L("Change type") + ": " + (what == "support blocker" ? _L("Support Blocker") : _L("Support Enforcer"));
                 }
             } else if (type == "distribute") {
                 const std::string where = action["setting"];
@@ -3345,7 +3355,7 @@ protected:
                     for (auto volume : object->volumes)
                         if (volume->is_model_part()) volume->config.erase("extruder");
             } else if (step->type == "kind") {
-                part->set_type(step->value == "solid" ? ModelVolumeType::MODEL_PART : step->value == "negative" ? ModelVolumeType::NEGATIVE_VOLUME : ModelVolumeType::PARAMETER_MODIFIER);
+                part->set_type(*part_kind(step->value));
                 object->invalidate_bounding_box();
                 object->ensure_on_bed();
                 extended.insert(object);

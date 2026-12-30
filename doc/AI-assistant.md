@@ -75,7 +75,7 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Print or not | leave an object on the plate without printing it, and back |
 | Repair, simplify, smooth | repair a model with errors (only on Windows, with the repair service of Windows), keep a percentage of the triangles, or make it rounder with four times as many; also for one part |
 | Other units | a model that was made in inches or metres gets its right size, and back |
-| Holes and negative parts | take one object away from another, or make a part negative, solid or a modifier |
+| Holes and negative parts | take one object away from another, or make a part negative, solid, a modifier, a support blocker or a support enforcer |
 | Rename | an object, or a part of it |
 | Split and merge | an object of loose pieces into objects or parts, or several objects into one; also one part into its loose pieces, parts into an object of their own, or several parts into one part |
 | Remove | objects, or parts of an object, negative parts and modifiers included |
