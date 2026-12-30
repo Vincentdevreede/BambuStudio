@@ -14,31 +14,17 @@ namespace {
 constexpr const char *profile_env = "USERPROFILE";
 constexpr const char *profile     = "C:\\Users\\bob";
 constexpr char        sep         = '\\';
-    #if BBL_RELEASE_TO_PUBLIC
-constexpr const char *app_user_dir = "AppData\\Roaming\\BambuStudio\\user";
-    #else
-constexpr const char *app_user_dir = BBL_INTERNAL_TESTING == 1 ? "AppData\\Roaming\\BambuStudioInternal\\user" :
-                                                                 "AppData\\Roaming\\BambuStudioBeta\\user";
-    #endif
+constexpr const char *app_user_dir = "AppData\\Roaming\\MosuStudioAI\\user";
 #elif __APPLE__
 constexpr const char *profile_env = "HOME";
 constexpr const char *profile     = "/Users/bob";
 constexpr char        sep         = '/';
-    #if BBL_RELEASE_TO_PUBLIC
-constexpr const char *app_user_dir = "Library/Application Support/BambuStudio/user";
-    #else
-constexpr const char *app_user_dir = BBL_INTERNAL_TESTING == 1 ? "Library/Application Support/BambuStudioInternal/user" :
-                                                                 "Library/Application Support/BambuStudioBeta/user";
-    #endif
+constexpr const char *app_user_dir = "Library/Application Support/MosuStudioAI/user";
 #else
 constexpr const char *profile_env = "HOME";
 constexpr const char *profile     = "/home/bob";
 constexpr char        sep         = '/';
-    #if BBL_RELEASE_TO_PUBLIC
-constexpr const char *app_user_dir = ".config/BambuStudio/user";
-    #else
-constexpr const char *app_user_dir = BBL_INTERNAL_TESTING == 1 ? ".config/BambuStudioInternal/user" : ".config/BambuStudioBeta/user";
-    #endif
+constexpr const char *app_user_dir = ".config/MosuStudioAI/user";
 #endif
 
 // PathSanitizer reads the profile directory once, on first use, so it has to be in place before any test runs.
@@ -122,6 +108,13 @@ TEST_CASE("PathSanitizer masks the user id folder", "[PathSanitizer]")
 {
     CHECK(PathSanitizer::sanitize(join({profile, app_user_dir, "1234567890"})) == "**********");
     CHECK(PathSanitizer::sanitize(join({profile, app_user_dir, "1234567890", "filament", "PLA.json"})) == "PLA.json");
+
+    // The name of the application folder does not matter, as long as the id is in "user".
+    const std::string app_dir = std::string(app_user_dir).substr(0, std::string(app_user_dir).find("MosuStudioAI"));
+    CHECK(PathSanitizer::sanitize(join({profile, app_dir + "BambuStudio", "user", "1234567890"})) == "**********");
+    CHECK(PathSanitizer::sanitize(join({profile, app_dir + "MosuStudioAI", "log", "1234567890"})) == "1234567890");
+    CHECK(PathSanitizer::sanitize(join({profile, app_dir + "MosuStudioAI", "user"})) == "user");
+    CHECK(PathSanitizer::sanitize(join({profile, app_dir + "MosuStudioAI"})) == "MosuStudioAI");
 
     // Only numeric folders are user ids.
     CHECK(PathSanitizer::sanitize(join({profile, app_user_dir, "default"})) == "default");

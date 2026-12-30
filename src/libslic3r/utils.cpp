@@ -926,13 +926,13 @@ constexpr const char *path_separators = "\\/";
 bool is_separator(char c) { return c == '\\' || c == '/'; }
 
 // Where the user name and user id sit in a path under the user profile, e.g.
-// C:\Users\<name>\AppData\Roaming\BambuStudio\user\<id>\...
+// C:\Users\<name>\AppData\Roaming\<application>\user\<id>\...
 struct UserPathLayout
 {
     std::string profile;                      // user profile directory
     size_t      name_pos  = std::string::npos; // first byte of the user name in the profile path
     size_t      name_size = 0;
-    size_t      id_pos    = std::string::npos; // first byte of the user id folder
+    size_t      app_pos   = std::string::npos; // first byte of the folder of the application
 
     bool valid() const { return name_pos != std::string::npos && name_size > 0; }
 };
@@ -942,29 +942,14 @@ const UserPathLayout &user_path_layout()
     static const UserPathLayout layout = [] {
         UserPathLayout l;
 #ifdef _WIN32
-        const char *env = std::getenv("USERPROFILE");
-    #if BBL_RELEASE_TO_PUBLIC
-        const size_t suffix_len = strlen("\\AppData\\Roaming\\BambuStudio\\user");
-    #else
-        const size_t suffix_len = BBL_INTERNAL_TESTING == 1 ? strlen("\\AppData\\Roaming\\BambuStudioInternal\\user") :
-                                                              strlen("\\AppData\\Roaming\\BambuStudioBeta\\user");
-    #endif
+        const char       *env         = std::getenv("USERPROFILE");
+        const std::string data_folder = "\\AppData\\Roaming\\";
 #elif __APPLE__
-        const char *env = std::getenv("HOME");
-    #if BBL_RELEASE_TO_PUBLIC
-        const size_t suffix_len = strlen("/Library/Application Support/BambuStudio/user");
-    #else
-        const size_t suffix_len = BBL_INTERNAL_TESTING == 1 ? strlen("/Library/Application Support/BambuStudioInternal/user") :
-                                                              strlen("/Library/Application Support/BambuStudioBeta/user");
-    #endif
+        const char       *env         = std::getenv("HOME");
+        const std::string data_folder = "/Library/Application Support/";
 #else
-        const char *env = std::getenv("HOME");
-    #if BBL_RELEASE_TO_PUBLIC
-        const size_t suffix_len = strlen("/.config/BambuStudio/user");
-    #else
-        const size_t suffix_len = BBL_INTERNAL_TESTING == 1 ? strlen("/.config/BambuStudioInternal/user") :
-                                                              strlen("/.config/BambuStudioBeta/user");
-    #endif
+        const char       *env         = std::getenv("HOME");
+        const std::string data_folder = "/.config/";
 #endif
         if (env == nullptr)
             return l;
@@ -974,7 +959,7 @@ const UserPathLayout &user_path_layout()
             return l;
         l.name_pos  = sep + 1;
         l.name_size = l.profile.size() - l.name_pos;
-        l.id_pos    = l.profile.size() + suffix_len + 1;
+        l.app_pos   = l.profile.size() + data_folder.size();
         return l;
     }();
     return layout;
@@ -1035,8 +1020,10 @@ std::string PathSanitizer::sanitize_impl(std::string raw)
     else
         return file_name_part(raw);
 
-    const size_t id_pos = layout.id_pos;
-    if (id_pos < raw.size() && is_separator(raw[id_pos - 1]) && std::isdigit(static_cast<unsigned char>(raw[id_pos]))) {
+    // Whatever the folder of the application is called, the id comes after its folder "user".
+    const size_t user_pos = raw.find_first_of(path_separators, layout.app_pos);
+    const size_t id_pos   = user_pos == std::string::npos ? user_pos : user_pos + 6;
+    if (id_pos < raw.size() && raw.compare(user_pos + 1, 4, "user") == 0 && is_separator(raw[id_pos - 1]) && std::isdigit(static_cast<unsigned char>(raw[id_pos]))) {
         size_t id_end = raw.find_first_of(path_separators, id_pos);
         if (id_end == std::string::npos)
             id_end = raw.size();
