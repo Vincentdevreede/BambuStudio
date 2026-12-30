@@ -22662,6 +22662,344 @@ msgstr "กลายเป็นชิ้นส่วนลบ จึงเอ�
 msgid "becomes a modifier"
 msgstr "กลายเป็นตัวปรับแต่ง"
 
+msgid "Nothing was saved or exported."
+msgstr "ไม่มีการบันทึกหรือส่งออกสิ่งใด"
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "ขณะนี้บันทึกโปรเจกต์ไม่ได้ โปรดปิดเครื่องมือที่เปิดอยู่ หรือเปิดโปรเจกต์แทนไฟล์ที่ตัดแบ่งแล้ว"
+
+#, c-format
+msgid "Saved as %s."
+msgstr "บันทึกเป็น %s แล้ว"
+
+msgid "The project was not saved."
+msgstr "โปรเจกต์ไม่ได้ถูกบันทึก"
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "ขณะนี้ส่งออกไม่ได้ โปรดตรวจสอบคำเตือนในมุมมอง 3 มิติ และดูว่าแผ่นฐานที่ตัดแบ่งไว้ยังเปิดอยู่"
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "ส่งออก: %s หากคุณไม่ได้ยกเลิก ไฟล์จะอยู่ในตำแหน่งที่คุณเลือก"
+
+msgid "there was no room for more copies"
+msgstr "ไม่มีที่ว่างสำหรับสำเนาเพิ่มเติม"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "มีการเปิดแผ่นฐานอื่น จึงไม่มีการบันทึกหรือส่งออกสิ่งใด"
+
+msgid "Filling the plate"
+msgstr "กำลังเติมแผ่นฐานให้เต็ม"
+
+msgid "Choose where to save it"
+msgstr "เลือกตำแหน่งที่จะบันทึก"
+
+msgid "Saved instructions"
+msgstr "คำสั่งที่บันทึกไว้"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "บันทึกคำถามที่คุณถามบ่อย เช่น ค่ามาตรฐานของคุณสำหรับ PETG เมื่อเลือก คำถามจะไปอยู่ในช่องข้อความ และจะไม่มีการส่งสิ่งใดจนกว่าคุณจะกดส่ง"
+
+#, c-format
+msgid "Remove %s"
+msgstr "นำ %s ออก"
+
+msgid "Remove this instruction?"
+msgstr "นำคำสั่งนี้ออกหรือไม่"
+
+msgid "Keep"
+msgstr "เก็บไว้"
+
+msgid "Name, such as my standard for PETG"
+msgstr "ชื่อ เช่น ค่ามาตรฐานของฉันสำหรับ PETG"
+
+msgid "Replace"
+msgstr "แทนที่"
+
+msgid "Save the question in the box under a name."
+msgstr "ตั้งชื่อและบันทึกคำถามในช่องข้อความ"
+
+msgid "Type a question in the box to save it."
+msgstr "พิมพ์คำถามในช่องข้อความเพื่อบันทึก"
+
+msgid "Print log"
+msgstr "บันทึกการพิมพ์"
+
+msgid "Back to the conversation"
+msgstr "กลับไปที่การสนทนา"
+
+msgid "How did this print go?"
+msgstr "การพิมพ์ครั้งนี้เป็นอย่างไรบ้าง"
+
+msgid "It went well"
+msgstr "พิมพ์ได้ดี"
+
+msgid "Something went wrong"
+msgstr "มีบางอย่างผิดพลาด"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "สิ่งที่ออกมาดีหรือผิดพลาด เช่น มีเส้นใยที่ด้านบน"
+
+msgid "Add to the log"
+msgstr "เพิ่มลงในบันทึก"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "บันทึกเครื่องพิมพ์ แผ่นฐาน เส้นวัสดุ และการตั้งค่าตามที่มีอยู่ในโปรเจกต์ตอนนี้"
+
+msgid "Let the assistant use this log"
+msgstr "ให้ผู้ช่วยใช้บันทึกนี้"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "เฉพาะรายการของเครื่องพิมพ์นี้และเส้นวัสดุเหล่านี้เท่านั้นที่จะส่งไปพร้อมกับคำถาม โดยไม่มีชื่อโปรเจกต์"
+
+msgid "Went well"
+msgstr "ออกมาดี"
+
+msgid "Went wrong"
+msgstr "ผิดพลาด"
+
+msgid "Remove this entry?"
+msgstr "นำรายการนี้ออกหรือไม่"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "นำรายการของ %s ออก"
+
+msgid "Clear the log"
+msgstr "ล้างบันทึก"
+
+msgid "Remove all entries of the print log?"
+msgstr "นำรายการทั้งหมดในบันทึกการพิมพ์ออกหรือไม่"
+
+msgid "Nothing has been recorded yet."
+msgstr "ยังไม่มีรายการที่บันทึกไว้"
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "บันทึกการพิมพ์ของคุณสำหรับเครื่องพิมพ์นี้และเส้นวัสดุเหล่านี้จะถูกส่งไปด้วย"
+
+#, c-format
+msgid "Saved: %s"
+msgstr "บันทึกแล้ว: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "แทนที่ข้อความของ %s แล้ว"
+
+msgid "This instruction has been saved already."
+msgstr "คำสั่งนี้ถูกบันทึกไว้แล้ว"
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "เก็บคำสั่งได้สูงสุด %d รายการ โปรดนำออกหนึ่งรายการก่อน"
+
+msgid "Give the instruction a name and a text."
+msgstr "โปรดใส่ชื่อและข้อความให้คำสั่ง"
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "อ่านบันทึกการพิมพ์ไม่ได้ จึงปล่อยไว้ตามเดิม โปรดซ่อมแซมหรือนำ %s ออก"
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "อ่านบันทึกการพิมพ์ไม่ได้ จึงเก็บไว้เป็น %s"
+
+msgid "The print log could not be saved."
+msgstr "ไม่สามารถจัดเก็บบันทึกการพิมพ์ได้"
+
+msgid "Wait until the assistant has finished."
+msgstr "โปรดรอจนกว่าผู้ช่วยจะทำงานเสร็จ"
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "ไม่สามารถบันทึกการพิมพ์ครั้งนี้ได้ โปรดเลือกโปรไฟล์เครื่องพิมพ์ก่อน"
+
+msgid "All objects as one STL"
+msgstr "วัตถุทั้งหมดเป็น STL ไฟล์เดียว"
+
+msgid "Each object as its own STL"
+msgstr "แต่ละวัตถุเป็น STL แยกไฟล์"
+
+msgid "Generic 3MF"
+msgstr "3MF ทั่วไป"
+
+msgid "Sliced file of the current plate"
+msgstr "ไฟล์ที่ตัดแบ่งแล้วของแผ่นฐานปัจจุบัน"
+
+msgid "G-code of the current plate"
+msgstr "G-code ของแผ่นฐานปัจจุบัน"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s ไม่สามารถต่างกันเฉพาะชิ้นส่วนเดียวของวัตถุได้"
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s ไม่มีการตั้งค่าการพิมพ์ของตัวเอง เพราะไม่ได้ถูกพิมพ์"
+
+msgid "new part"
+msgstr "ชิ้นส่วนใหม่"
+
+msgid "no value of its own anymore"
+msgstr "ไม่มีค่าของตัวเองอีกต่อไป"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "คัดลอกไปยังแผ่นฐานอื่นได้เฉพาะทั้งวัตถุเท่านั้น"
+
+msgid "in the same object"
+msgstr "ในวัตถุเดียวกัน"
+
+msgid "At least two parts are needed to merge them."
+msgstr "ต้องมีชิ้นส่วนอย่างน้อยสองชิ้นจึงจะรวมได้"
+
+msgid "Only parts of the same kind can become one part."
+msgstr "เฉพาะชิ้นส่วนชนิดเดียวกันเท่านั้นที่รวมเป็นชิ้นส่วนเดียวได้"
+
+msgid "Merge into one part"
+msgstr "รวมเป็นชิ้นส่วนเดียว"
+
+msgid "their brim ears are lost"
+msgstr "หูขอบของชิ้นส่วนเหล่านี้จะหายไป"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "ทั้งหมดจะได้การตั้งค่าของ %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "ต้องมีชิ้นส่วนเนื้อทึบอย่างน้อยหนึ่งชิ้นจึงจะเป็นวัตถุแยกได้"
+
+msgid "becomes an object of its own"
+msgstr "กลายเป็นวัตถุแยกต่างหาก"
+
+msgid "split into its loose pieces"
+msgstr "แยกเป็นชิ้นที่ไม่ได้ติดกัน"
+
+msgid "It is not clear how to distribute."
+msgstr "ไม่ชัดเจนว่าควรกระจายอย่างไร"
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "ต้องมีวัตถุหรือชิ้นส่วนอย่างน้อยสามชิ้นจึงจะเว้นระยะเท่ากันได้ หรือสองชิ้นหากกำหนดระยะห่าง"
+
+msgid "equal space from left to right"
+msgstr "ระยะห่างเท่ากันจากซ้ายไปขวา"
+
+msgid "equal space from front to back"
+msgstr "ระยะห่างเท่ากันจากหน้าไปหลัง"
+
+msgid "equal space from bottom to top"
+msgstr "ระยะห่างเท่ากันจากล่างขึ้นบน"
+
+msgid "It is not clear whether this should be printed."
+msgstr "ไม่ชัดเจนว่าควรพิมพ์สิ่งนี้หรือไม่"
+
+msgid "will be printed"
+msgstr "จะถูกพิมพ์"
+
+msgid "stays on the plate, but is not printed"
+msgstr "ยังอยู่บนแผ่นฐาน แต่ไม่ถูกพิมพ์"
+
+msgid "Repairing a model only works on Windows."
+msgstr "การซ่อมแซมโมเดลใช้ได้บน Windows เท่านั้น"
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "เก็บสามเหลี่ยมไว้ได้ตั้งแต่ 1 ถึง 95 เปอร์เซ็นต์"
+
+msgid "It is not clear in which unit the model was made."
+msgstr "ไม่ชัดเจนว่าโมเดลนี้สร้างด้วยหน่วยใด"
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s ไม่มีข้อผิดพลาดที่ต้องซ่อมแซม"
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "ซ่อมแซมโมเดล (ข้อผิดพลาด %d รายการ)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s มีสามเหลี่ยมน้อยเกินกว่าจะทำให้เรียบง่ายลงได้"
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "จาก %d เหลือประมาณ %d สามเหลี่ยม"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s จะมีสามเหลี่ยมมากเกินไป โปรดทำให้เรียบง่ายลงก่อน"
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "เรียบและโค้งมนขึ้น จาก %d เป็น %d สามเหลี่ยม"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s จะกลายเป็น %s มม. จึงไม่ใช่หน่วยที่ถูกต้อง"
+
+msgid "inches"
+msgstr "นิ้ว"
+
+msgid "metres"
+msgstr "เมตร"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "จาก มม. กลับเป็น%s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "จาก%sเป็น มม."
+
+msgid "repair the model"
+msgstr "ซ่อมแซมโมเดล"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "เก็บสามเหลี่ยมไว้ %s%%"
+
+msgid "The text of one part can be changed at a time."
+msgstr "เปลี่ยนข้อความได้ครั้งละหนึ่งชิ้นส่วน"
+
+msgid "It is not clear which text should change."
+msgstr "ไม่ชัดเจนว่าควรเปลี่ยนข้อความใด"
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s ไม่ใช่ข้อความที่เปลี่ยนได้ที่นี่ โปรดนำออกแล้วเพิ่มข้อความใหม่แทน"
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "ย่อตัวอักษรเหลือ %s%% ของขนาดเดิมเพื่อให้พอดี"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "เติมแผ่นฐานให้เต็มได้ด้วยสำเนาของวัตถุเดียวเท่านั้น"
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "วัตถุนี้ตั้งเป็นไม่พิมพ์ จึงใช้เติมแผ่นฐานให้เต็มไม่ได้"
+
+msgid "fill the plate with copies"
+msgstr "เติมแผ่นฐานให้เต็มด้วยสำเนา"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "ที่นี่บันทึกหรือส่งออกได้เฉพาะทั้งโปรเจกต์ หากต้องการเพียงบางส่วน ให้เลือกวัตถุแล้วใช้เมนูไฟล์"
+
+msgid "You choose where in the save window"
+msgstr "คุณเลือกตำแหน่งได้ในหน้าต่างบันทึก"
+
+msgid "This kind of export is not known."
+msgstr "ไม่รู้จักการส่งออกประเภทนี้"
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "ชื่อของ %s มีโฟลเดอร์อยู่ด้วย โปรดเปลี่ยนชื่อก่อน"
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s คุณเลือกตำแหน่งได้ในหน้าต่างบันทึก"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "ส่งออกไฟล์ที่ตัดแบ่งแล้วหรือ G-code แยกต่างหาก หลังจากวัตถุอยู่บนแผ่นฐานของตัวเองแล้ว"
+
+msgid "The model could not be repaired."
+msgstr "ไม่สามารถซ่อมแซมโมเดลได้"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

@@ -22668,6 +22668,344 @@ msgstr "negatif olur, yani malzeme çıkarır"
 msgid "becomes a modifier"
 msgstr "değiştirici olur"
 
+msgid "Nothing was saved or exported."
+msgstr "Hiçbir şey kaydedilmedi veya dışa aktarılmadı."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Proje şu anda kaydedilemiyor. Açık olan aracı kapat veya dilimlenmiş dosya yerine bir proje aç."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "%s olarak kaydedildi."
+
+msgid "The project was not saved."
+msgstr "Proje kaydedilmedi."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Bu şu anda dışa aktarılamıyor. 3D görünümdeki uyarıları ve dilimlenen tablanın hâlâ açık olduğunu kontrol et."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Dışa aktarma: %s. İptal etmediysen dosya seçtiğin yerde."
+
+msgid "there was no room for more copies"
+msgstr "daha fazla kopya için yer yoktu"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Başka bir tabla açıldığı için hiçbir şey kaydedilmedi veya dışa aktarılmadı."
+
+msgid "Filling the plate"
+msgstr "Tabla dolduruluyor"
+
+msgid "Choose where to save it"
+msgstr "Nereye kaydedileceğini seç"
+
+msgid "Saved instructions"
+msgstr "Kayıtlı talimatlar"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Sık sorduğun bir soruyu kaydet, örneğin PETG için standart ayarların. Seçtiğinde soru kutuya yazılır; Gönder düğmesine basana kadar hiçbir şey gönderilmez."
+
+#, c-format
+msgid "Remove %s"
+msgstr "%s öğesini kaldır"
+
+msgid "Remove this instruction?"
+msgstr "Bu talimat kaldırılsın mı?"
+
+msgid "Keep"
+msgstr "Koru"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Ad, örneğin PETG için standardım"
+
+msgid "Replace"
+msgstr "Değiştir"
+
+msgid "Save the question in the box under a name."
+msgstr "Kutudaki soruyu bir adla kaydet."
+
+msgid "Type a question in the box to save it."
+msgstr "Kaydetmek için kutuya bir soru yaz."
+
+msgid "Print log"
+msgstr "Yazdırma günlüğü"
+
+msgid "Back to the conversation"
+msgstr "Sohbete dön"
+
+msgid "How did this print go?"
+msgstr "Bu yazdırma nasıl geçti?"
+
+msgid "It went well"
+msgstr "İyi geçti"
+
+msgid "Something went wrong"
+msgstr "Bir şeyler ters gitti"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Neyin iyi veya kötü gittiği, örneğin üst kısımda ipliklenme"
+
+msgid "Add to the log"
+msgstr "Günlüğe ekle"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Yazıcıyı, tablayı, filamentleri ve ayarları projedeki şu anki halleriyle kaydeder."
+
+msgid "Let the assistant use this log"
+msgstr "Asistan bu günlüğü kullanabilsin"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Soruyla birlikte yalnızca bu yazıcıya ve bu filamentlere ait kayıtlar, proje adları olmadan gönderilir."
+
+msgid "Went well"
+msgstr "İyi geçti"
+
+msgid "Went wrong"
+msgstr "Kötü geçti"
+
+msgid "Remove this entry?"
+msgstr "Bu kayıt kaldırılsın mı?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "%s kaydını kaldır"
+
+msgid "Clear the log"
+msgstr "Günlüğü temizle"
+
+msgid "Remove all entries of the print log?"
+msgstr "Yazdırma günlüğündeki tüm kayıtlar kaldırılsın mı?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Henüz hiçbir şey kaydedilmedi."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Bu yazıcıya ve bu filamentlere ait yazdırma günlüğün de birlikte gönderilir."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Kaydedildi: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "%s metni değiştirildi."
+
+msgid "This instruction has been saved already."
+msgstr "Bu talimat zaten kayıtlı."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "En fazla %d talimat saklayabilirsin. Önce birini kaldır."
+
+msgid "Give the instruction a name and a text."
+msgstr "Talimata bir ad ve metin ver."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Yazdırma günlüğü okunamadığı için olduğu gibi bırakıldı. Şunu onar veya kaldır: %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Yazdırma günlüğü okunamadı. %s olarak saklandı."
+
+msgid "The print log could not be saved."
+msgstr "Yazdırma günlüğü kaydedilemedi."
+
+msgid "Wait until the assistant has finished."
+msgstr "Asistanın işini bitirmesini bekle."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Bu yazdırma kaydedilemiyor. Önce bir yazıcı profili seç."
+
+msgid "All objects as one STL"
+msgstr "Tüm nesneler tek STL olarak"
+
+msgid "Each object as its own STL"
+msgstr "Her nesne ayrı STL olarak"
+
+msgid "Generic 3MF"
+msgstr "Genel 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "Mevcut tablanın dilimlenmiş dosyası"
+
+msgid "G-code of the current plate"
+msgstr "Mevcut tablanın G-code dosyası"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s bir nesnenin tek bir parçası için farklı olamaz."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s yazdırılmadığı için kendine ait yazdırma ayarları yok."
+
+msgid "new part"
+msgstr "yeni parça"
+
+msgid "no value of its own anymore"
+msgstr "artık kendi değeri yok"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Yalnızca bütün bir nesne başka tablalara kopyalanabilir."
+
+msgid "in the same object"
+msgstr "aynı nesnede"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Birleştirmek için en az iki parça gerekir."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Yalnızca aynı türdeki parçalar tek parça olabilir."
+
+msgid "Merge into one part"
+msgstr "Tek parçada birleştir"
+
+msgid "their brim ears are lost"
+msgstr "kenar kulakları kaybolur"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "hepsi şunun ayarlarını alır: %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Ayrı bir nesne için en az bir katı parça gerekir."
+
+msgid "becomes an object of its own"
+msgstr "ayrı bir nesne olur"
+
+msgid "split into its loose pieces"
+msgstr "birbirinden ayrı parçalarına bölünür"
+
+msgid "It is not clear how to distribute."
+msgstr "Nasıl dağıtılacağı belli değil."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Eşit aralık için en az üç nesne veya parça, belirli bir aralık için ise iki tane gerekir."
+
+msgid "equal space from left to right"
+msgstr "soldan sağa eşit aralık"
+
+msgid "equal space from front to back"
+msgstr "önden arkaya eşit aralık"
+
+msgid "equal space from bottom to top"
+msgstr "alttan üste eşit aralık"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Bunun yazdırılıp yazdırılmayacağı belli değil."
+
+msgid "will be printed"
+msgstr "yazdırılacak"
+
+msgid "stays on the plate, but is not printed"
+msgstr "tablada kalır ama yazdırılmaz"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Model onarma yalnızca Windows'ta çalışır."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Üçgenlerin yüzde 1 ile 95 arası kalabilir."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Modelin hangi birimde yapıldığı belli değil."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s nesnesinde onarılması gereken hata yok."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "modeli onar (%d hata)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s basitleştirilemeyecek kadar az üçgene sahip."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "%d üçgenden yaklaşık %d üçgene"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s çok fazla üçgene sahip olur. Önce basitleştir."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "daha pürüzsüz ve yuvarlak, %d üçgenden %d üçgene"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s %s mm olurdu, yani doğru birim bu değil."
+
+msgid "inches"
+msgstr "inç"
+
+msgid "metres"
+msgstr "metre"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "mm biriminden yeniden %s birimine"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "%s biriminden mm birimine"
+
+msgid "repair the model"
+msgstr "modeli onar"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "üçgenlerin %s%% kadarını koru"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Aynı anda yalnızca bir parçanın metni değiştirilebilir."
+
+msgid "It is not clear which text should change."
+msgstr "Hangi metnin değişeceği belli değil."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s burada değiştirilebilecek bir metin değil. Onu kaldırıp yerine yeni bir metin ekle."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "sığması için harfler boyutlarının %s%% kadarına küçültülür"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Tabla tek bir nesnenin kopyalarıyla doldurulabilir."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Bu nesne yazdırılamaz olarak ayarlandığı için tabla onunla doldurulamaz."
+
+msgid "fill the plate with copies"
+msgstr "tablayı kopyalarla doldur"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Burada yalnızca tüm proje kaydedilebilir veya dışa aktarılabilir. Bir bölümü için nesneleri seç ve Dosya menüsünü kullan."
+
+msgid "You choose where in the save window"
+msgstr "Yeri kaydetme penceresinde seçersin"
+
+msgid "This kind of export is not known."
+msgstr "Bu dışa aktarma türü bilinmiyor."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "%s adı bir klasör içeriyor. Önce yeniden adlandır."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, yeri kaydetme penceresinde seçersin"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Dilimlenmiş dosyayı veya G-code dosyasını, nesneler tablalarına yerleştikten sonra ayrıca dışa aktar."
+
+msgid "The model could not be repaired."
+msgstr "Model onarılamadı."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

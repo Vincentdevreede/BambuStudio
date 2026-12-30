@@ -22661,6 +22661,344 @@ msgstr "menjadi negatif, jadi mengurangi material"
 msgid "becomes a modifier"
 msgstr "menjadi pengubah"
 
+msgid "Nothing was saved or exported."
+msgstr "Tidak ada yang disimpan atau diekspor."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Proyek tidak dapat disimpan sekarang. Tutup alat yang terbuka, atau buka proyek, bukan file hasil pemotongan."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Disimpan sebagai %s."
+
+msgid "The project was not saved."
+msgstr "Proyek tidak disimpan."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Ini tidak dapat diekspor sekarang. Periksa peringatan di tampilan 3D, dan pastikan pelat yang dipotong masih terbuka."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Ekspor: %s. Jika tidak Anda batalkan, file ada di tempat yang Anda pilih."
+
+msgid "there was no room for more copies"
+msgstr "tidak ada tempat untuk salinan lagi"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Pelat lain telah dibuka, sehingga tidak ada yang disimpan atau diekspor."
+
+msgid "Filling the plate"
+msgstr "Mengisi pelat"
+
+msgid "Choose where to save it"
+msgstr "Pilih tempat menyimpannya"
+
+msgid "Saved instructions"
+msgstr "Instruksi tersimpan"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Simpan pertanyaan yang sering Anda ajukan, misalnya standar Anda untuk PETG. Jika dipilih, pertanyaan akan masuk ke kotak; tidak ada yang dikirim sampai Anda menekan Kirim."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Hapus %s"
+
+msgid "Remove this instruction?"
+msgstr "Hapus instruksi ini?"
+
+msgid "Keep"
+msgstr "Pertahankan"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Nama, misalnya standar saya untuk PETG"
+
+msgid "Replace"
+msgstr "Ganti"
+
+msgid "Save the question in the box under a name."
+msgstr "Simpan pertanyaan di kotak dengan sebuah nama."
+
+msgid "Type a question in the box to save it."
+msgstr "Ketik pertanyaan di kotak untuk menyimpannya."
+
+msgid "Print log"
+msgstr "Log cetak"
+
+msgid "Back to the conversation"
+msgstr "Kembali ke percakapan"
+
+msgid "How did this print go?"
+msgstr "Bagaimana hasil cetakan ini?"
+
+msgid "It went well"
+msgstr "Hasilnya bagus"
+
+msgid "Something went wrong"
+msgstr "Ada yang salah"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Apa yang bagus atau salah, misalnya stringing di bagian atas"
+
+msgid "Add to the log"
+msgstr "Tambahkan ke log"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Mencatat printer, pelat, filamen, dan pengaturan sesuai keadaan proyek saat ini."
+
+msgid "Let the assistant use this log"
+msgstr "Izinkan asisten menggunakan log ini"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Hanya entri untuk printer dan filamen ini yang dikirim bersama pertanyaan, tanpa nama proyek."
+
+msgid "Went well"
+msgstr "Bagus"
+
+msgid "Went wrong"
+msgstr "Bermasalah"
+
+msgid "Remove this entry?"
+msgstr "Hapus entri ini?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Hapus entri %s"
+
+msgid "Clear the log"
+msgstr "Kosongkan log"
+
+msgid "Remove all entries of the print log?"
+msgstr "Hapus semua entri di log cetak?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Belum ada yang dicatat."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Log cetak Anda untuk printer dan filamen ini juga ikut dikirim."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Disimpan: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Teks %s telah diganti."
+
+msgid "This instruction has been saved already."
+msgstr "Instruksi ini sudah pernah disimpan."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Anda dapat menyimpan paling banyak %d instruksi. Hapus satu terlebih dahulu."
+
+msgid "Give the instruction a name and a text."
+msgstr "Beri instruksi ini nama dan teks."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Log cetak tidak dapat dibaca, jadi dibiarkan apa adanya. Perbaiki atau hapus %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Log cetak tidak dapat dibaca. Log tersebut disimpan sebagai %s."
+
+msgid "The print log could not be saved."
+msgstr "Log cetak tidak dapat disimpan."
+
+msgid "Wait until the assistant has finished."
+msgstr "Tunggu hingga asisten selesai."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Cetakan ini tidak dapat dicatat. Pilih profil printer terlebih dahulu."
+
+msgid "All objects as one STL"
+msgstr "Semua objek sebagai satu STL"
+
+msgid "Each object as its own STL"
+msgstr "Setiap objek sebagai STL sendiri"
+
+msgid "Generic 3MF"
+msgstr "3MF generik"
+
+msgid "Sliced file of the current plate"
+msgstr "File hasil pemotongan pelat saat ini"
+
+msgid "G-code of the current plate"
+msgstr "G-code pelat saat ini"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s tidak dapat dibedakan untuk satu bagian objek saja."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s tidak memiliki pengaturan cetak sendiri karena tidak dicetak."
+
+msgid "new part"
+msgstr "bagian baru"
+
+msgid "no value of its own anymore"
+msgstr "tidak lagi memiliki nilai sendiri"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Hanya objek utuh yang dapat disalin ke pelat lain."
+
+msgid "in the same object"
+msgstr "di objek yang sama"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Diperlukan minimal dua bagian untuk menggabungkannya."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Hanya bagian sejenis yang dapat menjadi satu bagian."
+
+msgid "Merge into one part"
+msgstr "Gabungkan menjadi satu bagian"
+
+msgid "their brim ears are lost"
+msgstr "telinga brim-nya akan hilang"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "semuanya mendapat pengaturan %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Diperlukan minimal satu bagian padat untuk menjadi objek tersendiri."
+
+msgid "becomes an object of its own"
+msgstr "menjadi objek tersendiri"
+
+msgid "split into its loose pieces"
+msgstr "pisahkan menjadi potongan-potongan yang terlepas"
+
+msgid "It is not clear how to distribute."
+msgstr "Tidak jelas bagaimana membagi jaraknya."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Diperlukan minimal tiga objek atau bagian agar jaraknya sama, atau dua jika jaraknya ditentukan."
+
+msgid "equal space from left to right"
+msgstr "jarak sama dari kiri ke kanan"
+
+msgid "equal space from front to back"
+msgstr "jarak sama dari depan ke belakang"
+
+msgid "equal space from bottom to top"
+msgstr "jarak sama dari bawah ke atas"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Tidak jelas apakah ini harus dicetak."
+
+msgid "will be printed"
+msgstr "akan dicetak"
+
+msgid "stays on the plate, but is not printed"
+msgstr "tetap di pelat, tetapi tidak dicetak"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Perbaikan model hanya tersedia di Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Segitiga yang dapat dipertahankan adalah 1 hingga 95 persen."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Tidak jelas model ini dibuat dalam satuan apa."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s tidak memiliki kesalahan yang perlu diperbaiki."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "perbaiki model (%d kesalahan)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "Segitiga %s terlalu sedikit untuk disederhanakan."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "dari %d menjadi sekitar %d segitiga"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s akan memiliki terlalu banyak segitiga. Sederhanakan terlebih dahulu."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "lebih halus dan membulat, dari %d menjadi %d segitiga"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s akan menjadi %s mm, jadi itu bukan satuan yang tepat."
+
+msgid "inches"
+msgstr "inci"
+
+msgid "metres"
+msgstr "meter"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "dari mm kembali ke %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "dari %s ke mm"
+
+msgid "repair the model"
+msgstr "perbaiki model"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "pertahankan %s%% segitiga"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Hanya teks satu bagian yang dapat diubah sekaligus."
+
+msgid "It is not clear which text should change."
+msgstr "Tidak jelas teks mana yang harus diubah."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s bukan teks yang dapat diubah di sini. Hapus, lalu tambahkan teks baru."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "huruf diperkecil menjadi %s%% dari ukurannya agar muat"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Pelat hanya dapat diisi dengan salinan dari satu objek."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Objek ini diatur sebagai tidak dapat dicetak, jadi pelat tidak dapat diisi dengannya."
+
+msgid "fill the plate with copies"
+msgstr "isi pelat dengan salinan"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Di sini hanya seluruh proyek yang dapat disimpan atau diekspor. Untuk sebagian saja, pilih objeknya dan gunakan menu File."
+
+msgid "You choose where in the save window"
+msgstr "Anda memilih tempatnya di jendela simpan"
+
+msgid "This kind of export is not known."
+msgstr "Jenis ekspor ini tidak dikenal."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Nama %s berisi folder. Ganti namanya terlebih dahulu."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, Anda memilih tempatnya di jendela simpan"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Ekspor file hasil pemotongan atau G-code secara terpisah, setelah objek berada di pelatnya masing-masing."
+
+msgid "The model could not be repaired."
+msgstr "Model tidak dapat diperbaiki."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

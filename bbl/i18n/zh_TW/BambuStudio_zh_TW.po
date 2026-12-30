@@ -22606,6 +22606,344 @@ msgstr "變為負零件，即去除材料"
 msgid "becomes a modifier"
 msgstr "變為修改器"
 
+msgid "Nothing was saved or exported."
+msgstr "未儲存或匯出任何內容。"
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "現在無法儲存專案。請關閉已開啟的工具，或開啟專案而不是已切片的檔案。"
+
+#, c-format
+msgid "Saved as %s."
+msgstr "已儲存為 %s。"
+
+msgid "The project was not saved."
+msgstr "專案未儲存。"
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "現在無法匯出。請檢查 3D 檢視中的警告，並確認已切片的盤仍處於開啟狀態。"
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "匯出：%s。如果您沒有取消，檔案就在您選擇的位置。"
+
+msgid "there was no room for more copies"
+msgstr "沒有空間放置更多複本"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "由於開啟了其他盤，未儲存或匯出任何內容。"
+
+msgid "Filling the plate"
+msgstr "正在填滿列印板"
+
+msgid "Choose where to save it"
+msgstr "選擇儲存位置"
+
+msgid "Saved instructions"
+msgstr "已儲存的指令"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "儲存您常問的問題，例如您的 PETG 標準設定。選擇後會填入輸入框；在您按下「傳送」之前不會傳送任何內容。"
+
+#, c-format
+msgid "Remove %s"
+msgstr "移除 %s"
+
+msgid "Remove this instruction?"
+msgstr "要移除此指令嗎？"
+
+msgid "Keep"
+msgstr "保留"
+
+msgid "Name, such as my standard for PETG"
+msgstr "名稱，例如我的 PETG 標準"
+
+msgid "Replace"
+msgstr "取代"
+
+msgid "Save the question in the box under a name."
+msgstr "為輸入框中的問題命名並儲存。"
+
+msgid "Type a question in the box to save it."
+msgstr "請在輸入框中輸入要儲存的問題。"
+
+msgid "Print log"
+msgstr "列印記錄"
+
+msgid "Back to the conversation"
+msgstr "返回對話"
+
+msgid "How did this print go?"
+msgstr "這次列印結果如何？"
+
+msgid "It went well"
+msgstr "很順利"
+
+msgid "Something went wrong"
+msgstr "出了問題"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "哪裡順利或出了問題，例如頂部牽絲"
+
+msgid "Add to the log"
+msgstr "新增至記錄"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "依專案目前的狀態記錄印表機、盤、耗材絲和設定。"
+
+msgid "Let the assistant use this log"
+msgstr "允許助理使用此記錄"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "只有此印表機和這些耗材絲的記錄會隨問題一起傳送，不包含專案名稱。"
+
+msgid "Went well"
+msgstr "順利"
+
+msgid "Went wrong"
+msgstr "有問題"
+
+msgid "Remove this entry?"
+msgstr "要移除這筆記錄嗎？"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "移除 %s 的記錄"
+
+msgid "Clear the log"
+msgstr "清空記錄"
+
+msgid "Remove all entries of the print log?"
+msgstr "要移除所有列印記錄嗎？"
+
+msgid "Nothing has been recorded yet."
+msgstr "尚無任何記錄。"
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "您在此印表機和這些耗材絲上的列印記錄也會一起傳送。"
+
+#, c-format
+msgid "Saved: %s"
+msgstr "已儲存：%s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "%s 的文字已取代。"
+
+msgid "This instruction has been saved already."
+msgstr "此指令已經儲存過了。"
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "最多可保留 %d 則指令。請先移除一則。"
+
+msgid "Give the instruction a name and a text."
+msgstr "請為指令填寫名稱和文字。"
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "無法讀取列印記錄，因此保持原樣。請修復或移除 %s。"
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "無法讀取列印記錄。已將其保留為 %s。"
+
+msgid "The print log could not be saved."
+msgstr "無法儲存列印記錄。"
+
+msgid "Wait until the assistant has finished."
+msgstr "請等待助理完成。"
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "無法記錄這次列印。請先選擇印表機設定檔。"
+
+msgid "All objects as one STL"
+msgstr "所有物件合為一個 STL"
+
+msgid "Each object as its own STL"
+msgstr "每個物件各自一個 STL"
+
+msgid "Generic 3MF"
+msgstr "通用 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "目前盤的切片檔案"
+
+msgid "G-code of the current plate"
+msgstr "目前盤的 G-code"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s 不能只對物件中的一個零件個別設定。"
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s 不會被列印，因此沒有自己的列印設定。"
+
+msgid "new part"
+msgstr "新零件"
+
+msgid "no value of its own anymore"
+msgstr "不再有單獨的數值"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "只有整個物件才能複製到其他盤。"
+
+msgid "in the same object"
+msgstr "在同一個物件中"
+
+msgid "At least two parts are needed to merge them."
+msgstr "至少需要兩個零件才能合併。"
+
+msgid "Only parts of the same kind can become one part."
+msgstr "只有同類零件才能合為一個零件。"
+
+msgid "Merge into one part"
+msgstr "合併為一個零件"
+
+msgid "their brim ears are lost"
+msgstr "它們的耳狀裙邊會遺失"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "它們都會使用 %s 的設定"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "至少需要一個實體零件才能成為單獨的物件。"
+
+msgid "becomes an object of its own"
+msgstr "變為單獨的物件"
+
+msgid "split into its loose pieces"
+msgstr "拆分為互不相連的各個部分"
+
+msgid "It is not clear how to distribute."
+msgstr "不清楚應如何分布。"
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "等間距分布至少需要三個物件或零件；如果指定間距，則兩個即可。"
+
+msgid "equal space from left to right"
+msgstr "從左到右等間距"
+
+msgid "equal space from front to back"
+msgstr "從前到後等間距"
+
+msgid "equal space from bottom to top"
+msgstr "從下到上等間距"
+
+msgid "It is not clear whether this should be printed."
+msgstr "不清楚是否應列印它。"
+
+msgid "will be printed"
+msgstr "將會列印"
+
+msgid "stays on the plate, but is not printed"
+msgstr "留在盤上，但不列印"
+
+msgid "Repairing a model only works on Windows."
+msgstr "模型修復僅適用於 Windows。"
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "可保留百分之 1 至 95 的三角形。"
+
+msgid "It is not clear in which unit the model was made."
+msgstr "不清楚模型是用什麼單位製作的。"
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s 沒有需要修復的錯誤。"
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "修復模型（%d 個錯誤）"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s 的三角形太少，無法簡化。"
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "從 %d 個三角形減到約 %d 個"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s 的三角形會過多。請先簡化。"
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "更平滑圓潤，三角形從 %d 個變為 %d 個"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s 會變成 %s mm，因此這不是正確的單位。"
+
+msgid "inches"
+msgstr "英吋"
+
+msgid "metres"
+msgstr "公尺"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "從 mm 恢復為%s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "從%s轉換為 mm"
+
+msgid "repair the model"
+msgstr "修復模型"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "保留 %s%% 的三角形"
+
+msgid "The text of one part can be changed at a time."
+msgstr "一次只能變更一個零件的文字。"
+
+msgid "It is not clear which text should change."
+msgstr "不清楚應變更哪段文字。"
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s 不是可以在此變更的文字。請將其移除，然後新增文字。"
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "字母縮小到原來的 %s%%，以便放得下"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "只能用一個物件的複本填滿列印板。"
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "此物件已設為不可列印，因此無法用它填滿列印板。"
+
+msgid "fill the plate with copies"
+msgstr "用複本填滿列印板"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "此處只能儲存或匯出整個專案。如果只需要其中一部分，請選取物件並使用「檔案」選單。"
+
+msgid "You choose where in the save window"
+msgstr "您可在儲存視窗中選擇位置"
+
+msgid "This kind of export is not known."
+msgstr "未知的匯出類型。"
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "%s 的名稱中包含資料夾。請先重新命名。"
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s，您可在儲存視窗中選擇位置"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "請在物件放到各自的盤上之後，再單獨匯出切片檔案或 G-code。"
+
+msgid "The model could not be repaired."
+msgstr "無法修復模型。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

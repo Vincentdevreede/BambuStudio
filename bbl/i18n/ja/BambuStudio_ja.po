@@ -22622,6 +22622,344 @@ msgstr "負のパーツになり、材料を取り除きます"
 msgid "becomes a modifier"
 msgstr "モディファイアになります"
 
+msgid "Nothing was saved or exported."
+msgstr "保存もエクスポートも行われませんでした。"
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "現在はプロジェクトを保存できません。開いているツールを閉じるか、スライス済みファイルではなくプロジェクトを開いてください。"
+
+#, c-format
+msgid "Saved as %s."
+msgstr "%s として保存しました。"
+
+msgid "The project was not saved."
+msgstr "プロジェクトは保存されませんでした。"
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "現在はエクスポートできません。3D ビューの警告と、スライスしたプレートが開いたままかどうかを確認してください。"
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "エクスポート：%s。キャンセルしていなければ、ファイルは選択した場所にあります。"
+
+msgid "there was no room for more copies"
+msgstr "これ以上コピーを置く場所がありませんでした"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "別のプレートが開かれたため、保存もエクスポートも行われませんでした。"
+
+msgid "Filling the plate"
+msgstr "プレートをコピーで埋めています"
+
+msgid "Choose where to save it"
+msgstr "保存先を選択"
+
+msgid "Saved instructions"
+msgstr "保存した指示"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "PETG の標準設定など、よく使う質問を保存できます。選択すると入力欄に入ります。「送信」を押すまで何も送信されません。"
+
+#, c-format
+msgid "Remove %s"
+msgstr "%s を削除"
+
+msgid "Remove this instruction?"
+msgstr "この指示を削除しますか？"
+
+msgid "Keep"
+msgstr "残す"
+
+msgid "Name, such as my standard for PETG"
+msgstr "名前（例：PETG の標準設定）"
+
+msgid "Replace"
+msgstr "置き換える"
+
+msgid "Save the question in the box under a name."
+msgstr "入力欄の質問に名前を付けて保存します。"
+
+msgid "Type a question in the box to save it."
+msgstr "保存する質問を入力欄に入力してください。"
+
+msgid "Print log"
+msgstr "造形記録"
+
+msgid "Back to the conversation"
+msgstr "会話に戻る"
+
+msgid "How did this print go?"
+msgstr "今回の造形はどうでしたか？"
+
+msgid "It went well"
+msgstr "うまくいった"
+
+msgid "Something went wrong"
+msgstr "問題があった"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "良かった点や問題点（例：上部の糸引き）"
+
+msgid "Add to the log"
+msgstr "記録に追加"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "プリンター、プレート、フィラメント、設定を、プロジェクトの現在の内容で記録します。"
+
+msgid "Let the assistant use this log"
+msgstr "アシスタントにこの記録の使用を許可"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "質問と一緒に送信されるのは、このプリンターとこれらのフィラメントの記録だけです。プロジェクト名は含まれません。"
+
+msgid "Went well"
+msgstr "成功"
+
+msgid "Went wrong"
+msgstr "問題あり"
+
+msgid "Remove this entry?"
+msgstr "この記録を削除しますか？"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "%s の記録を削除"
+
+msgid "Clear the log"
+msgstr "記録を消去"
+
+msgid "Remove all entries of the print log?"
+msgstr "造形記録をすべて削除しますか？"
+
+msgid "Nothing has been recorded yet."
+msgstr "まだ記録はありません。"
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "このプリンターとこれらのフィラメントの造形記録も一緒に送信されます。"
+
+#, c-format
+msgid "Saved: %s"
+msgstr "保存しました：%s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "%s のテキストを置き換えました。"
+
+msgid "This instruction has been saved already."
+msgstr "この指示はすでに保存されています。"
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "保存できる指示は %d 個までです。先に 1 つ削除してください。"
+
+msgid "Give the instruction a name and a text."
+msgstr "指示の名前とテキストを入力してください。"
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "造形記録を読み込めなかったため、そのまま残しています。%s を修復するか削除してください。"
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "造形記録を読み込めませんでした。%s として残してあります。"
+
+msgid "The print log could not be saved."
+msgstr "造形記録を保存できませんでした。"
+
+msgid "Wait until the assistant has finished."
+msgstr "アシスタントの処理が終わるまでお待ちください。"
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "この造形は記録できません。先にプリンタープロファイルを選択してください。"
+
+msgid "All objects as one STL"
+msgstr "すべてのオブジェクトを 1 つの STL に"
+
+msgid "Each object as its own STL"
+msgstr "オブジェクトごとに個別の STL"
+
+msgid "Generic 3MF"
+msgstr "汎用 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "現在のプレートのスライス済みファイル"
+
+msgid "G-code of the current plate"
+msgstr "現在のプレートの G-code"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s はオブジェクトの一部のパーツだけ変えることはできません。"
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s は造形されないため、個別の造形設定はありません。"
+
+msgid "new part"
+msgstr "新しいパーツ"
+
+msgid "no value of its own anymore"
+msgstr "個別の値はなくなります"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "他のプレートにコピーできるのはオブジェクト全体だけです。"
+
+msgid "in the same object"
+msgstr "同じオブジェクト内"
+
+msgid "At least two parts are needed to merge them."
+msgstr "結合するには 2 つ以上のパーツが必要です。"
+
+msgid "Only parts of the same kind can become one part."
+msgstr "1 つのパーツにできるのは同じ種類のパーツだけです。"
+
+msgid "Merge into one part"
+msgstr "1 つのパーツに結合"
+
+msgid "their brim ears are lost"
+msgstr "ブリムイヤーは失われます"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "すべて %s の設定になります"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "独立したオブジェクトにするには、ソリッドパーツが 1 個以上必要です。"
+
+msgid "becomes an object of its own"
+msgstr "独立したオブジェクトになります"
+
+msgid "split into its loose pieces"
+msgstr "つながっていない部分ごとに分割"
+
+msgid "It is not clear how to distribute."
+msgstr "どのように配置するかが不明です。"
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "等間隔に並べるには 3 つ以上のオブジェクトまたはパーツが必要です。間隔を指定する場合は 2 つで並べられます。"
+
+msgid "equal space from left to right"
+msgstr "左から右へ等間隔"
+
+msgid "equal space from front to back"
+msgstr "手前から奥へ等間隔"
+
+msgid "equal space from bottom to top"
+msgstr "下から上へ等間隔"
+
+msgid "It is not clear whether this should be printed."
+msgstr "これを造形するかどうかが不明です。"
+
+msgid "will be printed"
+msgstr "造形します"
+
+msgid "stays on the plate, but is not printed"
+msgstr "プレートに残りますが、造形しません"
+
+msgid "Repairing a model only works on Windows."
+msgstr "モデルの修復は Windows でのみ使用できます。"
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "残せる三角形は 1～95 パーセントです。"
+
+msgid "It is not clear in which unit the model was made."
+msgstr "モデルがどの単位で作成されたかが不明です。"
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s に修復が必要なエラーはありません。"
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "モデルを修復（エラー %d 件）"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s は三角形が少なすぎるため、簡略化できません。"
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "三角形を %d 個から約 %d 個に"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s の三角形が多くなりすぎます。先に簡略化してください。"
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "より滑らかで丸く、三角形は %d 個から %d 個に"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s が %s mm になってしまうため、正しい単位ではありません。"
+
+msgid "inches"
+msgstr "インチ"
+
+msgid "metres"
+msgstr "メートル"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "mm から%sに戻す"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "%sから mm に変換"
+
+msgid "repair the model"
+msgstr "モデルを修復"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "三角形の %s%% を残す"
+
+msgid "The text of one part can be changed at a time."
+msgstr "一度に変更できるのは 1 つのパーツのテキストだけです。"
+
+msgid "It is not clear which text should change."
+msgstr "どのテキストを変更するのかが不明です。"
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s はここで変更できるテキストではありません。削除して、新しいテキストを追加してください。"
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "収まるように文字を %s%% のサイズに縮小"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "プレートを埋められるのは 1 つのオブジェクトのコピーだけです。"
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "このオブジェクトは造形しない設定になっているため、プレートを埋めることはできません。"
+
+msgid "fill the plate with copies"
+msgstr "プレートをコピーで埋める"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "ここで保存またはエクスポートできるのはプロジェクト全体だけです。一部だけの場合は、オブジェクトを選択して「ファイル」メニューを使用してください。"
+
+msgid "You choose where in the save window"
+msgstr "保存先は保存ウィンドウで選択します"
+
+msgid "This kind of export is not known."
+msgstr "この種類のエクスポートには対応していません。"
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "%s の名前にフォルダーが含まれています。先に名前を変更してください。"
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s、保存先は保存ウィンドウで選択します"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "スライス済みファイルや G-code は、オブジェクトをプレートに配置した後で別途エクスポートしてください。"
+
+msgid "The model could not be repaired."
+msgstr "モデルを修復できませんでした。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

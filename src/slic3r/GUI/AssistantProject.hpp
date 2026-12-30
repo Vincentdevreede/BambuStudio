@@ -1278,6 +1278,29 @@ protected:
         return wxString::Format(step.slot > count ? _L("to new plate %d") : _L("to plate %d"), step.slot);
     }
     // New plates follow the existing ones, also when the user leaves out some of the steps.
+    // The chosen steps. A setting for a part that is not added after all goes as well, and the others count along.
+    static std::vector<Step> chosen_steps(const std::vector<Step> &all, const std::set<int> &chosen)
+    {
+        std::vector<Step> steps;
+        for (size_t i = 0; i < all.size(); ++i) {
+            if (!chosen.count(int(i))) continue;
+            Step step  = all[i];
+            int  place = 0, still = 0;
+            bool there = step.fresh < 0;
+            for (size_t j = 0; !there && j < all.size(); ++j) {
+                if ((all[j].type != "text" && all[j].type != "shape") || all[j].object != step.object) continue;
+                if (place++ == step.fresh) {
+                    if (!chosen.count(int(j))) break;
+                    step.fresh = still;
+                    there      = true;
+                } else
+                    still += chosen.count(int(j)) ? 1 : 0;
+            }
+            if (there) steps.push_back(step);
+        }
+        return steps;
+    }
+
     static void renumber_plates(Plater *p, std::vector<Step> &steps)
     {
         const int          count = p->get_partplate_list().get_plate_count();
@@ -1720,6 +1743,8 @@ protected:
         const bool new_place   = std::any_of(actions.begin(), actions.end(), [](const Json &action) { return action["type"] == "plate" || (action["type"] == "copy" && action["value"] == "plates"); });
         auto       changes     = layer_changes(p).gcodes; // as they are after the steps so far
         std::set<std::pair<int, int>> taken; // parts that stop being a part of their own
+        std::map<const ModelVolume *, size_t> triangles_of; // after the steps so far
+        size_t                       smoothed = 0;
         auto object_name = [&](int index) { return clean(objects[index]->name); };
         auto new_name    = [](const Json &action) { // empty if it cannot be used
             const std::string value = action["value"];
@@ -1837,8 +1862,11 @@ protected:
                     continue;
                 }
                 const bool                    drop    = action["value"] == "project" && !chosen.empty();
-                const wxString                refusal = read_setting(key, drop && print_config().has(key) ? short_value(print_config().opt_serialize(key)) : action["value"].get<std::string>(), option);
-                if (!refusal.empty()) return refusal;
+                if (drop) { // the project can have a value per nozzle, which the assistant cannot give itself
+                    if (!print_config().has(key) || std::find(setting_keys().begin(), setting_keys().end(), key) == setting_keys().end()) return wxString::Format(_L("The assistant cannot change the setting %s."), clean(key));
+                    option.reset(print_config().option(key)->clone());
+                } else if (const wxString refusal = read_setting(key, action["value"], option); !refusal.empty())
+                    return refusal;
                 if (!chosen.empty() && !per_object(key)) return wxString::Format(_L("%s always applies to the whole project."), setting_name(key));
                 if (!parts.empty() && !per_part(key)) return wxString::Format(_L("%s cannot be different for one part of an object."), setting_name(key));
                 for (int part : parts) {
@@ -2071,6 +2099,9 @@ protected:
                     }
                 } else if (action["value"] == "objects") {
                     if (std::none_of(parts.begin(), parts.end(), [&](int part) { return volumes[part]->is_model_part(); })) return _L("At least one solid part is needed for an object of its own.");
+                    for (const auto &other : actions)
+                        if (other["type"] == "kind" && about(other, chosen[0]) && std::any_of(parts.begin(), parts.end(), [&other](int part) { return std::count(other["parts"].begin(), other["parts"].end(), part) > 0; }))
+                            return _L("Split or merge in a separate order: another step in this proposal is about the same object.");
                     Step &step  = add(chosen[0], parts[0]);
                     step.type   = "detach";
                     together(step);
@@ -2082,12 +2113,16 @@ protected:
                         step.type   = "splitpart";
                         step.reason = type;
                         step.detail = _L("split into its loose pieces");
+                        if (!object->brim_points.empty()) {
+                            step.careful = true;
+                            step.detail += " (" + _L("their brim ears are lost") + ")";
+                        }
                     }
                 } else
                     return _L("It is not clear how to split.");
-                if (steps.empty() || (steps.back().type != "fuse" && steps.back().type != "detach")) continue;
-                for (int part : parts)
-                    if (!taken.insert({chosen[0], part}).second) return _L("The proposal contains a step twice.");
+                if (type != "copy")
+                    for (int part : parts)
+                        if (!taken.insert({chosen[0], part}).second) return _L("The proposal contains a step twice.");
             } else if (type == "split" || type == "merge") {
                 const bool merge = type == "merge";
                 if (merge && chosen.size() < 2) return _L("At least two objects are needed to merge them.");
@@ -2495,12 +2530,16 @@ protected:
                         const std::string unit = action["value"];
                         const bool        in_mm = unit == "mm" || unit == "mm even";
                         // What happens to the parts of an object changes its size, so that is only known later.
-                        const bool        sure = std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return &other != &action && about(other, index) && (reshapes(other) || other["type"] == "remove"); });
+                        const bool        sure = std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return &other != &action && about(other, index) && (reshapes(other) || other["type"] == "remove" || other["type"] == "units"); });
                         if (in_mm) { // the new size, 0: as it is
                             Transform3d turned = Transform3d::Identity();
                             for (size_t i = 0; i + 1 < steps.size(); ++i)
                                 if (steps[i].object == index && (steps[i].part < 0 || steps[i].part == part) && (steps[i].type == "rotate" || steps[i].type == "scale" || steps[i].type == "mirror")) turned = transform(steps[i], Vec3d::Zero()) * turned;
-                            const Vec3d now = box_of(*object, part < 0 ? std::vector<const ModelVolume *>() : std::vector<const ModelVolume *>{object->volumes[part]}, turned).size();
+                            Vec3d now = box_of(*object, part < 0 ? std::vector<const ModelVolume *>() : std::vector<const ModelVolume *>{object->volumes[part]}, turned).size();
+                            for (const auto &other : actions) // other units come first
+                                if (const auto unit = AssistantParts::unit(other["value"]); other["type"] == "units" && about(other, index) && unit && AssistantParts::converted(*object->volumes[std::max(0, part)], *unit) == unit->back &&
+                                                                                            (other["parts"].empty() || std::count(other["parts"].begin(), other["parts"].end(), std::max(0, part))))
+                                    now *= unit->factor;
                             if (amount.minCoeff() < 0 || amount.isZero() || now.minCoeff() < 0.001) return _L("No size was given.");
                             step.size   = amount;
                             step.even   = unit == "mm even";
@@ -2654,12 +2693,15 @@ protected:
                         if (parts.empty() || std::count(parts.begin(), parts.end(), int(i))) about.push_back(object->volumes[i]);
                     const wxString name  = parts.empty() ? object_name(index) : clean(about.front()->name);
                     const bool     paint = std::any_of(about.begin(), about.end(), [](const ModelVolume *part) { return AssistantParts::painted(*part); });
-                    size_t         now = 0, then = 0, most = 0;
-                    for (const auto part : about) {
-                        now += part->mesh().facets_count();
-                        then += AssistantParts::simplified(part->mesh().facets_count(), percent);
-                        most = std::max(most, part->mesh().facets_count());
+                    size_t         now = 0, then = 0;
+                    for (const auto part : about) { // as many as there are after the steps before this one
+                        if (!triangles_of.count(part)) triangles_of[part] = part->mesh().facets_count();
+                        now += triangles_of[part];
+                        then += AssistantParts::simplified(triangles_of[part], percent);
                     }
+                    const size_t before = steps.size();
+                    if (std::any_of(steps.begin(), steps.end(), [&](const Step &step) { return step.type == type && step.object == index && (step.part < 0 || parts.empty() || std::count(parts.begin(), parts.end(), step.part)); }))
+                        return _L("The proposal contains a step twice.");
                     wxString detail;
                     if (type == "repair") {
                         int errors = 0;
@@ -2670,7 +2712,8 @@ protected:
                         if (then >= now) { useless = wxString::Format(_L("%s has too few triangles to make it simpler."), name); continue; }
                         detail = wxString::Format(_L("from %d to about %d triangles"), int(now), int(then));
                     } else if (type == "smooth") {
-                        if (now * 4 > 1000000) return wxString::Format(_L("%s would get too many triangles. Make it simpler first."), name);
+                        smoothed += now * 4;
+                        if (now * 4 > 1000000 || smoothed > 4000000) return wxString::Format(_L("%s would get too many triangles. Make it simpler first."), name);
                         detail = wxString::Format(_L("smoother and rounder, from %d to %d triangles"), int(now), int(now * 4));
                     } else {
                         if (std::all_of(about.begin(), about.end(), [&](const ModelVolume *part) { return AssistantParts::converted(*part, *unit) != unit->back; })) continue; // already so
@@ -2687,7 +2730,13 @@ protected:
                         step.detail  = parts.size() < 2 ? detail : type == "repair" ? wxString(_L("repair the model")) : type == "simplify" ? wxString::Format(_L("keep %s%% of the triangles"), number(percent)) : detail;
                         step.careful = paint && type != "units";
                         if (step.careful) step.detail += " (" + _L("Painting may change") + ")";
+                        if (type == "units" && !object->brim_points.empty()) {
+                            step.careful = true;
+                            step.detail += " (" + _L("their brim ears are lost") + ")";
+                        }
                     }
+                    if (steps.size() > before && (type == "simplify" || type == "smooth"))
+                        for (const auto part : about) triangles_of[part] = type == "smooth" ? triangles_of[part] * 4 : AssistantParts::simplified(triangles_of[part], percent);
                 }
                 if (steps.size() == earlier && !useless.empty()) return useless;
             } else if (type == "retext") {
@@ -2774,7 +2823,7 @@ protected:
                     if (!chosen.empty() || !parts.empty()) return _L("Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it.");
                     if (type == "save") {
                         step.title  = _L("Save project");
-                        step.detail = _L("You choose where in the window of Bambu Studio");
+                        step.detail = _L("You choose where in the save window");
                     } else {
                         step.value = action["value"].get<std::string>();
                         std::transform(step.value.begin(), step.value.end(), step.value.begin(), [](unsigned char c) { return char(std::tolower(c)); });
@@ -2785,7 +2834,7 @@ protected:
                                 if (object->name.find_first_of("/\\") != std::string::npos || object->name.find("..") != std::string::npos)
                                     return wxString::Format(_L("The name of %s contains a folder. Rename it first."), clean(object->name));
                         step.title  = _L("Export");
-                        step.detail = wxString::Format(_L("%s, you choose where in the window of Bambu Studio"), export_kind(step.value));
+                        step.detail = wxString::Format(_L("%s, you choose where in the save window"), export_kind(step.value));
                     }
                 } else
                     step.title = _L("Slice");
@@ -2835,6 +2884,7 @@ protected:
         // An object finds its place after it got its size, because turning and scaling put it back on the plate.
         // Other units come before any size, and what makes parts or takes them together after everything about those parts.
         auto turn = [&](const Step &step) -> std::ptrdiff_t {
+            if (step.type == "retext") return 2; // was made in the units that the part has now
             if (step.type == "units") return 3;
             if (step.type == "set" && step.fresh >= 0) return 7;
             if (step.type == "copypart") return 8;
@@ -3041,16 +3091,20 @@ protected:
             if (target.step->type == "support") moved[target.object] = before[target.object].offset - target.object->instances.front()->get_offset();
         for (auto &[object, shift] : moved) shift.z() = 0;
 
-        std::set<ModelObject *> changed, extended, remeshed, detached;
+        std::set<ModelObject *>    changed, extended, remeshed;
+        std::vector<ModelObject *> detached; // in the order in which they were added, as the object list needs them
         std::vector<ModelObject *> joined;
         std::map<ModelObject *, std::vector<ModelVolume *>> fresh; // the parts that were added
         std::vector<std::pair<ModelObject *, ModelVolume *>> fused, moved_out; // are in another part or another object now
         bool                    colours = false;
-        auto                    volumes_of = [](const Step &step, const ModelObject &object) { // in the order of the step
+        // A part gets another id as soon as its model changes, so they are looked up now.
+        std::map<size_t, ModelVolume *> known_parts;
+        for (const auto object : objects)
+            for (const auto volume : object->volumes) known_parts[volume->id().id] = volume;
+        auto volumes_of = [&known_parts](const std::vector<size_t> &ids, const ModelObject &object) { // in the order of the step
             std::vector<ModelVolume *> found;
-            for (const size_t id : step.ids)
-                for (const auto volume : object.volumes)
-                    if (volume->id().id == id) found.push_back(volume);
+            for (const size_t id : ids)
+                if (const auto part = known_parts.find(id); part != known_parts.end() && std::count(object.volumes.begin(), object.volumes.end(), part->second)) found.push_back(part->second);
             return found;
         };
         for (const auto &[step, object, part] : targets) {
@@ -3061,7 +3115,10 @@ protected:
                 auto &added = fresh[object];
                 if (!part && size_t(step->fresh) >= added.size()) return _L("A part does not exist.");
                 ModelVolume *volume = part ? part : added[step->fresh];
-                if (step->drop) volume->config.erase(step->setting);
+                // The only part that is left goes by the settings of its object.
+                const bool   whole  = object->volumes.size() == 1;
+                auto        &config = whole ? object->config : volume->config;
+                if (step->drop) drop_setting(config, step->setting);
                 else {
                     std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
                     option->deserialize(step->value);
@@ -3072,14 +3129,14 @@ protected:
                         if (other.object == object && other.part == part && other.step->type == "set" && other.step->fresh == step->fresh) asked.insert(other.step->setting);
                     add_linked(values, asked);
                     for (const auto &key : values.keys())
-                        if (per_part(key)) volume->config.set_key_value(key, values.option(key)->clone());
+                        if (per_part(key)) config.set_key_value(key, values.option(key)->clone());
                 }
                 ObjectVolumeID id;
                 id.object = object;
-                id.volume = volume;
+                id.volume = whole ? nullptr : volume;
                 if (part) list->object_config_options_changed(id); // the list does not know the others yet, and shows their settings then
             } else if (step->type == "set" && step->drop) {
-                object->config.erase(step->setting);
+                drop_setting(object->config, step->setting);
                 auto &known = before[object].support.values; // the choice of the user from now on
                 known.erase(std::remove_if(known.begin(), known.end(), [&](const SupportChange::Value &value) { return value.key == step->setting; }), known.end());
                 ObjectVolumeID id;
@@ -3144,12 +3201,13 @@ protected:
                 colours = true;
             } else if (step->type == "splitpart") {
                 if (!AssistantParts::split(*object, *part, wxGetApp().preset_bundle->filament_presets.size())) return wxString::Format(_L("%s could not be split."), step->title);
+                object->brim_points.clear(); // they go by the number of a part
                 object->invalidate_bounding_box();
                 extended.insert(object);
                 remeshed.insert(object);
                 colours = true;
             } else if (step->type == "fuse") {
-                const auto parts = volumes_of(*step, *object);
+                const auto parts = volumes_of(step->ids, *object);
                 if (parts.size() != step->ids.size() || std::any_of(parts.begin(), parts.end(), [&](const ModelVolume *one) { return one->type() != parts[0]->type(); })) return _L("Only parts of the same kind can become one part.");
                 auto merged = AssistantParts::merge(*object, parts, [&](const ModelVolume &one) { return slot_of(*object, one); });
                 if (!step->value.empty()) merged->name = step->value;
@@ -3158,7 +3216,8 @@ protected:
                 remeshed.insert(object);
                 colours = true;
             } else if (step->type == "detach") {
-                const auto parts = volumes_of(*step, *object);
+                const auto parts = volumes_of(step->ids, *object);
+                if (parts.empty() || parts.size() != step->ids.size()) return _L("A part does not exist.");
                 auto       other = p->model().add_object(*object); // with everything of the object, and then without its other parts
                 for (size_t i = object->volumes.size(); i-- > 0;)
                     if (std::find(parts.begin(), parts.end(), object->volumes[i]) == parts.end()) other->delete_volume(i);
@@ -3169,18 +3228,18 @@ protected:
                 other->name = parts.front()->name;
                 other->input_file.clear();
                 for (const auto one : parts) moved_out.emplace_back(object, one);
-                detached.insert(other);
+                detached.push_back(other);
                 colours = true;
             } else if (step->type == "distribute") {
                 std::vector<BoundingBoxf3> boxes;
                 std::vector<ModelObject *> group;
-                const auto                 parts = step->parts.empty() ? std::vector<ModelVolume *>() : volumes_of(*step, *object);
+                const auto                 parts = step->parts.empty() ? std::vector<ModelVolume *>() : volumes_of(step->ids, *object);
                 for (const size_t id : step->ids)
                     for (const auto other : objects)
                         if (step->parts.empty() && other->id().id == id) group.push_back(other);
                 for (const auto one : parts) boxes.push_back(box_of(*object, {one}));
                 for (const auto other : group) boxes.push_back(box_of(*other));
-                if (boxes.size() < 2) return _L("It is not clear how to distribute.");
+                if (boxes.size() < 2 || boxes.size() != step->ids.size()) return _L("It is not clear how to distribute.");
                 const auto shifts = equal_space(boxes, step->axis, step->amount.x());
                 for (size_t i = 0; i < parts.size(); ++i) change_part(*object, *parts[i], Transform3d(Eigen::Translation3d(Vec3d(Vec3d::Unit(step->axis) * shifts[i]))));
                 for (size_t i = 0; i < group.size(); ++i) {
@@ -3276,9 +3335,8 @@ protected:
                 extended.insert(object);
                 colours = true;
             } else if (step->type == "align" && part) {
-                std::vector<const ModelVolume *> beside;
-                for (const auto volume : object->volumes)
-                    if (std::count(step->beside.begin(), step->beside.end(), volume->id().id)) beside.push_back(volume);
+                const auto                       others = volumes_of(step->beside, *object);
+                std::vector<const ModelVolume *> beside(others.begin(), others.end());
                 if (beside.empty()) return _L("There is nothing to align this with.");
                 change_part(*object, *part, Transform3d(Eigen::Translation3d(align_shift(step->value, box_of(*object, {part}), box_of(*object, beside)))));
                 object->invalidate_bounding_box();
@@ -3359,6 +3417,7 @@ protected:
             for (const auto object : joined) {
                 changed.erase(object);
                 extended.erase(object);
+                remeshed.erase(object);
                 gone.emplace_back(itObject, int(index_of(object)), -1);
             }
             std::sort(gone.begin(), gone.end(), [](const ItemForDelete &a, const ItemForDelete &b) { return a.obj_idx < b.obj_idx; });
@@ -3532,6 +3591,17 @@ protected:
 
     // Settings that the settings page changes along with others, see Tab::on_value_change(). A setting that is part of
     // the order itself stays as asked.
+    // Without a value of its own, and without what add_linked() set along with it.
+    static void drop_setting(ModelConfig &config, const std::string &key)
+    {
+        if (const auto density = config.get().option<ConfigOptionPercent>("sparse_infill_density"); density && key == "sparse_infill_density") {
+            const double value = density->value;
+            for (const char *linked : {"skin_infill_density", "skeleton_infill_density"})
+                if (const auto own = config.get().option<ConfigOptionPercent>(linked); own && own->value == value) config.erase(linked);
+        }
+        config.erase(key);
+    }
+
     static void add_linked(DynamicPrintConfig &settings, const std::set<std::string> &asked)
     {
         if (const auto density = settings.option<ConfigOptionPercent>("sparse_infill_density"))

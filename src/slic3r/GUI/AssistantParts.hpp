@@ -67,10 +67,12 @@ inline std::optional<Unit> unit(const std::string &name)
 inline bool converted(const ModelVolume &part, const Unit &unit) { return unit.inches ? part.source.is_converted_from_inches : part.source.is_converted_from_meters; }
 inline void convert(ModelVolume &part, const Unit &unit)
 {
-    part.scale_geometry_after_creation(float(unit.factor));
+    TriangleMesh mesh(part.mesh()); // of its own, because copies and the undo history use the same one
+    mesh.scale(float(unit.factor));
+    part.set_mesh(std::move(mesh)); // with the same triangles, so painting still fits
     part.set_offset(part.get_offset() * unit.factor);
     (unit.inches ? part.source.is_converted_from_inches : part.source.is_converted_from_meters) = !unit.back;
-    part.set_new_unique_id();
+    new_mesh(part);
 }
 
 // A new part that is all of these together, with their colours painted on it if those differ. The parts themselves stay,

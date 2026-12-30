@@ -723,9 +723,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     {
         auto p = wxGetApp().plater();
         if (!p || working()) return;
-        std::vector<Step> steps;
-        for (size_t i = 0; i < m_steps.size(); ++i)
-            if (chosen.count(int(i))) steps.push_back(m_steps[i]);
+        std::vector<Step> steps = chosen_steps(m_steps, chosen);
         if (steps.empty()) return;
         renumber_plates(p, steps);
         if (!keeps_solid(p, steps)) return say(_L("Nothing was changed.") + " " + _L("At least one solid part has to remain."));
@@ -1001,7 +999,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         if (!opened) {
             add_turn("app", "Not exported: Bambu Studio cannot export this now.");
-            return say(_L("Bambu Studio cannot export this now. Check the warnings in the 3D view, and that the plate that was sliced is still open."));
+            return say(_L("This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."));
         }
         // Bambu Studio does not tell whether the user chose a place or closed the window, so this is no green "done".
         add_turn("app", "The export window of the app was opened and closed again: " + utf(step.detail));

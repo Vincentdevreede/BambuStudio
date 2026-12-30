@@ -22746,6 +22746,344 @@ msgstr "bude negativní, takže ubírá materiál"
 msgid "becomes a modifier"
 msgstr "bude modifikátor"
 
+msgid "Nothing was saved or exported."
+msgstr "Nic se neuložilo ani neexportovalo."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Projekt teď nelze uložit. Zavřete otevřený nástroj, nebo místo naslicovaného souboru otevřete projekt."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Uloženo jako %s."
+
+msgid "The project was not saved."
+msgstr "Projekt nebyl uložen."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Teď to nelze exportovat. Zkontrolujte varování ve 3D zobrazení a to, zda je naslicovaná podložka stále otevřená."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Export: %s. Pokud jste ho nezrušili, soubor je tam, kde jste zvolili."
+
+msgid "there was no room for more copies"
+msgstr "na další kopie nebylo místo"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "Byla otevřena jiná podložka, proto se nic neuložilo ani neexportovalo."
+
+msgid "Filling the plate"
+msgstr "Zaplňování podložky"
+
+msgid "Choose where to save it"
+msgstr "Zvolte, kam to uložit"
+
+msgid "Saved instructions"
+msgstr "Uložené pokyny"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Uložte si otázku, kterou pokládáte často, například svůj standard pro PETG. Po výběru se vloží do pole; nic se neodešle, dokud nestisknete Odeslat."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Odebrat %s"
+
+msgid "Remove this instruction?"
+msgstr "Odebrat tento pokyn?"
+
+msgid "Keep"
+msgstr "Ponechat"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Název, například můj standard pro PETG"
+
+msgid "Replace"
+msgstr "Nahradit"
+
+msgid "Save the question in the box under a name."
+msgstr "Uložte otázku z pole pod názvem."
+
+msgid "Type a question in the box to save it."
+msgstr "Chcete-li otázku uložit, napište ji do pole."
+
+msgid "Print log"
+msgstr "Deník tisku"
+
+msgid "Back to the conversation"
+msgstr "Zpět ke konverzaci"
+
+msgid "How did this print go?"
+msgstr "Jak tento tisk dopadl?"
+
+msgid "It went well"
+msgstr "Dopadl dobře"
+
+msgid "Something went wrong"
+msgstr "Něco se nepovedlo"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Co se povedlo nebo nepovedlo, například stringing nahoře"
+
+msgid "Add to the log"
+msgstr "Přidat do deníku"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Zaznamená tiskárnu, podložku, filamenty a nastavení tak, jak jsou teď v projektu."
+
+msgid "Let the assistant use this log"
+msgstr "Povolit asistentovi používat tento deník"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "S otázkou se odesílají jen záznamy pro tuto tiskárnu a tyto filamenty, bez názvů projektů."
+
+msgid "Went well"
+msgstr "Povedlo se"
+
+msgid "Went wrong"
+msgstr "Nepovedlo se"
+
+msgid "Remove this entry?"
+msgstr "Odebrat tento záznam?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Odebrat záznam: %s"
+
+msgid "Clear the log"
+msgstr "Vymazat deník"
+
+msgid "Remove all entries of the print log?"
+msgstr "Odebrat všechny záznamy z deníku tisku?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Zatím nic není zaznamenáno."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Odešle se i váš deník tisku pro tuto tiskárnu a tyto filamenty."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Uloženo: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Text pokynu %s byl nahrazen."
+
+msgid "This instruction has been saved already."
+msgstr "Tento pokyn už je uložený."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Nejvyšší počet pokynů je %d. Nejprve některý odeberte."
+
+msgid "Give the instruction a name and a text."
+msgstr "Zadejte název a text pokynu."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Deník tisku nelze přečíst, proto zůstává beze změny. Opravte nebo odeberte %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Deník tisku nelze přečíst. Byl ponechán jako %s."
+
+msgid "The print log could not be saved."
+msgstr "Deník tisku se nepodařilo uložit."
+
+msgid "Wait until the assistant has finished."
+msgstr "Počkejte, až asistent skončí."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Tento tisk nelze zaznamenat. Nejprve zvolte profil tiskárny."
+
+msgid "All objects as one STL"
+msgstr "Všechny objekty jako jeden STL"
+
+msgid "Each object as its own STL"
+msgstr "Každý objekt jako vlastní STL"
+
+msgid "Generic 3MF"
+msgstr "Obecný 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "Naslicovaný soubor aktuální podložky"
+
+msgid "G-code of the current plate"
+msgstr "G-code aktuální podložky"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "Nastavení %s nemůže být pro jednu část objektu jiné."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s nemá vlastní nastavení tisku, protože se netiskne."
+
+msgid "new part"
+msgstr "nová část"
+
+msgid "no value of its own anymore"
+msgstr "už žádná vlastní hodnota"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Na jiné podložky lze kopírovat jen celý objekt."
+
+msgid "in the same object"
+msgstr "ve stejném objektu"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Ke sloučení jsou potřeba alespoň dvě části."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Do jedné části lze sloučit jen části stejného druhu."
+
+msgid "Merge into one part"
+msgstr "Sloučit do jedné části"
+
+msgid "their brim ears are lost"
+msgstr "jejich uši límce se ztratí"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "všechny převezmou nastavení z %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Pro samostatný objekt je potřeba alespoň jedna pevná část."
+
+msgid "becomes an object of its own"
+msgstr "bude samostatný objekt"
+
+msgid "split into its loose pieces"
+msgstr "rozdělit na jednotlivé kusy"
+
+msgid "It is not clear how to distribute."
+msgstr "Není jasné, jak objekty rozmístit."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Pro stejné mezery jsou potřeba alespoň tři objekty nebo části, nebo dva se zadanou mezerou."
+
+msgid "equal space from left to right"
+msgstr "stejné mezery zleva doprava"
+
+msgid "equal space from front to back"
+msgstr "stejné mezery zepředu dozadu"
+
+msgid "equal space from bottom to top"
+msgstr "stejné mezery zdola nahoru"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Není jasné, zda se to má tisknout."
+
+msgid "will be printed"
+msgstr "bude se tisknout"
+
+msgid "stays on the plate, but is not printed"
+msgstr "zůstane na podložce, ale nebude se tisknout"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Oprava modelu funguje jen ve Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Zachovat lze 1 až 95 procent trojúhelníků."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Není jasné, v jakých jednotkách byl model vytvořen."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s nemá žádné chyby, které by bylo třeba opravit."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "opravit model (chyby: %d)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s má příliš málo trojúhelníků na zjednodušení."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "trojúhelníky: z %d na přibližně %d"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "U %s by bylo příliš mnoho trojúhelníků. Nejprve model zjednodušte."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "hladší a oblejší, trojúhelníky: z %d na %d"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "Velikost %s by byla %s mm, takže to není správná jednotka."
+
+msgid "inches"
+msgstr "palce"
+
+msgid "metres"
+msgstr "metry"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "převést mm zpět na %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "převést %s na mm"
+
+msgid "repair the model"
+msgstr "opravit model"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "zachovat %s%% trojúhelníků"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Najednou lze změnit text jen jedné části."
+
+msgid "It is not clear which text should change."
+msgstr "Není jasné, který text se má změnit."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s není text, který lze změnit zde. Odeberte ho a přidejte nový text."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "písmena na %s%% své velikosti, aby se text vešel"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Podložku lze zaplnit kopiemi jednoho objektu."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Tento objekt je nastavený jako netisknutelný, proto jím nelze podložku zaplnit."
+
+msgid "fill the plate with copies"
+msgstr "zaplnit podložku kopiemi"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Zde lze uložit nebo exportovat jen celý projekt. Pro jeho část vyberte objekty a použijte nabídku Soubor."
+
+msgid "You choose where in the save window"
+msgstr "Místo zvolíte v okně pro uložení"
+
+msgid "This kind of export is not known."
+msgstr "Tento druh exportu není známý."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Název %s obsahuje složku. Nejprve ho změňte."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, místo zvolíte v okně pro uložení"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Naslicovaný soubor nebo G-code exportujte samostatně, až budou objekty na svých podložkách."
+
+msgid "The model could not be repaired."
+msgstr "Model se nepodařilo opravit."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

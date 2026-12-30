@@ -31,7 +31,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 
-The assistant cannot start a print, control the printer, change G-code, or open and save files. It can make mistakes, so check the result before you print.
+The assistant cannot start a print, control the printer, change G-code, or open files. It can make mistakes, so check the result before you print.
 
 ## Status
 

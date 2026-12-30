@@ -22656,6 +22656,344 @@ msgstr "blir negativ och tar alltså bort material"
 msgid "becomes a modifier"
 msgstr "blir en modifierare"
 
+msgid "Nothing was saved or exported."
+msgstr "Inget har sparats eller exporterats."
+
+msgid "The project cannot be saved now. Close the open tool, or open a project instead of a sliced file."
+msgstr "Projektet kan inte sparas just nu. Stäng det öppna verktyget, eller öppna ett projekt i stället för en beredd fil."
+
+#, c-format
+msgid "Saved as %s."
+msgstr "Sparat som %s."
+
+msgid "The project was not saved."
+msgstr "Projektet sparades inte."
+
+msgid "This cannot be exported now. Check the warnings in the 3D view, and that the plate that was sliced is still open."
+msgstr "Det här kan inte exporteras just nu. Kontrollera varningarna i 3D-vyn och att plattan som bereddes fortfarande är öppen."
+
+#, c-format
+msgid "Export: %s. Unless you cancelled, the file is where you chose."
+msgstr "Export: %s. Om du inte avbröt finns filen där du valde."
+
+msgid "there was no room for more copies"
+msgstr "det fanns inte plats för fler kopior"
+
+msgid "Another plate was opened, so nothing was saved or exported."
+msgstr "En annan platta öppnades, så inget har sparats eller exporterats."
+
+msgid "Filling the plate"
+msgstr "Fyller plattan"
+
+msgid "Choose where to save it"
+msgstr "Välj var den ska sparas"
+
+msgid "Saved instructions"
+msgstr "Sparade instruktioner"
+
+msgid "Save a question that you ask often, such as your standard for PETG. Choosing it puts it in the box; nothing is sent until you press Send."
+msgstr "Spara en fråga som du ofta ställer, till exempel din standard för PETG. När du väljer den hamnar den i textfältet; inget skickas förrän du trycker på Skicka."
+
+#, c-format
+msgid "Remove %s"
+msgstr "Ta bort %s"
+
+msgid "Remove this instruction?"
+msgstr "Ta bort den här instruktionen?"
+
+msgid "Keep"
+msgstr "Behåll"
+
+msgid "Name, such as my standard for PETG"
+msgstr "Namn, till exempel min standard för PETG"
+
+msgid "Replace"
+msgstr "Ersätt"
+
+msgid "Save the question in the box under a name."
+msgstr "Spara frågan i textfältet under ett namn."
+
+msgid "Type a question in the box to save it."
+msgstr "Skriv en fråga i textfältet för att spara den."
+
+msgid "Print log"
+msgstr "Utskriftslogg"
+
+msgid "Back to the conversation"
+msgstr "Tillbaka till konversationen"
+
+msgid "How did this print go?"
+msgstr "Hur gick den här utskriften?"
+
+msgid "It went well"
+msgstr "Det gick bra"
+
+msgid "Something went wrong"
+msgstr "Något gick fel"
+
+msgid "What went well or wrong, for example stringing at the top"
+msgstr "Vad som gick bra eller fel, till exempel trådar på ovansidan"
+
+msgid "Add to the log"
+msgstr "Lägg till i loggen"
+
+msgid "Records the printer, the plate, the filaments and the settings as the project has them now."
+msgstr "Sparar printern, plattan, filamenten och inställningarna så som de är i projektet nu."
+
+msgid "Let the assistant use this log"
+msgstr "Låt assistenten använda den här loggen"
+
+msgid "Only the entries for this printer and these filaments go along with a question, without project names."
+msgstr "Bara posterna för den här printern och de här filamenten skickas med frågan, utan projektnamn."
+
+msgid "Went well"
+msgstr "Gick bra"
+
+msgid "Went wrong"
+msgstr "Gick fel"
+
+msgid "Remove this entry?"
+msgstr "Ta bort den här posten?"
+
+#, c-format
+msgid "Remove the entry of %s"
+msgstr "Ta bort posten från %s"
+
+msgid "Clear the log"
+msgstr "Rensa loggen"
+
+msgid "Remove all entries of the print log?"
+msgstr "Ta bort alla poster i utskriftsloggen?"
+
+msgid "Nothing has been recorded yet."
+msgstr "Inget har loggats än."
+
+msgid "Your print log for this printer and these filaments goes along too."
+msgstr "Din utskriftslogg för den här printern och de här filamenten skickas också med."
+
+#, c-format
+msgid "Saved: %s"
+msgstr "Sparat: %s"
+
+#, c-format
+msgid "The text of %s has been replaced."
+msgstr "Texten i %s har ersatts."
+
+msgid "This instruction has been saved already."
+msgstr "Den här instruktionen är redan sparad."
+
+#, c-format
+msgid "You can keep at most %d instructions. Remove one first."
+msgstr "Du kan ha högst %d instruktioner. Ta bort en först."
+
+msgid "Give the instruction a name and a text."
+msgstr "Ge instruktionen ett namn och en text."
+
+#, c-format
+msgid "The print log could not be read, so it is left as it is. Repair or remove %s."
+msgstr "Utskriftsloggen kunde inte läsas och lämnas därför som den är. Reparera eller ta bort %s."
+
+#, c-format
+msgid "The print log could not be read. It has been kept as %s."
+msgstr "Utskriftsloggen kunde inte läsas. Den har behållits som %s."
+
+msgid "The print log could not be saved."
+msgstr "Utskriftsloggen kunde inte sparas."
+
+msgid "Wait until the assistant has finished."
+msgstr "Vänta tills assistenten är klar."
+
+msgid "This print cannot be recorded. Choose a printer profile first."
+msgstr "Den här utskriften kan inte loggas. Välj en printerprofil först."
+
+msgid "All objects as one STL"
+msgstr "Alla objekt som en STL"
+
+msgid "Each object as its own STL"
+msgstr "Varje objekt som en egen STL"
+
+msgid "Generic 3MF"
+msgstr "Generisk 3MF"
+
+msgid "Sliced file of the current plate"
+msgstr "Beredd fil för aktuell platta"
+
+msgid "G-code of the current plate"
+msgstr "G-code för aktuell platta"
+
+#, c-format
+msgid "%s cannot be different for one part of an object."
+msgstr "%s kan inte vara annorlunda för en enskild del av ett objekt."
+
+#, c-format
+msgid "%s has no print settings of its own, because it is not printed."
+msgstr "%s har inga egna utskriftsinställningar, eftersom det inte skrivs ut."
+
+msgid "new part"
+msgstr "ny del"
+
+msgid "no value of its own anymore"
+msgstr "inget eget värde längre"
+
+msgid "Only a whole object can be copied to other plates."
+msgstr "Bara ett helt objekt kan kopieras till andra plattor."
+
+msgid "in the same object"
+msgstr "i samma objekt"
+
+msgid "At least two parts are needed to merge them."
+msgstr "Det behövs minst två delar för att slå ihop dem."
+
+msgid "Only parts of the same kind can become one part."
+msgstr "Bara delar av samma typ kan bli en enda del."
+
+msgid "Merge into one part"
+msgstr "Slå ihop till en del"
+
+msgid "their brim ears are lost"
+msgstr "deras brim-öron går förlorade"
+
+#, c-format
+msgid "they all get the settings of %s"
+msgstr "alla får inställningarna från %s"
+
+msgid "At least one solid part is needed for an object of its own."
+msgstr "Det behövs minst en solid del för ett eget objekt."
+
+msgid "becomes an object of its own"
+msgstr "blir ett eget objekt"
+
+msgid "split into its loose pieces"
+msgstr "dela upp i lösa bitar"
+
+msgid "It is not clear how to distribute."
+msgstr "Det är oklart hur fördelningen ska göras."
+
+msgid "At least three objects or parts are needed for equal space between them, or two with a given space."
+msgstr "Det behövs minst tre objekt eller delar för lika stort mellanrum, eller två med ett angivet mellanrum."
+
+msgid "equal space from left to right"
+msgstr "lika stort mellanrum från vänster till höger"
+
+msgid "equal space from front to back"
+msgstr "lika stort mellanrum framifrån och bakåt"
+
+msgid "equal space from bottom to top"
+msgstr "lika stort mellanrum nedifrån och upp"
+
+msgid "It is not clear whether this should be printed."
+msgstr "Det är oklart om det här ska skrivas ut."
+
+msgid "will be printed"
+msgstr "skrivs ut"
+
+msgid "stays on the plate, but is not printed"
+msgstr "ligger kvar på plattan, men skrivs inte ut"
+
+msgid "Repairing a model only works on Windows."
+msgstr "Det går bara att reparera en modell i Windows."
+
+msgid "From 1 to 95 percent of the triangles can stay."
+msgstr "Mellan 1 och 95 procent av trianglarna kan vara kvar."
+
+msgid "It is not clear in which unit the model was made."
+msgstr "Det är oklart i vilken enhet modellen är gjord."
+
+#, c-format
+msgid "%s has no errors that need repair."
+msgstr "%s har inga fel som behöver repareras."
+
+#, c-format
+msgid "repair the model (%d errors)"
+msgstr "reparera modellen (%d fel)"
+
+#, c-format
+msgid "%s has too few triangles to make it simpler."
+msgstr "%s har för få trianglar för att kunna förenklas."
+
+#, c-format
+msgid "from %d to about %d triangles"
+msgstr "från %d till cirka %d trianglar"
+
+#, c-format
+msgid "%s would get too many triangles. Make it simpler first."
+msgstr "%s skulle få för många trianglar. Förenkla det först."
+
+#, c-format
+msgid "smoother and rounder, from %d to %d triangles"
+msgstr "jämnare och rundare, från %d till %d trianglar"
+
+#, c-format
+msgid "%s would become %s mm, so that is not the right unit."
+msgstr "%s skulle bli %s mm, så det är inte rätt enhet."
+
+msgid "inches"
+msgstr "tum"
+
+msgid "metres"
+msgstr "meter"
+
+#, c-format
+msgid "from mm back to %s"
+msgstr "från mm tillbaka till %s"
+
+#, c-format
+msgid "from %s to mm"
+msgstr "från %s till mm"
+
+msgid "repair the model"
+msgstr "reparera modellen"
+
+#, c-format
+msgid "keep %s%% of the triangles"
+msgstr "behåll %s %% av trianglarna"
+
+msgid "The text of one part can be changed at a time."
+msgstr "Texten i en del i taget kan ändras."
+
+msgid "It is not clear which text should change."
+msgstr "Det är oklart vilken text som ska ändras."
+
+#, c-format
+msgid "%s is not a text that can be changed here. Remove it and add a new text instead."
+msgstr "%s är inte en text som kan ändras här. Ta bort den och lägg till en ny text i stället."
+
+#, c-format
+msgid "letters at %s%% of their size, so that it fits"
+msgstr "bokstäver i %s %% av sin storlek, så att det får plats"
+
+msgid "The plate can be filled with copies of one object."
+msgstr "Plattan kan fyllas med kopior av ett enda objekt."
+
+msgid "This object is set to not printable, so the plate cannot be filled with it."
+msgstr "Det här objektet är inställt som ej utskrivbart, så plattan kan inte fyllas med det."
+
+msgid "fill the plate with copies"
+msgstr "fyll plattan med kopior"
+
+msgid "Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it."
+msgstr "Bara hela projektet kan sparas eller exporteras här. Markera objekten och använd Fil-menyn för en del av det."
+
+msgid "You choose where in the save window"
+msgstr "Du väljer plats i sparfönstret"
+
+msgid "This kind of export is not known."
+msgstr "Den här typen av export är okänd."
+
+#, c-format
+msgid "The name of %s contains a folder. Rename it first."
+msgstr "Namnet på %s innehåller en mapp. Byt namn på det först."
+
+#, c-format
+msgid "%s, you choose where in the save window"
+msgstr "%s, du väljer plats i sparfönstret"
+
+msgid "Export the sliced file or the G-code separately, after the objects are on their plates."
+msgstr "Exportera den beredda filen eller G-code separat, när objekten ligger på sina plattor."
+
+msgid "The model could not be repaired."
+msgstr "Modellen kunde inte repareras."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 
