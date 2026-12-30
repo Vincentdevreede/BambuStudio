@@ -22442,6 +22442,9 @@ msgstr "プレートにこれを置く場所がありません。"
 msgid "Also restore: %s"
 msgstr "これも元に戻す: %s"
 
+msgid "The settings are back as they were."
+msgstr "設定は元の状態に戻りました。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

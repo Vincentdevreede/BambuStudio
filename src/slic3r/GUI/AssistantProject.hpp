@@ -1244,7 +1244,7 @@ protected:
             return side;
         };
         step.slot   = action["parts"].empty() ? 0 : action["parts"][0].get<int>();
-        step.base_slot = action["parts"].size() < 2 ? 1 : action["parts"][1].get<int>();
+        step.base_slot = action["parts"].size() > 1 ? action["parts"][1].get<int>() : engraved && step.slot ? step.slot : 1; // engraved letters are not printed
         const std::map<std::string, wxString> sides = {{"front", _L("on the front")}, {"back", _L("on the back")}, {"left", _L("on the left side")}, {"right", _L("on the right side")}, {"top", _L("on top")}, {"bottom", _L("on the bottom")}};
         wxString   details;
         auto       mention = [&details](const wxString &text) { details += (details.empty() ? "" : ", ") + text; };
@@ -2393,6 +2393,11 @@ protected:
         wxString                 skipped;        // what could not be done after all
         int                      plate = -1;     // with other layer changes
         CustomGCode::Info        layers_before, layers;
+
+        bool empty() const
+        {
+            return process == process_before && before.empty() && filaments == filaments_before && bed == bed_before && filament_before.empty() && plate < 0;
+        }
     };
 
     // Settings that the settings page changes along with others, see Tab::on_value_change(). A setting that is part of

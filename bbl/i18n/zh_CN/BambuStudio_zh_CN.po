@@ -22432,6 +22432,9 @@ msgstr "打印板上没有放置它的空间。"
 msgid "Also restore: %s"
 msgstr "同时撤销：%s"
 
+msgid "The settings are back as they were."
+msgstr "设置已恢复原样。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

@@ -22528,6 +22528,9 @@ msgstr "Na płycie nie ma na to miejsca."
 msgid "Also restore: %s"
 msgstr "Cofnij też: %s"
 
+msgid "The settings are back as they were."
+msgstr "Ustawienia są znowu takie jak wcześniej."
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

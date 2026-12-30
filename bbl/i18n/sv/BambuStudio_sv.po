@@ -22476,6 +22476,9 @@ msgstr "Det finns ingen plats för detta på plattan."
 msgid "Also restore: %s"
 msgstr "Ångra även: %s"
 
+msgid "The settings are back as they were."
+msgstr "Inställningarna är som de var igen."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

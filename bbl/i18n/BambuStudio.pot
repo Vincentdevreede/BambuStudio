@@ -21824,3 +21824,6 @@ msgstr ""
 #, c-format
 msgid "Also restore: %s"
 msgstr ""
+
+msgid "The settings are back as they were."
+msgstr ""

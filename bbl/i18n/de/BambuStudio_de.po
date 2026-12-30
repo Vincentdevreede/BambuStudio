@@ -22494,6 +22494,9 @@ msgstr "Dafür ist auf der Druckplatte kein Platz."
 msgid "Also restore: %s"
 msgstr "Auch rückgängig machen: %s"
 
+msgid "The settings are back as they were."
+msgstr "Die Einstellungen sind wieder wie zuvor."
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

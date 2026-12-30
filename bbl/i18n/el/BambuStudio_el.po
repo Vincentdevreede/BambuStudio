@@ -22502,6 +22502,9 @@ msgstr "Δεν υπάρχει χώρος για αυτό στην πλάκα."
 msgid "Also restore: %s"
 msgstr "Αναίρεση και του: %s"
 
+msgid "The settings are back as they were."
+msgstr "Οι ρυθμίσεις είναι ξανά όπως ήταν."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

@@ -426,6 +426,8 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     for (const std::vector<int> &slots : std::vector<std::vector<int>>{{3, 2}, {2, 2}}) { // the letters and the plate of a name plate
         Json sign = {{"answer", "x"}, {"direct", true}, {"actions", Json::array({{{"type", "text"}, {"objects", Json::array()}, {"parts", slots}, {"setting", "sign"}, {"value", "Emma"}, {"x", 0}, {"y", 0}, {"z", 0}, {"variant", 0}}})}};
         CHECK(normalize_assistant_reply(sign).content["actions"][0]["parts"] == Json(slots));
+        sign["actions"][0]["objects"] = {0}; // on an object there is only one
+        CHECK(normalize_assistant_reply(sign).content["actions"][0]["parts"] == Json(std::set<int>(slots.begin(), slots.end())));
         sign["actions"][0]["type"] = "filament";
         CHECK(normalize_assistant_reply(sign).content["actions"][0]["parts"] == Json(std::set<int>(slots.begin(), slots.end())));
     }

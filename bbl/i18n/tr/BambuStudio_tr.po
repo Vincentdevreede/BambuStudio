@@ -22488,6 +22488,9 @@ msgstr "Plakada bunun için yer yok."
 msgid "Also restore: %s"
 msgstr "Bunu da geri al: %s"
 
+msgid "The settings are back as they were."
+msgstr "Ayarlar yeniden eskisi gibi."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

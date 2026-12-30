@@ -22487,6 +22487,9 @@ msgstr "Ennek nincs hely a tálcán."
 msgid "Also restore: %s"
 msgstr "Ennek visszavonása is: %s"
 
+msgid "The settings are back as they were."
+msgstr "A beállítások ismét a korábbiak."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

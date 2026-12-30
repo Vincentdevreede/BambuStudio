@@ -22426,6 +22426,9 @@ msgstr "列印板上沒有放置它的空間。"
 msgid "Also restore: %s"
 msgstr "同時復原：%s"
 
+msgid "The settings are back as they were."
+msgstr "設定已恢復原狀。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

@@ -22481,6 +22481,9 @@ msgstr "Tidak ada tempat untuk ini di pelat."
 msgid "Also restore: %s"
 msgstr "Urungkan juga: %s"
 
+msgid "The settings are back as they were."
+msgstr "Pengaturan kembali seperti semula."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

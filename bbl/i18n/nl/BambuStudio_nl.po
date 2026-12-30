@@ -22492,6 +22492,9 @@ msgstr "Hier is geen ruimte voor op het printbed."
 msgid "Also restore: %s"
 msgstr "Ook herstellen: %s"
 
+msgid "The settings are back as they were."
+msgstr "De instellingen staan weer zoals ze waren."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 
