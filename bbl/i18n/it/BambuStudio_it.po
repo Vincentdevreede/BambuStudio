@@ -22512,6 +22512,12 @@ msgstr "Progetta qualcosa"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Descrivi cosa vuoi creare o aggiungi una foto"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "pittura, orecchie del brim, altezza layer variabile e impostazioni delle singole parti vanno perse"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Il disegno ha troppi dettagli. Chiedine uno più semplice."
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

@@ -22517,6 +22517,12 @@ msgstr "Bir şey tasarla"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Ne yapmak istediğinizi anlatın veya fotoğraf ekleyin"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "boyama, kenar kulakları, değişken katman yüksekliği ve ayrı parçaların ayarları kaybolur"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Tasarımda çok fazla ayrıntı var. Daha basit bir tasarım isteyin."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

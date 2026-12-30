@@ -22548,6 +22548,12 @@ msgstr "Proiectează ceva"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Descrie ce vrei să faci sau adaugă o fotografie"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "se pierd pictura, urechile de brim, înălțimea variabilă a stratului și setările pieselor separate"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Desenul are prea multe detalii. Cere unul mai simplu."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

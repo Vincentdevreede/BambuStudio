@@ -22595,6 +22595,12 @@ msgstr "Navrhnout něco"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Popište, co chcete vytvořit, nebo přidejte fotku"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "malování, uši límce, proměnná výška vrstvy a nastavení jednotlivých dílů se ztratí"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Návrh má příliš mnoho detailů. Požádejte o jednodušší."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

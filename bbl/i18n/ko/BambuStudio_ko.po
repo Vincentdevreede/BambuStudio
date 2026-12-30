@@ -22514,6 +22514,12 @@ msgstr "디자인하기"
 msgid "Describe what you want to make, or add a photo"
 msgstr "만들고 싶은 것을 설명하거나 사진을 추가하세요"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "페인팅, 브림 귀, 가변 레이어 높이 및 개별 부품 설정은 사라집니다"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "디자인이 너무 세밀합니다. 더 간단한 디자인을 요청해 주세요."
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

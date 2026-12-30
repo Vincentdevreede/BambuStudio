@@ -22511,6 +22511,12 @@ msgstr "ออกแบบบางอย่าง"
 msgid "Describe what you want to make, or add a photo"
 msgstr "อธิบายสิ่งที่คุณต้องการทำ หรือเพิ่มรูปภาพ"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "การระบายสี หูขอบ ความสูงของเลเยอร์แบบแปรผัน และการตั้งค่าของชิ้นส่วนแยกจะหายไป"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "แบบมีรายละเอียดมากเกินไป โปรดขอแบบที่เรียบง่ายกว่านี้"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

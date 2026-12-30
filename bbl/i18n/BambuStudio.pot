@@ -21853,3 +21853,9 @@ msgstr ""
 
 msgid "Describe what you want to make, or add a photo"
 msgstr ""
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr ""
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr ""

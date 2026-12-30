@@ -22505,6 +22505,12 @@ msgstr "Designa något"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Beskriv vad du vill göra eller lägg till ett foto"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "målning, brim-öron, variabel lagerhöjd och inställningar för enskilda delar går förlorade"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Ritningen har för många detaljer. Be om en enklare."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

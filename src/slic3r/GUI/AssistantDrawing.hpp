@@ -87,7 +87,19 @@ inline bool convex(const Ring &ring)
     return true;
 }
 
-// Counterclockwise, without double points and without crossing itself. Empty if nothing useful is left.
+// The separate parts of an outline that crosses or touches itself, without the crumbs. Usually it is one.
+inline ExPolygons parts_of(const Ring &ring)
+{
+    ExPolygons   parts = union_ex(Polygons{polygon_of(area(ring) < 0 ? Ring(ring.rbegin(), ring.rend()) : ring)});
+    double       total = 0;
+    for (const auto &part : parts) total += part.area();
+    const double crumb = std::min(0.01 * total, 0.5 / SCALING_FACTOR / SCALING_FACTOR);
+    for (auto &part : parts) part.holes.erase(std::remove_if(part.holes.begin(), part.holes.end(), [crumb](const Polygon &hole) { return std::abs(hole.area()) <= crumb; }), part.holes.end());
+    parts.erase(std::remove_if(parts.begin(), parts.end(), [crumb](const ExPolygon &part) { return part.area() <= crumb; }), parts.end());
+    return parts;
+}
+
+// Counterclockwise, without double points and without crossing itself. Empty if that is not one part.
 inline Ring tidy(Ring ring)
 {
     auto spaced = [](const Ring &from) {
@@ -100,11 +112,10 @@ inline Ring tidy(Ring ring)
     ring = spaced(ring);
     if (ring.size() < 3) return {};
     if (!simple(ring)) {
-        ExPolygons parts = union_ex(Polygons{polygon_of(area(ring) < 0 ? Ring(ring.rbegin(), ring.rend()) : ring)});
-        if (parts.empty()) return {};
-        const auto largest = std::max_element(parts.begin(), parts.end(), [](const ExPolygon &a, const ExPolygon &b) { return a.contour.area() < b.contour.area(); });
+        const ExPolygons parts = parts_of(ring);
+        if (parts.size() != 1 || !parts[0].holes.empty()) return {};
         ring.clear();
-        for (const Point &point : largest->contour.points) ring.push_back(unscale(point));
+        for (const Point &point : parts[0].contour.points) ring.push_back(unscale(point));
         ring = spaced(ring);
         if (ring.size() < 3 || !simple(ring)) return {};
     }
@@ -265,12 +276,14 @@ inline Ring ellipse(double width, double depth)
     return ring;
 }
 
-// One piece at its place, without its copies. Empty if it cannot be made.
-inline indexed_triangle_set make(const Piece &piece)
+// One piece at its place, without its copies. That is one mesh, or more for an outline that consists of separate parts.
+// Empty if it cannot be made.
+inline std::vector<indexed_triangle_set> make(const Piece &piece)
 {
     Vec3d                size   = piece.size;
     double               low    = 0; // the underside, below the place of the piece
     indexed_triangle_set mesh;
+    std::vector<indexed_triangle_set> meshes;
     const bool           drawn  = piece.shape == "outline" || piece.shape == "turned" || piece.shape == "text";
     if (!drawn) {
         if (size.y() <= 0) size.y() = piece.shape == "ring" ? size.x() / 5 : size.x();
@@ -289,7 +302,8 @@ inline indexed_triangle_set make(const Piece &piece)
     } else if (piece.shape == "cylinder")
         mesh = stand_up(ellipse(size.x(), size.y()), size.z(), piece.taper, piece.round);
     else if (piece.shape == "sphere") {
-        mesh = its_make_sphere(1, PI / 36);
+        const double radius = std::max({size.x(), size.y(), size.z()}) / 2;
+        mesh = its_make_sphere(1, std::clamp(2 * std::acos(1 - std::min(0.5, 0.01 / radius)), PI / 36, PI / 10)); // small ones need fewer triangles
         for (auto &vertex : mesh.vertices) vertex = Vec3f(float(vertex.x() * size.x() / 2), float(vertex.y() * size.y() / 2), float((vertex.z() + 1) * size.z() / 2));
     } else if (piece.shape == "ring") {
         const double middle = (size.x() - size.y()) / 2;
@@ -298,9 +312,15 @@ inline indexed_triangle_set make(const Piece &piece)
         for (Vec2d &point : profile) point += Vec2d(middle, size.z() / 2);
         mesh = spin(profile);
     } else if (piece.shape == "outline") {
-        const Ring ring = tidy(piece.smooth ? curve(piece.points, true) : piece.points);
-        if (ring.empty()) return {};
-        mesh = stand_up(ring, size.z(), piece.taper, piece.round);
+        const Ring line = piece.smooth ? curve(piece.points, true) : piece.points;
+        if (const Ring ring = tidy(line); !ring.empty()) meshes.push_back(stand_up(ring, size.z(), piece.taper, piece.round));
+        else if (line.size() > 2)
+            for (const ExPolygon &part : parts_of(line)) {
+                Ring own;
+                for (const Point &point : part.contour.points) own.push_back(unscale(point));
+                own = part.holes.empty() ? tidy(own) : Ring();
+                meshes.push_back(own.empty() ? AssistantShapes::body({part}, size.z()).its : stand_up(own, size.z(), piece.taper, piece.round));
+            }
     } else if (piece.shape == "turned") {
         if (piece.points.size() < 3) return {};
         mesh = spin(piece.smooth ? curve(piece.points, false) : piece.points);
@@ -313,18 +333,25 @@ inline indexed_triangle_set make(const Piece &piece)
         if (outline.empty()) return {};
         mesh = AssistantShapes::body(outline, size.z()).its;
     }
-    if (mesh.empty() || size.z() <= 0) return {};
-    if (its_volume(mesh) < 0) its_flip_triangles(mesh);
+    if (meshes.empty()) meshes.push_back(std::move(mesh));
+    BoundingBoxf3 box;
+    for (auto &one : meshes) {
+        if (one.empty() || size.z() <= 0) return {};
+        if (its_volume(one) < 0) its_flip_triangles(one);
+        box.merge(bounding_box(one));
+    }
 
     // What takes material away starts and ends just outside, so that no film stays behind on a surface it ends at.
-    const Vec3d half(0, 0, low + size.z() / 2);
+    // The points of an outline can lie anywhere, so what it turns around is not at 0.
+    const Vec2d middle = piece.shape == "outline" ? Vec2d(box.center().x(), box.center().y()) : Vec2d(0, 0);
+    const Vec3d half(middle.x(), middle.y(), low + size.z() / 2);
     Transform3d place = Transform3d::Identity();
     place.translate(piece.at + half);
     for (int axis : {2, 1, 0}) place.rotate(Eigen::AngleAxisd(Geometry::deg2rad(piece.turn[axis]), Vec3d(Vec3d::Unit(axis))));
     if (piece.hole) place.scale(Vec3d(1, 1, 1 + 0.02 / size.z()));
     place.translate(-half);
-    its_transform(mesh, place);
-    return mesh;
+    for (auto &one : meshes) its_transform(one, place);
+    return meshes;
 }
 
 struct Result
@@ -332,6 +359,7 @@ struct Result
     struct Part { int slot; TriangleMesh mesh; };
     std::vector<Part> parts;      // one per filament
     int               failed = 0; // the number of the piece that cannot be made, from 1
+    bool              heavy  = false; // too many triangles
     int               loose  = 0; // separate bodies
     BoundingBoxf3     box;
 };
@@ -400,66 +428,77 @@ inline TriangleMesh join(const std::vector<TriangleMesh> &meshes)
 }
 
 // The pieces in their order: a hole goes through everything that was drawn before it, and not through what comes after.
+// Where filaments overlap the later piece counts.
 inline Result build(const Json &rows)
 {
-    // Solid pieces of one filament with no hole between them. The result of one operation is not always clean enough
-    // for the next one, so every hole that comes later is taken out of the original pieces at once.
-    struct Group { int slot; size_t holes_before; std::vector<TriangleMesh> meshes; };
-    std::vector<Group>        groups;
-    std::vector<TriangleMesh> holes;
-    Result                    result;
-    int                       number = 0, last_hole = 0;
-    size_t                    triangles = 0;
+    // Solid pieces of one filament that follow each other. The result of one operation is not always clean enough for
+    // the next one, so everything that comes later is taken out of the original pieces at once.
+    struct Run { int slot; size_t holes_before; int number; std::vector<TriangleMesh> meshes; };
+    struct Hole { int number; TriangleMesh mesh; };
+    std::vector<Run>  runs;
+    std::vector<Hole> holes;
+    Result            result;
+    int               number    = 0;
+    size_t            triangles = 0;
 
     for (const auto &row : rows) {
-        const Piece                piece(row);
-        const indexed_triangle_set mesh = make(piece);
+        const Piece piece(row);
+        const auto  made = make(piece);
         ++number;
-        triangles += mesh.indices.size() * piece.count;
-        if (mesh.empty() || triangles > 1500000) {
-            result.failed = number;
-            return result;
-        }
-        if (piece.hole) last_hole = number;
-        else if (std::none_of(groups.begin(), groups.end(), [&](const Group &group) { return group.slot == piece.slot && group.holes_before == holes.size(); })) groups.push_back({piece.slot, holes.size(), {}});
-        auto &meshes = piece.hole ? holes : std::find_if(groups.begin(), groups.end(), [&](const Group &group) { return group.slot == piece.slot && group.holes_before == holes.size(); })->meshes;
-        for (int i = 0; i < piece.count; ++i) {
-            indexed_triangle_set copy = mesh;
-            its_transform(copy, Transform3d(Eigen::AngleAxisd(2 * PI * i / piece.count, Vec3d::UnitZ())));
-            // Surfaces that should touch have to be exactly the same.
-            for (auto &vertex : copy.vertices)
-                for (int axis = 0; axis < 3; ++axis) vertex[axis] = float(std::round(double(vertex[axis]) * 1000) / 1000);
-            its_merge_vertices(copy);
-            its_remove_degenerate_faces(copy);
-            meshes.emplace_back(std::move(copy));
-        }
+        for (const auto &mesh : made) triangles += mesh.indices.size() * piece.count;
+        result.failed = made.empty() ? number : 0;
+        result.heavy  = triangles > 500000;
+        if (result.failed || result.heavy) return result;
+        if (!piece.hole && (runs.empty() || runs.back().slot != piece.slot || runs.back().holes_before != holes.size())) runs.push_back({piece.slot, holes.size(), number, {}});
+        for (int i = 0; i < piece.count; ++i)
+            for (const auto &mesh : made) {
+                indexed_triangle_set copy = mesh;
+                its_transform(copy, Transform3d(Eigen::AngleAxisd(2 * PI * i / piece.count, Vec3d::UnitZ())));
+                // Surfaces that should touch have to be exactly the same.
+                for (auto &vertex : copy.vertices)
+                    for (int axis = 0; axis < 3; ++axis) vertex[axis] = float(std::round(double(vertex[axis]) * 1000) / 1000);
+                its_merge_vertices(copy);
+                its_remove_degenerate_faces(copy);
+                if (piece.hole) holes.push_back({number, TriangleMesh(std::move(copy))});
+                else runs.back().meshes.emplace_back(std::move(copy));
+            }
     }
 
-    std::vector<std::pair<int, std::vector<TriangleMesh>>> bodies; // per filament
-    for (const Group &group : groups) {
-        std::vector<TriangleMesh> later(holes.begin() + group.holes_before, holes.end());
+    // One part per filament, in the order in which they were last used. The slicer lets a later part win.
+    std::map<int, size_t> last;
+    for (size_t i = 0; i < runs.size(); ++i) last[runs[i].slot] = i;
+    std::map<size_t, std::vector<TriangleMesh>> bodies; // by that order
+    for (size_t i = 0; i < runs.size(); ++i) {
+        const Run        &run = runs[i];
+        BoundingBoxf3     box;
+        std::vector<Hole> later(holes.begin() + run.holes_before, holes.end());
+        for (const auto &mesh : run.meshes) box.merge(mesh.bounding_box());
+        for (size_t k = i + 1; k < runs.size(); ++k) // a later piece that ends up in an earlier part
+            if (last[runs[k].slot] < last[run.slot])
+                for (const auto &mesh : runs[k].meshes) later.push_back({runs[k].number, mesh});
+        later.erase(std::remove_if(later.begin(), later.end(), [&box](const Hole &hole) { return !box.intersects(hole.mesh.bounding_box()); }), later.end());
+
         std::optional<TriangleMesh> body;
-        if (later.empty()) body = join(group.meshes);
+        if (later.empty()) body = join(run.meshes);
         for (int attempt = 0; !body && attempt < 3; ++attempt) {
-            if (attempt > 0) // moving them a few thousandths of a mm avoids surfaces that coincide
-                for (auto &hole : later) hole.translate(0.0017f, 0.0013f, -0.0011f);
-            body = combine(pointers(group.meshes), pointers(later), "A_NOT_B");
+            std::vector<const TriangleMesh *> away;
+            for (auto &hole : later) {
+                if (attempt > 0) hole.mesh.translate(0.0017f, 0.0013f, -0.0011f); // a few thousandths of a mm avoids surfaces that coincide
+                away.push_back(&hole.mesh);
+            }
+            body = combine(pointers(run.meshes), away, "A_NOT_B");
         }
         if (!body) {
-            result.failed = last_hole;
+            const auto culprit = std::find_if(later.begin(), later.end(), [&run](const Hole &hole) { return !combine(pointers(run.meshes), {&hole.mesh}, "A_NOT_B"); });
+            result.failed      = culprit == later.end() ? later.back().number : culprit->number;
             return result;
         }
-        if (body->empty() || body->volume() < 0.01) continue;
-        const auto known = std::find_if(bodies.begin(), bodies.end(), [&group](const auto &one) { return one.first == group.slot; });
-        auto       own   = known == bodies.end() ? std::vector<TriangleMesh>() : std::move(known->second);
-        if (known != bodies.end()) bodies.erase(known); // where filaments overlap the last one counts
-        own.push_back(std::move(*body));
-        bodies.emplace_back(group.slot, std::move(own));
+        if (!body->empty() && body->volume() >= 0.01) bodies[last[run.slot]].push_back(std::move(*body));
     }
 
     std::vector<TriangleMesh> all;
-    for (const auto &[slot, meshes] : bodies) {
-        result.parts.push_back({slot, join(meshes)});
+    for (const auto &[order, meshes] : bodies) {
+        result.parts.push_back({runs[order].slot, join(meshes)});
         result.box.merge(result.parts.back().mesh.bounding_box());
         all.push_back(result.parts.back().mesh);
     }

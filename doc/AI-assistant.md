@@ -83,7 +83,7 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 **Draw a model.** Say what you want, such as "design a flower with a hole in the back for a magnet of 5 x 5 x 2 mm", or add a
 photo. The assistant describes the model as solid and hollow pieces: blocks, cylinders, balls, rings, drawn outlines,
 turned profiles and text. The app makes them into one closed model on the plate. After that you can ask for changes, such
-as "make the petals blue and a bit larger". This works for what was drawn since the app was started; after that it is an
+as "make the petals blue and a bit larger". This works for what was drawn since the project was opened; after that it is an
 ordinary object. A drawing holds at most 80 pieces, so it suits simple and stylised models better than lifelike figures.
 Look at it before you print it: the assistant can be wrong about sizes.
 

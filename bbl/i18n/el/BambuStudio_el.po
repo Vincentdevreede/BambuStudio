@@ -22531,6 +22531,12 @@ msgstr "Σχεδίασε κάτι"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Περιγράψτε τι θέλετε να φτιάξετε ή προσθέστε μια φωτογραφία"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "χάνονται η βαφή, τα αυτιά του brim, το μεταβλητό ύψος στρώσης και οι ρυθμίσεις των ξεχωριστών μερών"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Το σχέδιο έχει πάρα πολλές λεπτομέρειες. Ζητήστε ένα πιο απλό."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

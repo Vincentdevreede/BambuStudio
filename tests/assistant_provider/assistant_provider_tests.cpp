@@ -911,6 +911,18 @@ int main(int argc, char **argv)
     return run(args, [&] { return Catch::Session().run(argc, argv); });
 }
 
+TEST_CASE("Colours get their usual name", "[AssistantProvider]")
+{
+    const std::vector<std::pair<std::string, std::string>> names = {
+        {"#FFC12F", "yellow"}, {"#FFFF00", "yellow"}, {"#FF0000", "red"}, {"#C12E1F", "red"}, {"#0000FF", "blue"}, {"#0A2989", "blue"}, {"#00FF00", "green"},
+        {"#00AE42", "green"}, {"#FF6A13", "orange"}, {"#FFFFFF", "white"}, {"#000000", "black"}, {"#161616", "black"}, {"#8E9089", "grey"}, {"#9D432C", "brown"},
+        {"#F5547C", "pink"}, {"#EC008C", "pink"}, {"#5E43B7", "purple"}, {"#F7E6DE", "white"}, {"#00FFFFFF", "turquoise"}, {"", ""}, {"red", ""}, {"#12", ""}, {"#GG0000", ""}};
+    for (const auto &[code, name] : names) {
+        INFO(code);
+        CHECK(colour_name(code) == name);
+    }
+}
+
 TEST_CASE("The pieces of a drawing are checked one by one", "[AssistantProvider]")
 {
     const Json petal = {{"shape", "outline"}, {"hole", false}, {"slot", 2}, {"size", {0, 0, 3}}, {"at", {0, 0, 0}}, {"turn", {0, 0, 0}}, {"taper", 0}, {"corner", 0}, {"round", 1.2}, {"count", 7}, {"points", {0, 0, 14, 5, 14, -5}}, {"smooth", true}, {"text", ""}};

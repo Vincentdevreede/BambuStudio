@@ -22514,6 +22514,12 @@ msgstr "Thiết kế một thứ"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Mô tả thứ bạn muốn làm hoặc thêm ảnh"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "phần tô vẽ, tai viền, chiều cao lớp thay đổi và cài đặt của từng phần sẽ bị mất"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Bản vẽ có quá nhiều chi tiết. Hãy yêu cầu một bản đơn giản hơn."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

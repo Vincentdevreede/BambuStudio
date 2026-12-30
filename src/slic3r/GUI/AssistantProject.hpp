@@ -109,35 +109,63 @@ protected:
         Json       filaments = Json::array();
         const auto bundle    = wxGetApp().preset_bundle;
         const auto colors    = p->get_extruder_colors_from_plater_config();
-        for (size_t i = 0; bundle && i < bundle->filament_presets.size(); ++i)
-            filaments.push_back({{"slot", i + 1}, {"name", bundle->filament_presets[i]}, {"color", i < colors.size() ? colors[i] : std::string()}});
+        for (size_t i = 0; bundle && i < bundle->filament_presets.size(); ++i) {
+            const std::string code = i < colors.size() ? colors[i] : std::string();
+            filaments.push_back({{"slot", i + 1}, {"name", bundle->filament_presets[i]}, {"color", code}, {"color_name", colour_name(code)}});
+        }
         return filaments;
     }
 
     // Everything a change followed by an undo has to bring back.
-    // The pieces of the drawings of this session, by the shape they became, so also for a copy and after an undo. They
-    // are not in the project file.
-    static std::vector<std::pair<std::string, Json>> &drawings()
+    // The drawings of this project since it was opened, by the shape they became, so also for a copy and after an undo.
+    // They are not in the project file.
+    struct Drawing { std::vector<size_t> facets; std::string shape; std::vector<int> slots; Json pieces; };
+    static std::vector<Drawing> &drawings()
     {
-        static std::vector<std::pair<std::string, Json>> known;
+        static std::vector<Drawing> known;
         return known;
     }
+    static std::vector<size_t> facets_of(const ModelObject &object)
+    {
+        std::vector<size_t> facets;
+        for (const auto v : object.volumes) facets.push_back(v->mesh().facets_count());
+        return facets;
+    }
+    // Every triangle, and how the parts lie to each other.
     static std::string shape_of(const ModelObject &object)
     {
         std::string shape;
+        auto        add = [&shape](const auto &list) { shape += std::to_string(std::hash<std::string_view>()(std::string_view(reinterpret_cast<const char *>(list.data()), list.size() * sizeof(list[0])))) + " "; };
         for (const auto v : object.volumes) {
-            const auto &stats = v->mesh().stats();
-            shape += std::to_string(int(v->type())) + "/" + std::to_string(stats.number_of_facets) + "/" + std::to_string(std::llround(stats.volume * 100)) + " ";
+            shape += std::to_string(int(v->type())) + ":";
+            add(v->mesh().its.vertices);
+            add(v->mesh().its.indices);
+            const Transform3d place = object.volumes.front()->get_matrix().inverse() * v->get_matrix();
+            for (int i = 0; i < 12; ++i) shape += std::to_string(std::llround(place.matrix()(i % 3, i / 3) * 1000)) + ",";
         }
         return shape;
     }
-    // Nothing if its parts were changed since then, because drawing it again would undo that.
-    static const Json *drawing_of(const ModelObject &object)
+    static int slot_of(const ModelObject &object, const ModelVolume &volume)
     {
-        if (drawings().empty()) return nullptr;
-        const std::string shape = shape_of(object);
-        const auto        found = std::find_if(drawings().begin(), drawings().end(), [&shape](const auto &drawing) { return drawing.first == shape; });
-        return found == drawings().end() ? nullptr : &found->second;
+        return volume.config.has("extruder") ? volume.config.opt_int("extruder") : object.config.has("extruder") ? object.config.opt_int("extruder") : 0;
+    }
+    // With the filaments it has now. Nothing if its shape was changed since then, because drawing it again would undo that.
+    static std::optional<Json> drawing_of(const ModelObject &object)
+    {
+        std::string shape;
+        for (const auto &drawing : drawings()) {
+            if (drawing.facets != facets_of(object)) continue;
+            if (shape.empty()) shape = shape_of(object);
+            if (drawing.shape != shape) continue;
+            Json pieces = drawing.pieces;
+            for (auto &piece : pieces) {
+                if (piece.value("hole", false)) continue;
+                const auto part = std::find(drawing.slots.begin(), drawing.slots.end(), piece.value("slot", 1)) - drawing.slots.begin();
+                if (part < std::ptrdiff_t(object.volumes.size())) piece["slot"] = std::max(1, slot_of(object, *object.volumes[part]));
+            }
+            return pieces;
+        }
+        return {};
     }
 
     static Json capture_objects(Plater *p)
@@ -155,7 +183,7 @@ protected:
                 const auto box = v->mesh().transformed_bounding_box(placed * v->get_matrix());
                 if (v->is_model_part()) total.merge(box);
                 const auto offset = v->get_offset();
-                const int  slot = v->config.has("extruder") ? v->config.opt_int("extruder") : object->config.has("extruder") ? object->config.opt_int("extruder") : 0;
+                const int  slot = slot_of(*object, *v);
                 const auto used = v->get_extruders(GlobalFeatureFilaments{}); // includes painted colours
                 row["parts"].push_back({{"index", j++}, {"id", v->id().id}, {"name", v->name}, {"solid", v->is_model_part()},
                                         {"size_mm", rounded3(box.size())}, {"offset", {offset.x(), offset.y(), offset.z()}}, {"slot", slot}, {"slots", std::set<int>(used.begin(), used.end())}});
@@ -165,7 +193,7 @@ protected:
                 row["size_mm"]     = rounded3(total.size());
                 row["position_mm"] = {rounded(total.center().x()), rounded(total.center().y())};
             }
-            if (const Json *drawing = drawing_of(*object)) row["drawing"] = *drawing;
+            if (const auto drawing = drawing_of(*object)) row["drawing"] = *drawing;
             row["plate"] = object->instances.empty() ? 0 : p->get_partplate_list().find_instance_belongs(i - 1, 0) + 1;
             for (const auto &key : setting_keys())
                 if (object->config.has(key)) row["settings"][key] = short_value(object->config.opt_serialize(key));
@@ -1219,6 +1247,24 @@ protected:
                std::any_of(object.volumes.begin(), object.volumes.end(), [](const ModelVolume *volume) { return !volume->supported_facets.empty() || !volume->seam_facets.empty() || !volume->fuzzy_skin_facets.empty(); });
     }
 
+    static bool same_height(const ModelObject &object, const AssistantDrawing::Result &drawing)
+    {
+        return std::abs(object.raw_mesh_bounding_box().size().z() - drawing.box.size().z()) < 0.01;
+    }
+
+    // The same proposal is looked at again when it is carried out.
+    static std::shared_ptr<AssistantDrawing::Result> made(const Json &pieces)
+    {
+        static std::vector<std::pair<Json, std::shared_ptr<AssistantDrawing::Result>>> recent;
+        const auto known = std::find_if(recent.begin(), recent.end(), [&pieces](const auto &one) { return one.first == pieces; });
+        if (known != recent.end()) return known->second;
+        const wxBusyCursor busy;
+        auto drawing = std::make_shared<AssistantDrawing::Result>(AssistantDrawing::build(pieces));
+        recent.emplace_back(pieces, drawing);
+        if (recent.size() > 6) recent.erase(recent.begin());
+        return drawing;
+    }
+
     // Which objects do not follow a setting of the whole project, because they keep a value of their own.
     static wxString keep_their_own(Plater *p, const Json &actions, const std::string &key, const std::string &value)
     {
@@ -1405,6 +1451,7 @@ protected:
         const Json                   state     = capture_objects(p), filaments = capture_filaments(p);
         std::map<int, std::set<int>> removed; // object -> parts, no parts: the whole object
         std::map<int, Step>          variants;
+        size_t                       triangles = 0; // of all drawings together
         const auto plate      = p->get_partplate_list().get_curr_plate();
         int        last_plate = p->get_partplate_list().get_plate_count(); // including the new ones of this proposal
         int        new_plate  = last_plate + 1; // the one that "a new plate" means
@@ -1629,10 +1676,13 @@ protected:
             } else if (type == "design") {
                 if (chosen.size() > 1) return _L("It is not clear which object this is about.");
                 const int index   = chosen.empty() ? -1 : chosen[0];
-                bool      painted = false;
+                bool      gone    = false; // something of the object that cannot come along
                 if (index >= 0) {
                     if (!drawing_of(*objects[index])) return _L("Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead.");
-                    painted = std::any_of(objects[index]->volumes.begin(), objects[index]->volumes.end(), [](const ModelVolume *v) { return v->is_mm_painted() || v->is_seam_painted() || v->is_fdm_support_painted() || v->is_fuzzy_skin_facets_painted(); });
+                    gone = !objects[index]->brim_points.empty() || std::any_of(objects[index]->volumes.begin(), objects[index]->volumes.end(), [](const ModelVolume *v) {
+                        const auto own = v->config.keys();
+                        return v->is_mm_painted() || v->is_seam_painted() || v->is_fdm_support_painted() || v->is_fuzzy_skin_facets_painted() || std::any_of(own.begin(), own.end(), [](const std::string &key) { return key != "extruder"; });
+                    });
                     if (objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
                     for (const auto &other : actions) {
                         const auto about = other["objects"].get<std::vector<int>>();
@@ -1642,19 +1692,21 @@ protected:
                 const Json &pieces = action["pieces"];
                 for (const auto &piece : pieces)
                     if (piece["hole"] == false && piece["slot"] > int(filaments.size())) return _L("That filament is not in the project.");
-                auto drawing = std::make_shared<AssistantDrawing::Result>(AssistantDrawing::build(pieces));
+                const auto drawing = made(pieces);
+                for (const auto &part : drawing->parts) triangles += part.mesh.facets_count() * (index < 0 ? std::clamp(int(std::lround(amount.x())), 1, 20) : 1);
+                if (drawing->heavy || triangles > 3000000) return _L("The drawing has too much detail. Ask for a simpler one.");
                 if (drawing->failed) BOOST_LOG_TRIVIAL(warning) << "Assistant: piece " << drawing->failed << " cannot be made: " << AssistantDrawing::compact(pieces).dump();
                 if (drawing->failed) return wxString::Format(_L("Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."), drawing->failed);
                 if (drawing->parts.empty()) return _L("Nothing is left of the drawing. Ask for it again, or describe it differently.");
-                const Vec3d         size = drawing->box.size();
+                const Vec3d         size = drawing->box.size(), taken = index < 0 || objects[index]->instances.empty() ? size : drawing->box.transformed(objects[index]->instances.front()->get_transformation().get_matrix_no_offset()).size();
                 const wxString      sizes = number(size.x()) + L" \x00D7 " + number(size.y()) + L" \x00D7 " + number(size.z()) + " mm";
                 const BoundingBoxf3 room = plate->get_build_volume();
-                if (index < 0 && (size.x() > room.size().x() || size.y() > room.size().y() || size.z() > room.size().z())) return wxString::Format(_L("The drawing is too large for the plate: %s."), sizes);
+                if (taken.x() > room.size().x() || taken.y() > room.size().y() || taken.z() > room.size().z()) return wxString::Format(_L("The drawing is too large for the plate: %s."), sizes);
                 const wxString name = new_name(action);
                 Step &step   = add(index, -1);
                 step.drawing = drawing;
                 step.pieces  = AssistantDrawing::compact(pieces);
-                step.careful = painted; // that goes away
+                step.careful = gone || (index >= 0 && !objects[index]->layer_height_profile.empty() && !same_height(*objects[index], *drawing));
                 step.times   = index < 0 ? std::clamp(int(std::lround(amount.x())), 1, 20) : 1;
                 step.value   = utf(name);
                 if (!name.empty() || index < 0) step.title = name.empty() ? _L("Drawing") : name;
@@ -1663,6 +1715,7 @@ protected:
                 if (drawing->parts.size() > 1 || drawing->parts[0].slot != 1)
                     for (const auto &part : drawing->parts) step.detail += ", " + wxString::Format(_L("Filament %d"), part.slot);
                 if (drawing->loose > 1) step.detail += ", " + wxString::Format(_L("%d loose pieces"), drawing->loose);
+                if (step.careful) step.detail += " (" + _L("painting, brim ears, a variable layer height and settings of separate parts are lost") + ")";
             } else if (type == "split" || type == "merge") {
                 const bool merge = type == "merge";
                 if (merge && chosen.size() < 2) return _L("At least two objects are needed to merge them.");
@@ -2128,7 +2181,7 @@ protected:
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&needed](const Step &step) {
             return step.type == "set" && step.reason.empty() && std::any_of(needed.begin(), needed.end(), [&step](const Step &other) { return other.type == "set" && !other.reason.empty() && other.object == step.object && other.setting == step.setting; });
         }), steps.end());
-        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "orient", "arrange", "slice"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
             if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
@@ -2187,7 +2240,7 @@ protected:
     }
 
     // The last object of the project, with its parts, gets its place and appears in the list.
-    static void put_down(Plater *p, ModelObject *object, const Vec2d &place, const std::vector<Geometry::Transformation> &earlier = {})
+    static void put_down(Plater *p, ModelObject *object, const Vec2d &place, const std::vector<Geometry::Transformation> &earlier = {}, const std::vector<bool> &printable = {})
     {
         object->invalidate_bounding_box();
         const BoundingBoxf3 box = object->raw_mesh_bounding_box();
@@ -2197,6 +2250,7 @@ protected:
         for (size_t i = 0; i < earlier.size(); ++i) {
             if (i > 0) object->add_instance();
             object->instances[i]->set_transformation(earlier[i]);
+            object->instances[i]->printable = printable[i];
         }
         object->invalidate_bounding_box();
         object->ensure_on_bed();
@@ -2206,7 +2260,7 @@ protected:
     }
 
     // What stays the same if a drawing is made again.
-    struct Earlier { std::string name; DynamicPrintConfig config; t_layer_config_ranges ranges; std::vector<Geometry::Transformation> places; };
+    struct Earlier { std::string name; DynamicPrintConfig config; t_layer_config_ranges ranges; std::vector<double> layers; std::vector<Geometry::Transformation> places; std::vector<bool> printable; };
 
     static bool add_drawing(Plater *p, const Step &step, const Earlier *earlier)
     {
@@ -2221,6 +2275,7 @@ protected:
             if (earlier) {
                 object->config.assign_config(earlier->config);
                 for (const auto &[range, config] : earlier->ranges) object->layer_config_ranges[range].assign_config(config);
+                if (!earlier->layers.empty()) object->layer_height_profile.set(earlier->layers);
             }
             object->config.set_key_value("extruder", new ConfigOptionInt(parts.front().slot));
             for (const auto &part : parts) {
@@ -2228,12 +2283,15 @@ protected:
                 volume->name = parts.size() == 1 ? object->name : object->name + " " + std::to_string(&part - parts.data() + 1);
                 if (parts.size() > 1) volume->config.set_key_value("extruder", new ConfigOptionInt(part.slot));
             }
-            put_down(p, object, *place, earlier ? earlier->places : std::vector<Geometry::Transformation>());
+            if (earlier) put_down(p, object, *place, earlier->places, earlier->printable);
+            else put_down(p, object, *place);
             if (i > 0 || step.pieces.dump().size() > 15000) continue;
             auto &known = drawings();
             const std::string shape = shape_of(*object);
-            known.erase(std::remove_if(known.begin(), known.end(), [&shape](const auto &drawing) { return drawing.first == shape; }), known.end());
-            known.emplace_back(shape, step.pieces);
+            known.erase(std::remove_if(known.begin(), known.end(), [&shape](const Drawing &drawing) { return drawing.shape == shape; }), known.end()); // the same model
+            std::vector<int> slots;
+            for (const auto &part : parts) slots.push_back(part.slot);
+            known.push_back({facets_of(*object), shape, slots, step.pieces});
             if (known.size() > 50) known.erase(known.begin()); // the oldest
         }
         return true;
@@ -2271,7 +2329,11 @@ protected:
                     old.name          = object->name;
                     old.config        = object->config.get();
                     old.ranges        = object->layer_config_ranges;
-                    for (const auto instance : object->instances) old.places.push_back(instance->get_transformation());
+                    if (same_height(*object, *step.drawing)) old.layers = object->layer_height_profile.get();
+                    for (const auto instance : object->instances) {
+                        old.places.push_back(instance->get_transformation());
+                        old.printable.push_back(instance->printable);
+                    }
                     items.emplace_back(itObject, step.object, -1);
                 }
                 targets.push_back({&step, nullptr, nullptr});
@@ -2292,6 +2354,8 @@ protected:
             list->delete_from_model_and_list(items);
             p->update();
         }
+        // Before plates are added, because that can move everything that is on them.
+        for (const auto &[step, old] : redrawn) add_drawing(p, *step, &old);
         std::map<ModelObject *, Vec3d> moved;
         for (const auto &target : targets)
             if (target.step->type == "support") moved[target.object] = before[target.object].offset - target.object->instances.front()->get_offset();
@@ -2496,8 +2560,8 @@ protected:
         // On the plate that is open now.
         for (const auto &target : targets) {
             if (target.object || (!target.step->mesh && !target.step->drawing)) continue;
-            const auto old = redrawn.find(target.step);
-            if (target.step->drawing ? !add_drawing(p, *target.step, old == redrawn.end() ? nullptr : &old->second) : !add_shape(p, *target.step)) return _L("There is no room for this on the plate.");
+            if (redrawn.count(target.step)) continue;
+            if (target.step->drawing ? !add_drawing(p, *target.step, nullptr) : !add_shape(p, *target.step)) return _L("There is no room for this on the plate.");
             list->update_filament_values_for_items(wxGetApp().preset_bundle->filament_presets.size());
         }
         p->update();

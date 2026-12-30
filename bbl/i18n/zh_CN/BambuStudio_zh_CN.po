@@ -22461,6 +22461,12 @@ msgstr "设计模型"
 msgid "Describe what you want to make, or add a photo"
 msgstr "描述你想制作的东西，或添加照片"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "绘制内容、耳状裙边、可变层高和单独零件的设置将丢失"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "设计的细节过多。请要求更简单的设计。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

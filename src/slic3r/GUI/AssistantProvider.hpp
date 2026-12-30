@@ -418,14 +418,35 @@ inline bool parse_assistant_number(std::string text, double &value, bool &percen
 }
 
 // The pieces of a drawing, each with exactly the fields of the contract. Returns false if they cannot be used.
-inline bool normalize_assistant_pieces(const nlohmann::json &raw, nlohmann::json &clean)
+// total: how many pieces there are so far, copies included.
+// The usual name of a colour such as "#FFC12F". Models often read the code itself wrong.
+inline std::string colour_name(const std::string &code)
+{
+    if (code.size() < 7 || code[0] != '#' || !std::all_of(code.begin() + 1, code.begin() + 7, [](unsigned char c) { return std::isxdigit(c); })) return {};
+    double rgb[3];
+    for (int i = 0; i < 3; ++i) rgb[i] = std::stoi(code.substr(1 + 2 * i, 2), nullptr, 16) / 255.;
+    const double high = std::max({rgb[0], rgb[1], rgb[2]}), low = std::min({rgb[0], rgb[1], rgb[2]}), range = high - low;
+    if (high < 0.16) return "black";
+    if (range < 0.09 || range / high < 0.12) return high > 0.92 ? "white" : high > 0.7 ? "light grey" : high > 0.35 ? "grey" : "dark grey";
+    double hue = high == rgb[0] ? (rgb[1] - rgb[2]) / range : high == rgb[1] ? 2 + (rgb[2] - rgb[0]) / range : 4 + (rgb[0] - rgb[1]) / range;
+    hue        = hue < 0 ? hue * 60 + 360 : hue * 60;
+    const double light = (high + low) / 2;
+    if (hue >= 12 && hue < 48 && high < 0.72) return "brown";
+    if (hue >= 20 && hue < 60 && light > 0.75 && range / high < 0.45) return "beige";
+    std::string name = hue < 15 || hue >= 348 ? "red" : hue < 40 ? "orange" : hue < 68 ? "yellow" : hue < 165 ? "green" : hue < 195 ? "turquoise" : hue < 250 ? "blue" : hue < 290 ? "purple" : "pink";
+    if ((name == "red" || name == "purple") && light > 0.72) name = name == "red" ? "pink" : "light purple";
+    else if (light < 0.25) name = "dark " + name;
+    else if (light > 0.75 && name != "pink") name = "light " + name;
+    return name;
+}
+
+inline bool normalize_assistant_pieces(const nlohmann::json &raw, nlohmann::json &clean, int &total)
 {
     using Json = nlohmann::json;
     static const std::vector<std::string> shapes = {"box", "cylinder", "sphere", "ring", "outline", "turned", "text"};
     clean = Json::array();
     if (!raw.is_array() || raw.empty() || raw.size() > 80) return false;
     auto number = [](const Json &value, double most) { return value.is_number() && std::isfinite(value.get<double>()) && std::abs(value.get<double>()) <= most; };
-    int  total  = 0;
     for (const auto &piece : raw) {
         if (!piece.is_object()) return false;
         const Json shape = piece.value("shape", Json());
@@ -480,6 +501,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
 
     static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape", "design"};
     Json clean = Json::array();
+    int  drawn = 0;
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;
         Json row;
@@ -513,7 +535,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
             }
             row[key] = indices;
         }
-        if (row["type"] == "design" && !normalize_assistant_pieces(action.value("pieces", Json()), row["pieces"])) return invalid;
+        if (row["type"] == "design" && !normalize_assistant_pieces(action.value("pieces", Json()), row["pieces"], drawn)) return invalid;
         clean.push_back(row);
     }
     AssistantReply reply;

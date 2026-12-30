@@ -22516,6 +22516,12 @@ msgstr "Tervezés"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Írja le, mit szeretne készíteni, vagy adjon hozzá fotót"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "a festés, a peremfülek, a változó rétegmagasság és az egyes részek beállításai elvesznek"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "A terv túl részletes. Kérjen egyszerűbbet."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

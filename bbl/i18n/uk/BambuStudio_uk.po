@@ -22247,6 +22247,12 @@ msgstr "Створити модель"
 msgid "Describe what you want to make, or add a photo"
 msgstr "Опишіть, що ви хочете зробити, або додайте фото"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "розфарбування, вушка кайми, змінна висота шару та налаштування окремих частин буде втрачено"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "У малюнку забагато деталей. Попросіть зробити простіший."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

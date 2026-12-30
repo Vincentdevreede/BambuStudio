@@ -22471,6 +22471,12 @@ msgstr "何かをデザイン"
 msgid "Describe what you want to make, or add a photo"
 msgstr "作りたいものを説明するか、写真を追加してください"
 
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "ペイント、ブリムイヤー、可変レイヤー高さ、個別パーツの設定は失われます"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "デザインが細かすぎます。もっとシンプルなデザインを依頼してください。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 
