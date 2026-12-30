@@ -22356,6 +22356,10 @@ msgstr "phần hỗ trợ và đường nối đã vẽ, khoảng độ cao và 
 msgid "they get the same object settings, height ranges included"
 msgstr "chúng nhận cùng cài đặt vật thể, kể cả khoảng độ cao"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s chỉ có thể thay đổi toàn bộ, không thể thay đổi riêng một phần."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

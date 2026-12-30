@@ -22356,6 +22356,10 @@ msgstr "칠한 서포트와 솔기, 높이 범위, 가변 레이어 높이가 �
 msgid "they get the same object settings, height ranges included"
 msgstr "높이 범위를 포함해 같은 객체 설정이 적용됩니다"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s은(는) 전체로만 변경할 수 있으며 일부 부품만 변경할 수는 없습니다."
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

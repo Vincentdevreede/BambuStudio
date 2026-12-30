@@ -22363,6 +22363,10 @@ msgstr "geschilderde supports en naden, hoogtebereiken en een variabele laaghoog
 msgid "they get the same object settings, height ranges included"
 msgstr "ze krijgen dezelfde objectinstellingen, ook de hoogtebereiken"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s kan alleen als geheel worden aangepast, niet één onderdeel ervan."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

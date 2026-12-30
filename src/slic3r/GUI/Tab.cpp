@@ -55,6 +55,7 @@
 #include "BedShapeDialog.hpp"
 #include "NotificationManager.hpp"
 #include "Widgets/MultiNozzleSync.hpp"
+#include "AssistantSession.hpp"
 #include "DeviceCore/DevManager.h"
 #include "libslic3r/Log.hpp"
 
@@ -7877,6 +7878,8 @@ void Tab::compare_preset()
 //BBS: add project embedded preset relate logic
 void Tab::save_preset(std::string name /*= ""*/, bool detach, bool save_to_project, bool from_input, std::string input_name )
 {
+    if (assistant_ends_trial) assistant_ends_trial();
+
     // since buttons(and choices too) don't get focus on Mac, we set focus manually
     // to the treectrl so that the EVT_* events are fired for the input field having
     // focus currently.is there anything better than this ?

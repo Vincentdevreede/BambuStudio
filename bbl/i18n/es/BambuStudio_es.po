@@ -22367,6 +22367,10 @@ msgstr "se pierden los soportes y costuras pintados, los rangos de altura y la a
 msgid "they get the same object settings, height ranges included"
 msgstr "reciben los mismos ajustes de objeto, incluidos los rangos de altura"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s solo se puede cambiar entero, no una sola de sus piezas."
+
 #~ msgid "Unknown error"
 #~ msgstr "Error desconocido"
 

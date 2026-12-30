@@ -22297,6 +22297,10 @@ msgstr "繪製的支撐和接縫、高度範圍以及可變層高會遺失"
 msgid "they get the same object settings, height ranges included"
 msgstr "它們會使用相同的物件設定，包括高度範圍"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s只能作為整體變更，不能只變更其中一個零件。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 
