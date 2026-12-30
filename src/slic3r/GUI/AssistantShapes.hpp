@@ -162,8 +162,15 @@ public:
     std::optional<double> depth(double u, double v, double *thickness = nullptr) const
     {
         if (!m_solid) return {};
-        const Vec3d from = m_side.place(u, v, 1) * Vec3d::Zero(), in = -m_side.out;
-        const auto  hit  = m_solid->query_ray_hit(from, in);
+        const Vec3d in   = -m_side.out;
+        Vec3d       from = m_side.place(u, v, 1) * Vec3d::Zero();
+        auto        hit  = m_solid->query_ray_hit(from, in);
+        // Exactly between two triangles, such as in the middle of a block that was turned, a ray can slip through.
+        for (const Vec2d &aside : {Vec2d(0.0031, 0.0017), Vec2d(-0.0023, 0.0037), Vec2d(0.0013, -0.0041)}) {
+            if (hit.is_hit()) break;
+            from = m_side.place(u + aside.x(), v + aside.y(), 1) * Vec3d::Zero();
+            hit  = m_solid->query_ray_hit(from, in);
+        }
         if (!hit.is_hit()) return {};
         const Vec3d at = from + in * hit.distance();
         if (m_hollow && m_hollow->query_ray_hit(at, in).is_inside()) return {};
