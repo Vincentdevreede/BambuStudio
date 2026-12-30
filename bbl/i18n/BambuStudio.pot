@@ -21820,3 +21820,7 @@ msgstr ""
 
 msgid "There is no room for this on the plate."
 msgstr ""
+
+#, c-format
+msgid "Also restore: %s"
+msgstr ""

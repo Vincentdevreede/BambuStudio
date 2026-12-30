@@ -22477,6 +22477,10 @@ msgstr "Tidak akan ada yang tersisa dari %s di sekitar lubang ini."
 msgid "There is no room for this on the plate."
 msgstr "Tidak ada tempat untuk ini di pelat."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Urungkan juga: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

@@ -22214,6 +22214,10 @@ msgstr "Навколо цього отвору від %s нічого не за�
 msgid "There is no room for this on the plate."
 msgstr "Для цього немає місця на друкарській пластині."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Скасувати також: %s"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

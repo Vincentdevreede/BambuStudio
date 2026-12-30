@@ -22515,6 +22515,10 @@ msgstr "În jurul acestei găuri nu ar mai rămâne nimic din %s."
 msgid "There is no room for this on the plate."
 msgstr "Nu este loc pentru aceasta pe placă."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Anulează și: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

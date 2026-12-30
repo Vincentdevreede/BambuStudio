@@ -22524,6 +22524,10 @@ msgstr "Wokół tego otworu nic by nie zostało z %s."
 msgid "There is no room for this on the plate."
 msgstr "Na płycie nie ma na to miejsca."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Cofnij też: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

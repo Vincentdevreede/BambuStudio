@@ -22481,6 +22481,10 @@ msgstr "이 구멍 주위에 %s이(가) 전혀 남지 않습니다."
 msgid "There is no room for this on the plate."
 msgstr "플레이트에 이것을 놓을 자리가 없습니다."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "이것도 되돌리기: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

@@ -22438,6 +22438,10 @@ msgstr "この穴の周りに%sが何も残りません。"
 msgid "There is no room for this on the plate."
 msgstr "プレートにこれを置く場所がありません。"
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "これも元に戻す: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

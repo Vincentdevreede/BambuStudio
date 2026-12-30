@@ -22422,6 +22422,10 @@ msgstr "此孔周圍將不會剩下%s的任何部分。"
 msgid "There is no room for this on the plate."
 msgstr "列印板上沒有放置它的空間。"
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "同時復原：%s"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

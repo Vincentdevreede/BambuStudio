@@ -22428,6 +22428,10 @@ msgstr "此孔周围将不会剩下%s的任何部分。"
 msgid "There is no room for this on the plate."
 msgstr "打印板上没有放置它的空间。"
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "同时撤销：%s"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 
