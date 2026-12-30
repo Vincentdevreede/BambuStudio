@@ -22902,10 +22902,6 @@ msgid "This kind of export is not known."
 msgstr "未知的导出类型。"
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "%s 的名称中包含文件夹。请先重命名。"
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s，您可在保存窗口中选择位置"
 
@@ -22914,6 +22910,16 @@ msgstr "请在对象放到各自的盘上之后，再单独导出切片文件或
 
 msgid "The model could not be repaired."
 msgstr "无法修复模型。"
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "%s 的名称包含文件名不能使用的字符。请先重命名。"
+
+msgid "The instructions could not be saved."
+msgstr "无法保存指令。"
+
+msgid "This setting is for a part that is not added."
+msgstr "此设置针对的零件不会被添加。"
 
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"

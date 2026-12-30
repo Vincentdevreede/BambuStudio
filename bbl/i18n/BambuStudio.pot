@@ -22295,10 +22295,6 @@ msgid "This kind of export is not known."
 msgstr ""
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr ""
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr ""
 
@@ -22306,4 +22302,14 @@ msgid "Export the sliced file or the G-code separately, after the objects are on
 msgstr ""
 
 msgid "The model could not be repaired."
+msgstr ""
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr ""
+
+msgid "The instructions could not be saved."
+msgstr ""
+
+msgid "This setting is for a part that is not added."
 msgstr ""

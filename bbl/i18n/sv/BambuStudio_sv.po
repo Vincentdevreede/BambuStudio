@@ -22946,10 +22946,6 @@ msgid "This kind of export is not known."
 msgstr "Den här typen av export är okänd."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Namnet på %s innehåller en mapp. Byt namn på det först."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, du väljer plats i sparfönstret"
 
@@ -22958,6 +22954,16 @@ msgstr "Exportera den beredda filen eller G-code separat, när objekten ligger p
 
 msgid "The model could not be repaired."
 msgstr "Modellen kunde inte repareras."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Namnet på %s innehåller tecken som inte får finnas i ett filnamn. Byt namn först."
+
+msgid "The instructions could not be saved."
+msgstr "Instruktionerna kunde inte sparas."
+
+msgid "This setting is for a part that is not added."
+msgstr "Den här inställningen gäller en del som inte läggs till."
 
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"

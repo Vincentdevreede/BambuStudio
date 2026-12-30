@@ -22998,10 +22998,6 @@ msgid "This kind of export is not known."
 msgstr "Ten rodzaj eksportu jest nieznany."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Nazwa %s zawiera folder. Najpierw ją zmień."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, miejsce wybierzesz w oknie zapisu"
 
@@ -23010,6 +23006,16 @@ msgstr "Wyeksportuj pocięty plik lub G-code osobno, gdy obiekty będą już na 
 
 msgid "The model could not be repaired."
 msgstr "Nie udało się naprawić modelu."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Nazwa %s zawiera znaki niedozwolone w nazwie pliku. Najpierw ją zmień."
+
+msgid "The instructions could not be saved."
+msgstr "Nie udało się zapisać instrukcji."
+
+msgid "This setting is for a part that is not added."
+msgstr "To ustawienie dotyczy części, która nie zostanie dodana."
 
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"

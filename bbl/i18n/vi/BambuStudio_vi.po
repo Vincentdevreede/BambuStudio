@@ -22955,10 +22955,6 @@ msgid "This kind of export is not known."
 msgstr "Không nhận ra kiểu xuất này."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Tên của %s có chứa thư mục. Hãy đổi tên trước."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, bạn chọn vị trí trong cửa sổ lưu"
 
@@ -22967,6 +22963,16 @@ msgstr "Hãy xuất riêng tệp đã cắt lớp hoặc G-code sau khi các v�
 
 msgid "The model could not be repaired."
 msgstr "Không thể sửa chữa mô hình."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Tên của %s có ký tự không được dùng trong tên tệp. Hãy đổi tên trước."
+
+msgid "The instructions could not be saved."
+msgstr "Không thể lưu các chỉ dẫn."
+
+msgid "This setting is for a part that is not added."
+msgstr "Cài đặt này dành cho một bộ phận không được thêm vào."
 
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"

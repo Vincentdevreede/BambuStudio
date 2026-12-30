@@ -22952,10 +22952,6 @@ msgid "This kind of export is not known."
 msgstr "ไม่รู้จักการส่งออกประเภทนี้"
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "ชื่อของ %s มีโฟลเดอร์อยู่ด้วย โปรดเปลี่ยนชื่อก่อน"
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s คุณเลือกตำแหน่งได้ในหน้าต่างบันทึก"
 
@@ -22964,6 +22960,16 @@ msgstr "ส่งออกไฟล์ที่ตัดแบ่งแล้ว
 
 msgid "The model could not be repaired."
 msgstr "ไม่สามารถซ่อมแซมโมเดลได้"
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "ชื่อของ %s มีอักขระที่ใช้ในชื่อไฟล์ไม่ได้ เปลี่ยนชื่อก่อน"
+
+msgid "The instructions could not be saved."
+msgstr "บันทึกคำสั่งไม่ได้"
+
+msgid "This setting is for a part that is not added."
+msgstr "การตั้งค่านี้เป็นของชิ้นส่วนที่ไม่ได้ถูกเพิ่ม"
 
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"

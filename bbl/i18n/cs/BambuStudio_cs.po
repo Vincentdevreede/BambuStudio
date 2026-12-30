@@ -23036,10 +23036,6 @@ msgid "This kind of export is not known."
 msgstr "Tento druh exportu není známý."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Název %s obsahuje složku. Nejprve ho změňte."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, místo zvolíte v okně pro uložení"
 
@@ -23048,6 +23044,16 @@ msgstr "Naslicovaný soubor nebo G-code exportujte samostatně, až budou objekt
 
 msgid "The model could not be repaired."
 msgstr "Model se nepodařilo opravit."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Název %s obsahuje znaky, které název souboru nesmí mít. Nejprve ho přejmenujte."
+
+msgid "The instructions could not be saved."
+msgstr "Pokyny se nepodařilo uložit."
+
+msgid "This setting is for a part that is not added."
+msgstr "Toto nastavení je pro část, která se nepřidá."
 
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"

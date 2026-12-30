@@ -3,6 +3,7 @@
 #include <nlohmann/json.hpp>
 #include <algorithm>
 #include <cstdint>
+#include <optional>
 #include <string>
 
 // Instructions that the user keeps under a name, such as "my standard for PETG". They stay on this computer, in the
@@ -113,6 +114,29 @@ inline Json read(const std::string &stored)
 }
 
 inline std::string write(const Json &list) { return list.dump(-1, ' ', false, Json::error_handler_t::replace); }
+
+// The file with the instructions, and whether the print log may go along with a question.
+struct File
+{
+    Json instructions = Json::array();
+    bool share_log    = true;
+};
+
+// Nothing if this is not such a file.
+inline std::optional<File> read_file(const std::string &stored)
+{
+    const Json parsed = Json::parse(stored, nullptr, false);
+    if (!parsed.is_object() || !parsed.contains("instructions")) return {};
+    File file;
+    file.instructions = read(parsed["instructions"].dump(-1, ' ', false, Json::error_handler_t::replace));
+    file.share_log    = !parsed.contains("share_print_log") || parsed["share_print_log"] == true;
+    return file;
+}
+
+inline std::string write_file(const File &file)
+{
+    return Json{{"instructions", file.instructions}, {"share_print_log", file.share_log}}.dump(1, '\t', false, Json::error_handler_t::replace);
+}
 
 enum class Saved { Added, Replaced, Same, Empty, Full };
 

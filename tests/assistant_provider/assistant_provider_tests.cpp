@@ -223,6 +223,21 @@ TEST_CASE("Conversations are kept and opened again", "[assistant]")
     fs::remove_all(folder);
 }
 
+TEST_CASE("The file with saved instructions survives a round trip and refuses what it is not", "[assistant]")
+{
+    AssistantSaved::File file;
+    REQUIRE(AssistantSaved::save(file.instructions, "PETG", "Use my standard for PETG") == AssistantSaved::Saved::Added);
+    file.share_log  = false;
+    const auto back = AssistantSaved::read_file(AssistantSaved::write_file(file));
+    REQUIRE(back);
+    CHECK(back->instructions == file.instructions);
+    CHECK_FALSE(back->share_log);
+    CHECK(AssistantSaved::read_file(R"({"instructions":[]})")->share_log);
+    CHECK_FALSE(AssistantSaved::read_file(R"({"instructions":[],"share_print_log":"yes"})")->share_log); // only a real true
+    CHECK(AssistantSaved::read_file(R"({"instructions":"x"})")->instructions.empty());
+    for (const char *bad : {"", "[]", "null", "{}", "{\"instructions\":"}) CHECK_FALSE(AssistantSaved::read_file(bad));
+}
+
 TEST_CASE("Replies are normalized or refused", "[assistant]")
 {
     // Saving and exporting are actions of their own, without anything else that a provider could add.

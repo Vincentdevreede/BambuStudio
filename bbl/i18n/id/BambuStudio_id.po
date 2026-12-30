@@ -22951,10 +22951,6 @@ msgid "This kind of export is not known."
 msgstr "Jenis ekspor ini tidak dikenal."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "Nama %s berisi folder. Ganti namanya terlebih dahulu."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, Anda memilih tempatnya di jendela simpan"
 
@@ -22963,6 +22959,16 @@ msgstr "Ekspor file hasil pemotongan atau G-code secara terpisah, setelah objek 
 
 msgid "The model could not be repaired."
 msgstr "Model tidak dapat diperbaiki."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "Nama %s memiliki karakter yang tidak boleh ada dalam nama file. Ganti namanya terlebih dahulu."
+
+msgid "The instructions could not be saved."
+msgstr "Instruksi tidak dapat disimpan."
+
+msgid "This setting is for a part that is not added."
+msgstr "Pengaturan ini untuk bagian yang tidak ditambahkan."
 
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"

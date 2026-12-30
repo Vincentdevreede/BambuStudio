@@ -22978,10 +22978,6 @@ msgid "This kind of export is not known."
 msgstr "Este tipo de exportação não é conhecido."
 
 #, c-format
-msgid "The name of %s contains a folder. Rename it first."
-msgstr "O nome de %s contém uma pasta. Renomeie-o primeiro."
-
-#, c-format
 msgid "%s, you choose where in the save window"
 msgstr "%s, você escolhe onde na janela de salvamento"
 
@@ -22990,6 +22986,16 @@ msgstr "Exporte o arquivo fatiado ou o G-code separadamente, depois que os objet
 
 msgid "The model could not be repaired."
 msgstr "Não foi possível reparar o modelo."
+
+#, c-format
+msgid "The name of %s has characters that the name of a file cannot have. Rename it first."
+msgstr "O nome de %s tem caracteres que um nome de arquivo não pode ter. Renomeie primeiro."
+
+msgid "The instructions could not be saved."
+msgstr "Não foi possível salvar as instruções."
+
+msgid "This setting is for a part that is not added."
+msgstr "Esta configuração é para uma peça que não será adicionada."
 
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
