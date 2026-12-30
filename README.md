@@ -27,6 +27,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Add a pause or a filament change** at a layer or height.
 - **Save your own instructions**, such as your standard for PETG, and choose them from the panel later.
 - **Keep a print log** of what went well or wrong per printer and filament. The assistant can take it into account.
+- **Save or export** the project, as STL, 3MF, sliced file or G-code. You always choose where in the usual window.
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 

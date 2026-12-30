@@ -1069,12 +1069,22 @@ protected:
         bool             back = false;         // a setting as it was before the assistant changed it along with support
         wxString         title, detail;
         Json             filaments = Json::array();
-        bool runs_later() const { return type == "orient" || type == "arrange" || type == "slice"; }
+        bool runs_later() const { return type == "orient" || type == "arrange" || type == "slice" || saves(); }
+        // Opens the window of the app to save the project or to export it; the user chooses where.
+        bool saves() const { return type == "save" || type == "export"; }
+        bool needs_slice() const { return type == "export" && (value == "sliced" || value == "gcode"); }
         bool changes_layers() const { return type == "pause" || type == "swap"; }
         // Outside the undo history of Bambu Studio.
         bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "bed" || changes_layers(); }
-        bool changes_model() const { return type != "slice" && type != "compare" && !changes_settings(); }
+        bool changes_model() const { return type != "slice" && type != "compare" && !saves() && !changes_settings(); }
     };
+
+    // What an export makes, for the user; empty if it is not known.
+    static wxString export_kind(const std::string &value)
+    {
+        return value == "stl" ? _L("All objects as one STL") : value == "stls" ? _L("Each object as its own STL") : value == "3mf" ? _L("Generic 3MF") :
+               value == "sliced" ? _L("Sliced file of the current plate") : value == "gcode" ? _L("G-code of the current plate") : wxString();
+    }
 
     static Transform3d around(const Vec3d &center, const Transform3d &change)
     {
@@ -1665,9 +1675,9 @@ protected:
                         if (objects[index]->volumes[i]->is_model_part() && std::find(parts.begin(), parts.end(), int(i)) == parts.end())
                             return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
-            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design"};
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design", "save", "export"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
-            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && objects.empty()) return _L("There is no object on the plate.");
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && type != "save" && objects.empty()) return _L("There is no object on the plate.");
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -2450,6 +2460,24 @@ protected:
                     if (!new_place && plate->is_locked()) return _L("That plate is locked.");
                     step.title  = _L("Arrange");
                     step.detail = _L("current plate");
+                } else if (type == "save" || type == "export") {
+                    // Always the whole project, and never a name or a folder of the provider: the window of the app asks for them.
+                    if (!chosen.empty() || !parts.empty()) return _L("Only the whole project can be saved or exported here. Select the objects and use the File menu for a part of it.");
+                    if (type == "save") {
+                        step.title  = _L("Save project");
+                        step.detail = _L("You choose where in the window of Bambu Studio");
+                    } else {
+                        step.value = action["value"].get<std::string>();
+                        std::transform(step.value.begin(), step.value.end(), step.value.begin(), [](unsigned char c) { return char(std::tolower(c)); });
+                        if (export_kind(step.value).empty()) return _L("This kind of export is not known.");
+                        // Bambu Studio names each file after its object, so a name with a folder in it would end up elsewhere.
+                        if (step.value == "stls")
+                            for (const auto object : objects)
+                                if (object->name.find_first_of("/\\") != std::string::npos || object->name.find("..") != std::string::npos)
+                                    return wxString::Format(_L("The name of %s contains a folder. Rename it first."), clean(object->name));
+                        step.title  = _L("Export");
+                        step.detail = wxString::Format(_L("%s, you choose where in the window of Bambu Studio"), export_kind(step.value));
+                    }
                 } else
                     step.title = _L("Slice");
             }
@@ -2486,7 +2514,7 @@ protected:
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&needed](const Step &step) {
             return step.type == "set" && step.reason.empty() && std::any_of(needed.begin(), needed.end(), [&step](const Step &other) { return other.type == "set" && !other.reason.empty() && other.object == step.object && other.setting == step.setting; });
         }), steps.end());
-        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "arrange", "slice"};
+        static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "arrange", "slice", "save", "export"};
         auto rank = [](const Step &step) {
             if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
             if (step.type == "align" || step.type == "kind") return std::ptrdiff_t(2);
@@ -2497,8 +2525,29 @@ protected:
         // An object finds its place after it got its size, because turning and scaling put it back on the plate.
         auto turn = [&](const Step &step) { return rank(step) * 2 + (step.part < 0 && (step.type == "move" || step.type == "align") ? 1 : 0); };
         std::stable_sort(steps.begin(), steps.end(), [&](const Step &a, const Step &b) { return turn(a) < turn(b); });
-        for (const char *once : {"orient", "arrange", "slice"})
+        for (const char *once : {"orient", "arrange", "slice", "save"})
             if (std::count_if(steps.begin(), steps.end(), [once](const Step &step) { return step.type == once; }) > 1) return _L("The proposal contains a step twice.");
+        for (const auto &step : steps)
+            if (step.type == "export" && std::count_if(steps.begin(), steps.end(), [&step](const Step &other) { return other.type == "export" && other.value == step.value; }) > 1)
+                return _L("The proposal contains a step twice.");
+        // A sliced file or G-code needs a result that belongs to the project as it is by then. Slicing again is quick
+        // when nothing changed. Slicing counts as part of the export when deciding whether the user ordered it.
+        const auto first_export = std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.needs_slice(); });
+        if (first_export != steps.end()) {
+            // Another plate is open by then, and "the current plate" would no longer be the one the user had in mind.
+            if (new_place)
+                return _L("Export the sliced file or the G-code separately, after the objects are on their plates.");
+            const auto slice = std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.type == "slice"; });
+            if (slice != steps.end()) slice->reason = "export";
+            else {
+                Step added;
+                added.type   = "slice";
+                added.title  = _L("Slice");
+                added.reason = "export";
+                // Before saving as well, so that the order stays slice, save, export.
+                steps.insert(std::find_if(steps.begin(), steps.end(), [](const Step &step) { return step.saves(); }), added);
+            }
+        }
         return {};
     }
 

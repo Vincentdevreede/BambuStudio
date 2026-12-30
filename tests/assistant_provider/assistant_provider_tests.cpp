@@ -225,6 +225,19 @@ TEST_CASE("Conversations are kept and opened again", "[assistant]")
 
 TEST_CASE("Replies are normalized or refused", "[assistant]")
 {
+    // Saving and exporting are actions of their own, without anything else that a provider could add.
+    for (const char *type : {"save", "export"}) {
+        Json action = Json::parse(good_reply)["actions"][0];
+        action["type"] = type;
+        action["objects"] = Json::array();
+        action["parts"]   = Json::array();
+        action["value"]   = "stl";
+        action["path"]    = "/home/someone/.ssh/id_rsa";
+        const auto saved = normalize_assistant_reply({{"answer", "Done"}, {"direct", true}, {"actions", {action}}});
+        REQUIRE(saved.error.empty());
+        CHECK(saved.content["actions"][0]["type"] == type);
+        CHECK_FALSE(saved.content["actions"][0].contains("path"));
+    }
     Json raw     = Json::parse(good_reply);
     raw["extra"] = raw["actions"][0]["extra"] = 1;
     raw["actions"][0]["parts"] = {2, 1, 2};
