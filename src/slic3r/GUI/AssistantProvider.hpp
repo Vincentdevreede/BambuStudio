@@ -455,8 +455,10 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
                 if (!index.is_number_integer() || index.get<long long>() < 0 || index.get<long long>() > 1000000) return invalid;
                 indices.push_back(index.get<int>());
             }
-            std::sort(indices.begin(), indices.end());
-            indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+            if (key == std::string("objects") || row["type"] != "text") { // the parts of a text are the filaments of the letters and of the plate, in that order
+                std::sort(indices.begin(), indices.end());
+                indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+            }
             row[key] = indices;
         }
         clean.push_back(row);
