@@ -27471,6 +27471,8 @@ void Plater::reset_with_confirm()
 // BBS: save logic
 int GUI::Plater::close_with_confirm(std::function<bool(bool)> second_check, bool allow_cancel)
 {
+    if (assistant_ends_trial) assistant_ends_trial();
+
     auto restore_assemble_sidebar = [this]() {
         if (p->m_pre_assemble_sidebar_collapsed.has_value()) {
             p->collapse_sidebar(*p->m_pre_assemble_sidebar_collapsed);
