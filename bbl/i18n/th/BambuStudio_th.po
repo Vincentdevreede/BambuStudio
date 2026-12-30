@@ -22467,6 +22467,13 @@ msgstr "เพิ่มสิ่งนี้ในคำสั่งแยกต
 msgid "plate"
 msgstr "แผ่น"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "จะไม่มีส่วนใดของ %s เหลืออยู่รอบรูนี้"
+
+msgid "There is no room for this on the plate."
+msgstr "ไม่มีที่ว่างสำหรับสิ่งนี้บนเพลต"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

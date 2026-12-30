@@ -22472,6 +22472,13 @@ msgstr "Ezt külön utasításban add hozzá: a javaslat egy másik lépése ugy
 msgid "plate"
 msgstr "lap"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "E lyuk körül semmi sem maradna ebből: %s."
+
+msgid "There is no room for this on the plate."
+msgstr "Ennek nincs hely a tálcán."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

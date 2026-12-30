@@ -22487,6 +22487,13 @@ msgstr "Προσθέστε το με ξεχωριστή εντολή: ένα ά�
 msgid "plate"
 msgstr "πλακέτα"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Γύρω από αυτή την τρύπα δεν θα έμενε τίποτα από το %s."
+
+msgid "There is no room for this on the plate."
+msgstr "Δεν υπάρχει χώρος για αυτό στην πλάκα."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

@@ -22417,6 +22417,13 @@ msgstr "请单独下达此添加指令：此提案中的另一个步骤涉及同
 msgid "plate"
 msgstr "底板"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "此孔周围将不会剩下%s的任何部分。"
+
+msgid "There is no room for this on the plate."
+msgstr "打印板上没有放置它的空间。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

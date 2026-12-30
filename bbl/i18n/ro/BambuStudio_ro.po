@@ -22504,6 +22504,13 @@ msgstr "Adăugați acest lucru într-o comandă separată: alt pas din această 
 msgid "plate"
 msgstr "plăcuță"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "În jurul acestei găuri nu ar mai rămâne nimic din %s."
+
+msgid "There is no room for this on the plate."
+msgstr "Nu este loc pentru aceasta pe placă."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

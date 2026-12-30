@@ -22473,6 +22473,13 @@ msgstr "Bunu ayrı bir komutla ekleyin: bu önerideki başka bir adım aynı nes
 msgid "plate"
 msgstr "plaka"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Bu deliğin çevresinde %s nesnesinden hiçbir şey kalmaz."
+
+msgid "There is no room for this on the plate."
+msgstr "Plakada bunun için yer yok."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

@@ -145,17 +145,26 @@ inline std::string plain_question(const std::string &text)
     return out;
 }
 
-// The words in a text of the user, as asks_for() compares them. Short ones say too little.
-inline std::vector<std::string> words_of(const std::string &text)
+// Whether a text that a provider wants to write is literally in the question. sentence: the letters of a part of
+// the question, with a space around every word; the text has to start there.
+inline bool quotes(const std::string &question, const std::string &sentence, const std::string &text)
 {
-    std::vector<std::string> words;
-    std::string              word;
-    for (char c : plain_question(text) + " ") {
-        if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
-        if (word.size() >= 3) words.push_back(word);
-        word.clear();
+    std::string plain = plain_question(text);
+    plain.erase(0, plain.find_first_not_of(' '));
+    plain.erase(plain.find_last_not_of(' ') + 1);
+    if (plain.size() < 3) return false;
+    auto part_of_word = [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9'); };
+    bool whole = false;
+    for (size_t at = question.find(plain); at != std::string::npos && !whole; at = question.find(plain, at + 1)) {
+        const size_t end = at + plain.size();
+        whole = !(at > 0 && part_of_word(question[at - 1]) && part_of_word(plain.front())) && !(end < question.size() && part_of_word(question[end]) && part_of_word(plain.back()));
     }
-    return words;
+    std::string first;
+    for (char c : plain) {
+        if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) first += c;
+        else if (!first.empty()) break;
+    }
+    return whole && sentence.find(" " + first) != std::string::npos;
 }
 
 // Whether this sentence orders an action, by the words of one language. The sentence has a space around every word.
@@ -179,7 +188,7 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
     if (any(entry.words)) return type != "swap" || any(entry.about) || any(words["colours"].words);
     bool about = any(entry.about) || any(names[type].about) || ((type == "filament" || type == "swap") && any(words["colours"].words));
     if (type == "cut" && (any(words["layer"].words) || any(names["layer"].words))) about = false; // "set the top layers to 5"
-    if (type == "text") about |= std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) { return words.has(sentence, words.spaced ? topic + " " : topic); });
+    if (type == "text") about = true; // the text itself, see below
     if (type == "set") {
         for (const char *group : {"infill", "wall", "support", "layer", "brim", "speed"})
             about |= setting.find(group) != std::string::npos && (any(words[group].words) || any(names[group].words));
@@ -279,7 +288,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         {"rename",   {{"hernoem", "hernoemen", "noem", "rename", "name", "call"}, {"naam", "name"}}},
         {"split",    {{"splits", "splitsen", "opsplitsen", "scheid", "scheiden", "losmaken", "opdelen", "split", "separate"}, {}}}, // or how the sentence ends
         {"merge",    {{"samenvoegen", "combineer", "combineren", "groepeer", "groeperen", "verenig", "merge", "combine", "assemble", "group", "join", "unite"}, {}}},
-        {"text",     {{"graveer", "graveren", "schrijf", "engrave", "emboss", "write"}, {"tekst", "naam", "letter", "letters", "woord", "opschrift", "naambord", "naambordje", "naamplaatje", "initialen", "text", "name", "word", "sign", "nameplate", "initials"}}},
+        {"text",     {{"graveer", "graveren", "schrijf", "engrave", "emboss", "write"}, {}}}, // and the text itself, see below
         {"shape",    {{"boor", "boren", "drill"}, {"gat", "gaten", "gaatje", "kubus", "blok", "blokje", "cilinder", "bol", "kegel", "ring", "zeshoek", "oog", "oogje", "ophangoog", "hole", "holes", "cube", "box", "block", "cylinder", "sphere", "ball", "cone", "hexagon", "loop", "eyelet"}}},
         {"pause",    {{"pauzeer", "pauzeren", "pause"}, {"pauze", "pauzes", "pauses"}}},
         {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}}; // and the colours
@@ -347,7 +356,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
             if (known) continue;
             about |= (!layers && listed(word, order->second.about)) || (coloured && listed(word, colours)) || std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) { return same(word, topic); });
         }
-        return type == "remove" ? own && !other : own && about;
+        return type == "remove" ? own && !other : own && (about || type == "text");
     };
     std::string       word, line = " ";
     const std::string text = plain_question(question);
@@ -364,6 +373,8 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         const std::string said = AssistantWords::without(line, names["aside"].words); // to look for "not" in
         const bool  not_so  = type != "compare" && (type != "support" || removal) && names.any(said, names["not"].words);
         bool        possible = line != " " && !not_so && !rules_out(type, line), order_found = false;
+        // A text is only written without asking if the user literally gave it. A word such as "name" says too little.
+        if (type == "text") possible = possible && std::any_of(topics.begin(), topics.end(), [&](const std::string &written) { return quotes(text, line, written); });
         // A verb of one language can be part of an ordinary word in another one, such as the Portuguese "tirar" in "tires".
         if (possible && !names.any(line, names["own"].words))
             for (const auto &words : assistant_words()) {

@@ -21809,3 +21809,10 @@ msgstr ""
 
 msgid "plate"
 msgstr ""
+
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr ""
+
+msgid "There is no room for this on the plate."
+msgstr ""

@@ -22470,6 +22470,13 @@ msgstr "Hãy thêm điều này trong một lệnh riêng: một bước khác t
 msgid "plate"
 msgstr "tấm"
 
+#, c-format
+msgid "Nothing of %s would remain around this hole."
+msgstr "Sẽ không còn gì của %s quanh lỗ này."
+
+msgid "There is no room for this on the plate."
+msgstr "Không có chỗ cho vật này trên khay."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

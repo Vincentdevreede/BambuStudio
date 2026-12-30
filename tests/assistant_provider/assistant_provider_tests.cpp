@@ -306,6 +306,11 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
     const std::map<std::string, std::string> settings = {{"set_infill", "sparse_infill_density"}, {"set_layer_height", "layer_height"}, {"set_walls", "wall_loops"}, {"set_support", "enable_support"}};
     auto ordered = [&](const std::string &type, const std::string &sentence) {
         const auto it = settings.find(type);
+        if (type == "text") { // the text that the sentence asks for, or one that the user did not write
+            for (const char *text : {"Vincent", "Emma", "Bonjour", "Hola", "Salut", "Hej", "Ahoj", "Cześć", "Привіт", "Привет", "Szia", "Γεια", "Merhaba", "안녕", "สวัสดี", "Xin chào", "Halo"})
+                if (sentence.find(text) != std::string::npos) return asks_for(type, sentence, {text});
+            return asks_for(type, sentence, {"Made by the best"});
+        }
         return it == settings.end() ? asks_for(type, sentence) : asks_for("set", sentence, {}, it->second);
     };
     const Json languages = load(fs::path(ASSISTANT_TEST_DATA) / "sentences.json");
@@ -320,6 +325,7 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
                 recognised += ordered(type, order);
                 if (type != "remove") CHECK_FALSE(asks_for("remove", order));
                 // Nor does an order allow one of these when it is about something else. Cutting and splitting share words, and so do a text and a name.
+                CHECK_FALSE(asks_for("text", order, {"Made by the best"}));
                 for (const char *other : {"mirror", "rename", "split", "merge"})
                     if (type != other && !(type == "cut" && other == std::string("split")) && !(type == "text" && other == std::string("rename"))) {
                         INFO(other);
@@ -352,20 +358,26 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
     CHECK(asks_for("set", "不要支撑", {}, "enable_support"));
     CHECK(asks_for("set", "不要支撐", {}, "enable_support"));
     CHECK_FALSE(asks_for("set", "不要把填充改成30%", {}, "sparse_infill_density"));
-    for (const char *order : {"Zet mijn naam Vincent op de voorkant", "Graveer 2026 in de onderkant", "Maak een naambordje met Emma", "Put the text Hello on top", "Write Emma on the front"}) CHECK(asks_for("text", order));
+    for (const char *order : {"Zet mijn naam Vincent op de voorkant", "Graveer 2026 in de onderkant", "Maak een naambordje met Emma", "Put the text Hello on top", "Write Emma on the front"}) CHECK(asks_for("text", order, {"Vincent", "2026", "Emma", "Hello"}));
     for (const char *order : {"Boor een gat van 5 mm in het midden", "Voeg een kubus van 20 mm toe", "Maak er een oogje aan", "Add a cylinder of 10 mm", "Drill a hole through the middle"}) CHECK(asks_for("shape", order));
     // What has to be written is enough to know that the order is about a text.
     for (const char *order : {"Zet Vincent op de voorkant", "Put Vincent on the front", "Setz Vincent auf die Vorderseite", "Mets Vincent sur le devant", "Vincentを上面に追加して"}) {
         INFO(order);
-        CHECK(asks_for("text", order, words_of("Vincent")));
-        CHECK_FALSE(asks_for("text", order, words_of("Emma")));
+        CHECK(asks_for("text", order, {"Vincent"}));
+        CHECK_FALSE(asks_for("text", order, {"Emma"}));
+        CHECK_FALSE(asks_for("text", order, {"Vincent the great"}));
     }
-    CHECK_FALSE(asks_for("text", "Zet Vincent niet op de voorkant", words_of("Vincent")));
-    CHECK_FALSE(asks_for("text", "Staat Vincent op de voorkant?", words_of("Vincent")));
-    CHECK(words_of("Zo\xC3\xAB 2026 is OK") == std::vector<std::string>{"zo\xC3\xAB"});
+    CHECK_FALSE(asks_for("text", "Zet Vincent niet op de voorkant", {"Vincent"}));
+    CHECK_FALSE(asks_for("text", "Staat Vincent op de voorkant?", {"Vincent"}));
+    CHECK(asks_for("text", "Zet 'Emma & Zoë 2026' op de voorkant", {"Emma & Zoë 2026"}));
+    CHECK_FALSE(asks_for("text", "Zet Emmanuel op de voorkant", {"Emma"}));
+    CHECK_FALSE(asks_for("text", "Make the lid bigger", {"Made by the best"})); // the words of a project do not count
+    CHECK_FALSE(asks_for("text", "Make the lid bigger", {"Lid 2"}));
+    CHECK_FALSE(asks_for("shape", "Gira la pieza del centro 45 grados"));
+    CHECK_FALSE(asks_for("shape", "Mova a peça para fora"));
     for (const char *question : {"Welke tekst staat erop?", "Is het gat groot genoeg?", "Zet er geen tekst op", "Don't drill a hole", "Should I add a hole?"}) {
         INFO(question);
-        CHECK_FALSE(asks_for("text", question));
+        CHECK_FALSE(asks_for("text", question, {"tekst", "hole", "gat"}));
         CHECK_FALSE(asks_for("shape", question));
     }
     CHECK_FALSE(asks_for("remove", "Please dont remove the lid"));
