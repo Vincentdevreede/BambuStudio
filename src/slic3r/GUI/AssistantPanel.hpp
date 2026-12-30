@@ -281,7 +281,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "If the description fits several causes, ask for the one detail that decides it, or for a photo if there is none. "
             "With actions the app changes the project. Use actions if question asks for it, or to propose a concrete improvement. Otherwise []. "
             "Fill in every field; what does not apply is [], \"\" or 0. objects and parts are zero-based indices from project. "
-            "Only remove, filament, rename and support can be about parts. Everything else changes whole objects: use parts=[] there, and if question is about 1 part of an object with several, say that this is not possible instead. Types: "
+            "Only remove, filament, rename and support can be about parts. Everything else changes whole objects: use parts=[] there, and if question is about 1 part of an object with several, say that you cannot do that for 1 part and that the user can do it by hand. Types: "
             "remove: remove parts of 1 object, or whole objects with parts=[]; only on explicit request, and at least 1 solid part has to remain if you remove parts. "
             "set: setting is a key from settings and value the new value (one of options, a number with a point, percentages like 20%, on/off as 1/0); "
             "objects=[] for the whole project, or only for those objects if per_object is true. "

@@ -27952,6 +27952,9 @@ void Plater::send_to_printer(bool isall)
 //BBS export gcode 3mf to file
 void Plater::export_gcode_3mf(bool export_all)
 {
+    if (assistant_ends_trial && assistant_ends_trial())
+        return;
+
     if (p->model.objects.empty())
         return;
 

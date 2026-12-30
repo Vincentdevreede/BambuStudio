@@ -349,12 +349,18 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         bool        possible = line != " " && !not_so && !rules_out(type, line), order_found = false;
         // A verb of one language can be part of an ordinary word in another one, such as the Portuguese "tirar" in "tires".
         if (possible && !names.any(line, names["own"].words))
-            for (const auto &words : assistant_words())
-                if (asks_for(words, type, line, c == '?' || (c == ';' && words.language == "el"), topics, setting)) {
+            for (const auto &words : assistant_words()) {
+                const bool asked = c == '?' || (c == ';' && words.language == "el");
+                if (asks_for(words, type, line, asked, topics, setting)) {
                     order_found = true;
                     // Related languages share verbs, but not the word for "not".
                     possible = possible && !negates(words, type, line);
                 }
+                // The language of the sentence may only know another order in it: "rotate the lid, but don't remove the base".
+                if (possible && type != "support" && type != "compare" && words.any(line, words["not"].words))
+                    for (const char *other : {"remove", "rotate", "scale", "move", "copy", "cut", "filament"})
+                        possible = possible && !asks_for(words, other, line, asked, {}, {});
+            }
         if (possible && (order_found || ((type == "support" || !negates(names, type, line)) && ordered(c == '?')))) return true;
         sentence.clear();
         line = " ";
