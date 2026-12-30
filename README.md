@@ -20,6 +20,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Edit the plate:** move, rotate, scale, mirror, copy, rename, remove, orient and arrange objects, and assign filaments.
 - **Compare:** slice several variants and show the difference in time and filament, for example to print faster, stronger or nicer.
 - **Cut** an object into pieces, with or without connectors, **split** it into its loose parts, or **merge** objects.
+- **Draw a model:** describe what you want, such as a flower with a hole for a magnet, a phone stand or a key ring. The assistant draws it in one or more filaments, and changes it when you ask.
 - **Add text and simple shapes:** a name on a side of an object, a name plate, a hole, or an eyelet to hang it.
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
