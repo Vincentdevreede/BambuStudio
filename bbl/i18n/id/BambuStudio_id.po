@@ -22970,6 +22970,33 @@ msgstr "Instruksi tidak dapat disimpan."
 msgid "This setting is for a part that is not added."
 msgstr "Pengaturan ini untuk bagian yang tidak ditambahkan."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Penggunaan langganan %s Anda"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Per %s jam"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Per %s hari"
+
+msgid "Per week"
+msgstr "Per minggu"
+
+#, c-format
+msgid "%s used"
+msgstr "%s terpakai"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Mulai lagi: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Diukur: %s. Penggunaan di luar aplikasi ini juga dihitung."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

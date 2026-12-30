@@ -22921,6 +22921,33 @@ msgstr "无法保存指令。"
 msgid "This setting is for a part that is not added."
 msgstr "此设置针对的零件不会被添加。"
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "您的 %s 订阅用量"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "每 %s 小时"
+
+#, c-format
+msgid "Per %s days"
+msgstr "每 %s 天"
+
+msgid "Per week"
+msgstr "每周"
+
+#, c-format
+msgid "%s used"
+msgstr "已用 %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "重新开始：%s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "测量时间：%s。在此应用之外的使用也计算在内。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

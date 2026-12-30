@@ -59,6 +59,18 @@ it and continue with it; changes from back then can no longer be restored. It on
 
 The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 
+### Usage of your subscription
+
+The half circle at the top of the panel shows how much of your subscription is used, for the provider you chose. It shows the
+limit that is closest to full, turns orange from 75% and red from 95%. Click it for every limit, such as per 5 hours and per
+week, and when each one starts again. The numbers come from the provider and are percentages, not tokens; use outside this
+app counts too.
+
+The app asks the CLI for them when the panel opens, when you switch provider, after each answer and when you open the list:
+`/usage` of Claude Code, and `account/rateLimits/read` of the Codex app server. No model gets a question for this, nothing about
+your project goes along, and the app does not read your login or the session files of the CLI. If a CLI does not give the
+numbers, there is no half circle.
+
 ## What the assistant can do
 
 | Action | Details |
@@ -209,6 +221,9 @@ that there was a photo.
 
 The conversation can contain answers of the other provider. Switching provider stops a running question. Opening another
 project starts a new conversation and clears the proposal.
+
+For the [usage of your subscription](#usage-of-your-subscription), the app also contacts the chosen provider without a question. Nothing about your project is sent for
+that.
 
 ## Safety
 

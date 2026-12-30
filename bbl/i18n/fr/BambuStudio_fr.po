@@ -22967,6 +22967,33 @@ msgstr "Les instructions n'ont pas pu être enregistrées."
 msgid "This setting is for a part that is not added."
 msgstr "Ce réglage concerne une pièce qui n'est pas ajoutée."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Utilisation de votre abonnement %s"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Par %s heures"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Par %s jours"
+
+msgid "Per week"
+msgstr "Par semaine"
+
+#, c-format
+msgid "%s used"
+msgstr "%s utilisés"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Redémarre : %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Mesuré : %s. L'utilisation hors de cette application compte aussi."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

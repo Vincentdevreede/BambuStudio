@@ -40,6 +40,16 @@ svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:roun
 
 header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px}
 header h1{flex:1;font-size:15px}
+#usage{width:44px;color:var(--accent)}
+#usage text{fill:var(--ink);stroke:none;font-size:10px;font-weight:700;text-anchor:middle}
+#usage .rest{stroke:var(--line)}
+.high{--accent:var(--warn)}
+.full{--accent:#d32f2f}
+#usage-box{position:fixed;z-index:2;top:46px;left:16px;right:16px;max-height:calc(100vh - 62px);overflow-y:auto;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);box-shadow:var(--shade);display:flex;flex-direction:column;gap:12px}
+#usage-box .limit{display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+#usage-box .bar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--off);overflow:hidden}
+#usage-box .bar i{display:block;height:100%;border-radius:3px;background:var(--accent)}
+#usage-box .limit .small{grid-column:1/-1}
 #chat{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:14px 10px 12px 16px;display:flex;flex-direction:column;gap:14px}
 #history{flex:1 1 0;min-height:0;overflow-y:auto;padding:6px 10px 12px 16px;display:flex;flex-direction:column;gap:8px}
 #history>*{flex:none}
@@ -152,11 +162,13 @@ textarea::placeholder{color:var(--muted)}
 <body>
 <header>
   <h1 data-t>AI assistant</h1>
+  <button class="icon" id="usage" type="button" aria-expanded="false" hidden><svg width="40" height="24" style="stroke-width:3"><path class="rest" d="M4 20a16 16 0 0 1 32 0"/><path id="used" pathLength="100" d="M4 20a16 16 0 0 1 32 0"/><text x="20" y="20"></text></svg></button>
   <button class="icon" id="past" type="button" title="Earlier conversations" aria-label="Earlier conversations" aria-expanded="false"><svg width="18" height="18"><path d="M3.2 6.2A6.5 6.5 0 1 1 2.5 9.5M2.5 3v3.5H6M9 5.5V9l2.5 1.8"/></svg></button>
   <button class="icon" id="log" type="button" title="Print log" aria-label="Print log" aria-pressed="false"><svg width="18" height="18"><path d="M4.5 2.5h9v13h-9zM7 6h4M7 9h4M7 12h2.5"/></svg></button>
   <button class="icon" id="new" type="button" title="New conversation" aria-label="New conversation"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
   <button class="icon" id="close" type="button" title="Close (Ctrl+Alt+K)" aria-label="Close panel"><svg width="18" height="18"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg></button>
 </header>
+<div id="usage-box" role="dialog" hidden></div>
 <main id="chat" aria-live="polite"></main>
 <div id="history" role="region" aria-label="Earlier conversations" hidden></div>
 <footer>
@@ -437,9 +449,45 @@ function pick(text) {
   input.setSelectionRange(input.value.length, input.value.length);
 }
 
+// How much of the subscription of the chosen provider is used. A limit that started again since it was measured is empty.
+const usedNow = limit => limit.resets && limit.resets * 1000 <= Date.now() ? 0 : limit.used;
+const percent = used => (used > 0 && used < 1 ? '<1' : Math.floor(used)) + '%';
+const level = used => used >= 95 ? 'full' : used >= 75 ? 'high' : '';
+const clock = (seconds, far) => {
+  const at = new Date(seconds * 1000), days = Math.abs(at - Date.now()) / 864e5, today = at.toDateString() === new Date().toDateString();
+  const day = !far || today ? {} : days < 6 ? { weekday: 'long' } : { day: 'numeric', month: 'long' };
+  return at.toLocaleString(document.documentElement.lang, { ...day, hour: 'numeric', minute: '2-digit' });
+};
+function drawUsage() {
+  const usage = state && state.usage, meter = $('usage');
+  meter.hidden = !usage;
+  if (!usage) { if (menu === 'usage') openMenu(''); return; }
+  // The one that runs out first; those of one model are only in the list.
+  const general = usage.limits.filter(l => !l.model), used = Math.max(0, ...(general.length ? general : usage.limits).map(usedNow));
+  const title = t('Usage of your %s subscription', state.name);
+  meter.title = title + ': ' + percent(used);
+  meter.setAttribute('aria-label', meter.title);
+  meter.className = 'icon ' + level(used);
+  meter.querySelector('text').textContent = percent(used);
+  $('used').style.strokeDasharray = used + ' 200';
+  $('used').style.visibility = used > 0 ? '' : 'hidden'; // a round line end shows even without length
+  if (menu !== 'usage') return;
+  $('usage-box').setAttribute('aria-label', title);
+  $('usage-box').replaceChildren(el('h2', {}, title), ...usage.limits.map(l => {
+    const now = usedNow(l), bar = el('i');
+    bar.style.width = now + '%';
+    const period = l.minutes === 10080 ? t('Per week') : l.minutes % 1440 ? t('Per %s hours', Math.round(l.minutes / 6) / 10) : t('Per %s days', l.minutes / 1440);
+    return el('div', { className: 'limit ' + level(now) }, el('b', {}, period + (l.model ? ', ' + l.model : '')), el('span', {}, t('%s used', percent(now))), el('div', { className: 'bar' }, bar),
+      now > 0 && l.resets * 1000 > Date.now() ? el('span', { className: 'small' }, t('Starts again: %s', clock(l.resets, true))) : null);
+  }), el('p', { className: 'small' }, t('Measured at %s. Use outside this app counts too.', clock(usage.measured, true))));
+}
+
 function drawMenu() {
   const top = $('menu').scrollTop, typing = document.activeElement && document.activeElement.id === 'naming';
-  $('menu').hidden = !menu;
+  $('menu').hidden = !menu || menu === 'usage';
+  $('usage-box').hidden = menu !== 'usage';
+  $('usage').setAttribute('aria-expanded', menu === 'usage');
+  if (menu === 'usage') drawUsage();
   $('choice').setAttribute('aria-expanded', menu === 'choice');
   $('saved').setAttribute('aria-expanded', menu === 'saved');
   $('menu').setAttribute('aria-label', t(menu === 'saved' ? 'Saved instructions' : 'Provider, model and effort'));
@@ -493,6 +541,7 @@ function show(next) {
   if (changed(['object', 'selection'])) $('context').replaceChildren(...(next.object ? [el('b', {}, next.object), ', '] : []), next.selection);
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
   if (changed(['name'])) { placeholder(); drawShared(); }
+  if (changed(['usage', 'name', 'dark'])) drawUsage();
   if (changed(['providers', 'models', 'efforts']) && menu === 'choice') drawMenu();
   if (changed(['saved', 'saved_note']) && menu === 'saved') {
     const note = next.saved_note;
@@ -627,11 +676,13 @@ $('stop').onclick = () => send('stop');
 $('past').onclick = () => { openMenu(''); if (state && state.log !== null) send('log-close'); openHistory($('history').hidden); };
 $('new').onclick = () => { openMenu(''); openHistory(false); if (state && state.log !== null) send('log-close'); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
 $('close').onclick = () => send('close');
+$('usage').onclick = () => { openMenu(menu === 'usage' ? '' : 'usage'); if (menu) send('usage'); };
+setInterval(drawUsage, 60000); // a limit can start again in the meantime
 $('choice').onclick = () => openMenu(menu === 'choice' ? '' : 'choice');
 $('saved').onclick = () => openMenu(menu === 'saved' ? '' : 'saved');
 $('log').onclick = () => { dropping = null; clearing = false; openMenu(''); if (!$('history').hidden) openHistory(false); send(state && state.log !== null ? 'log-close' : 'log-open'); };
 $('more').onclick = () => { more = !more; drawShared(); };
-document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target) && !$('saved').contains(e.target)) openMenu(''); });
+document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target) && !$('saved').contains(e.target) && !$('usage').contains(e.target) && !$('usage-box').contains(e.target)) openMenu(''); });
 // On macOS the menu of the app has shortcuts for the 3D view, so editing the question goes through here.
 const mac = navigator.platform.startsWith('Mac');
 const macTitle = () => { if (mac) $('close').title = $('close').title.replace('Ctrl+Alt+K', '\u2325\u2318K'); };

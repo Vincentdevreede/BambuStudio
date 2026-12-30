@@ -22972,6 +22972,33 @@ msgstr "Non è stato possibile salvare le istruzioni."
 msgid "This setting is for a part that is not added."
 msgstr "Questa impostazione riguarda una parte che non viene aggiunta."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Utilizzo del tuo abbonamento %s"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "Ogni %s ore"
+
+#, c-format
+msgid "Per %s days"
+msgstr "Ogni %s giorni"
+
+msgid "Per week"
+msgstr "A settimana"
+
+#, c-format
+msgid "%s used"
+msgstr "%s usato"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Riparte: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Misurato: %s. Conta anche l'uso al di fuori di questa app."
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

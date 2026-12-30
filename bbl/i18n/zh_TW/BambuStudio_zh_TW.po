@@ -22915,6 +22915,33 @@ msgstr "無法儲存指令。"
 msgid "This setting is for a part that is not added."
 msgstr "此設定針對的零件不會被加入。"
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "您的 %s 訂閱用量"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "每 %s 小時"
+
+#, c-format
+msgid "Per %s days"
+msgstr "每 %s 天"
+
+msgid "Per week"
+msgstr "每週"
+
+#, c-format
+msgid "%s used"
+msgstr "已用 %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "重新開始：%s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "測量時間：%s。在此應用程式之外的使用也計算在內。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

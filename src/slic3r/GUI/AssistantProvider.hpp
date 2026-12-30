@@ -68,6 +68,15 @@ inline const std::vector<std::string> &assistant_efforts()
 
 // The whole lifecycle runs on the GUI thread and never blocks on the provider. A provider only
 // returns text and proposed actions; it has no access to the model and cannot change anything.
+// How much of one limit of a subscription has been used.
+struct AssistantLimit
+{
+    int          minutes = 0; // the period it is for, such as 300 or 10080
+    double       used    = 0; // percent
+    std::int64_t resets  = 0; // when it starts again, in seconds since 1970; 0: not known
+    std::string  model;       // set if it only counts for one model
+};
+
 class AssistantProvider
 {
 public:
@@ -80,6 +89,9 @@ public:
     virtual void start(const std::string &instructions, const std::string &data, const AssistantOptions &options, const std::string &photo = {}) = 0;
     // Checks installation and login and collects models(). Sends no question and no project data.
     virtual void probe() = 0;
+    // Only asks how much of the subscription has been used; no model gets a question.
+    virtual void measure() = 0;
+    virtual std::vector<AssistantLimit> limits() const = 0; // of the last measurement, empty if not known
     virtual std::vector<AssistantModel> models() const = 0;
     virtual State          poll()   = 0;
     virtual AssistantReply take()   = 0; // valid once poll() returned Finished

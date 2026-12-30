@@ -22707,6 +22707,33 @@ msgstr "Не вдалося зберегти інструкції."
 msgid "This setting is for a part that is not added."
 msgstr "Це налаштування стосується частини, яку не буде додано."
 
+#, c-format
+msgid "Usage of your %s subscription"
+msgstr "Використання підписки %s"
+
+#, c-format
+msgid "Per %s hours"
+msgstr "За %s год"
+
+#, c-format
+msgid "Per %s days"
+msgstr "За %s дн."
+
+msgid "Per week"
+msgstr "За тиждень"
+
+#, c-format
+msgid "%s used"
+msgstr "Використано %s"
+
+#, c-format
+msgid "Starts again: %s"
+msgstr "Почнеться знову: %s"
+
+#, c-format
+msgid "Measured at %s. Use outside this app counts too."
+msgstr "Виміряно: %s. Використання поза цією програмою теж враховується."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"
