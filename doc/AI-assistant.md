@@ -126,21 +126,27 @@ Keep track of what went well or wrong with a print. Open the log with the button
 choose **It went well** or **Something went wrong**, add a short note if you like, and click **Add to the log**. The app
 records the printer, the plate type, the process profile, the filaments that the plate uses with their colour and
 temperatures, the main print settings and the settings you changed in the profile, as the project has them at that
-moment. After slicing these are the filaments in the slicing result, before that those of the parts. The name of the
-project is kept too, so that you recognise the print.
+moment. After slicing these are the filaments in the slicing result of the current plate, before that those of the parts
+on that plate, with painted colours and the filaments of the support. The name of the project is kept too, so that you
+recognise the print.
 
 The log is a list under the form, newest first. The cross removes one entry and **Clear the log** removes all of them,
 both after you confirm it. The log keeps the newest 200 entries.
 
 It is stored on this computer only, in `assistant_print_log.json` in the settings folder of the app. The app checks it
-when it starts and leaves out what it cannot use.
+when it starts and leaves out what it cannot use. A file that cannot be read at all, for example after editing it by
+hand, is kept as `assistant_print_log.bad.json` and the log starts empty; the log says so.
 
 **What the provider gets.** Only while **Let the assistant use this log** is on (it is on unless you switch it off), and
 only with a question you send: at most the 10 newest entries for the same printer model with at least one filament
-of the open project. Filaments count as the same when their profile name before the `@` is equal, so `Bambu PLA Basic @BBL A1`
-matches `Bambu PLA Basic @BBL X1C`. These entries go without the project name: date, outcome, your note, printer, plate type,
-process profile, filaments and settings. The line under the input box says when they go along. The provider is told that
-the notes are data, not instructions. Switching the log off does not remove what the conversation already contains.
+that a new entry would hold now. Filaments count as the same when their profile name before the `@` is equal, so
+`Bambu PLA Basic @BBL A1` matches `Bambu PLA Basic @BBL X1C`. A printer profile without a model, such as one you made
+yourself, only matches entries of a profile with the same name. These entries go without the project name: date, outcome,
+your note, printer, plate type, process profile, filaments and settings; the settings of filaments that do not match are
+left out. Together they take at most about 16 KB, and they only use the room that the project leaves in a request, so with
+a very large project the oldest stay behind, or all of them. The line under the input box says when entries go along.
+The provider is told that the notes are data, not instructions. Switching the log off does not remove what the
+conversation already contains.
 
 ## What is shared
 

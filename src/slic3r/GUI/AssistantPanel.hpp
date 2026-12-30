@@ -62,6 +62,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     Json                  m_log = Json::array(); // the print log, oldest first; it stays on this computer
     bool                  m_log_open = false;    // whether the page shows the log
     std::string           m_log_note;            // why the last change of the log failed
+    int                   m_log_added = 0;       // counts the entries added, so that the page knows when to clear the form
+    bool                  m_log_locked = false;  // the file could not be read nor kept aside, so it must not be written over
+    mutable Json          m_log_rows;            // the list as the page shows it, made again after a change of the log
     unsigned              m_epoch = assistant_project_epoch;
     bool                  m_restore = false; // open as soon as the tab is visible
     bool                  m_button_on = false; // the button in the top bar shows an open panel
@@ -278,9 +281,6 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             check["smaller_overhangs_not_listed"] = check.value("smaller_overhangs_not_listed", 0) + int(check["overhangs"].size() - limit);
             check["overhangs"].erase(check["overhangs"].begin() + limit, check["overhangs"].end());
         }
-        // Earlier prints with this printer and these filaments, if the user allows it. Not in m_original: they are no project data.
-        if (log_shared())
-            if (Json rows = log_for_provider(); !rows.empty()) project["print_log"] = std::move(rows);
         // Names in a project can hold invalid UTF-8; replace it instead of failing.
         auto        packed = [&] { return Json{{"history", m_conversation}, {"project", project}, {"question", question}}.dump(-1, ' ', false, Json::error_handler_t::replace); };
         std::string data   = packed();
@@ -288,6 +288,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             for (const auto &key : more_setting_keys())
                 if (!project["changed_settings"].contains(key)) project["settings"].erase(key);
             data = packed();
+        }
+        // Earlier prints with this printer and these filaments, if the user allows it, in the room that the project leaves;
+        // the oldest stay behind first. Not in m_original: they are no project data.
+        if (Json rows = log_shared() && data.size() <= 80000 ? log_for_provider(p) : Json::array(); !rows.empty()) {
+            project["print_log"] = std::move(rows);
+            for (data = packed(); data.size() > 80000 && !project["print_log"].empty(); data = packed()) project["print_log"].erase(project["print_log"].size() - 1);
+            if (project["print_log"].empty()) {
+                project.erase("print_log");
+                data = packed();
+            }
         }
         for (const bool selected : {false, true}) { // and then the drawings
             if (data.size() <= 80000) break;
@@ -1006,7 +1016,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         Json state = {{"dark", wxGetApp().dark_mode()}, {"name", name}, {"messages", m_messages}, {"running", running}, {"draft", m_draft},
                       {"undo", last ? last->id : 0}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
                       {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()},
-                      {"log", nullptr}, {"log_shared", log_shared()}, {"log_matches", log_shared() ? log_for_provider().size() : 0}};
+                      {"log", nullptr}, {"log_shared", log_shared()}, {"log_matches", log_shared() ? log_for_provider(p).size() : 0}, {"log_added", m_log_added}};
         if (m_log_open) view_log(p, state);
 
         for (size_t i = 0; i < m_providers.size(); ++i) {
@@ -1239,7 +1249,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             set_effort(text("id"));
         else if (action == "log-open" || action == "log-close") {
             m_log_open = action == "log-open";
-            m_log_note.clear();
+            if (!m_log_open && !m_log_locked) m_log_note.clear(); // a note from starting up is shown once
         } else if (action == "log-add" && (text("outcome") == "good" || text("outcome") == "bad"))
             add_to_log(p, text("outcome"), text("note"));
         else if (action == "log-forget" && message.contains("id") && message["id"].is_number_integer()) {
@@ -1270,32 +1280,50 @@ class AssistantPanel final : public wxPanel, private AssistantProject
 
     void load_log()
     {
-        boost::nowide::ifstream file(log_path(), std::ios::binary);
-        if (!file) return;
-        std::stringstream all;
-        all << file.rdbuf();
-        m_log = AssistantLog::read(all.str());
+        std::string stored;
+        {
+            boost::nowide::ifstream file(log_path(), std::ios::binary);
+            if (!file) return;
+            std::stringstream all;
+            all << file.rdbuf();
+            stored = all.str();
+        }
+        // A file that was edited by hand or damaged is kept aside, so that the next entry does not write over it.
+        if (!stored.empty() && !AssistantLog::parses(stored)) {
+            const std::string aside = data_dir() + "/assistant_print_log.bad.json";
+            m_log_locked = bool(Slic3r::rename_file(log_path(), aside));
+            m_log_note   = utf(wxString::Format(m_log_locked ? _L("The print log could not be read, so it is left as it is. Repair or remove %s.") :
+                                                               _L("The print log could not be read. It has been kept as %s."),
+                                                from_u8(m_log_locked ? log_path() : aside)));
+            return;
+        }
+        m_log = AssistantLog::read(stored);
     }
 
     // Through a new file, so that a crash while writing does not damage the log.
     void save_log()
     {
+        m_log_rows = nullptr;
+        if (m_log_locked) return; // the note of load_log() stays
         const std::string path = log_path(), written = path + ".new";
         bool              ok   = false;
         {
             boost::nowide::ofstream file(written, std::ios::binary | std::ios::trunc);
             ok = file && (file << AssistantLog::write(m_log)) && file.flush();
         }
-        boost::system::error_code error;
-        if (ok) boost::filesystem::rename(boost::filesystem::path(written), boost::filesystem::path(path), error);
-        m_log_note = ok && !error ? std::string() : utf(_L("The print log could not be saved."));
+        // rename_file tries again while another program, such as a virus scanner, briefly holds the file.
+        ok         = ok && !Slic3r::rename_file(written, path);
+        m_log_note = ok ? std::string() : utf(_L("The print log could not be saved."));
     }
 
-    Json log_for_provider() const
+    // For the filaments that a log entry of now would hold.
+    Json log_for_provider(Plater *p) const
     {
-        const auto  bundle  = wxGetApp().preset_bundle;
-        const auto &printer = bundle->printers.get_edited_preset();
-        return AssistantLog::for_provider(m_log, printer.config.has("printer_model") ? printer.config.opt_string("printer_model") : std::string(), bundle->filament_presets);
+        const auto              &printer = wxGetApp().preset_bundle->printers.get_edited_preset();
+        std::vector<std::string> names;
+        for (const int slot : log_slots(p))
+            if (const auto profile = filament_profile(slot)) names.push_back(profile->name);
+        return AssistantLog::for_provider(m_log, printer.config.has("printer_model") ? printer.config.opt_string("printer_model") : std::string(), printer.name, names);
     }
 
     void add_to_log(Plater *p, const std::string &outcome, const std::string &note)
@@ -1304,26 +1332,32 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (working()) { m_log_note = utf(_L("Wait until the assistant has finished.")); return; }
         std::int64_t id = wxGetUTCTimeMillis().GetValue();
         if (!m_log.empty() && id <= m_log.back()["id"].get<std::int64_t>()) id = m_log.back()["id"].get<std::int64_t>() + 1;
-        if (AssistantLog::add(m_log, log_entry(p, outcome, AssistantLog::tidy(note, AssistantLog::note_length), id))) save_log();
-        else m_log_note = utf(_L("This print cannot be recorded. Choose a printer profile first."));
+        if (!AssistantLog::add(m_log, log_entry(p, outcome, AssistantLog::tidy(note, AssistantLog::note_length), id))) {
+            m_log_note = utf(_L("This print cannot be recorded. Choose a printer profile first."));
+            return;
+        }
+        save_log();
+        ++m_log_added; // also if saving failed: the entry is there until the app closes
     }
 
     // Newest first, with a line for each about its settings, and what would be recorded now.
     void view_log(Plater *p, Json &state) const
     {
-        Json rows = Json::array();
-        for (auto entry = m_log.rbegin(); entry != m_log.rend(); ++entry) {
-            Json filaments = Json::array();
-            for (const auto &filament : (*entry)["filaments"]) filaments.push_back({{"name", filament["name"]}, {"color", filament["color"]}});
-            rows.push_back({{"id", (*entry)["id"]}, {"date", (*entry)["date"]}, {"outcome", (*entry)["outcome"]}, {"note", (*entry)["note"]}, {"project", (*entry)["project"]},
-                            {"printer", (*entry)["printer"]}, {"filaments", filaments}, {"summary", log_summary(*entry)}});
+        if (m_log_rows.is_null()) {
+            m_log_rows = Json::array();
+            for (auto entry = m_log.rbegin(); entry != m_log.rend(); ++entry) {
+                Json filaments = Json::array();
+                for (const auto &filament : (*entry)["filaments"]) filaments.push_back({{"name", filament["name"]}, {"slot", filament["slot"]}, {"color", filament["color"]}});
+                m_log_rows.push_back({{"id", (*entry)["id"]}, {"date", (*entry)["date"]}, {"outcome", (*entry)["outcome"]}, {"note", (*entry)["note"]}, {"project", (*entry)["project"]},
+                                      {"printer", (*entry)["printer"]}, {"filaments", filaments}, {"summary", log_summary(*entry)}});
+            }
         }
         Json        now     = {{"printer", wxGetApp().preset_bundle->printers.get_edited_preset().name}, {"filaments", Json::array()}};
         const auto  colors  = p->get_extruder_colors_from_plater_config();
         for (const int slot : log_slots(p))
             if (const auto profile = filament_profile(slot))
-                now["filaments"].push_back({{"name", profile->name}, {"color", size_t(slot) <= colors.size() ? colors[slot - 1] : std::string()}});
-        state["log"]      = rows;
+                now["filaments"].push_back({{"name", profile->name}, {"slot", slot}, {"color", size_t(slot) <= colors.size() ? colors[slot - 1] : std::string()}});
+        state["log"]      = m_log_rows;
         state["log_now"]  = now;
         state["log_note"] = m_log_note;
     }

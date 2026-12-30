@@ -16,6 +16,7 @@ using Json = nlohmann::json;
 constexpr size_t most        = 200; // entries; the oldest go first
 constexpr size_t note_length = 300; // characters
 constexpr size_t shared      = 10;  // entries that a provider gets at most
+constexpr size_t room        = 16000; // bytes of JSON that a provider gets at most, so that the project keeps its place
 
 // Valid UTF-8, one line, without control, invisible or bidirectional characters, without spaces around it, and at most
 // `length` characters. Broken bytes become a space.
@@ -58,7 +59,8 @@ inline Json settings_of(const Json &from, size_t at_most)
     if (!from.is_object()) return settings;
     for (const auto &[key, value] : from.items()) {
         if (settings.size() >= at_most) break;
-        if (is_key(key) && value.is_string()) settings[key] = tidy(value.get<std::string>(), 40);
+        if (!is_key(key) || !value.is_string()) continue;
+        if (std::string text = tidy(value.get<std::string>(), 40); !text.empty()) settings[key] = std::move(text);
     }
     return settings;
 }
@@ -73,7 +75,9 @@ inline bool is_date(const std::string &date)
 inline Json entry_of(const Json &row)
 {
     auto text = [&row](const char *key, size_t length) { return row.contains(key) && row[key].is_string() ? tidy(row[key].get<std::string>(), length) : std::string(); };
-    if (!row.is_object() || !row.contains("id") || !row["id"].is_number_integer() || row["id"].get<std::int64_t>() <= 0) return nullptr;
+    // The page reads ids as numbers, which are exact up to 2^53.
+    if (!row.is_object() || !row.contains("id") || !row["id"].is_number_integer() || row["id"].get<std::int64_t>() <= 0 || row["id"].get<std::int64_t>() > (std::int64_t(1) << 53))
+        return nullptr;
     const std::string outcome = text("outcome", 4), date = text("date", 10), printer = text("printer", 100);
     if ((outcome != "good" && outcome != "bad") || !is_date(date) || printer.empty()) return nullptr;
     Json filaments = Json::array();
@@ -85,13 +89,18 @@ inline Json entry_of(const Json &row)
             std::string       color = filament.contains("color") && filament["color"].is_string() ? filament["color"].get<std::string>() : std::string();
             const bool        code  = (color.size() == 7 || color.size() == 9) && color[0] == '#' &&
                                       std::all_of(color.begin() + 1, color.end(), [](char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'); });
+            const Json        slot  = filament.value("slot", Json(0));
             if (name.empty()) continue;
-            filaments.push_back({{"name", name}, {"color", code ? color : std::string()}, {"settings", settings_of(filament.value("settings", Json::object()), 20)}});
+            filaments.push_back({{"name", name}, {"slot", slot.is_number_integer() && slot >= 1 && slot <= 64 ? slot.get<int>() : 0}, {"color", code ? color : std::string()},
+                                 {"settings", settings_of(filament.value("settings", Json::object()), 20)}});
         }
     return {{"id", row["id"]}, {"date", date}, {"outcome", outcome}, {"note", text("note", note_length)}, {"project", text("project", 60)},
             {"printer", printer}, {"model", text("model", 60)}, {"plate_type", text("plate_type", 60)}, {"process", text("process", 100)},
             {"filaments", filaments}, {"settings", settings_of(row.value("settings", Json::object()), 40)}};
 }
+
+// Whether this is a log at all, even an empty one. A file that is not, is kept aside instead of being written over.
+inline bool parses(const std::string &stored) { return Json::parse(stored, nullptr, false).is_array(); }
 
 // The stored log, oldest first. What is not usable is left out, and so is a second entry with the same id.
 inline Json read(const std::string &stored)
@@ -128,19 +137,26 @@ inline bool forget(Json &log, std::int64_t id)
 }
 
 // What a provider gets: the newest entries for this printer model with at least one of these filaments, without the id
-// and the name of the project.
-inline Json for_provider(const Json &log, const std::string &model, const std::vector<std::string> &filaments)
+// and the name of the project, and together at most `bytes` of JSON. A printer without a model, such as one made by the
+// user, counts by the name of its profile.
+inline Json for_provider(const Json &log, const std::string &model, const std::string &printer, const std::vector<std::string> &filaments, size_t bytes = room)
 {
     std::vector<std::string> wanted;
     for (const auto &name : filaments) wanted.push_back(base_name(name));
-    Json rows = Json::array();
+    Json   rows = Json::array();
+    size_t size = 2;
     for (auto entry = log.rbegin(); entry != log.rend() && rows.size() < shared; ++entry) {
-        if (model.empty() || (*entry)["model"] != model) continue;
+        if (model.empty() ? printer.empty() || !(*entry)["model"].get_ref<const std::string &>().empty() || (*entry)["printer"] != printer : (*entry)["model"] != model) continue;
         const auto &used = (*entry)["filaments"];
         if (!std::any_of(used.begin(), used.end(), [&wanted](const Json &filament) { return std::find(wanted.begin(), wanted.end(), base_name(filament["name"])) != wanted.end(); })) continue;
         Json row = *entry;
         row.erase("id");
         row.erase("project");
+        // The settings of the other filaments of that print say little about this one.
+        for (auto &filament : row["filaments"])
+            if (std::find(wanted.begin(), wanted.end(), base_name(filament["name"])) == wanted.end()) filament.erase("settings");
+        size += row.dump(-1, ' ', false, Json::error_handler_t::replace).size() + 1;
+        if (size > bytes) break; // older entries matter less than this one
         rows.push_back(std::move(row));
     }
     return rows;

@@ -882,23 +882,100 @@ TEST_CASE("The print log keeps usable entries and shares only matching ones", "[
     CHECK_FALSE(forget(log, 8));
 
     // A provider gets the newest entries of the same printer model with a filament of the project, without the project name.
-    const Json shared_rows = for_provider(log, "Bambu Lab A1", {"Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1"});
+    const Json shared_rows = for_provider(log, "Bambu Lab A1", "", {"Bambu PLA Basic @BBL A1", "Bambu PLA Basic @BBL A1"});
     REQUIRE(shared_rows.size() == 1);
     CHECK(shared_rows[0]["note"] == "Stringing at the top");
     CHECK_FALSE(shared_rows[0].contains("project"));
     CHECK_FALSE(shared_rows[0].contains("id"));
-    CHECK(for_provider(log, "Bambu Lab A1", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"}).size() == 2);
-    CHECK(for_provider(log, "Bambu Lab A1", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"})[0]["outcome"] == "bad"); // newest first
-    CHECK(for_provider(log, "Bambu Lab P1S", {"Bambu PLA Basic @BBL P1S"}).empty());
-    CHECK(for_provider(log, "", {"Bambu PLA Basic @BBL A1"}).empty());
-    CHECK(for_provider(log, "Bambu Lab X1 Carbon", {"Bambu PLA Basic @BBL A1"}).size() == 1); // the same filament for another printer
+    CHECK(for_provider(log, "Bambu Lab A1", "", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"}).size() == 2);
+    CHECK(for_provider(log, "Bambu Lab A1", "", {"Generic PETG @BBL A1", "Bambu PLA Basic @BBL A1"})[0]["outcome"] == "bad"); // newest first
+    CHECK(for_provider(log, "Bambu Lab P1S", "", {"Bambu PLA Basic @BBL P1S"}).empty());
+    CHECK(for_provider(log, "", "", {"Bambu PLA Basic @BBL A1"}).empty());
+    CHECK(for_provider(log, "Bambu Lab X1 Carbon", "", {"Bambu PLA Basic @BBL A1"}).size() == 1); // the same filament for another printer
     Json many = Json::array();
     for (int i = 1; i <= 30; ++i) add(many, entry(i, "Bambu Lab A1", "Bambu PLA Basic @BBL A1"));
-    CHECK(for_provider(many, "Bambu Lab A1", {"Bambu PLA Basic @BBL A1"}).size() == shared);
+    CHECK(for_provider(many, "Bambu Lab A1", "", {"Bambu PLA Basic @BBL A1"}).size() == shared);
 
     // Stored and read back the same; the oldest go when there are too many.
     CHECK(read(write(log)) == log);
     CHECK(read("not json") == Json::array());
+    CHECK_FALSE(parses("[{\"id\": 1},]"));
+    CHECK(parses("[]"));
+    CHECK(parses(write(log)));
+
+    // Duplicate ids and rows that are no entry are left out when reading.
+    Json stored = Json::array({entry(20, "Bambu Lab A1", "x"), entry(20, "Bambu Lab A1", "y"), 5, "text", nullptr, Json::array()});
+    REQUIRE(read(stored.dump()).size() == 1);
+    CHECK(read(stored.dump())[0]["filaments"][0]["name"] == "x");
+
+    // An empty value, also one that only had hidden characters, is left out, so that showing it needs no last character.
+    odd = entry(21, "Bambu Lab A1", "x");
+    odd["settings"]["wall_loops"] = "";
+    odd["settings"]["sparse_infill_density"] = "\x01\xE2\x80\x8B";
+    odd["filaments"][0]["settings"]["nozzle_temperature"] = " ";
+    REQUIRE(add(log, odd));
+    CHECK(log.back()["settings"] == Json{{"layer_height", "0.2"}});
+    CHECK(log.back()["filaments"][0]["settings"].empty());
+    CHECK(forget(log, 21));
+
+    // Ids that the page cannot hold exactly are refused; a slot is kept when it is a real one.
+    CHECK_FALSE(add(log, entry((std::int64_t(1) << 53) + 1, "Bambu Lab A1", "x")));
+    odd = entry(22, "Bambu Lab A1", "x");
+    odd["filaments"][0]["slot"] = 3;
+    REQUIRE(add(log, odd));
+    CHECK(log.back()["filaments"][0]["slot"] == 3);
+    CHECK(forget(log, 22));
+    odd["filaments"][0]["slot"] = 99;
+    REQUIRE(add(log, odd));
+    CHECK(log.back()["filaments"][0]["slot"] == 0);
+    CHECK(forget(log, 22));
+
+    // Broken, overlong and surrogate UTF-8 becomes spaces; the rest stays.
+    CHECK(tidy("a\xC0\xAF" "b", 10) == "a  b");
+    CHECK(tidy("a\xED\xA0\x80" "b", 10) == "a b");
+    CHECK(tidy("a\xF0\x9F\x98", 10) == "a");
+    CHECK(tidy("caf\xC3\xA9 \xF0\x9F\x98\x80", 10) == "caf\xC3\xA9 \xF0\x9F\x98\x80");
+
+    // No filaments, no entries.
+    CHECK(for_provider(log, "Bambu Lab A1", "", {}).empty());
+
+    // A printer of the user has no model; it counts by its own name, never by that of another printer without a model.
+    Json own = Json::array();
+    Json mine = entry(30, "", "Generic PLA");
+    mine["printer"] = "My Voron";
+    REQUIRE(add(own, mine));
+    mine = entry(31, "", "Generic PLA");
+    mine["printer"] = "Other";
+    REQUIRE(add(own, mine));
+    REQUIRE(add(own, entry(32, "Bambu Lab A1", "Generic PLA")));
+    REQUIRE(for_provider(own, "", "My Voron", {"Generic PLA"}).size() == 1);
+    CHECK(for_provider(own, "", "My Voron", {"Generic PLA"})[0]["printer"] == "My Voron");
+    CHECK(for_provider(own, "", "Bambu Lab A1 0.4 nozzle", {"Generic PLA"}).empty());
+    CHECK(for_provider(own, "", "", {"Generic PLA"}).empty());
+
+    // Large entries are limited in size, newest first, so that they do not push the project out.
+    Json big = Json::array();
+    for (int i = 1; i <= shared; ++i) {
+        Json row = entry(i, "Bambu Lab H2D", "Bambu PLA Basic @BBL H2D");
+        row["note"] = std::string(note_length, 'n');
+        for (int k = 0; k < 40; ++k) row["settings"]["setting_" + std::to_string(k)] = std::string(40, 'v');
+        for (int f = 1; f < 16; ++f) {
+            Json filament = row["filaments"][0];
+            filament["name"] = "Other filament " + std::to_string(f);
+            for (int k = 0; k < 20; ++k) filament["settings"]["filament_" + std::to_string(k)] = std::string(40, 'v');
+            row["filaments"].push_back(filament);
+        }
+        REQUIRE(add(big, row));
+    }
+    const Json limited = for_provider(big, "Bambu Lab H2D", "", {"Bambu PLA Basic @BBL H2D"});
+    CHECK(limited.size() >= 1);
+    CHECK(limited.size() < shared);
+    CHECK(limited.dump().size() <= room);
+    CHECK_FALSE(limited[0].contains("id"));
+    CHECK(limited[0]["filaments"].size() == 16);
+    CHECK(limited[0]["filaments"][0].contains("settings"));
+    CHECK_FALSE(limited[0]["filaments"][1].contains("settings")); // another filament
+    CHECK(for_provider(big, "Bambu Lab H2D", "", {"Bambu PLA Basic @BBL H2D"}, 100).empty());
     Json full = Json::array();
     for (size_t i = 1; i <= most + 5; ++i) add(full, entry(std::int64_t(i), "Bambu Lab A1", "x"));
     CHECK(full.size() == most);

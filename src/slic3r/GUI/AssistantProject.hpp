@@ -792,11 +792,11 @@ protected:
         Json entry = {{"id", id}, {"date", utf(wxDateTime::Now().FormatISODate())}, {"outcome", outcome}, {"note", note}, {"project", utf(p->get_project_name())},
                       {"printer", printer.name}, {"model", printer.config.has("printer_model") ? printer.config.opt_string("printer_model") : std::string()},
                       {"plate_type", bed_type(p)}, {"process", bundle->prints.get_edited_preset().name}, {"filaments", Json::array()}, {"settings", Json::object()}};
+        const auto colors = p->get_extruder_colors_from_plater_config();
         for (const int slot : log_slots(p)) {
             const auto profile = filament_profile(slot);
             if (!profile) continue;
-            const auto colors = p->get_extruder_colors_from_plater_config();
-            Json       row    = {{"name", profile->name}, {"color", size_t(slot) <= colors.size() ? colors[slot - 1] : std::string()}, {"settings", Json::object()}};
+            Json row = {{"name", profile->name}, {"slot", slot}, {"color", size_t(slot) <= colors.size() ? colors[slot - 1] : std::string()}, {"settings", Json::object()}};
             for (const auto &key : filament_keys(p))
                 if (profile->config.has(key)) row["settings"][key] = short_value(profile->config.opt_serialize(key));
             entry["filaments"].push_back(row);
@@ -813,18 +813,36 @@ protected:
                 entry["settings"][key] = short_value(config.opt_serialize(key));
         return entry;
     }
-    // The filaments of a print: after slicing those that the plate uses, before that those of the parts.
+    // The filaments of a print on the current plate: after slicing those that it uses, before that those of its parts,
+    // painted colours and the filaments of the support included.
     static std::set<int> log_slots(Plater *p)
     {
         std::set<int> slots;
         auto          plate = p->get_partplate_list().get_curr_plate();
-        if (plate && !p->is_background_process_slicing() && plate->is_slice_result_valid() && plate->get_slice_result())
+        if (!plate) return {1};
+        if (!p->is_background_process_slicing() && plate->is_slice_result_valid() && plate->get_slice_result())
             for (const auto &[slot, volume] : plate->get_slice_result()->print_statistics.total_volumes_per_extruder)
                 if (volume > 0) slots.insert(int(slot) + 1);
-        if (slots.empty())
-            for (const auto object : p->model().objects)
-                for (const auto volume : object->volumes)
-                    if (volume->is_model_part()) slots.insert(std::max(1, slot_of(*object, *volume)));
+        if (slots.empty()) {
+            const auto &objects = p->model().objects;
+            bool        support = false;
+            for (size_t i = 0; i < objects.size(); ++i) {
+                bool here = false;
+                for (size_t k = 0; k < objects[i]->instances.size() && !here; ++k) here = plate->contain_instance(int(i), int(k));
+                if (!here) continue;
+                for (const auto volume : objects[i]->volumes) {
+                    if (!volume->is_model_part()) continue;
+                    slots.insert(std::max(1, slot_of(*objects[i], *volume)));
+                    for (const int used : volume->get_extruders(GlobalFeatureFilaments{})) // painted colours
+                        if (used > 0) slots.insert(used);
+                }
+                support |= objects[i]->config.has("enable_support") ? objects[i]->config.get().opt_bool("enable_support") : print_config().opt_bool("enable_support");
+            }
+            // 0 means the filament of the object itself.
+            if (support)
+                for (const char *key : {"support_filament", "support_interface_filament"})
+                    if (print_config().has(key) && print_config().opt_int(key) > 0) slots.insert(print_config().opt_int(key));
+        }
         if (slots.empty()) slots.insert(1);
         return slots;
     }
