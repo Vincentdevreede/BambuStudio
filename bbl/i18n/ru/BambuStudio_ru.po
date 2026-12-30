@@ -22617,6 +22617,10 @@ msgstr "нарисованные поддержки и швы, диапазон�
 msgid "they get the same object settings, height ranges included"
 msgstr "они получат одинаковые настройки объекта, включая диапазоны высот"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s можно изменить только целиком, а не одну его часть."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

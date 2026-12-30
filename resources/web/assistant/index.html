@@ -301,7 +301,7 @@ function openMenu(open) { menu = open; asking = null; drawMenu(); }
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with colours, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t('The photo is made smaller first and sent without location and other details, only with this question.') : '')
+    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t('The photo is made smaller first and sent without location and other details, only with this question.') : '')
     : photo ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
   $('more').textContent = t(more ? 'Show less' : 'What exactly?');
   $('more').setAttribute('aria-expanded', more);

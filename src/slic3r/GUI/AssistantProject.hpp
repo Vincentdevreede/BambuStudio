@@ -4,6 +4,7 @@
 // Bambu Studio has itself. No provider code here. Included only through AssistantPanel.hpp.
 #include "AssistantProcess.hpp"
 #include "AssistantProvider.hpp"
+#include "DeviceCore/DevConfigUtil.h"
 #include "GUI_Factories.hpp"
 #include "GUI_ObjectList.hpp"
 #include "PartPlate.hpp"
@@ -678,6 +679,10 @@ protected:
             // 0 means that the filament does not suit this plate, or that the chamber is not heated.
             low  = usual > 0 ? std::max(low, usual - 25) : 0;
             high = usual > 0 ? std::min(high, usual + 15) : 0;
+            // The settings page guards this limit of the printer as well, see Tab::on_value_change().
+            const auto   bundle = wxGetApp().preset_bundle;
+            const double limit  = key.find("_plate_temp") != std::string::npos ? DevPrinterConfigUtil::get_bed_temperature_limit(bundle->printers.get_edited_preset().get_printer_type(bundle)) : 0;
+            if (limit > 0) std::tie(low, high) = std::pair(std::min(low, limit), std::min(high, limit));
         } else if (key == "filament_max_volumetric_speed") // below 0.5 Bambu Studio changes it itself
             std::tie(low, high) = std::pair(0.5, std::min(high, std::max(0.5, 1.5 * highest(before.option(key)))));
         else if (key == "filament_flow_ratio")
@@ -862,6 +867,11 @@ protected:
             if ((percent && type != coPercent && type != coFloatOrPercent) || (type == coInt && number != std::floor(number))) return refusal;
             if (number < def->min || number > def->max) return refusal;
             if ((key == "support_filament" || key == "support_interface_filament") && number > double(wxGetApp().preset_bundle->filament_presets.size())) return _L("That filament is not in the project.");
+            if (key == "layer_height" || key == "initial_layer_print_height") {
+                const auto [low, high] = layer_height_limits();
+                if (number < low - EPSILON || number > high + EPSILON)
+                    return wxString::Format(_L("%s has to stay between %s and %s for %s."), setting_name(key), number_text(low), number_text(high), _L("this nozzle"));
+            }
             if (filament) {
                 const auto [low, high] = safe_range(*filament, key);
                 if (is_temperature(key) && high <= 0) return wxString::Format(_L("%s is not used with this filament, so the assistant does not change it."), setting_name(key));
@@ -1229,6 +1239,11 @@ protected:
                 for (int part : parts)
                     if (size_t(part) >= objects[chosen[0]]->volumes.size()) return _L("A part does not exist.");
             }
+            // The other actions work on whole objects, which is not what an order about one part means.
+            if (!parts.empty() && !on_parts && type != "support")
+                for (int index : chosen)
+                    if (objects[index]->volumes.size() > std::set<int>(parts.begin(), parts.end()).size())
+                        return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
             static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
@@ -1377,9 +1392,6 @@ protected:
                     if (gone && std::none_of(object->layer_config_ranges.begin(), object->layer_config_ranges.end(), [&](const auto &own) { return own.first.first < to - 0.05 && own.first.second > from + 0.05; }))
                         return wxString::Format(_L("%s has no height range there."), object_name(index));
                     if (key == "layer_height") {
-                        const auto [low, high] = layer_height_limits();
-                        const double height    = option->getFloat();
-                        if (height < low - EPSILON || height > high + EPSILON) return wxString::Format(_L("%s has to stay between %s and %s for %s."), setting_name(key), number_text(low), number_text(high), _L("this nozzle"));
                         // Bambu Studio only follows one of the two.
                         if (!object->layer_height_profile.empty()) return wxString::Format(_L("%s has a variable layer height. Remove that first."), object_name(index));
                     }
@@ -1769,8 +1781,12 @@ protected:
                     if (type == "scale") {
                         if (step.amount.y() == 0 && step.amount.z() == 0) step.amount = Vec3d::Constant(amount.x());
                         if (step.amount.minCoeff() < 1 || step.amount.maxCoeff() > 10000) return _L("Scaling is possible from 1% to 10000%.");
-                        const auto &old = object->instances.front()->get_transformation();
-                        if (!old.has_skew() && Geometry::Transformation(transform(step, Vec3d::Zero()) * old.get_matrix()).has_skew())
+                        // As it will be after the earlier steps of this proposal.
+                        Transform3d placed = object->instances.front()->get_matrix();
+                        const bool  skewed = Geometry::Transformation(placed).has_skew();
+                        for (size_t i = 0; i + 1 < steps.size(); ++i)
+                            if (steps[i].object == index && (steps[i].type == "rotate" || steps[i].type == "scale" || steps[i].type == "mirror")) placed = transform(steps[i], Vec3d::Zero()) * placed;
+                        if (!skewed && Geometry::Transformation(transform(step, Vec3d::Zero()) * placed).has_skew())
                             return wxString::Format(_L("%s is rotated and can only be scaled equally in all directions."), object_name(index));
                         step.detail = step.amount.x() == step.amount.y() && step.amount.y() == step.amount.z() ? wxString::Format(_L("scale to %s%%"), number(step.amount.x())) :
                                       wxString::Format(_L("scale X to %s%%, Y to %s%%, Z to %s%%"), number(step.amount.x()), number(step.amount.y()), number(step.amount.z()));
@@ -1932,7 +1948,10 @@ protected:
                 option->deserialize(step->value);
                 DynamicPrintConfig values;
                 values.set_key_value(step->setting, option.release());
-                add_linked(values);
+                std::set<std::string> asked;
+                for (const auto &other : targets)
+                    if (other.object == object && other.step->type == "set" && !other.step->back) asked.insert(other.step->setting);
+                add_linked(values, asked);
                 auto &known = before[object].support.values;
                 auto  value_of = [&known](const std::string &key) { return std::find_if(known.begin(), known.end(), [&key](const SupportChange::Value &value) { return value.key == key; }); };
                 for (const auto &key : step->back ? std::vector<std::string>{step->setting, "detect_overhang_wall"} : values.keys()) {
@@ -2126,12 +2145,14 @@ protected:
         CustomGCode::Info        layers_before, layers;
     };
 
-    // Settings that the settings page changes along with others, see Tab::on_value_change().
-    static void add_linked(DynamicPrintConfig &settings)
+    // Settings that the settings page changes along with others, see Tab::on_value_change(). A setting that is part of
+    // the order itself stays as asked.
+    static void add_linked(DynamicPrintConfig &settings, const std::set<std::string> &asked)
     {
         if (const auto density = settings.option<ConfigOptionPercent>("sparse_infill_density"))
-            for (const char *key : {"skin_infill_density", "skeleton_infill_density"}) settings.set_key_value(key, new ConfigOptionPercent(density->value));
-        if (settings.has("enable_support") && settings.opt_bool("enable_support")) settings.set_key_value("detect_overhang_wall", new ConfigOptionBool(true));
+            for (const char *key : {"skin_infill_density", "skeleton_infill_density"})
+                if (!asked.count(key)) settings.set_key_value(key, new ConfigOptionPercent(density->value));
+        if (settings.has("enable_support") && settings.opt_bool("enable_support") && !asked.count("detect_overhang_wall")) settings.set_key_value("detect_overhang_wall", new ConfigOptionBool(true));
     }
 
     static void load_settings(const DynamicPrintConfig &settings)
@@ -2215,7 +2236,8 @@ protected:
             wanted.set_key_value(step.setting, option.release());
         }
         if (!wanted.empty()) {
-            add_linked(wanted);
+            const auto keys = wanted.keys();
+            add_linked(wanted, std::set<std::string>(keys.begin(), keys.end()));
             load_settings(wanted); // Bambu Studio can ask a question or adapt related settings here
             // Some printers need the tower, so the settings page has questions about this one.
             if (wanted.has("enable_prime_tower") && *wanted.option("enable_prime_tower") != *before.option("enable_prime_tower"))

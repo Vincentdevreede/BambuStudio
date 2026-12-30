@@ -7,8 +7,9 @@ namespace Slic3r { namespace GUI {
 // drop a conversation, a running request or a proposal that belongs to the previous project.
 inline unsigned assistant_project_epoch = 0;
 
-// Called before the project is saved, so that settings the assistant only tries out do not end up in it.
-inline std::function<void()> assistant_before_save;
+// Ends a comparison, so that settings the assistant only tries out do not end up in a file, a print or a profile.
+// Returns whether there was one. The plate is no longer sliced then.
+inline std::function<bool()> assistant_ends_trial;
 // Whether such settings are active now, so that a backup has to wait.
 inline std::function<bool()> assistant_holds_backup;
 }} // namespace Slic3r::GUI

@@ -117,7 +117,7 @@ protected:
     AssistantReply answer(const Output &result) const override
     {
         if (result.code != 0) return describe_failure(result);
-        AssistantReply reply = normalize_assistant_reply(parse(read(file("reply.json"))));
+        AssistantReply reply = normalize_assistant_reply(parse(read(AssistantProcess::path(file("reply.json")))));
         // The header of the log names the model, before any text of the request.
         std::istringstream lines(result.err);
         for (std::string line; reply.model.empty() && std::getline(lines, line);) {

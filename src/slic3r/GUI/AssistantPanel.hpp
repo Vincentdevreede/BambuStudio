@@ -280,7 +280,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "Propose at most 4 changes that address that cause, with direct=false, and say separately what has to be done at the printer or to the filament, such as drying it or cleaning the plate, because you cannot do that. "
             "If the description fits several causes, ask for the one detail that decides it, or for a photo if there is none. "
             "With actions the app changes the project. Use actions if question asks for it, or to propose a concrete improvement. Otherwise []. "
-            "Fill in every field; what does not apply is [], \"\" or 0. objects and parts are zero-based indices from project. Types: "
+            "Fill in every field; what does not apply is [], \"\" or 0. objects and parts are zero-based indices from project. "
+            "Only remove, filament, rename and support can be about parts. Everything else changes whole objects: use parts=[] there, and if question is about 1 part of an object with several, say that this is not possible instead. Types: "
             "remove: remove parts of 1 object, or whole objects with parts=[]; only on explicit request, and at least 1 solid part has to remain if you remove parts. "
             "set: setting is a key from settings and value the new value (one of options, a number with a point, percentages like 20%, on/off as 1/0); "
             "objects=[] for the whole project, or only for those objects if per_object is true. "
@@ -748,6 +749,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_requested_at = p->get_active_snapshot_time();
         m_requested_layers = layer_changes(p);
         m_steps        = steps;
+        m_proposal     = nullptr; // the card on the screen is about other steps
         std::set<int> all;
         for (size_t i = 0; i < steps.size(); ++i) all.insert(int(i));
         commit(all);
@@ -1266,8 +1268,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             event.Skip();
         });
         // The settings of a variant do not belong in the project file. A backup can wait until the comparison is done.
-        assistant_before_save = [alive] {
-            if (alive && alive->comparing() && !alive->m_applying) alive->stop_work(wxGetApp().plater());
+        assistant_ends_trial = [alive] {
+            if (!alive || !alive->comparing() || alive->m_applying) return false;
+            alive->stop_work(wxGetApp().plater());
+            return true;
         };
         assistant_holds_backup = [alive] { return alive && alive->comparing() && (alive->m_backup_waits = true); };
         Bind(wxEVT_TIMER, [this](wxTimerEvent &) { poll(); }, m_timer.GetId());

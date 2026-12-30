@@ -22357,6 +22357,10 @@ msgstr "ส่วนรองรับและตะเข็บที่ระ
 msgid "they get the same object settings, height ranges included"
 msgstr "ทั้งหมดจะได้การตั้งค่าวัตถุเดียวกัน รวมถึงช่วงความสูง"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s เปลี่ยนได้ทั้งชิ้นเท่านั้น ไม่สามารถเปลี่ยนเฉพาะส่วนเดียว"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

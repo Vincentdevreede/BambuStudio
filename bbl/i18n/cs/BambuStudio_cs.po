@@ -22441,6 +22441,10 @@ msgstr "malované podpěry a švy, výškové rozsahy a proměnná výška vrstv
 msgid "they get the same object settings, height ranges included"
 msgstr "dostanou stejná nastavení objektu včetně výškových rozsahů"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s lze změnit jen jako celek, ne jednu jeho část."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

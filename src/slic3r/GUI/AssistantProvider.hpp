@@ -185,6 +185,17 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
     return about && (taken || any(words["general"].words) || (type == "plate" && any(words["move"].words)));
 }
 
+// Whether the sentence says, in the words of one language, that this must not happen: "do not remove the lid". When
+// it is about something else in the same sentence, the user just has to confirm.
+inline bool negates(const AssistantWords &words, const std::string &type, const std::string &sentence)
+{
+    if (type == "compare") return false;
+    // "Don't put support there" is an order to keep support away, "don't remove the support" is not.
+    if (type == "support") return words.any(sentence, words["not"].words) && words.any(sentence, words["remove"].words);
+    const bool without = type == "set" || type == "pause" || type == "swap"; // "no brim" is an order
+    return words.any(sentence, words["not"].words) || (!without && words.any(sentence, words["none"].words));
+}
+
 // Words that rule out an order whatever the language is, because a verb can mean something else in another
 // language: a question word at the start or a longer question phrase, and for a removal a thing that is not an object.
 inline bool rules_out(const std::string &type, const std::string &sentence)
@@ -222,7 +233,7 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         "verlaag", "verlagen", "vergroot", "vergroten", "verklein", "verkleinen", "gebruik", "gebruiken", "geef", "schakel", "activeer", "doe", "kies",
         "voeg", "toevoegen", "wissel", "wisselen", "leg", "leggen", "ga", "open", "set", "make", "change", "increase", "decrease", "lower", "raise",
         "reduce", "use", "turn", "enable", "disable", "switch", "select", "add", "put", "give", "go"};
-    static const Words removes   = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf"};
+    static const Words removes   = {"weg", "weghalen", "wegdoen", "weggooien", "wis", "eraf", "rid"};
     static const Words remove_starts = {"verwijder", "schrap", "delete", "remove"};
     static const Words done      = {"verwijderd", "verwijderde", "geschrapt", "geschrapte", "deleted", "removed"}; // "I already removed it" orders nothing
     static const Words compares  = {"vergelijk", "compar", "sneller", "snelst", "zuinig", "verschil", "faster", "difference"};
@@ -332,10 +343,19 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         // The point in "0.2 mm" and in "the 2. plate", as some languages write it, does not end a sentence.
         const bool end = c == '\n' || c == '?' || c == '!' || c == ';' || (c == '.' && (i + 1 >= text.size() || text[i + 1] == '\n' || (text[i + 1] == ' ' && !(i > 0 && text[i - 1] >= '0' && text[i - 1] <= '9'))));
         if (!end || (c == '.' && i >= 6 && text.compare(i - 6, 6, "\xE0\xB8\xA1\xE0\xB8\xA1") == 0)) continue; // "mm." in Thai
-        const bool out = rules_out(type, line);
-        if (!out && ordered(c == '?')) return true;
-        for (const auto &words : assistant_words())
-            if (!out && line != " " && asks_for(words, type, line, c == '?' || (c == ';' && words.language == "el"), topics, setting)) return true;
+        const auto &names   = assistant_names();
+        const bool  removal = std::any_of(sentence.begin(), sentence.end(), [&](const std::string &one) { return starts(one, remove_starts) || listed(one, removes); });
+        const bool  not_so  = type != "compare" && (type != "support" || removal) && names.any(line, names["not"].words);
+        bool        possible = line != " " && !not_so && !rules_out(type, line), order_found = false;
+        // A verb of one language can be part of an ordinary word in another one, such as the Portuguese "tirar" in "tires".
+        if (possible && !names.any(line, names["own"].words))
+            for (const auto &words : assistant_words())
+                if (asks_for(words, type, line, c == '?' || (c == ';' && words.language == "el"), topics, setting)) {
+                    order_found = true;
+                    // Related languages share verbs, but not the word for "not".
+                    possible = possible && !negates(words, type, line);
+                }
+        if (possible && (order_found || ((type == "support" || !negates(names, type, line)) && ordered(c == '?')))) return true;
         sentence.clear();
         line = " ";
     }

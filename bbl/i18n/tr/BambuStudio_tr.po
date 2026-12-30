@@ -22363,6 +22363,10 @@ msgstr "boyanmış destekler ve dikişler, yükseklik aralıkları ve değişken
 msgid "they get the same object settings, height ranges included"
 msgstr "yükseklik aralıkları dahil aynı nesne ayarlarını alırlar"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s yalnızca bütün olarak değiştirilebilir, tek bir parçası değiştirilemez."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

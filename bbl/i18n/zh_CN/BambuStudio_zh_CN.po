@@ -22307,6 +22307,10 @@ msgstr "绘制的支撑和接缝、高度范围以及可变层高会丢失"
 msgid "they get the same object settings, height ranges included"
 msgstr "它们会使用相同的对象设置，包括高度范围"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s只能作为整体更改，不能只更改其中一个零件。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

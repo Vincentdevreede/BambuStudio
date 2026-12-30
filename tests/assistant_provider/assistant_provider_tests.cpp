@@ -163,7 +163,7 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
 {
     // Bambu Studio runs in the locale of the user, not in the "C" locale of a test.
     struct Locale { std::string old = setlocale(LC_CTYPE, nullptr); Locale() { setlocale(LC_CTYPE, ".1252"); } ~Locale() { setlocale(LC_CTYPE, old.c_str()); } } locale;
-    for (const char *order : {"Verwijder het blauwe onderdeel", "kun je Hart VERWIJDEREN?", "Haal de bloem weg.", "Het hart mag eraf", "delete the red part", "Remove Hart"}) {
+    for (const char *order : {"Verwijder het blauwe onderdeel", "kun je Hart VERWIJDEREN?", "Haal de bloem weg.", "Het hart mag eraf", "delete the red part", "Remove Hart", "Get rid of the flower"}) {
         INFO(order);
         CHECK(asks_for("remove", order));
     }
@@ -186,6 +186,26 @@ TEST_CASE("Only a question that orders an action can have it carried out at once
     for (const auto &[type, order] : different) {
         INFO(type << ": " << order);
         CHECK_FALSE(asks_for(type, order, type == std::string("set") ? infill : std::vector<std::string>()));
+    }
+    // Nor is saying that it must not happen.
+    for (const char *forbidden : {"Do not remove the red part", "Don't move the flower", "Don\xE2\x80\x99t delete the lid, please", "Never remove the base", "Remove nothing", "Remove no parts", "I got rid of the flower", "Verwijder het rode deel niet", "Verwijder geen onderdelen",
+                                  "Schuif de bloem niet naar links", "Niet slicen", "Zet de infill niet op 30%", "Maak hem groter, maar verwijder het hart niet"}) {
+        INFO(forbidden);
+        for (const char *type : {"remove", "move", "slice", "scale", "rotate", "filament"}) CHECK_FALSE(asks_for(type, forbidden));
+        CHECK_FALSE(asks_for("set", forbidden, infill));
+    }
+    CHECK_FALSE(asks_for("support", "Verwijder de supportblokkers niet"));
+    CHECK_FALSE(asks_for("support", "Don't remove the support blockers"));
+    CHECK(asks_for("support", "Zet geen support in het gat"));
+    CHECK(asks_for("support", "Don't put supports in the hole"));
+    CHECK(asks_for("set", "Zet geen infill, dus 0%", infill));
+    CHECK(asks_for("slice", "Slice het nu"));
+    CHECK(asks_for("scale", "Pas de schaal aan naar 80%"));
+    // An ordinary word can start like a verb in another language.
+    for (const char *other : {"Make the tires bigger", "Make the left part quite a bit smaller", "Make the borders of the box thicker", "Maak de banden groter", "Zet de titel op de voorkant", "Give the elephant a tail", "Make the sterling part taller",
+                              "Turn the quilt over", "Scale the tiramisu box to 80%", "Move the suppressor to the left"}) {
+        INFO(other);
+        CHECK_FALSE(asks_for("remove", other));
     }
     // Asking about something is no order.
     for (const char *asked : {"Welke infill gebruik ik?", "Hoeveel infill moet ik gebruiken?", "Is het slim om de infill te verhogen?", "Moet ik de infill verlagen?", "Kan ik de infill verhogen?", "Should I increase the infill?", "What if I set the infill to 10%?"}) {
@@ -307,6 +327,11 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
                     }
             }
         CHECK(recognised * 100 >= total * 90);
+        for (const std::string forbidden : sentences["forbidden"])
+            for (const auto &[type, orders] : sentences["orders"].items()) {
+                INFO(type << ": " << forbidden);
+                CHECK_FALSE(ordered(type, forbidden));
+            }
         for (const std::string question : sentences["questions"])
             for (const auto &[type, orders] : sentences["orders"].items()) {
                 if (type == "compare") continue; // changes nothing
@@ -465,6 +490,27 @@ TEST_CASE("Codex answers through its reply file with every known tool disabled",
     CHECK(contains(calls[2]["args"], "apps"));
     CHECK_FALSE(contains(calls[2]["args"], "plugins")); // not in this version, Codex would refuse it
     CHECK_FALSE(contains(calls[2]["args"], "new_thing"));
+}
+
+TEST_CASE("The temporary folder can have any letter in its name", "[assistant]")
+{
+    // As with a user who is called José.
+    struct Temporary
+    {
+#ifdef _WIN32
+        const std::wstring old = _wgetenv(L"TMP") ? _wgetenv(L"TMP") : L"";
+        void set(const fs::path &path) { _wputenv_s(L"TMP", path.c_str()); }
+#else
+        const std::string old = std::getenv("TMPDIR") ? std::getenv("TMPDIR") : "";
+        void set(const fs::path &path) { set_variable("TMPDIR", path.string()); }
+#endif
+        const fs::path folder = fs::temp_directory_path() / fs::u8path("assistant Jos\xC3\xA9 \xE6\xB8\xAC " + std::to_string(AssistantProcess::id()));
+        Temporary() { fs::create_directories(folder); set(folder); }
+        ~Temporary() { std::error_code ignored; set(old); fs::remove_all(folder, ignored); }
+    } temporary;
+    REQUIRE(fs::equivalent(fs::temp_directory_path(), temporary.folder));
+    CHECK(ask<CodexCliProvider>(FakeTool("codex", codex({{"reply", good_reply}, {"out", "log"}}))).error.empty());
+    CHECK(ask<ClaudeCliProvider>(FakeTool("claude", claude_ok())).error.empty());
 }
 
 TEST_CASE("A photo goes along with one question", "[assistant]")

@@ -25192,8 +25192,6 @@ int Plater::save_project(bool saveAs)
     if (filename == "<cancel>")
         return wxID_CANCEL;
 
-    if (assistant_before_save) assistant_before_save();
-
     // we got the real file from here
     PERF_TRACE("save_project");
 
@@ -27845,6 +27843,9 @@ void Plater::merge(size_t obj_idx, std::vector<int>& vol_indeces)
 
 void Plater::export_gcode(bool prefer_removable)
 {
+    if (assistant_ends_trial && assistant_ends_trial())
+        return;
+
     if (p->model.objects.empty())
         return;
 
@@ -28555,6 +28556,10 @@ int Plater::export_3mf(const boost::filesystem::path& output_path, SaveStrategy 
     wxString path = from_path(output_path);
 
     if (!path.Lower().EndsWith(".3mf"))
+        return -1;
+
+    // A project goes on with the settings of the user, but there is no slicing result of those to export or print.
+    if (!(strategy & SaveStrategy::Backup) && assistant_ends_trial && assistant_ends_trial() && (strategy & SaveStrategy::SkipModel))
         return -1;
 
     const bool perf_trace_export = !(strategy & SaveStrategy::Backup);
@@ -29472,6 +29477,9 @@ void Plater::reslice_SLA_until_step(SLAPrintObjectStep step, const ModelObject &
 }
 void Plater::send_gcode_legacy(int plate_idx, Export3mfProgressFn proFn)
 {
+    if (assistant_ends_trial && assistant_ends_trial())
+        return;
+
     // if physical_printer is selected, send gcode for this printer
     // DynamicPrintConfig* physical_printer_config = wxGetApp().preset_bundle->physical_printers.get_selected_printer_config();
     DynamicPrintConfig* physical_printer_config = &Slic3r::GUI::wxGetApp().preset_bundle->printers.get_edited_preset().config;

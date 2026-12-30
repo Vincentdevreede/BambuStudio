@@ -22317,6 +22317,10 @@ msgstr "ペイントしたサポートとシーム、高さ範囲、可変積層
 msgid "they get the same object settings, height ranges included"
 msgstr "高さ範囲を含め、同じオブジェクト設定になります"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%sは全体としてのみ変更でき、一部のパーツだけを変更することはできません。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

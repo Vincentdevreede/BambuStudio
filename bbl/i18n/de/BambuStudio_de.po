@@ -22369,6 +22369,10 @@ msgstr "aufgemalte Stützen und Nähte, Höhenbereiche und eine variable Schicht
 msgid "they get the same object settings, height ranges included"
 msgstr "sie erhalten dieselben Objekteinstellungen, auch die Höhenbereiche"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "%s kann nur als Ganzes geändert werden, nicht ein einzelnes Teil davon."
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

@@ -22377,6 +22377,10 @@ msgstr "οι ζωγραφισμένες υποστηρίξεις και ραφέ
 msgid "they get the same object settings, height ranges included"
 msgstr "παίρνουν τις ίδιες ρυθμίσεις αντικειμένου, μαζί με τα εύρη ύψους"
 
+#, c-format
+msgid "%s can only be changed as a whole, not one part of it."
+msgstr "Το %s μπορεί να αλλάξει μόνο ως σύνολο, όχι ένα μέρος του."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 
