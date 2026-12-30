@@ -79,12 +79,13 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           brew install automake texinfo
-          brew unlink cmake || true
-          brew tap-new $USER/old-cmake
-          brew extract --version=3.31.0 cmake $USER/old-cmake
-          brew install $USER/old-cmake/cmake@3.31.0
-          brew link --overwrite cmake@3.31.0
-          brew pin cmake@3.31.0
+          # Recent versions of Homebrew cannot install an old version of CMake any more, so take the official package.
+          cmake_name=cmake-3.31.0-macos10.10-universal
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
+          echo "58863bf65412e0fcaacd7dae2fcf0b5f33d78e46d0b84b547c946c59f4d19960  $RUNNER_TEMP/cmake.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/$cmake_name/CMake.app/Contents/bin:$PATH"
+          cmake --version
           ./BuildMac.sh -s -x -a x86_64 -t 10.15 -1
 
       - name: Build slicer mac
@@ -92,25 +93,32 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
           brew install automake texinfo
-          brew unlink cmake || true
-          brew tap-new $USER/old-cmake
-          brew extract --version=3.31.0 cmake $USER/old-cmake
-          brew install $USER/old-cmake/cmake@3.31.0
-          brew link --overwrite cmake@3.31.0
-          brew pin cmake@3.31.0
+          # Recent versions of Homebrew cannot install an old version of CMake any more, so take the official package.
+          cmake_name=cmake-3.31.0-macos10.10-universal
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
+          echo "58863bf65412e0fcaacd7dae2fcf0b5f33d78e46d0b84b547c946c59f4d19960  $RUNNER_TEMP/cmake.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
+          export PATH="$RUNNER_TEMP/$cmake_name/CMake.app/Contents/bin:$PATH"
+          cmake --version
           ./BuildMac.sh -s -x -a universal -t 10.15 -1
 
       - name: pack mac app
         if: github.ref != 'refs/heads/main' && (inputs.os == 'macos-15-intel' || inputs.os == 'macos-15' || inputs.os == 'macos-26')
         working-directory: ${{ github.workspace }}
-        run: zip -r MosuStudioAI_Mac_${{inputs.arch}}_${{ env.ver }}.zip ${{ github.workspace }}/build
+        run: |
+          # The app gets a local signature: without one, macOS calls a downloaded app damaged.
+          app="$RUNNER_TEMP/Mosu Studio AI.app"
+          cp -pR "build/${{ inputs.os == 'macos-15-intel' && 'x86_64' || 'universal' }}/BambuStudio/BambuStudio.app" "$app"
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep "$app"
+          ditto -c -k --keepParent "$app" "MosuStudioAI_${{ inputs.os }}_${{ env.ver }}.zip"
 
       - name: Upload artifacts mac
         if: inputs.os == 'macos-15-intel' || inputs.os == 'macos-15' || inputs.os == 'macos-26'
         uses: actions/upload-artifact@v6
         with:
-          name: MosuStudioAI_Mac_${{inputs.arch}}_${{ env.ver }}
-          path: ${{ github.workspace }}/MosuStudioAI_Mac_${{inputs.arch}}_${{ env.ver }}.zip
+          name: MosuStudioAI_${{ inputs.os }}_${{ env.ver }}
+          path: ${{ github.workspace }}/MosuStudioAI_${{ inputs.os }}_${{ env.ver }}.zip
 
   # Windows
       - name: setup MSVC
