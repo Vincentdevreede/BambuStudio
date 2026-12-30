@@ -22504,6 +22504,9 @@ msgstr "Não há espaço para isto na placa."
 msgid "Also restore: %s"
 msgstr "Desfazer também: %s"
 
+msgid "The settings are back as they were."
+msgstr "As configurações voltaram a ser como antes."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
 

@@ -22478,6 +22478,9 @@ msgstr "ไม่มีที่ว่างสำหรับสิ่งนี
 msgid "Also restore: %s"
 msgstr "เลิกทำสิ่งนี้ด้วย: %s"
 
+msgid "The settings are back as they were."
+msgstr "การตั้งค่ากลับเป็นเหมือนเดิมแล้ว"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

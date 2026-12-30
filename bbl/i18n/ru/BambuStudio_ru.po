@@ -22738,6 +22738,9 @@ msgstr "Для этого нет места на печатной пластин
 msgid "Also restore: %s"
 msgstr "Отменить также: %s"
 
+msgid "The settings are back as they were."
+msgstr "Настройки снова такие, как были."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

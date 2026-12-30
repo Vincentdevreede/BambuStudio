@@ -22479,6 +22479,9 @@ msgstr "Sul piatto non c'è spazio per questo."
 msgid "Also restore: %s"
 msgstr "Annulla anche: %s"
 
+msgid "The settings are back as they were."
+msgstr "Le impostazioni sono di nuovo come prima."
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

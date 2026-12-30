@@ -22562,6 +22562,9 @@ msgstr "Na podložce pro to není místo."
 msgid "Also restore: %s"
 msgstr "Vrátit zpět také: %s"
 
+msgid "The settings are back as they were."
+msgstr "Nastavení je opět jako předtím."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

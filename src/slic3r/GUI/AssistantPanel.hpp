@@ -325,7 +325,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "shape: add a simple shape, or a hole in that shape. setting is box, cylinder, cone, sphere, hexagon (x is the size of the wrench), ring, or loop (an eyelet to hang an object), with hole after it to take material away, such as cylinder hole. "
             "value is the side of 1 object, if needed with 2 numbers for the place as with text; empty with objects=[] for a new object. x and y are the width and height seen from that side, for round shapes x is the diameter and for a ring y that of its hole; "
             "z is how far it sticks out, or how deep a hole is, with 0 all the way through. For a new object x, y and z are width, depth and height. "
-            "For text and shape parts is [] or 1 filament slot that they get; for a name plate it can also be 2 slots, that of the letters and that of the plate, which is slot 1 otherwise. The new parts have no number yet. "
+            "For text and shape parts is [] or 1 filament slot that they get; for a name plate it can also be 2 slots, that of the letters and that of the plate, which is slot 1 otherwise. If the letters go into the plate, 1 slot is that of the plate. The new parts have no number yet. "
             "If question asks to check the project before printing, go through all of this and only mention what matters: outside_plate, bed_contact_mm2 compared with the height, overhangs while support is off, starts_in_air_at_mm, slice.warnings, a filament with bed temperature 0 (it does not suit this plate type), materials on one plate with very different temperatures, and unusual changed_settings. "
             "Start with a verdict in one sentence, and propose changes only for real problems. "
             "If question asks to make the print as fast, strong or good looking as possible, compare 2 to 4 sensible variants that differ in the settings that matter for it, keep the print usable, and say briefly what each one gives up. "
@@ -895,13 +895,17 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (!stats.is_null() || (m_sliced && m_quiet > 8) || assistant_ticks() - m_started_at > 15000) finish_slice(p, stats);
     }
 
-    // The change that can be taken back now: the last one in the undo history of Bambu Studio. A change of the user that
-    // came later hides it, until that is undone.
+    // The change that can be taken back now: always the last one that still counts. A change of the user to the model hides
+    // earlier ones, until that is undone. Settings are not in the undo history, so they can always be put back.
     const Change *undoable(Plater *p) const
     {
         const size_t step = next_undo(p);
-        const auto   it   = std::find_if(m_changes.rbegin(), m_changes.rend(), [&](const Change &change) { return change.step == step; });
-        return it == m_changes.rend() ? nullptr : &*it;
+        for (auto change = m_changes.rbegin(); change != m_changes.rend(); ++change) {
+            if (change->step == step || change->step == change->base) return &*change;
+            if (change->step < step) return nullptr;               // the user changed the model after it
+            if (!change->settings.empty()) return &*change; // undone with Ctrl+Z, except for its settings
+        }
+        return nullptr;
     }
 
     // Takes back one change. After that the one before it can be taken back.
@@ -911,14 +915,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const auto last = undoable(p);
         if (!last || last->id != id || !idle() || working()) return; // such as a second click
         const Change change = *last;
-        const bool   model  = change.step != change.base;
-        if (!make_ready(p, model || change.settings.plate >= 0) || change.step != next_undo(p) || (model && !p->can_undo()))
+        const size_t step   = next_undo(p);
+        const bool   model  = change.step != change.base && change.step == step;
+        if (!make_ready(p, model || change.settings.plate >= 0) || step != next_undo(p) || (model && !p->can_undo()))
             return say(_L("Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."));
         m_changes.erase(std::find_if(m_changes.begin(), m_changes.end(), [&](const Change &other) { return other.id == id; }));
         m_proposal = nullptr;
         m_applying = true;
         const wxWeakRef<AssistantPanel> alive(this);
-        for (int i = 0; i < 6 && next_undo(p) != change.base && p->can_undo(); ++i) p->undo();
+        for (int i = 0; model && i < 6 && next_undo(p) != change.base && p->can_undo(); ++i) p->undo();
+        const bool comparable = model || step == change.base; // not if the user changed the model in the meantime
         sync_plate(p);
         const bool settings = restore_settings(p, change.settings);
         if (!alive) return;
@@ -927,8 +933,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         add_turn("app", "The user has undone this change:\n" + change.summary);
         for (auto &message : m_messages)
             if (message["kind"] == "done" && message["id"] == id) message["undone"] = true;
-        const bool same = capture_objects(p) == change.before && same_look(look(p), change.before_look);
-        say(same && settings ? _L("Restored. Everything is back as it was.") : same ? _L("The model was restored, but a setting was changed in the meantime. Check the print settings.")
+        const bool same = !comparable || capture_objects(p) == change.before && same_look(look(p), change.before_look);
+        say(!comparable && settings ? _L("The settings are back as they were.") : same && settings ? _L("Restored. Everything is back as it was.") : same ? _L("The model was restored, but a setting was changed in the meantime. Check the print settings.")
                              : _L("Undone, but the project differs from how it was before. Check the model."));
         // The change before it can be far up in the conversation.
         if (const auto next = undoable(p); next && !m_messages.empty() && m_messages.back()["kind"] == "note") {

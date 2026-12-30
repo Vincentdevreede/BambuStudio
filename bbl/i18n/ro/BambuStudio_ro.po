@@ -22515,6 +22515,9 @@ msgstr "Nu este loc pentru aceasta pe placă."
 msgid "Also restore: %s"
 msgstr "Anulează și: %s"
 
+msgid "The settings are back as they were."
+msgstr "Setările sunt din nou ca înainte."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

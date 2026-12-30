@@ -22474,6 +22474,9 @@ msgstr "Il n'y a pas de place pour cela sur le plateau."
 msgid "Also restore: %s"
 msgstr "Annuler aussi : %s"
 
+msgid "The settings are back as they were."
+msgstr "Les réglages sont de nouveau comme avant."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

@@ -167,33 +167,39 @@ public:
 
     struct Range { double from, to; };
     // The highest and the lowest point below a rectangle, or nothing if a part of it has no surface or differs more.
-    // material: how much there has to be below the lowest point, everywhere. A curve is fine, but not a sudden edge,
-    // such as that of the letters of another text.
-    std::optional<Range> range(double u, double v, double width, double height, double material, double most) const
+    // material: how much there has to be below the lowest point, everywhere. smooth: a curve is fine, but not a sudden
+    // edge, such as that of the letters of another text.
+    std::optional<Range> range(double u, double v, double width, double height, double material, double most, bool smooth = false) const
     {
-        // First a quick look, and then close enough to notice such an edge.
-        return measure(u, v, width, height, material, most, 1.5, 24) ? measure(u, v, width, height, material, most, 0.4, 250) : std::nullopt;
+        const auto found = measure(u, v, width, height, material, most, 1.5, 24, false);
+        return found && smooth ? measure(u, v, width, height, material, most, 0.4, 250, true) : found; // close enough to notice an edge
     }
 
 private:
-    std::optional<Range> measure(double u, double v, double width, double height, double material, double most, double step, int limit) const
+    std::optional<Range> measure(double u, double v, double width, double height, double material, double most, double step, int limit, bool smooth) const
     {
         Range     found{std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest()};
         double    end = std::numeric_limits<double>::max(); // where the material stops first
         const int columns = std::clamp(int(width / step), 2, limit), rows = std::clamp(int(height / step), 2, limit / 2);
-        const double steep = step < 1 ? 0.75 * std::max(width / columns, height / rows) : std::numeric_limits<double>::max();
-        std::vector<double> above(columns + 1); // the row before this one
+        // At an edge the slope changes at once, and on a curve bit by bit. 3 values in a line show that.
+        const double        edge = 0.12; // less than one layer
+        std::vector<double> line(columns + 1), above(columns + 1), higher(columns + 1); // this row and the two before it
         for (int row = 0; row <= rows; ++row)
             for (int column = 0; column <= columns; ++column) {
                 double     thickness = 0;
                 const auto at        = depth(u + width * (double(column) / columns - 0.5), v + height * (double(row) / rows - 0.5), material > 0 ? &thickness : nullptr);
                 if (!at) return {};
-                if ((column && std::abs(*at - above[column - 1]) > steep) || (row && std::abs(*at - above[column]) > steep)) return {};
-                above[column] = *at;
+                line[column] = *at;
+                if (smooth && column > 1 && std::abs(line[column] - 2 * line[column - 1] + line[column - 2]) > edge) return {};
+                if (smooth && row > 1 && std::abs(line[column] - 2 * above[column] + higher[column]) > edge) return {};
                 end        = std::min(end, *at + thickness);
                 found.from = std::min(found.from, *at);
                 found.to   = std::max(found.to, *at);
                 if (found.to - found.from > most || (material > 0 && end < found.to + material)) return {};
+                if (column == columns) {
+                    std::swap(higher, above);
+                    std::swap(above, line);
+                }
             }
         return found;
     }
@@ -220,7 +226,7 @@ inline std::optional<TextPlace> find_text_place(const Surface &surface, const Si
             for (const Vec2d &place : places) {
                 const double w = width * size, h = height * size;
                 if (std::abs(place.x()) + w / 2 > side.width / 2 || std::abs(place.y()) + h / 2 > side.height / 2) continue;
-                if (const auto range = surface.range(place.x(), place.y(), w, h, material, most)) return TextPlace{size, place.x(), place.y(), *range};
+                if (const auto range = surface.range(place.x(), place.y(), w, h, material, most, true)) return TextPlace{size, place.x(), place.y(), *range};
             }
             if (letter > 0) break;
         }
