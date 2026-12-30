@@ -360,7 +360,7 @@ struct Result
     std::vector<Part> parts;      // one per filament
     int               failed = 0; // the number of the piece that cannot be made, from 1
     bool              heavy  = false; // too many triangles
-    int               loose  = 0; // separate bodies
+    int               loose  = 0; // separate bodies, 0 if that is not known
     BoundingBoxf3     box;
 };
 
@@ -394,6 +394,7 @@ inline TriangleMesh with_closed_holes(const TriangleMesh &mesh)
     return TriangleMesh(std::move(all));
 }
 
+// The result is checked, because surfaces or edges that only just touch can silently give an open or incomplete one.
 // first: together one body, others: what is added to it (UNION) or taken away from it (A_NOT_B).
 inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh *> &first, const std::vector<const TriangleMesh *> &others, const char *how)
 {
@@ -408,6 +409,14 @@ inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh 
     if (failed) return {};
     TriangleMesh all;
     for (const auto &mesh : made) all.merge(mesh);
+    if (its_num_open_edges(all.its) > 0) return {};
+    if (how == std::string("UNION")) {
+        BoundingBoxf3 before;
+        for (const auto &meshes : operands)
+            for (const auto mesh : meshes) before.merge(mesh->bounding_box());
+        const BoundingBoxf3 after = all.bounding_box();
+        if (!after.defined || (after.min - before.min).norm() > 0.02 || (after.max - before.max).norm() > 0.02) return {};
+    }
     return with_closed_holes(all);
 }
 
@@ -418,10 +427,20 @@ inline std::vector<const TriangleMesh *> pointers(const std::vector<TriangleMesh
     return all;
 }
 
+// Each a few thousandths of a mm to the side, so that nothing coincides any more.
+inline std::vector<TriangleMesh> spread(std::vector<TriangleMesh> meshes)
+{
+    for (size_t i = 0; i < meshes.size(); ++i) meshes[i].translate(0.0013f * (i % 4), 0.0017f * (i % 5), 0.f);
+    return meshes;
+}
+
 // If they cannot become one body they stay as they are, on top of each other. That prints the same.
-inline TriangleMesh join(const std::vector<TriangleMesh> &meshes)
+inline TriangleMesh join(const std::vector<TriangleMesh> &meshes, bool &joined)
 {
     if (auto whole = combine(pointers(meshes), {}, "UNION")) return *whole;
+    const auto moved = spread(meshes);
+    if (auto whole = combine(pointers(moved), {}, "UNION")) return *whole;
+    joined = false;
     TriangleMesh all;
     for (const auto &mesh : meshes) all.merge(mesh);
     return all;
@@ -468,6 +487,7 @@ inline Result build(const Json &rows)
     std::map<int, size_t> last;
     for (size_t i = 0; i < runs.size(); ++i) last[runs[i].slot] = i;
     std::map<size_t, std::vector<TriangleMesh>> bodies; // by that order
+    bool                                        joined = true;
     for (size_t i = 0; i < runs.size(); ++i) {
         const Run        &run = runs[i];
         BoundingBoxf3     box;
@@ -479,14 +499,15 @@ inline Result build(const Json &rows)
         later.erase(std::remove_if(later.begin(), later.end(), [&box](const Hole &hole) { return !box.intersects(hole.mesh.bounding_box()); }), later.end());
 
         std::optional<TriangleMesh> body;
-        if (later.empty()) body = join(run.meshes);
+        if (later.empty()) body = join(run.meshes, joined);
         for (int attempt = 0; !body && attempt < 3; ++attempt) {
             std::vector<const TriangleMesh *> away;
             for (auto &hole : later) {
                 if (attempt > 0) hole.mesh.translate(0.0017f, 0.0013f, -0.0011f); // a few thousandths of a mm avoids surfaces that coincide
                 away.push_back(&hole.mesh);
             }
-            body = combine(pointers(run.meshes), away, "A_NOT_B");
+            const auto moved = attempt > 0 ? spread(run.meshes) : std::vector<TriangleMesh>();
+            body             = combine(pointers(attempt > 0 ? moved : run.meshes), away, "A_NOT_B");
         }
         if (!body) {
             const auto culprit = std::find_if(later.begin(), later.end(), [&run](const Hole &hole) { return !combine(pointers(run.meshes), {&hole.mesh}, "A_NOT_B"); });
@@ -498,15 +519,16 @@ inline Result build(const Json &rows)
 
     std::vector<TriangleMesh> all;
     for (const auto &[order, meshes] : bodies) {
-        result.parts.push_back({runs[order].slot, join(meshes)});
+        result.parts.push_back({runs[order].slot, join(meshes, joined)});
         result.box.merge(result.parts.back().mesh.bounding_box());
         all.push_back(result.parts.back().mesh);
     }
     if (all.empty()) return result;
     // How many bodies there are if the filaments do not matter. A closed hole inside has a negative volume.
-    const auto whole = combine(pointers(all), {}, "UNION");
-    for (const auto &piece : its_split((whole ? *whole : all.front()).its))
-        if (its_volume(piece) > 0.001) ++result.loose;
+    const TriangleMesh whole = join(all, joined);
+    if (joined)
+        for (const auto &piece : its_split(whole.its))
+            if (its_volume(piece) > 0.01) ++result.loose;
     return result;
 }
 
