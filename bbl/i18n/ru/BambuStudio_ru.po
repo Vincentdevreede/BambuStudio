@@ -22621,6 +22621,116 @@ msgstr "они получат одинаковые настройки объек
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s можно изменить только целиком, а не одну его часть."
 
+msgid "It is not clear what should be added."
+msgstr "Неясно, что нужно добавить."
+
+msgid "It is not clear where this should go."
+msgstr "Неясно, где это должно быть."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Размер должен быть от %s до %s мм."
+
+msgid "on the front"
+msgstr "на передней стороне"
+
+msgid "on the back"
+msgstr "на задней стороне"
+
+msgid "on the left side"
+msgstr "на левой стороне"
+
+msgid "on the right side"
+msgstr "на правой стороне"
+
+msgid "on top"
+msgstr "сверху"
+
+msgid "on the bottom"
+msgstr "снизу"
+
+msgid "This text cannot be used."
+msgstr "Этот текст нельзя использовать."
+
+msgid "This text has characters that no font of the app has."
+msgstr "В этом тексте есть символы, которых нет ни в одном шрифте приложения."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "текст \"%s\""
+
+msgid "on a plate of its own"
+msgstr "на отдельной табличке"
+
+msgid "with a hole to hang it"
+msgstr "с отверстием для подвешивания"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "У %s на этой стороне нет достаточно ровного места для этого текста. Попробуйте меньший размер, более короткий текст или другую сторону."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "буквы %s мм"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "глубина %s мм"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "высота рельефа %s мм"
+
+msgid "block"
+msgstr "блок"
+
+msgid "cylinder"
+msgstr "цилиндр"
+
+msgid "cone"
+msgstr "конус"
+
+msgid "ball"
+msgstr "шар"
+
+msgid "hexagon"
+msgstr "шестигранник"
+
+msgid "ring"
+msgstr "кольцо"
+
+msgid "eyelet"
+msgstr "ушко"
+
+msgid "The hole in the ring is too large."
+msgstr "Отверстие в кольце слишком большое."
+
+msgid "hole"
+msgstr "отверстие"
+
+msgid "new object"
+msgstr "новый объект"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "У %s в этом месте нет материала."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s: там недостаточно ровно или слишком мало места для этой фигуры."
+
+msgid "all the way through"
+msgstr "насквозь"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Текст и фигуры добавляются только к одному объекту за раз."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Добавьте это отдельной командой: другой шаг этого предложения касается того же объекта."
+
+msgid "plate"
+msgstr "табличка"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

@@ -75,6 +75,8 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Build plate | choose a type that fits the printer |
 | Cut | cut an object horizontally, from left to right or from front to back, also into more than two pieces; with or without connectors, or keep only one side |
 | Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
+| Text | raised or engraved on a side of an object, at the best place for it or one you give, or as a name plate, with or without a hole to hang it |
+| Simple shapes | block, cylinder, cone, ball, hexagon, ring and eyelet, as a new object or on a side of an object, or a hole in that shape |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
 
 An empty conversation starts with a few buttons. **Check before printing** looks for problems such as objects outside the
@@ -225,6 +227,8 @@ In the app, with a copy of a project and a separate `--datadir`:
   or print the sliced plate.
 - Removing, renaming, assigning a filament and support can be about one part. Everything else changes the whole object; split it
   first, or change the part by hand.
+- A text goes on a surface that is flat or only slightly curved, and is one line in a font of the app. It becomes an ordinary
+  part: to change the words, remove it and add another one. Engraving needs enough material behind it.
 - Layer heights stay within what the nozzle can print, and the bed within the limit of the printer.
 - Slicing, arranging and comparing apply to the current plate, even if the button is set to **Slice all**.
 - If a plate has its own build plate type, the assistant changes that one. A plate's own print sequence or spiral vase is

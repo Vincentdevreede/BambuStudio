@@ -22355,6 +22355,116 @@ msgstr "de får samma objektinställningar, även höjdintervallen"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s kan bara ändras som helhet, inte en enskild del av det."
 
+msgid "It is not clear what should be added."
+msgstr "Det är inte tydligt vad som ska läggas till."
+
+msgid "It is not clear where this should go."
+msgstr "Det är inte tydligt var detta ska vara."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Ett mått måste vara mellan %s och %s mm."
+
+msgid "on the front"
+msgstr "på framsidan"
+
+msgid "on the back"
+msgstr "på baksidan"
+
+msgid "on the left side"
+msgstr "på vänster sida"
+
+msgid "on the right side"
+msgstr "på höger sida"
+
+msgid "on top"
+msgstr "på ovansidan"
+
+msgid "on the bottom"
+msgstr "på undersidan"
+
+msgid "This text cannot be used."
+msgstr "Den här texten kan inte användas."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Den här texten har tecken som inget typsnitt i appen har."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "text \"%s\""
+
+msgid "on a plate of its own"
+msgstr "på en egen platta"
+
+msgid "with a hole to hang it"
+msgstr "med ett hål för upphängning"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s har ingen plats på den sidan som är tillräckligt plan för texten. Prova en mindre storlek, en kortare text eller en annan sida."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "bokstäver på %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "%s mm djup"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "%s mm upphöjd"
+
+msgid "block"
+msgstr "block"
+
+msgid "cylinder"
+msgstr "cylinder"
+
+msgid "cone"
+msgstr "kon"
+
+msgid "ball"
+msgstr "klot"
+
+msgid "hexagon"
+msgstr "sexkant"
+
+msgid "ring"
+msgstr "ring"
+
+msgid "eyelet"
+msgstr "ögla"
+
+msgid "The hole in the ring is too large."
+msgstr "Hålet i ringen är för stort."
+
+msgid "hole"
+msgstr "hål"
+
+msgid "new object"
+msgstr "nytt objekt"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s har inget material på den platsen."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s är inte tillräckligt plan där, eller för liten, för den här formen."
+
+msgid "all the way through"
+msgstr "hela vägen igenom"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Text och former läggs till på ett objekt i taget."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Lägg till detta i en egen order: ett annat steg i förslaget gäller samma objekt."
+
+msgid "plate"
+msgstr "platta"
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

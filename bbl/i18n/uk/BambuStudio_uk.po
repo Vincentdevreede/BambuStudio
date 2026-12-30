@@ -22097,6 +22097,116 @@ msgstr "вони отримають однакові налаштування о
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s можна змінити лише цілком, а не одну його частину."
 
+msgid "It is not clear what should be added."
+msgstr "Незрозуміло, що потрібно додати."
+
+msgid "It is not clear where this should go."
+msgstr "Незрозуміло, де це має бути."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Розмір має бути від %s до %s мм."
+
+msgid "on the front"
+msgstr "на передній стороні"
+
+msgid "on the back"
+msgstr "на задній стороні"
+
+msgid "on the left side"
+msgstr "на лівій стороні"
+
+msgid "on the right side"
+msgstr "на правій стороні"
+
+msgid "on top"
+msgstr "зверху"
+
+msgid "on the bottom"
+msgstr "знизу"
+
+msgid "This text cannot be used."
+msgstr "Цей текст не можна використати."
+
+msgid "This text has characters that no font of the app has."
+msgstr "У цьому тексті є символи, яких немає в жодному шрифті застосунку."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "текст \"%s\""
+
+msgid "on a plate of its own"
+msgstr "на окремій табличці"
+
+msgid "with a hole to hang it"
+msgstr "з отвором для підвішування"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "У %s на цій стороні немає достатньо рівного місця для цього тексту. Спробуйте менший розмір, коротший текст або іншу сторону."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "літери %s мм"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "глибина %s мм"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "висота рельєфу %s мм"
+
+msgid "block"
+msgstr "блок"
+
+msgid "cylinder"
+msgstr "циліндр"
+
+msgid "cone"
+msgstr "конус"
+
+msgid "ball"
+msgstr "куля"
+
+msgid "hexagon"
+msgstr "шестикутник"
+
+msgid "ring"
+msgstr "кільце"
+
+msgid "eyelet"
+msgstr "вушко"
+
+msgid "The hole in the ring is too large."
+msgstr "Отвір у кільці завеликий."
+
+msgid "hole"
+msgstr "отвір"
+
+msgid "new object"
+msgstr "новий об'єкт"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "У %s в цьому місці немає матеріалу."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s: там недостатньо рівно або замало місця для цієї фігури."
+
+msgid "all the way through"
+msgstr "наскрізь"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Текст і фігури додаються лише до одного об'єкта за раз."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Додайте це окремою командою: інший крок цієї пропозиції стосується того самого об'єкта."
+
+msgid "plate"
+msgstr "табличка"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

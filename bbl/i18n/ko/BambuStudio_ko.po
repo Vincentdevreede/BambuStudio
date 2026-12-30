@@ -22364,6 +22364,116 @@ msgstr "높이 범위를 포함해 같은 객체 설정이 적용됩니다"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s은(는) 전체로만 변경할 수 있으며 일부 부품만 변경할 수는 없습니다."
 
+msgid "It is not clear what should be added."
+msgstr "무엇을 추가해야 하는지 명확하지 않습니다."
+
+msgid "It is not clear where this should go."
+msgstr "어디에 두어야 하는지 명확하지 않습니다."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "치수는 %s~%s mm 사이여야 합니다."
+
+msgid "on the front"
+msgstr "앞면"
+
+msgid "on the back"
+msgstr "뒷면"
+
+msgid "on the left side"
+msgstr "왼쪽 면"
+
+msgid "on the right side"
+msgstr "오른쪽 면"
+
+msgid "on top"
+msgstr "윗면"
+
+msgid "on the bottom"
+msgstr "아랫면"
+
+msgid "This text cannot be used."
+msgstr "이 텍스트는 사용할 수 없습니다."
+
+msgid "This text has characters that no font of the app has."
+msgstr "이 텍스트에는 앱의 어떤 글꼴에도 없는 문자가 있습니다."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "텍스트 \"%s\""
+
+msgid "on a plate of its own"
+msgstr "전용 판 위"
+
+msgid "with a hole to hang it"
+msgstr "걸 수 있는 구멍 포함"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s의 그 면에는 이 텍스트를 넣을 만큼 평평한 곳이 없습니다. 더 작은 크기, 더 짧은 텍스트 또는 다른 면을 시도하세요."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "글자 높이 %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "깊이 %s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "돌출 %s mm"
+
+msgid "block"
+msgstr "블록"
+
+msgid "cylinder"
+msgstr "원기둥"
+
+msgid "cone"
+msgstr "원뿔"
+
+msgid "ball"
+msgstr "구"
+
+msgid "hexagon"
+msgstr "육각형"
+
+msgid "ring"
+msgstr "링"
+
+msgid "eyelet"
+msgstr "걸이 고리"
+
+msgid "The hole in the ring is too large."
+msgstr "링의 구멍이 너무 큽니다."
+
+msgid "hole"
+msgstr "구멍"
+
+msgid "new object"
+msgstr "새 객체"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s의 그 위치에는 재료가 없습니다."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s의 그 위치는 이 도형을 놓기에 충분히 평평하지 않거나 너무 작습니다."
+
+msgid "all the way through"
+msgstr "완전히 관통"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "텍스트와 도형은 한 번에 하나의 객체에만 추가할 수 있습니다."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "이것은 별도의 명령으로 추가하세요. 이 제안의 다른 단계가 같은 객체에 관한 것입니다."
+
+msgid "plate"
+msgstr "판"
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

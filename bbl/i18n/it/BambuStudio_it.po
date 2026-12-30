@@ -22362,6 +22362,116 @@ msgstr "ricevono le stesse impostazioni oggetto, inclusi gli intervalli di altez
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s può essere modificato solo per intero, non una sua singola parte."
 
+msgid "It is not clear what should be added."
+msgstr "Non è chiaro che cosa aggiungere."
+
+msgid "It is not clear where this should go."
+msgstr "Non è chiaro dove deve andare."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Una misura deve essere tra %s e %s mm."
+
+msgid "on the front"
+msgstr "sul lato anteriore"
+
+msgid "on the back"
+msgstr "sul lato posteriore"
+
+msgid "on the left side"
+msgstr "sul lato sinistro"
+
+msgid "on the right side"
+msgstr "sul lato destro"
+
+msgid "on top"
+msgstr "sul lato superiore"
+
+msgid "on the bottom"
+msgstr "sul lato inferiore"
+
+msgid "This text cannot be used."
+msgstr "Questo testo non può essere usato."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Questo testo contiene caratteri assenti nei font dell'app."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "testo \"%s\""
+
+msgid "on a plate of its own"
+msgstr "su una targhetta propria"
+
+msgid "with a hole to hang it"
+msgstr "con un foro per appenderlo"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s non ha su quel lato un punto abbastanza piano per questo testo. Prova una misura più piccola, un testo più corto o un altro lato."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "lettere di %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "%s mm di profondità"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "%s mm in rilievo"
+
+msgid "block"
+msgstr "blocco"
+
+msgid "cylinder"
+msgstr "cilindro"
+
+msgid "cone"
+msgstr "cono"
+
+msgid "ball"
+msgstr "sfera"
+
+msgid "hexagon"
+msgstr "esagono"
+
+msgid "ring"
+msgstr "anello"
+
+msgid "eyelet"
+msgstr "occhiello"
+
+msgid "The hole in the ring is too large."
+msgstr "Il foro dell'anello è troppo grande."
+
+msgid "hole"
+msgstr "foro"
+
+msgid "new object"
+msgstr "nuovo oggetto"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s non ha materiale in quel punto."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s lì non è abbastanza piano, o è troppo piccolo, per questa forma."
+
+msgid "all the way through"
+msgstr "da parte a parte"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Testo e forme si aggiungono a un oggetto alla volta."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Aggiungilo con una richiesta separata: un altro passaggio di questa proposta riguarda lo stesso oggetto."
+
+msgid "plate"
+msgstr "targhetta"
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

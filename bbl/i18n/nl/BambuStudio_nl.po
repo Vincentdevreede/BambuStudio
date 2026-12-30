@@ -22371,6 +22371,116 @@ msgstr "ze krijgen dezelfde objectinstellingen, ook de hoogtebereiken"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s kan alleen als geheel worden aangepast, niet één onderdeel ervan."
 
+msgid "It is not clear what should be added."
+msgstr "Het is niet duidelijk wat er moet worden toegevoegd."
+
+msgid "It is not clear where this should go."
+msgstr "Het is niet duidelijk waar dit moet komen."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Een maat moet tussen %s en %s mm liggen."
+
+msgid "on the front"
+msgstr "op de voorkant"
+
+msgid "on the back"
+msgstr "op de achterkant"
+
+msgid "on the left side"
+msgstr "op de linkerkant"
+
+msgid "on the right side"
+msgstr "op de rechterkant"
+
+msgid "on top"
+msgstr "bovenop"
+
+msgid "on the bottom"
+msgstr "op de onderkant"
+
+msgid "This text cannot be used."
+msgstr "Deze tekst kan niet worden gebruikt."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Deze tekst heeft tekens die in geen enkel lettertype van de app zitten."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "tekst \"%s\""
+
+msgid "on a plate of its own"
+msgstr "op een eigen plaatje"
+
+msgid "with a hole to hang it"
+msgstr "met een gat om op te hangen"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s heeft aan die kant geen plek die vlak genoeg is voor deze tekst. Probeer een kleinere maat, een kortere tekst of een andere kant."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "letters van %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "%s mm diep"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "%s mm verhoogd"
+
+msgid "block"
+msgstr "blok"
+
+msgid "cylinder"
+msgstr "cilinder"
+
+msgid "cone"
+msgstr "kegel"
+
+msgid "ball"
+msgstr "bol"
+
+msgid "hexagon"
+msgstr "zeshoek"
+
+msgid "ring"
+msgstr "ring"
+
+msgid "eyelet"
+msgstr "ophangoog"
+
+msgid "The hole in the ring is too large."
+msgstr "Het gat in de ring is te groot."
+
+msgid "hole"
+msgstr "gat"
+
+msgid "new object"
+msgstr "nieuw object"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s heeft op die plek geen materiaal."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s is daar niet vlak genoeg, of te klein, voor deze vorm."
+
+msgid "all the way through"
+msgstr "helemaal erdoorheen"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Tekst en vormen worden aan één object tegelijk toegevoegd."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Voeg dit toe in een aparte opdracht: een andere stap in dit voorstel gaat over hetzelfde object."
+
+msgid "plate"
+msgstr "plaatje"
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

@@ -22361,6 +22361,116 @@ msgstr "ทั้งหมดจะได้การตั้งค่าวั
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s เปลี่ยนได้ทั้งชิ้นเท่านั้น ไม่สามารถเปลี่ยนเฉพาะส่วนเดียว"
 
+msgid "It is not clear what should be added."
+msgstr "ไม่ชัดเจนว่าต้องเพิ่มอะไร"
+
+msgid "It is not clear where this should go."
+msgstr "ไม่ชัดเจนว่าควรอยู่ตรงไหน"
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "ขนาดต้องอยู่ระหว่าง %s ถึง %s มม."
+
+msgid "on the front"
+msgstr "ที่ด้านหน้า"
+
+msgid "on the back"
+msgstr "ที่ด้านหลัง"
+
+msgid "on the left side"
+msgstr "ที่ด้านซ้าย"
+
+msgid "on the right side"
+msgstr "ที่ด้านขวา"
+
+msgid "on top"
+msgstr "ที่ด้านบน"
+
+msgid "on the bottom"
+msgstr "ที่ด้านล่าง"
+
+msgid "This text cannot be used."
+msgstr "ไม่สามารถใช้ข้อความนี้ได้"
+
+msgid "This text has characters that no font of the app has."
+msgstr "ข้อความนี้มีอักขระที่ไม่มีในแบบอักษรใดของแอป"
+
+#, c-format
+msgid "text \"%s\""
+msgstr "ข้อความ \"%s\""
+
+msgid "on a plate of its own"
+msgstr "บนแผ่นของตัวเอง"
+
+msgid "with a hole to hang it"
+msgstr "พร้อมรูสำหรับแขวน"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "ด้านนั้นของ %s ไม่มีบริเวณที่เรียบพอสำหรับข้อความนี้ ลองใช้ขนาดเล็กลง ข้อความสั้นลง หรือด้านอื่น"
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "ตัวอักษรสูง %s มม."
+
+#, c-format
+msgid "%s mm deep"
+msgstr "ลึก %s มม."
+
+#, c-format
+msgid "%s mm raised"
+msgstr "นูน %s มม."
+
+msgid "block"
+msgstr "บล็อก"
+
+msgid "cylinder"
+msgstr "ทรงกระบอก"
+
+msgid "cone"
+msgstr "กรวย"
+
+msgid "ball"
+msgstr "ทรงกลม"
+
+msgid "hexagon"
+msgstr "หกเหลี่ยม"
+
+msgid "ring"
+msgstr "วงแหวน"
+
+msgid "eyelet"
+msgstr "ห่วงแขวน"
+
+msgid "The hole in the ring is too large."
+msgstr "รูของวงแหวนใหญ่เกินไป"
+
+msgid "hole"
+msgstr "รู"
+
+msgid "new object"
+msgstr "วัตถุใหม่"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s ไม่มีเนื้อวัสดุตรงนั้น"
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "บริเวณนั้นของ %s ไม่เรียบพอหรือเล็กเกินไปสำหรับรูปทรงนี้"
+
+msgid "all the way through"
+msgstr "ทะลุตลอด"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "เพิ่มข้อความและรูปทรงได้ครั้งละหนึ่งวัตถุ"
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "เพิ่มสิ่งนี้ในคำสั่งแยกต่างหาก: อีกขั้นตอนในข้อเสนอนี้เกี่ยวกับวัตถุเดียวกัน"
+
+msgid "plate"
+msgstr "แผ่น"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

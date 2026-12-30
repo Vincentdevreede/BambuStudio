@@ -22398,6 +22398,116 @@ msgstr "primesc aceleași setări de obiect, inclusiv intervalele de înălțime
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s poate fi modificat doar în întregime, nu o singură piesă a lui."
 
+msgid "It is not clear what should be added."
+msgstr "Nu este clar ce trebuie adăugat."
+
+msgid "It is not clear where this should go."
+msgstr "Nu este clar unde trebuie să ajungă."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "O dimensiune trebuie să fie între %s și %s mm."
+
+msgid "on the front"
+msgstr "pe partea din față"
+
+msgid "on the back"
+msgstr "pe partea din spate"
+
+msgid "on the left side"
+msgstr "pe partea stângă"
+
+msgid "on the right side"
+msgstr "pe partea dreaptă"
+
+msgid "on top"
+msgstr "deasupra"
+
+msgid "on the bottom"
+msgstr "dedesubt"
+
+msgid "This text cannot be used."
+msgstr "Acest text nu poate fi folosit."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Acest text are caractere care nu există în niciun font al aplicației."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "text \"%s\""
+
+msgid "on a plate of its own"
+msgstr "pe o plăcuță proprie"
+
+msgid "with a hole to hang it"
+msgstr "cu o gaură pentru agățat"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s nu are pe acea parte un loc destul de plat pentru acest text. Încercați o dimensiune mai mică, un text mai scurt sau altă parte."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "litere de %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "%s mm adâncime"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "%s mm în relief"
+
+msgid "block"
+msgstr "bloc"
+
+msgid "cylinder"
+msgstr "cilindru"
+
+msgid "cone"
+msgstr "con"
+
+msgid "ball"
+msgstr "sferă"
+
+msgid "hexagon"
+msgstr "hexagon"
+
+msgid "ring"
+msgstr "inel"
+
+msgid "eyelet"
+msgstr "ureche de agățat"
+
+msgid "The hole in the ring is too large."
+msgstr "Gaura din inel este prea mare."
+
+msgid "hole"
+msgstr "gaură"
+
+msgid "new object"
+msgstr "obiect nou"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s nu are material în acel loc."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s nu este destul de plat acolo, sau este prea mic, pentru această formă."
+
+msgid "all the way through"
+msgstr "de la un capăt la altul"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Textul și formele se adaugă la câte un obiect."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Adăugați acest lucru într-o comandă separată: alt pas din această propunere este despre același obiect."
+
+msgid "plate"
+msgstr "plăcuță"
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

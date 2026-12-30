@@ -4,6 +4,7 @@
 // Bambu Studio has itself. No provider code here. Included only through AssistantPanel.hpp.
 #include "AssistantProcess.hpp"
 #include "AssistantProvider.hpp"
+#include "AssistantShapes.hpp"
 #include "DeviceCore/DevConfigUtil.h"
 #include "GUI_Factories.hpp"
 #include "GUI_ObjectList.hpp"
@@ -909,6 +910,8 @@ protected:
         int              axis = 2;             // to cut along, at amount.x() mm from the low side
         std::vector<Vec3d> pins;               // centers on the cut, from the low corner of the object
         double           pin_radius = 0, pin_height = 0;
+        std::shared_ptr<TriangleMesh> mesh, base; // to add, in the coordinates of the object; base: the plate below a new text
+        bool             hollow = false;       // takes material away
         bool             careful = false;      // never without asking first
         std::string      reason;               // the type of the order this step comes with, empty: its own
         bool             back = false;         // a setting as it was before the assistant changed it along with support
@@ -1204,6 +1207,151 @@ protected:
         return names.empty() ? names : " (" + wxString::Format(_L("Objects with their own value keep it: %s"), names) + ")";
     }
 
+    // A text or a shape: on a side of an object, or as an object of its own.
+    static wxString plan_shape(const Json &action, const ModelObject *object, Step &step)
+    {
+        using namespace AssistantShapes;
+        const bool               is_text = step.type == "text";
+        const std::string        what    = is_text ? action["setting"] : action["value"];
+        std::string              kind, side_name;
+        bool                     hole = false;
+        std::vector<double>      place;
+        std::istringstream       words(is_text ? what : action["setting"].get<std::string>() + " " + what);
+        for (std::string word; words >> word;) {
+            static const std::set<std::string> kinds = {"box", "cylinder", "cone", "sphere", "hexagon", "ring", "loop", "sign"};
+            double value   = 0;
+            bool   percent = false;
+            if (word == "hole" || word == "engraved") hole = true;
+            else if (Side::known(word) && side_name.empty()) side_name = word;
+            else if (kinds.count(word) && kind.empty()) kind = word;
+            else if (parse_assistant_number(word, value, percent) && !percent) place.push_back(value);
+            else return _L("It is not clear what should be added.");
+        }
+        if ((!place.empty() && place.size() != 2) || (is_text ? !kind.empty() && kind != "sign" : kind.empty() || kind == "sign")) return _L("It is not clear what should be added.");
+        if (object ? side_name.empty() || kind == "sign" : !side_name.empty() || !place.empty() || (hole && !is_text)) return _L("It is not clear where this should go.");
+        for (int i = 0; i < 3; ++i)
+            if (step.amount[i] != 0 && (step.amount[i] < 0.2 || step.amount[i] > 500)) return wxString::Format(_L("A size has to be between %s and %s mm."), number(0.2), number(500));
+
+        step.hollow = object && hole;
+        step.slot   = action["parts"].empty() ? 0 : action["parts"][0].get<int>();
+        const std::map<std::string, wxString> sides = {{"front", _L("on the front")}, {"back", _L("on the back")}, {"left", _L("on the left side")}, {"right", _L("on the right side")}, {"top", _L("on top")}, {"bottom", _L("on the bottom")}};
+        wxString   details;
+        auto       mention = [&details](const wxString &text) { details += (details.empty() ? "" : ", ") + text; };
+        auto       size    = [](double a) { return number(a) + " mm"; };
+        std::optional<Vec2d> at;
+        if (!place.empty()) at = Vec2d(place[0], place[1]);
+
+        if (is_text) {
+            const wxString text = wxString(utf(action["value"].get<std::string>())).Trim().Trim(false);
+            if (text.empty() || text.length() > 60 || clean(utf(text)) != text) return _L("This text cannot be used.");
+            const ExPolygons outline = text_outline(utf(text), 10); // of 10 mm, scaled down below
+            if (outline.empty()) return _L("This text has characters that no font of the app has.");
+            auto letters = [&outline](double letter) {
+                ExPolygons scaled = outline;
+                for (auto &part : scaled) part.scale(letter / 10);
+                return scaled;
+            };
+            step.setting = "text";
+            step.value   = utf(text);
+            mention(wxString::Format(_L("text \"%s\""), text));
+            const double tall = step.amount.y() > 0 ? step.amount.y() : step.hollow ? 0.6 : 1.;
+            double       letter = step.amount.x();
+            if (!object) {
+                if (letter == 0) letter = 10;
+                const double thickness = step.amount.z() > 0 ? step.amount.z() : 2.;
+                const auto   shape     = letters(letter);
+                step.title = text;
+                step.base  = std::make_shared<TriangleMesh>(make_sign(shape, letter, thickness, hole));
+                step.mesh  = std::make_shared<TriangleMesh>(body(shape, tall + 0.1));
+                step.mesh->translate(0.f, 0.f, float(thickness - 0.1)); // a bit into the plate, so that they are one piece
+                mention(_L("on a plate of its own"));
+                if (hole) mention(_L("with a hole to hang it"));
+            } else {
+                const Side    side(side_name, object->instance_bounding_box(0));
+                const Surface surface(*object, side);
+                const auto    found = find_text_place(surface, side, letters(1), letter, at, step.hollow ? tall + 0.4 : 0.);
+                if (!found) return wxString::Format(_L("%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."), clean(object->name));
+                letter = found->letter;
+                // Raised letters start a bit below the surface and engraved ones a bit above it.
+                const double from = step.hollow ? -found->range.to - tall : -found->range.to - 0.2, to = step.hollow ? -found->range.from + 0.2 : -found->range.from + tall;
+                step.mesh = std::make_shared<TriangleMesh>(body(letters(letter), to - from));
+                step.mesh->transform(object->instances.front()->get_matrix().inverse() * side.place(found->u, found->v, from), true);
+                mention(sides.at(side_name));
+            }
+            mention(wxString::Format(_L("letters of %s mm"), number(letter)));
+            mention(wxString::Format(step.hollow ? _L("%s mm deep") : _L("%s mm raised"), number(tall)));
+        } else {
+            const std::map<std::string, wxString> names = {{"box", _L("block")}, {"cylinder", _L("cylinder")}, {"cone", _L("cone")}, {"sphere", _L("ball")}, {"hexagon", _L("hexagon")}, {"ring", _L("ring")}, {"loop", _L("eyelet")}};
+            const bool ring    = kind == "ring" || kind == "loop";
+            const bool through = step.hollow && step.amount.z() == 0 && kind != "sphere" && kind != "cone";
+            Vec3d      own     = step.amount;
+            if (own.x() == 0) own.x() = step.hollow ? 5 : kind == "loop" ? 10 : object ? 10 : 20;
+            if (own.y() == 0) own.y() = ring ? own.x() / 2 : own.x();
+            if (own.z() == 0) own.z() = kind == "loop" ? 3 : ring ? own.x() / 5 : own.x();
+            if (kind == "cylinder" || kind == "hexagon" || kind == "cone" || kind == "sphere") own.y() = own.x();
+            if (kind == "sphere") own.z() = own.x();
+            if (ring && own.y() > own.x() - 0.8) return _L("The hole in the ring is too large.");
+            if (kind == "loop" && (!object || step.hollow)) return _L("It is not clear where this should go.");
+            step.setting = kind;
+            step.value   = utf(step.hollow ? _L("hole") : names.at(kind));
+            mention(step.hollow ? _L("hole") + " (" + names.at(kind) + ")" : names.at(kind));
+            if (!object) {
+                step.title = names.at(kind);
+                step.mesh  = std::make_shared<TriangleMesh>(make_shape(kind, own));
+                details.clear();
+                mention(_L("new object"));
+            } else {
+                const BoundingBoxf3 box = object->instance_bounding_box(0);
+                const Side          side(side_name, box);
+                const Surface       surface(*object, side);
+                const wxString      no_place = wxString::Format(_L("%s has no material at that place."), clean(object->name));
+                Transform3d         pose;
+                if (kind == "loop") {
+                    // It lies flat, or stands upright on top. Its hole just touches the object, so the ring runs into it.
+                    const bool upright = side_name == "top" || side_name == "bottom";
+                    const double v     = at ? at->y() : upright ? 0. : own.z() / 2 - side.height / 2, u = at ? at->x() : 0.;
+                    const auto depth   = surface.depth(u, v);
+                    if (!depth) return no_place;
+                    pose = side.place(u, v, own.y() / 2 - *depth) * Eigen::AngleAxisd(PI / 2, Vec3d::UnitX()) * Eigen::Translation3d(0, 0, -own.z() / 2);
+                } else {
+                    const double u = at ? at->x() : 0., v = at ? at->y() : 0.;
+                    const auto   depth = surface.depth(u, v);
+                    if (!depth) return no_place;
+                    if (kind == "sphere") pose = side.place(u, v, -*depth);
+                    else if (step.hollow) {
+                        // From just above the highest surface around it down to the depth, counted from the middle.
+                        const double length = through ? side.through + 2 : own.z() + *depth + 1;
+                        if (kind == "cone") pose = side.place(u, v, -*depth + 0.01) * Eigen::AngleAxisd(PI, Vec3d::UnitX());
+                        else {
+                            own.z() = length;
+                            pose    = side.place(u, v, 1 - length);
+                        }
+                    } else {
+                        const double w = own.x(), h = kind == "box" ? own.y() : own.x();
+                        // Its corners can lie outside a round shape, so look at the square within.
+                        const double part  = kind == "box" ? 0.98 : 0.69;
+                        const auto   range = surface.range(u, v, w * part, h * part, 0, 3);
+                        if (!range) return wxString::Format(_L("%s is not flat enough there, or too small, for this shape."), clean(object->name));
+                        pose    = side.place(u, v, -range->to - 0.2);
+                        own.z() += range->to - range->from + 0.2;
+                    }
+                }
+                step.mesh = std::make_shared<TriangleMesh>(make_shape(kind, own));
+                step.mesh->transform(object->instances.front()->get_matrix().inverse() * pose, true);
+                mention(sides.at(side_name));
+            }
+            const Vec3d shown(own.x(), own.y(), step.amount.z() > 0 ? step.amount.z() : own.z());
+            if (kind == "sphere") mention(size(shown.x()));
+            else if (kind == "box") mention(number(shown.x()) + L" \x00D7 " + number(shown.y()) + (through ? wxString(" mm") : L" \x00D7 " + size(shown.z())));
+            else mention(L"\x00D8 " + (ring ? number(shown.x()) + "/" + number(shown.y()) : number(shown.x())) + (through ? wxString(" mm") : L" \x00D7 " + size(shown.z())));
+            if (through) mention(_L("all the way through"));
+        }
+        if (step.mesh->empty()) return _L("It is not clear what should be added.");
+        if (step.slot) mention(wxString::Format(_L("Filament %d"), step.slot));
+        step.detail = details;
+        return {};
+    }
+
     // Turns proposed actions into steps, built from the live project and never from the text of a
     // provider. Returns why the proposal is refused.
     static wxString plan(Plater *p, const Json &actions, std::vector<Step> &steps, const Checks &checks)
@@ -1241,15 +1389,15 @@ protected:
                     if (size_t(part) >= objects[chosen[0]]->volumes.size()) return _L("A part does not exist.");
             }
             // The other actions work on whole objects, which is not what an order about one part means.
-            if (!parts.empty() && !on_parts && type != "support")
+            if (!parts.empty() && !on_parts && type != "support" && type != "text" && type != "shape")
                 for (int index : chosen)
                     for (size_t i = 0; i < objects[index]->volumes.size(); ++i)
                         if (objects[index]->volumes[i]->is_model_part() && std::find(parts.begin(), parts.end(), int(i)) == parts.end())
                             return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
-            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed"};
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
-            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && objects.empty()) return _L("There is no object on the plate.");
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && objects.empty()) return _L("There is no object on the plate.");
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -1418,6 +1566,18 @@ protected:
                 Step &step  = add(index, part);
                 step.value  = utf(text);
                 step.detail = wxString::Format(_L("new name: %s"), text);
+            } else if (type == "text" || type == "shape") {
+                if (chosen.size() > 1) return _L("Text and shapes are added to one object at a time.");
+                if (parts.size() > 1 || (!parts.empty() && (parts[0] < 1 || size_t(parts[0]) > filaments.size()))) return _L("That filament is not in the project.");
+                const int index = chosen.empty() ? -1 : chosen[0];
+                for (const auto &other : actions) {
+                    static const std::set<std::string> fits = {"set", "filament", "move", "rotate", "scale", "mirror", "rename", "text", "shape", "copy", "plate"};
+                    const auto about = other["objects"].get<std::vector<int>>();
+                    if (index >= 0 && std::find(about.begin(), about.end(), index) != about.end() && !fits.count(other["type"])) return _L("Add this in a separate order: another step in this proposal is about the same object.");
+                }
+                if (index >= 0 && objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
+                const wxString refused = plan_shape(action, index < 0 ? nullptr : objects[index], add(index, -1));
+                if (!refused.empty()) return refused;
             } else if (type == "split" || type == "merge") {
                 const bool merge = type == "merge";
                 if (merge && chosen.size() < 2) return _L("At least two objects are needed to merge them.");
@@ -1885,6 +2045,7 @@ protected:
         }), steps.end());
         static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "orient", "arrange", "slice"};
         auto rank = [](const Step &step) {
+            if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(2);
             const auto position = std::find(order.begin(), order.end(), step.type) - order.begin();
             return position >= 2 && position <= 10 ? 2 : position == 12 ? 11 : position == 15 || position == 16 ? 14 : position; // changes keep the order in which they were proposed
         };
@@ -1892,6 +2053,53 @@ protected:
         for (const char *once : {"orient", "arrange", "slice"})
             if (std::count_if(steps.begin(), steps.end(), [once](const Step &step) { return step.type == once; }) > 1) return _L("The proposal contains a step twice.");
         return {};
+    }
+
+    // The place on the current plate closest to the middle where something of this size keeps its distance from the
+    // other objects. The middle if there is none.
+    static Vec2d free_place(Plater *p, double width, double height)
+    {
+        const double        gap  = 5;
+        const BoundingBoxf3 area = p->get_partplate_list().get_curr_plate()->get_build_volume();
+        std::vector<BoundingBoxf3> taken;
+        for (const auto object : p->model().objects)
+            for (size_t i = 0; object != p->model().objects.back() && i < object->instances.size(); ++i) taken.push_back(object->instance_bounding_box(i)); // the last one is the new one
+        const Vec2d        middle(area.center().x(), area.center().y());
+        std::vector<Vec2d> places;
+        for (double x = area.min.x() + width / 2; x <= area.max.x() - width / 2; x += 5)
+            for (double y = area.min.y() + height / 2; y <= area.max.y() - height / 2; y += 5) places.emplace_back(x, y);
+        places.push_back(middle);
+        std::stable_sort(places.begin(), places.end(), [&middle](const Vec2d &a, const Vec2d &b) { return (a - middle).squaredNorm() < (b - middle).squaredNorm(); });
+        for (const Vec2d &place : places)
+            if (std::none_of(taken.begin(), taken.end(), [&](const BoundingBoxf3 &other) {
+                    return place.x() + width / 2 + gap > other.min.x() && place.x() - width / 2 - gap < other.max.x() && place.y() + height / 2 + gap > other.min.y() && place.y() - height / 2 - gap < other.max.y(); }))
+                return place;
+        return middle;
+    }
+
+    // An object of its own at a free place, as ObjectList::load_mesh_object() does it.
+    static void add_shape(Plater *p, const Step &step)
+    {
+        auto       &model  = p->model();
+        ModelObject *object = model.add_object();
+        object->name        = utf(step.title);
+        object->add_instance();
+        object->config.set_key_value("extruder", new ConfigOptionInt(step.base || !step.slot ? 1 : step.slot));
+        if (step.base) object->add_volume(*step.base)->name = utf(_L("plate"));
+        auto volume  = object->add_volume(*step.mesh);
+        volume->name = step.base ? step.value : object->name;
+        if (step.base && step.slot) volume->config.set_key_value("extruder", new ConfigOptionInt(step.slot));
+        object->sort_volumes(true);
+        object->invalidate_bounding_box();
+        const BoundingBoxf3 box = object->raw_mesh_bounding_box();
+        object->translate(-box.center());
+        Slic3r::save_object_mesh(*object);
+        const Vec2d place  = free_place(p, box.size().x(), box.size().y());
+        object->instances[0]->set_offset(Vec3d(place.x(), place.y(), -object->origin_translation.z()));
+        object->ensure_on_bed();
+        model.set_assembly_pos(object);
+        p->ensure_model_object_volume_assemble_initialized(object);
+        wxGetApp().obj_list()->paste_objects_into_list({model.objects.size() - 1});
     }
 
     // Carries out the steps that change the model at once, as one step of the undo history.
@@ -1944,6 +2152,11 @@ protected:
         bool                    colours = false;
         for (const auto &[step, object, part] : targets) {
             if (step->type == "copy" || step->type == "plate" || step->type == "cut" || step->type == "split" || step->type == "merge") continue;
+            if (!object) { // a new one
+                add_shape(p, *step);
+                colours = true;
+                continue;
+            }
             changed.insert(object);
             if (step->type == "set") {
                 std::unique_ptr<ConfigOption> option(print_config().option(step->setting)->clone());
@@ -2002,6 +2215,13 @@ protected:
                 auto       volume = object->add_volume(support_block(*object, step->overhang, blocks, moved[object]), blocks ? ModelVolumeType::SUPPORT_BLOCKER : ModelVolumeType::SUPPORT_ENFORCER);
                 volume->name      = utf(blocks ? _L("Support Blocker") : _L("Support Enforcer")) + " " + utf(number(step->overhang.from)) + " mm";
                 extended.insert(object);
+            } else if (step->mesh) {
+                auto volume  = object->add_volume(TriangleMesh(*step->mesh), step->hollow ? ModelVolumeType::NEGATIVE_VOLUME : ModelVolumeType::MODEL_PART);
+                volume->name = step->value;
+                if (step->slot && !step->hollow) volume->config.set_key_value("extruder", new ConfigOptionInt(step->slot));
+                object->invalidate_bounding_box();
+                extended.insert(object);
+                colours = true;
             } else if (step->type == "filament") {
                 colours = true;
                 const bool whole = !part || object->volumes.size() == 1; // the others can be removed just now

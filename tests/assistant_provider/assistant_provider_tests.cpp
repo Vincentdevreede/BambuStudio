@@ -319,9 +319,9 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
                 ++total;
                 recognised += ordered(type, order);
                 if (type != "remove") CHECK_FALSE(asks_for("remove", order));
-                // Nor does an order allow one of these when it is about something else. Cutting and splitting share words.
+                // Nor does an order allow one of these when it is about something else. Cutting and splitting share words, and so do a text and a name.
                 for (const char *other : {"mirror", "rename", "split", "merge"})
-                    if (type != other && !(type == "cut" && other == std::string("split"))) {
+                    if (type != other && !(type == "cut" && other == std::string("split")) && !(type == "text" && other == std::string("rename"))) {
                         INFO(other);
                         CHECK_FALSE(asks_for(other, order));
                     }
@@ -352,6 +352,13 @@ TEST_CASE("Orders are recognised in every language", "[assistant]")
     CHECK(asks_for("set", "不要支撑", {}, "enable_support"));
     CHECK(asks_for("set", "不要支撐", {}, "enable_support"));
     CHECK_FALSE(asks_for("set", "不要把填充改成30%", {}, "sparse_infill_density"));
+    for (const char *order : {"Zet mijn naam Vincent op de voorkant", "Graveer 2026 in de onderkant", "Maak een naambordje met Emma", "Put the text Hello on top", "Write Emma on the front"}) CHECK(asks_for("text", order));
+    for (const char *order : {"Boor een gat van 5 mm in het midden", "Voeg een kubus van 20 mm toe", "Maak er een oogje aan", "Add a cylinder of 10 mm", "Drill a hole through the middle"}) CHECK(asks_for("shape", order));
+    for (const char *question : {"Welke tekst staat erop?", "Is het gat groot genoeg?", "Zet er geen tekst op", "Don't drill a hole", "Should I add a hole?"}) {
+        INFO(question);
+        CHECK_FALSE(asks_for("text", question));
+        CHECK_FALSE(asks_for("shape", question));
+    }
     CHECK_FALSE(asks_for("remove", "Please dont remove the lid"));
     CHECK_FALSE(asks_for("remove", "dont remove lid"));
     CHECK_FALSE(asks_for("remove", "Не могли бы вы не удалять основание?"));

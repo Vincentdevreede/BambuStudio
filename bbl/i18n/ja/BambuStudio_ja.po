@@ -22321,6 +22321,116 @@ msgstr "高さ範囲を含め、同じオブジェクト設定になります"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%sは全体としてのみ変更でき、一部のパーツだけを変更することはできません。"
 
+msgid "It is not clear what should be added."
+msgstr "何を追加するのかが明確ではありません。"
+
+msgid "It is not clear where this should go."
+msgstr "どこに配置するのかが明確ではありません。"
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "寸法は%s～%s mmの範囲にしてください。"
+
+msgid "on the front"
+msgstr "前面"
+
+msgid "on the back"
+msgstr "背面"
+
+msgid "on the left side"
+msgstr "左側面"
+
+msgid "on the right side"
+msgstr "右側面"
+
+msgid "on top"
+msgstr "上面"
+
+msgid "on the bottom"
+msgstr "底面"
+
+msgid "This text cannot be used."
+msgstr "このテキストは使用できません。"
+
+msgid "This text has characters that no font of the app has."
+msgstr "このテキストには、アプリのどのフォントにもない文字が含まれています。"
+
+#, c-format
+msgid "text \"%s\""
+msgstr "テキスト「%s」"
+
+msgid "on a plate of its own"
+msgstr "専用のプレート付き"
+
+msgid "with a hole to hang it"
+msgstr "吊り下げ用の穴付き"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%sのその面には、このテキストに十分な平らな場所がありません。サイズを小さくするか、テキストを短くするか、別の面を試してください。"
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "文字の高さ%s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "深さ%s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "浮き出し%s mm"
+
+msgid "block"
+msgstr "ブロック"
+
+msgid "cylinder"
+msgstr "円柱"
+
+msgid "cone"
+msgstr "円錐"
+
+msgid "ball"
+msgstr "球"
+
+msgid "hexagon"
+msgstr "六角形"
+
+msgid "ring"
+msgstr "リング"
+
+msgid "eyelet"
+msgstr "吊り輪"
+
+msgid "The hole in the ring is too large."
+msgstr "リングの穴が大きすぎます。"
+
+msgid "hole"
+msgstr "穴"
+
+msgid "new object"
+msgstr "新しいオブジェクト"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%sのその場所には材料がありません。"
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%sのその場所は、この形状には平らさが足りないか、小さすぎます。"
+
+msgid "all the way through"
+msgstr "貫通"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "テキストと形状は一度に1つのオブジェクトにのみ追加できます。"
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "これは別の指示で追加してください。この提案の別のステップが同じオブジェクトを対象としています。"
+
+msgid "plate"
+msgstr "プレート"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 
