@@ -22485,6 +22485,42 @@ msgstr "เลิกทำสิ่งนี้ด้วย: %s"
 msgid "The settings are back as they were."
 msgstr "การตั้งค่ากลับเป็นเหมือนเดิมแล้ว"
 
+msgid "Drawing"
+msgstr "แบบ"
+
+msgid "drawn again"
+msgstr "วาดใหม่แล้ว"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "ชิ้นส่วนแยกกัน %d ชิ้น"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "แบบใหญ่เกินไปสำหรับเพลต: %s"
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "ไม่สามารถสร้างชิ้นที่ %d ของแบบได้ โปรดขออีกครั้งหรืออธิบายด้วยวิธีอื่น"
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "ไม่มีอะไรเหลืออยู่ในแบบ โปรดขออีกครั้งหรืออธิบายด้วยวิธีอื่น"
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "วาดใหม่ได้เฉพาะสิ่งที่ผู้ช่วยวาดในเซสชันนี้และรูปร่างไม่ได้เปลี่ยนแปลงหลังจากนั้นเท่านั้น โปรดขอแบบใหม่แทน"
+
+msgid "Design something"
+msgstr "ออกแบบบางอย่าง"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "อธิบายสิ่งที่คุณต้องการทำ หรือเพิ่มรูปภาพ"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "การระบายสี หูขอบ ความสูงของเลเยอร์แบบแปรผัน และการตั้งค่าของชิ้นส่วนแยกจะหายไป"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "แบบมีรายละเอียดมากเกินไป โปรดขอแบบที่เรียบง่ายกว่านี้"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

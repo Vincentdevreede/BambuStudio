@@ -22490,6 +22490,42 @@ msgstr "Ennek visszavonása is: %s"
 msgid "The settings are back as they were."
 msgstr "A beállítások ismét a korábbiak."
 
+msgid "Drawing"
+msgstr "Terv"
+
+msgid "drawn again"
+msgstr "újrarajzolva"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d különálló darab"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "A terv túl nagy a tálcához: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "A terv %d. eleme nem készíthető el. Kérje újra, vagy írja le másképp."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "A tervből nem marad semmi. Kérje újra, vagy írja le másképp."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Csak az rajzolható újra, amit az asszisztens ebben a munkamenetben rajzolt, és aminek az alakja azóta nem változott. Kérjen inkább új tervet."
+
+msgid "Design something"
+msgstr "Tervezés"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Írja le, mit szeretne készíteni, vagy adjon hozzá fotót"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "a festés, a peremfülek, a változó rétegmagasság és az egyes részek beállításai elvesznek"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "A terv túl részletes. Kérjen egyszerűbbet."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

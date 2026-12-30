@@ -22484,6 +22484,42 @@ msgstr "Urungkan juga: %s"
 msgid "The settings are back as they were."
 msgstr "Pengaturan kembali seperti semula."
 
+msgid "Drawing"
+msgstr "Desain"
+
+msgid "drawn again"
+msgstr "digambar ulang"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d bagian terpisah"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Desain terlalu besar untuk pelat: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Bagian %d dari desain tidak dapat dibuat. Minta lagi atau jelaskan dengan cara lain."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Tidak ada yang tersisa dari desain. Minta lagi atau jelaskan dengan cara lain."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Hanya yang digambar asisten dalam sesi ini, tanpa perubahan bentuk setelahnya, yang dapat digambar ulang. Mintalah desain baru."
+
+msgid "Design something"
+msgstr "Rancang sesuatu"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Jelaskan apa yang ingin Anda buat, atau tambahkan foto"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "pengecatan, telinga brim, tinggi lapisan variabel, dan pengaturan bagian terpisah akan hilang"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Desain terlalu detail. Minta yang lebih sederhana."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

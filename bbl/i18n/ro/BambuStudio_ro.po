@@ -22522,6 +22522,42 @@ msgstr "Anulează și: %s"
 msgid "The settings are back as they were."
 msgstr "Setările sunt din nou ca înainte."
 
+msgid "Drawing"
+msgstr "Desen"
+
+msgid "drawn again"
+msgstr "desenat din nou"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d bucăți separate"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Desenul este prea mare pentru placă: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Piesa %d a desenului nu poate fi creată. Cere din nou sau descrie altfel."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Nu rămâne nimic din desen. Cere din nou sau descrie altfel."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Se poate redesena doar ce a desenat asistentul în această sesiune, fără modificări ulterioare ale formei. Cere în schimb un desen nou."
+
+msgid "Design something"
+msgstr "Proiectează ceva"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Descrie ce vrei să faci sau adaugă o fotografie"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "se pierd pictura, urechile de brim, înălțimea variabilă a stratului și setările pieselor separate"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Desenul are prea multe detalii. Cere unul mai simplu."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

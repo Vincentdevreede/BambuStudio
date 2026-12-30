@@ -910,3 +910,53 @@ int main(int argc, char **argv)
     for (int i = 1; i < argc; ++i) args.push_back(AssistantProcess::text(argv[i]));
     return run(args, [&] { return Catch::Session().run(argc, argv); });
 }
+
+TEST_CASE("Colours get their usual name", "[AssistantProvider]")
+{
+    const std::vector<std::pair<std::string, std::string>> names = {
+        {"#FFC12F", "yellow"}, {"#FFFF00", "yellow"}, {"#FF0000", "red"}, {"#C12E1F", "red"}, {"#0000FF", "blue"}, {"#0A2989", "blue"}, {"#00FF00", "green"},
+        {"#00AE42", "green"}, {"#FF6A13", "orange"}, {"#FFFFFF", "white"}, {"#000000", "black"}, {"#161616", "black"}, {"#8E9089", "grey"}, {"#9D432C", "brown"},
+        {"#F5547C", "pink"}, {"#EC008C", "pink"}, {"#5E43B7", "purple"}, {"#F7E6DE", "white"}, {"#00FFFFFF", "turquoise"}, {"", ""}, {"red", ""}, {"#12", ""}, {"#GG0000", ""}};
+    for (const auto &[code, name] : names) {
+        INFO(code);
+        CHECK(colour_name(code) == name);
+    }
+}
+
+TEST_CASE("The pieces of a drawing are checked one by one", "[AssistantProvider]")
+{
+    const Json petal = {{"shape", "outline"}, {"hole", false}, {"slot", 2}, {"size", {0, 0, 3}}, {"at", {0, 0, 0}}, {"turn", {0, 0, 0}}, {"taper", 0}, {"corner", 0}, {"round", 1.2}, {"count", 7}, {"points", {0, 0, 14, 5, 14, -5}}, {"smooth", true}, {"text", ""}};
+    auto drawn = [](const Json &pieces) {
+        const Json action = {{"type", "design"}, {"objects", Json::array()}, {"parts", Json::array()}, {"setting", ""}, {"value", "Flower"}, {"x", 0}, {"y", 0}, {"z", 0}, {"variant", 0}, {"pieces", pieces}};
+        return normalize_assistant_reply({{"answer", "x"}, {"direct", true}, {"actions", {action}}});
+    };
+    auto with = [&petal](const char *key, const Json &value) { Json piece = petal; piece[key] = value; return piece; };
+
+    const auto good = drawn({petal, with("hole", true)});
+    REQUIRE(good.error.empty());
+    const Json &pieces = good.content["actions"][0]["pieces"];
+    REQUIRE(pieces.size() == 2);
+    CHECK(pieces[0] == petal);
+    CHECK(pieces[1]["hole"] == true); // in the same order
+
+    // What does not apply may be missing, and what cannot be is limited.
+    const auto short_one = drawn({{{"shape", "box"}, {"size", {5, 5}}, {"taper", 400}, {"round", -2}}});
+    REQUIRE(short_one.error.empty());
+    const Json &box = short_one.content["actions"][0]["pieces"][0];
+    CHECK(box["size"] == Json({5, 5, 0}));
+    CHECK(box["at"] == Json({0, 0, 0}));
+    CHECK(box["taper"] == 100);
+    CHECK(box["round"] == 0);
+
+    CHECK_FALSE(drawn(Json::array()).error.empty());
+    CHECK_FALSE(drawn("box").error.empty());
+    CHECK_FALSE(drawn(Json(std::vector<Json>(81, petal))).error.empty());
+    CHECK_FALSE(drawn(Json(std::vector<Json>(6, with("count", 72)))).error.empty()); // more than 400 together
+    for (const auto &wrong : {with("shape", "mesh"), with("hole", 1), with("slot", -1), with("count", 73), with("count", 1.5), with("size", {1, 2, 3, 4}), with("size", {1, "2", 3}), with("at", {0, 0, 5000}),
+                              with("points", {1, 2, 3}), with("points", Json(std::vector<int>(402, 1))), with("points", {1, nullptr}), with("round", "big"), with("text", std::string(200, 'a')), Json("box")})
+        CHECK_FALSE(drawn({petal, wrong}).error.empty());
+
+    // Every other action goes without them.
+    const Json other = {{"type", "arrange"}, {"objects", Json::array()}, {"parts", Json::array()}, {"setting", ""}, {"value", ""}, {"x", 0}, {"y", 0}, {"z", 0}, {"variant", 0}, {"pieces", Json::array()}};
+    CHECK_FALSE(normalize_assistant_reply({{"answer", "x"}, {"direct", true}, {"actions", {other}}}).content["actions"][0].contains("pieces"));
+}

@@ -22511,6 +22511,42 @@ msgstr "Desfazer também: %s"
 msgid "The settings are back as they were."
 msgstr "As configurações voltaram a ser como antes."
 
+msgid "Drawing"
+msgstr "Desenho"
+
+msgid "drawn again"
+msgstr "desenhado novamente"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d peças soltas"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "O desenho é grande demais para a placa: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "A peça %d do desenho não pode ser criada. Peça de novo ou descreva de outra forma."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Não sobra nada do desenho. Peça de novo ou descreva de outra forma."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Só é possível redesenhar o que o assistente desenhou nesta sessão, sem alterações posteriores na forma. Peça um novo desenho."
+
+msgid "Design something"
+msgstr "Criar algo"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Descreva o que você quer criar ou adicione uma foto"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "a pintura, as orelhas da borda, a altura de camada variável e as configurações de peças separadas são perdidas"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "O desenho tem detalhes demais. Peça um mais simples."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
 

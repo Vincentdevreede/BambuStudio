@@ -22531,6 +22531,42 @@ msgstr "Cofnij też: %s"
 msgid "The settings are back as they were."
 msgstr "Ustawienia są znowu takie jak wcześniej."
 
+msgid "Drawing"
+msgstr "Projekt"
+
+msgid "drawn again"
+msgstr "narysowano ponownie"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "luźne części: %d"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Projekt jest za duży na płytę: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Nie można utworzyć elementu %d projektu. Poproś ponownie lub opisz to inaczej."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Z projektu nic nie zostaje. Poproś ponownie lub opisz to inaczej."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Ponownie narysować można tylko to, co asystent narysował w tej sesji i czego kształt nie był później zmieniany. Poproś o nowy projekt."
+
+msgid "Design something"
+msgstr "Zaprojektuj coś"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Opisz, co chcesz zrobić, lub dodaj zdjęcie"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "malowanie, uszy brimu, zmienna wysokość warstwy i ustawienia osobnych części zostaną utracone"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Projekt ma zbyt wiele szczegółów. Poproś o prostszy."
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

@@ -22488,6 +22488,42 @@ msgstr "Hoàn tác cả: %s"
 msgid "The settings are back as they were."
 msgstr "Các thiết lập đã trở lại như cũ."
 
+msgid "Drawing"
+msgstr "Bản vẽ"
+
+msgid "drawn again"
+msgstr "đã vẽ lại"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d mảnh rời"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Bản vẽ quá lớn so với tấm in: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Không thể tạo phần %d của bản vẽ. Hãy yêu cầu lại hoặc mô tả theo cách khác."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Bản vẽ không còn lại gì. Hãy yêu cầu lại hoặc mô tả theo cách khác."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Chỉ có thể vẽ lại những gì trợ lý đã vẽ trong phiên này và hình dạng chưa bị thay đổi sau đó. Hãy yêu cầu một bản vẽ mới."
+
+msgid "Design something"
+msgstr "Thiết kế một thứ"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Mô tả thứ bạn muốn làm hoặc thêm ảnh"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "phần tô vẽ, tai viền, chiều cao lớp thay đổi và cài đặt của từng phần sẽ bị mất"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Bản vẽ có quá nhiều chi tiết. Hãy yêu cầu một bản đơn giản hơn."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

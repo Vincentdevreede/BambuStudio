@@ -76,10 +76,18 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 | Cut | cut an object horizontally, from left to right or from front to back, also into more than two pieces; with or without connectors, or keep only one side |
 | Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
 | Text | raised or engraved on a side of an object, at the best place for it or one you give, or as a name plate, with or without a hole to hang it |
+| Draw a model | the assistant designs a new object itself, such as a decoration, holder, box, figure or magnet, in one or more filaments, and changes that drawing when you ask |
 | Simple shapes | block, cylinder, cone, ball, hexagon, ring and eyelet, as a new object or on a side of an object, or a hole in that shape |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
 
-An empty conversation starts with a few buttons. **Check before printing** looks for problems such as objects outside the
+**Draw a model.** Say what you want, such as "design a flower with a hole in the back for a magnet of 5 x 5 x 2 mm", or add a
+photo. The assistant describes the model as solid and hollow pieces: blocks, cylinders, balls, rings, drawn outlines,
+turned profiles and text. The app makes them into one closed model on the plate. After that you can ask for changes, such
+as "make the petals blue and a bit larger". This works for what was drawn since the project was opened; after that it is an
+ordinary object. A drawing holds at most 80 pieces, so it suits simple and stylised models better than lifelike figures.
+Look at it before you print it: the assistant can be wrong about sizes.
+
+An empty conversation starts with a few buttons. **Design something** waits for your description. **Check before printing** looks for problems such as objects outside the
 plate, little contact with the plate, overhangs without support and a filament that does not suit the plate. **Faster**,
 **Stronger** and **Nicer** slice a few variants for that goal, so you can compare them. Nothing changes until you choose one.
 
@@ -116,7 +124,7 @@ Not possible on purpose: starting a print, controlling the printer, changing scr
 
 Only after Send or Enter, and only with the chosen provider: your question, the current conversation and model data (names,
 sizes, positions, selection, filaments with their name, colour, settings and price, printer and process profile, print settings, names of
-available profiles, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings). No mesh files.
+available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings). No mesh files.
 
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
 into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention

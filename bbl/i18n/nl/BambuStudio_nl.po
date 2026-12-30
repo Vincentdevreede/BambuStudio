@@ -22495,6 +22495,42 @@ msgstr "Ook herstellen: %s"
 msgid "The settings are back as they were."
 msgstr "De instellingen staan weer zoals ze waren."
 
+msgid "Drawing"
+msgstr "Ontwerp"
+
+msgid "drawn again"
+msgstr "opnieuw getekend"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d losse stukken"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Het ontwerp is te groot voor de plaat: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Stuk %d van het ontwerp kan niet worden gemaakt. Vraag het opnieuw, of omschrijf het anders."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Er blijft niets van het ontwerp over. Vraag het opnieuw, of omschrijf het anders."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Alleen wat de assistent in deze sessie heeft getekend, zonder latere wijzigingen aan de vorm, kan opnieuw worden getekend. Vraag anders om een nieuw ontwerp."
+
+msgid "Design something"
+msgstr "Iets ontwerpen"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Omschrijf wat je wilt maken, of voeg een foto toe"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "schilderwerk, brim-oren, een variabele laaghoogte en instellingen van losse onderdelen gaan verloren"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Het ontwerp heeft te veel details. Vraag om een eenvoudiger ontwerp."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

@@ -173,7 +173,7 @@ function translate(translations, language) {
 
 let state = null, drawn = {}, off = new Set(), menu = false, more = false, asking = null, busySince = 0, restored = 0;
 // A photo is known by a number. The one that waits to be sent, the last one that was sent, and small versions for the conversation.
-let photo = null, sent = null, failed = false, reading = 0, afterReading = null;
+let photo = null, sent = null, wish = '', /* 'failed' or 'design', from the start screen */ reading = 0, afterReading = null;
 
 // The little markdown the providers use: **bold**, `code` and lists.
 function inline(text) {
@@ -227,9 +227,10 @@ function startView() {
       ['Faster', 'How can this be printed as fast as possible? Compare a few variants.'],
       ['Stronger', 'How does this print become as strong as possible? Compare a few variants.'],
       ['Nicer', 'How does this print look as good as possible? Compare a few variants.']].map(([name, q]) => button(t(name), () => ask(t(q), true)))),
-    button(t('My print failed'), () => { failed = true; placeholder(); focusInput(); }));
+    button(t('Design something'), () => { wish = 'design'; placeholder(); focusInput(); }),
+    button(t('My print failed'), () => { wish = 'failed'; placeholder(); focusInput(); }));
 }
-function placeholder() { $('input').placeholder = photo ? t('What went wrong with this print?') : failed ? t('Describe what went wrong, or add a photo') : t('Ask %s', state.name); }
+function placeholder() { $('input').placeholder = wish === 'design' ? t('Describe what you want to make, or add a photo') : photo ? t('What went wrong with this print?') : wish === 'failed' ? t('Describe what went wrong, or add a photo') : t('Ask %s', state.name); }
 
 function problemView(p) {
   return el('div', { className: 'problem' }, el('h2', {}, p.title), el('div', {}, p.text),
@@ -367,13 +368,13 @@ function focusInput() { $('input').focus(); }
 function ask(text, example = false) {
   if (!state || state.running) return false;
   if (reading) { afterReading = () => ask(text, example); return false; } // the photo is almost there
-  text = text.trim() || (photo ? t('What went wrong with this print?') : '');
+  text = text.trim() || (!photo ? '' : wish === 'design' ? t('Design something') : t('What went wrong with this print?'));
   if (!text) return false;
   openMenu(false);
   if (photo) store('small' + photo.id, photo.small);
   send('ask', { text, example, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
   keepSent(photo ? { ...photo, at: Date.now() } : null);
-  failed = false;
+  wish = '';
   setPhoto(null);
   return true;
 }
@@ -433,7 +434,7 @@ $('input').addEventListener('keydown', e => {
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');
-$('new').onclick = () => { openMenu(false); afterReading = null; keepSent(null); failed = false; if (state) placeholder(); send('new'); focusInput(); };
+$('new').onclick = () => { openMenu(false); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
 $('close').onclick = () => send('close');
 $('choice').onclick = () => openMenu(!menu);
 $('more').onclick = () => { more = !more; drawShared(); };

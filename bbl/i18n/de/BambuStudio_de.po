@@ -22497,6 +22497,42 @@ msgstr "Auch rückgängig machen: %s"
 msgid "The settings are back as they were."
 msgstr "Die Einstellungen sind wieder wie zuvor."
 
+msgid "Drawing"
+msgstr "Entwurf"
+
+msgid "drawn again"
+msgstr "neu gezeichnet"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d lose Teile"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Der Entwurf ist zu groß für die Platte: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Teil %d des Entwurfs kann nicht erstellt werden. Frag noch einmal oder beschreibe es anders."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Vom Entwurf bleibt nichts übrig. Frag noch einmal oder beschreibe es anders."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Nur was der Assistent in dieser Sitzung gezeichnet hat und dessen Form seitdem nicht geändert wurde, kann neu gezeichnet werden. Bitte stattdessen um einen neuen Entwurf."
+
+msgid "Design something"
+msgstr "Etwas entwerfen"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Beschreibe, was du machen möchtest, oder füge ein Foto hinzu"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "Bemalung, Brim-Ohren, eine variable Schichthöhe und Einstellungen einzelner Teile gehen verloren"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Der Entwurf hat zu viele Details. Bitte um einen einfacheren."
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

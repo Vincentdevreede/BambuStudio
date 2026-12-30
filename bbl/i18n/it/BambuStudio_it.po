@@ -22486,6 +22486,42 @@ msgstr "Annulla anche: %s"
 msgid "The settings are back as they were."
 msgstr "Le impostazioni sono di nuovo come prima."
 
+msgid "Drawing"
+msgstr "Disegno"
+
+msgid "drawn again"
+msgstr "ridisegnato"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d pezzi separati"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Il disegno è troppo grande per il piatto: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Il pezzo %d del disegno non può essere creato. Chiedilo di nuovo o descrivilo in modo diverso."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Del disegno non rimane nulla. Chiedilo di nuovo o descrivilo in modo diverso."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Si può ridisegnare solo ciò che l’assistente ha disegnato in questa sessione, senza modifiche successive alla forma. Chiedi invece un nuovo disegno."
+
+msgid "Design something"
+msgstr "Progetta qualcosa"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Descrivi cosa vuoi creare o aggiungi una foto"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "pittura, orecchie del brim, altezza layer variabile e impostazioni delle singole parti vanno perse"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Il disegno ha troppi dettagli. Chiedine uno più semplice."
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

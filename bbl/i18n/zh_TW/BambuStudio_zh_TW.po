@@ -22429,6 +22429,42 @@ msgstr "同時復原：%s"
 msgid "The settings are back as they were."
 msgstr "設定已恢復原狀。"
 
+msgid "Drawing"
+msgstr "設計"
+
+msgid "drawn again"
+msgstr "已重新繪製"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d 個分離的部分"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "設計對列印板來說太大：%s。"
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "無法產生設計的第 %d 個部分。請重新提問，或換一種方式描述。"
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "設計沒有剩下任何內容。請重新提問，或換一種方式描述。"
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "只能重新繪製助理在這次工作階段中繪製且之後形狀未被更改的內容。請改為要求新的設計。"
+
+msgid "Design something"
+msgstr "設計模型"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "描述你想製作的東西，或加入照片"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "繪製內容、耳狀裙邊、可變層高和單獨零件的設定將遺失"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "設計的細節過多。請要求更簡單的設計。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

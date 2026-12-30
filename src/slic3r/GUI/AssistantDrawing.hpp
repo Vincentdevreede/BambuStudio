@@ -1,0 +1,515 @@
+#ifndef slic3r_AssistantDrawing_hpp_
+#define slic3r_AssistantDrawing_hpp_
+
+#include "AssistantShapes.hpp"
+#include "libslic3r/MeshBoolean.hpp"
+#include "libslic3r/Triangulation.hpp"
+#include <nlohmann/json.hpp>
+#include <map>
+
+// Drawings of the assistant: solid and hollow pieces that become one model.
+namespace Slic3r { namespace GUI { namespace AssistantDrawing {
+
+using Json = nlohmann::json;
+using Ring = std::vector<Vec2d>; // a closed outline in mm
+
+struct Piece
+{
+    std::string shape, text;
+    bool        hole = false, smooth = false;
+    int         slot = 1, count = 1; // count: copies around the z axis of the drawing
+    Vec3d       size = Vec3d::Zero(), at = Vec3d::Zero(), turn = Vec3d::Zero();
+    double      taper = 0, corner = 0, round = 0;
+    Ring        points;
+
+    // Of a piece that normalize_assistant_reply() let through.
+    explicit Piece(const Json &row)
+    {
+        auto vec = [&row](const char *key) { return Vec3d(row[key][0], row[key][1], row[key][2]); };
+        shape  = row["shape"];
+        text   = row["text"];
+        hole   = row["hole"];
+        smooth = row["smooth"];
+        slot   = std::max(1, row["slot"].get<int>());
+        count  = std::max(1, row["count"].get<int>());
+        size   = vec("size");
+        at     = vec("at");
+        turn   = vec("turn");
+        taper  = row["taper"];
+        corner = row["corner"];
+        round  = row["round"];
+        for (size_t i = 0; i + 1 < row["points"].size(); i += 2) points.emplace_back(row["points"][i].get<double>(), row["points"][i + 1].get<double>());
+    }
+};
+
+// What the provider gets to see again later, without the fields that say nothing.
+inline Json compact(const Json &pieces)
+{
+    Json rows = Json::array();
+    for (const auto &piece : pieces) {
+        Json row = Json::object();
+        for (const auto &[key, value] : piece.items()) {
+            const bool nothing = value == Json(0) || value == Json(false) || value == Json("") || value == Json::array() || value == Json({0, 0, 0});
+            if (!nothing) row[key] = value;
+        }
+        rows.push_back(row);
+    }
+    return rows;
+}
+
+inline Polygon polygon_of(const Ring &ring)
+{
+    Polygon polygon;
+    for (const Vec2d &point : ring) polygon.points.emplace_back(Point::new_scale(point.x(), point.y()));
+    return polygon;
+}
+
+inline double cross(const Vec2d &a, const Vec2d &b) { return a.x() * b.y() - a.y() * b.x(); }
+
+inline double area(const Ring &ring)
+{
+    double twice = 0;
+    for (size_t i = 0; i < ring.size(); ++i) twice += cross(ring[i], ring[(i + 1) % ring.size()]);
+    return twice / 2;
+}
+
+inline bool simple(const Ring &ring)
+{
+    const ExPolygons parts = union_ex(Polygons{polygon_of(ring)});
+    const double     own   = std::abs(area(ring));
+    return parts.size() == 1 && parts[0].holes.empty() && std::abs(parts[0].area() * SCALING_FACTOR * SCALING_FACTOR - own) < 1e-3 * own + 1e-3;
+}
+
+inline bool convex(const Ring &ring)
+{
+    for (size_t i = 0, n = ring.size(); i < n; ++i)
+        if (cross(ring[(i + 1) % n] - ring[i], ring[(i + 2) % n] - ring[(i + 1) % n]) < -1e-9) return false;
+    return true;
+}
+
+// The separate parts of an outline that crosses or touches itself, without the crumbs. Usually it is one.
+inline ExPolygons parts_of(const Ring &ring)
+{
+    ExPolygons   parts = union_ex(Polygons{polygon_of(area(ring) < 0 ? Ring(ring.rbegin(), ring.rend()) : ring)});
+    double       total = 0;
+    for (const auto &part : parts) total += part.area();
+    const double crumb = std::min(0.01 * total, 0.5 / SCALING_FACTOR / SCALING_FACTOR);
+    for (auto &part : parts) part.holes.erase(std::remove_if(part.holes.begin(), part.holes.end(), [crumb](const Polygon &hole) { return std::abs(hole.area()) <= crumb; }), part.holes.end());
+    parts.erase(std::remove_if(parts.begin(), parts.end(), [crumb](const ExPolygon &part) { return part.area() <= crumb; }), parts.end());
+    return parts;
+}
+
+// Counterclockwise, without double points and without crossing itself. Empty if that is not one part.
+inline Ring tidy(Ring ring)
+{
+    auto spaced = [](const Ring &from) {
+        Ring to;
+        for (const Vec2d &point : from)
+            if (to.empty() || (point - to.back()).norm() > 0.01) to.push_back(point);
+        while (to.size() > 1 && (to.front() - to.back()).norm() <= 0.01) to.pop_back();
+        return to;
+    };
+    ring = spaced(ring);
+    if (ring.size() < 3) return {};
+    if (!simple(ring)) {
+        const ExPolygons parts = parts_of(ring);
+        if (parts.size() != 1 || !parts[0].holes.empty()) return {};
+        ring.clear();
+        for (const Point &point : parts[0].contour.points) ring.push_back(unscale(point));
+        ring = spaced(ring);
+        if (ring.size() < 3 || !simple(ring)) return {};
+    }
+    if (area(ring) < 0) std::reverse(ring.begin(), ring.end());
+    return area(ring) < 0.01 ? Ring() : ring;
+}
+
+// A flowing line through the points. closed: also from the last one to the first.
+inline Ring curve(const Ring &points, bool closed)
+{
+    const int n = int(points.size());
+    if (n < 3) return points;
+    auto at = [&](int i) { return closed ? points[(i + n) % n] : points[std::clamp(i, 0, n - 1)]; };
+    const int steps = std::clamp(400 / n, 4, 12);
+    Ring      line;
+    for (int i = 0; i < (closed ? n : n - 1); ++i) {
+        const Vec2d a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+        for (int k = 0; k < steps; ++k) {
+            const double t = double(k) / steps;
+            line.push_back(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t));
+        }
+    }
+    if (!closed) line.push_back(points.back());
+    return line;
+}
+
+// The same outline a bit smaller, point by point. Nothing if it does not fit any more.
+inline std::optional<Ring> inset(const Ring &ring, double by)
+{
+    const size_t n = ring.size();
+    Ring         smaller;
+    for (size_t i = 0; i < n; ++i) {
+        const Vec2d  a = (ring[i] - ring[(i + n - 1) % n]).normalized(), b = (ring[(i + 1) % n] - ring[i]).normalized();
+        const Vec2d  in_a(-a.y(), a.x()), in_b(-b.y(), b.x());
+        const double share = 1 + in_a.dot(in_b);
+        if (share < 0.1) return {};
+        smaller.push_back(ring[i] + (in_a + in_b) * (by / share));
+    }
+    for (size_t i = 0; i < n; ++i) {
+        const Vec2d edge = smaller[(i + 1) % n] - smaller[i];
+        if (edge.norm() < 0.004 || edge.dot(ring[(i + 1) % n] - ring[i]) <= 0) return {};
+    }
+    if (!simple(smaller)) return {};
+    return smaller;
+}
+
+// An outline that stands up from z = 0. taper: how much smaller it is at the top, in percent. round: the radius of
+// the upper edge.
+inline indexed_triangle_set stand_up(const Ring &ring, double height, double taper, double round)
+{
+    const Vec2d middle = unscale(polygon_of(ring).centroid());
+    auto        scaled = [&](double z) { return 1 - taper / 100 * z / height; };
+    auto        resize = [&](double by) {
+        Ring result;
+        for (const Vec2d &point : ring) result.push_back(middle + (point - middle) * by);
+        return result;
+    };
+    struct Level { double z, inset; };
+    auto levels = [&](double radius) {
+        std::vector<Level> list = {{0, 0}};
+        if (radius < height - 1e-6) list.push_back({height - radius, 0});
+        const int steps = 8;
+        for (int i = 1; radius > 0.01 && i <= steps; ++i) list.push_back({height - radius + radius * std::sin(PI / 2 * i / steps), radius * (1 - std::cos(PI / 2 * i / steps))});
+        return list;
+    };
+    round = std::clamp(round, 0., height);
+
+    if (convex(ring)) {
+        std::vector<Vec3f> points;
+        for (const Level &level : levels(round)) {
+            const double by = scaled(level.z);
+            Polygons     outline;
+            if (by > 0.002) outline = level.inset > 0 ? offset(polygon_of(resize(by)), -float(scale_(level.inset))) : Polygons{polygon_of(resize(by))};
+            if (outline.empty()) points.emplace_back(float(middle.x()), float(middle.y()), float(level.z));
+            for (const Polygon &part : outline)
+                for (const Point &point : part.points) points.emplace_back(float(unscale<double>(point.x())), float(unscale<double>(point.y())), float(level.z));
+        }
+        return its_convex_hull(points);
+    }
+
+    const bool pointed = scaled(height) < 0.02;
+    std::vector<std::pair<Ring, double>> rings;
+    for (double radius = pointed ? 0. : round;; radius = radius < 0.1 ? 0. : radius / 2) { // a smaller radius if the outline is too narrow for it
+        rings.clear();
+        bool fits = true;
+        for (const Level &level : levels(radius)) {
+            if (pointed && level.z > height / 2) continue;
+            auto part = level.inset > 0 ? inset(resize(scaled(level.z)), level.inset) : resize(scaled(level.z));
+            if (!(fits = part.has_value())) break;
+            rings.emplace_back(*part, level.z);
+        }
+        if (fits || radius == 0) break;
+    }
+    if (rings.empty()) return {};
+
+    indexed_triangle_set mesh;
+    const int            n = int(ring.size());
+    for (const auto &[outline, z] : rings)
+        for (const Vec2d &point : outline) mesh.vertices.emplace_back(float(point.x()), float(point.y()), float(z));
+    for (int level = 0; level + 1 < int(rings.size()); ++level)
+        for (int i = 0; i < n; ++i) {
+            const int a = level * n + i, b = level * n + (i + 1) % n;
+            mesh.indices.emplace_back(a, b, b + n);
+            mesh.indices.emplace_back(a, b + n, a + n);
+        }
+    auto close = [&](const Ring &outline, int first, bool up) {
+        for (const auto &corners : Triangulation::triangulate(polygon_of(outline))) {
+            const bool turns_left = cross(outline[corners[1]] - outline[corners[0]], outline[corners[2]] - outline[corners[0]]) > 0;
+            if (turns_left == up) mesh.indices.emplace_back(first + corners[0], first + corners[1], first + corners[2]);
+            else mesh.indices.emplace_back(first + corners[0], first + corners[2], first + corners[1]);
+        }
+    };
+    const int last = int(rings.size() - 1) * n;
+    close(rings.front().first, 0, false);
+    if (pointed) {
+        mesh.vertices.emplace_back(float(middle.x()), float(middle.y()), float(height));
+        for (int i = 0; i < n; ++i) mesh.indices.emplace_back(last + i, last + (i + 1) % n, int(mesh.vertices.size()) - 1);
+    } else
+        close(rings.back().first, last, true);
+    return mesh;
+}
+
+// A profile of (radius, height) goes around the z axis.
+inline indexed_triangle_set spin(Ring profile)
+{
+    double widest = 0;
+    for (Vec2d &point : profile) {
+        if (point.x() < 0.01) point.x() = 0;
+        widest = std::max(widest, point.x());
+    }
+    profile = tidy(profile);
+    if (profile.empty()) return {};
+    const int            around = std::clamp(int(widest * 6), 36, 144);
+    indexed_triangle_set mesh;
+    std::vector<int>     first;
+    for (const Vec2d &point : profile) {
+        first.push_back(int(mesh.vertices.size()));
+        for (int i = 0; i < (point.x() == 0 ? 1 : around); ++i)
+            mesh.vertices.emplace_back(float(point.x() * std::cos(2 * PI * i / around)), float(point.x() * std::sin(2 * PI * i / around)), float(point.y()));
+    }
+    for (size_t p = 0; p < profile.size(); ++p) {
+        const size_t q     = (p + 1) % profile.size();
+        const bool   p_mid = profile[p].x() == 0, q_mid = profile[q].x() == 0;
+        for (int i = 0; i < around; ++i) {
+            const int next = (i + 1) % around, a = first[p] + (p_mid ? 0 : i), b = first[p] + (p_mid ? 0 : next), c = first[q] + (q_mid ? 0 : i), d = first[q] + (q_mid ? 0 : next);
+            if (!p_mid) mesh.indices.emplace_back(a, b, d);
+            if (!q_mid) mesh.indices.emplace_back(a, d, c);
+        }
+    }
+    return mesh;
+}
+
+inline Ring ellipse(double width, double depth)
+{
+    const int corners = std::clamp(int(std::max(width, depth) * 4), 32, 128);
+    Ring      ring;
+    for (int i = 0; i < corners; ++i) ring.emplace_back(width / 2 * std::cos(2 * PI * i / corners), depth / 2 * std::sin(2 * PI * i / corners));
+    return ring;
+}
+
+// One piece at its place, without its copies. That is one mesh, or more for an outline that consists of separate parts.
+// Empty if it cannot be made.
+inline std::vector<indexed_triangle_set> make(const Piece &piece)
+{
+    Vec3d                size   = piece.size;
+    double               low    = 0; // the underside, below the place of the piece
+    indexed_triangle_set mesh;
+    std::vector<indexed_triangle_set> meshes;
+    const bool           drawn  = piece.shape == "outline" || piece.shape == "turned" || piece.shape == "text";
+    if (!drawn) {
+        if (size.y() <= 0) size.y() = piece.shape == "ring" ? size.x() / 5 : size.x();
+        if (size.z() <= 0) size.z() = piece.shape == "ring" ? size.y() : size.x();
+    }
+    if (piece.shape != "turned" && ((!drawn && std::min(size.x(), size.y()) < 0.2) || size.z() < 0.1)) return {};
+
+    if (piece.shape == "box") {
+        const double x = size.x() / 2, y = size.y() / 2, r = std::min({piece.corner, x - 0.01, y - 0.01});
+        Ring         ring;
+        for (int side = 0; side < 4; ++side) {
+            const Vec2d corner(side == 0 || side == 3 ? x - r : r - x, side < 2 ? y - r : r - y);
+            for (int i = 0; i <= (r > 0.05 ? 12 : 0); ++i) ring.push_back(r > 0.05 ? Vec2d(corner + r * Vec2d(std::cos(PI / 2 * (side + i / 12.)), std::sin(PI / 2 * (side + i / 12.)))) : Vec2d(side == 0 || side == 3 ? x : -x, side < 2 ? y : -y));
+        }
+        mesh = stand_up(ring, size.z(), piece.taper, piece.round);
+    } else if (piece.shape == "cylinder")
+        mesh = stand_up(ellipse(size.x(), size.y()), size.z(), piece.taper, piece.round);
+    else if (piece.shape == "sphere") {
+        const double radius = std::max({size.x(), size.y(), size.z()}) / 2;
+        mesh = its_make_sphere(1, std::clamp(2 * std::acos(1 - std::min(0.5, 0.01 / radius)), PI / 36, PI / 10)); // small ones need fewer triangles
+        for (auto &vertex : mesh.vertices) vertex = Vec3f(float(vertex.x() * size.x() / 2), float(vertex.y() * size.y() / 2), float((vertex.z() + 1) * size.z() / 2));
+    } else if (piece.shape == "ring") {
+        const double middle = (size.x() - size.y()) / 2;
+        if (middle < size.y() / 2 + 0.1) return {}; // no hole left
+        Ring profile = ellipse(size.y(), size.z());
+        for (Vec2d &point : profile) point += Vec2d(middle, size.z() / 2);
+        mesh = spin(profile);
+    } else if (piece.shape == "outline") {
+        const Ring line = piece.smooth ? curve(piece.points, true) : piece.points;
+        if (const Ring ring = tidy(line); !ring.empty()) meshes.push_back(stand_up(ring, size.z(), piece.taper, piece.round));
+        else if (line.size() > 2)
+            for (const ExPolygon &part : parts_of(line)) {
+                Ring own;
+                for (const Point &point : part.contour.points) own.push_back(unscale(point));
+                own = part.holes.empty() ? tidy(own) : Ring();
+                meshes.push_back(own.empty() ? AssistantShapes::body({part}, size.z()).its : stand_up(own, size.z(), piece.taper, piece.round));
+            }
+    } else if (piece.shape == "turned") {
+        if (piece.points.size() < 3) return {};
+        mesh = spin(piece.smooth ? curve(piece.points, false) : piece.points);
+        const auto box = bounding_box(mesh);
+        if (mesh.empty()) return {};
+        low      = box.min.z();
+        size.z() = box.size().z();
+    } else if (piece.shape == "text") {
+        const ExPolygons outline = AssistantShapes::text_outline(piece.text, size.y() > 0 ? size.y() : 6.);
+        if (outline.empty()) return {};
+        mesh = AssistantShapes::body(outline, size.z()).its;
+    }
+    if (meshes.empty()) meshes.push_back(std::move(mesh));
+    BoundingBoxf3 box;
+    for (auto &one : meshes) {
+        if (one.empty() || size.z() <= 0) return {};
+        if (its_volume(one) < 0) its_flip_triangles(one);
+        box.merge(bounding_box(one));
+    }
+
+    // What takes material away starts and ends just outside, so that no film stays behind on a surface it ends at.
+    // The points of an outline can lie anywhere, so what it turns around is not at 0.
+    const Vec2d middle = piece.shape == "outline" ? Vec2d(box.center().x(), box.center().y()) : Vec2d(0, 0);
+    const Vec3d half(middle.x(), middle.y(), low + size.z() / 2);
+    Transform3d place = Transform3d::Identity();
+    place.translate(piece.at + half);
+    for (int axis : {2, 1, 0}) place.rotate(Eigen::AngleAxisd(Geometry::deg2rad(piece.turn[axis]), Vec3d(Vec3d::Unit(axis))));
+    if (piece.hole) place.scale(Vec3d(1, 1, 1 + 0.02 / size.z()));
+    place.translate(-half);
+    for (auto &one : meshes) its_transform(one, place);
+    return meshes;
+}
+
+struct Result
+{
+    struct Part { int slot; TriangleMesh mesh; };
+    std::vector<Part> parts;      // one per filament
+    int               failed = 0; // the number of the piece that cannot be made, from 1
+    bool              heavy  = false; // too many triangles
+    int               loose  = 0; // separate bodies
+    BoundingBoxf3     box;
+};
+
+// The mesh operations of Bambu Studio turn every surface outwards, also that of a closed hole, which would make it
+// solid. A surface that lies in an odd number of others is that of a hole.
+inline TriangleMesh with_closed_holes(const TriangleMesh &mesh)
+{
+    auto bodies = its_split(mesh.its);
+    if (bodies.size() < 2) return mesh;
+    std::vector<BoundingBoxf3> boxes;
+    for (const auto &body : bodies) boxes.push_back(bounding_box(body));
+    std::vector<std::unique_ptr<AABBMesh>> trees(bodies.size());
+    std::vector<bool>                      inward;
+    const Vec3d                            way = Vec3d(0.313, 0.471, 0.825).normalized(); // along no axis
+    for (size_t i = 0; i < bodies.size(); ++i) {
+        const auto &corners = bodies[i].indices.front();
+        const Vec3d point   = ((bodies[i].vertices[corners[0]] + bodies[i].vertices[corners[1]] + bodies[i].vertices[corners[2]]) / 3.f).cast<double>();
+        bool        inside  = false;
+        for (size_t k = 0; k < bodies.size(); ++k) {
+            if (k == i || !boxes[k].contains(point)) continue;
+            if (!trees[k]) trees[k] = std::make_unique<AABBMesh>(bodies[k]);
+            if (trees[k]->query_ray_hits(point, way).size() % 2) inside = !inside;
+        }
+        inward.push_back(inside);
+    }
+    indexed_triangle_set all;
+    for (size_t i = 0; i < bodies.size(); ++i) {
+        if ((its_volume(bodies[i]) < 0) != inward[i]) its_flip_triangles(bodies[i]);
+        its_merge(all, bodies[i]);
+    }
+    return TriangleMesh(std::move(all));
+}
+
+// first: together one body, others: what is added to it (UNION) or taken away from it (A_NOT_B).
+inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh *> &first, const std::vector<const TriangleMesh *> &others, const char *how)
+{
+    if (first.size() == 1 && others.empty()) return *first.front();
+    std::vector<MeshBoolean::BooleanOperand> operands{first};
+    for (const auto mesh : others) operands.push_back({mesh});
+    std::vector<TriangleMesh> made;
+    bool                      failed = false;
+    try {
+        MeshBoolean::make_boolean(operands, made, how, nullptr, nullptr, [&failed]() { failed = true; });
+    } catch (const std::exception &) { failed = true; }
+    if (failed) return {};
+    TriangleMesh all;
+    for (const auto &mesh : made) all.merge(mesh);
+    return with_closed_holes(all);
+}
+
+inline std::vector<const TriangleMesh *> pointers(const std::vector<TriangleMesh> &meshes)
+{
+    std::vector<const TriangleMesh *> all;
+    for (const auto &mesh : meshes) all.push_back(&mesh);
+    return all;
+}
+
+// If they cannot become one body they stay as they are, on top of each other. That prints the same.
+inline TriangleMesh join(const std::vector<TriangleMesh> &meshes)
+{
+    if (auto whole = combine(pointers(meshes), {}, "UNION")) return *whole;
+    TriangleMesh all;
+    for (const auto &mesh : meshes) all.merge(mesh);
+    return all;
+}
+
+// The pieces in their order: a hole goes through everything that was drawn before it, and not through what comes after.
+// Where filaments overlap the later piece counts.
+inline Result build(const Json &rows)
+{
+    // Solid pieces of one filament that follow each other. The result of one operation is not always clean enough for
+    // the next one, so everything that comes later is taken out of the original pieces at once.
+    struct Run { int slot; size_t holes_before; int number; std::vector<TriangleMesh> meshes; };
+    struct Hole { int number; TriangleMesh mesh; };
+    std::vector<Run>  runs;
+    std::vector<Hole> holes;
+    Result            result;
+    int               number    = 0;
+    size_t            triangles = 0;
+
+    for (const auto &row : rows) {
+        const Piece piece(row);
+        const auto  made = make(piece);
+        ++number;
+        for (const auto &mesh : made) triangles += mesh.indices.size() * piece.count;
+        result.failed = made.empty() ? number : 0;
+        result.heavy  = triangles > 500000;
+        if (result.failed || result.heavy) return result;
+        if (!piece.hole && (runs.empty() || runs.back().slot != piece.slot || runs.back().holes_before != holes.size())) runs.push_back({piece.slot, holes.size(), number, {}});
+        for (int i = 0; i < piece.count; ++i)
+            for (const auto &mesh : made) {
+                indexed_triangle_set copy = mesh;
+                its_transform(copy, Transform3d(Eigen::AngleAxisd(2 * PI * i / piece.count, Vec3d::UnitZ())));
+                // Surfaces that should touch have to be exactly the same.
+                for (auto &vertex : copy.vertices)
+                    for (int axis = 0; axis < 3; ++axis) vertex[axis] = float(std::round(double(vertex[axis]) * 1000) / 1000);
+                its_merge_vertices(copy);
+                its_remove_degenerate_faces(copy);
+                if (piece.hole) holes.push_back({number, TriangleMesh(std::move(copy))});
+                else runs.back().meshes.emplace_back(std::move(copy));
+            }
+    }
+
+    // One part per filament, in the order in which they were last used. The slicer lets a later part win.
+    std::map<int, size_t> last;
+    for (size_t i = 0; i < runs.size(); ++i) last[runs[i].slot] = i;
+    std::map<size_t, std::vector<TriangleMesh>> bodies; // by that order
+    for (size_t i = 0; i < runs.size(); ++i) {
+        const Run        &run = runs[i];
+        BoundingBoxf3     box;
+        std::vector<Hole> later(holes.begin() + run.holes_before, holes.end());
+        for (const auto &mesh : run.meshes) box.merge(mesh.bounding_box());
+        for (size_t k = i + 1; k < runs.size(); ++k) // a later piece that ends up in an earlier part
+            if (last[runs[k].slot] < last[run.slot])
+                for (const auto &mesh : runs[k].meshes) later.push_back({runs[k].number, mesh});
+        later.erase(std::remove_if(later.begin(), later.end(), [&box](const Hole &hole) { return !box.intersects(hole.mesh.bounding_box()); }), later.end());
+
+        std::optional<TriangleMesh> body;
+        if (later.empty()) body = join(run.meshes);
+        for (int attempt = 0; !body && attempt < 3; ++attempt) {
+            std::vector<const TriangleMesh *> away;
+            for (auto &hole : later) {
+                if (attempt > 0) hole.mesh.translate(0.0017f, 0.0013f, -0.0011f); // a few thousandths of a mm avoids surfaces that coincide
+                away.push_back(&hole.mesh);
+            }
+            body = combine(pointers(run.meshes), away, "A_NOT_B");
+        }
+        if (!body) {
+            const auto culprit = std::find_if(later.begin(), later.end(), [&run](const Hole &hole) { return !combine(pointers(run.meshes), {&hole.mesh}, "A_NOT_B"); });
+            result.failed      = culprit == later.end() ? later.back().number : culprit->number;
+            return result;
+        }
+        if (!body->empty() && body->volume() >= 0.01) bodies[last[run.slot]].push_back(std::move(*body));
+    }
+
+    std::vector<TriangleMesh> all;
+    for (const auto &[order, meshes] : bodies) {
+        result.parts.push_back({runs[order].slot, join(meshes)});
+        result.box.merge(result.parts.back().mesh.bounding_box());
+        all.push_back(result.parts.back().mesh);
+    }
+    if (all.empty()) return result;
+    // How many bodies there are if the filaments do not matter. A closed hole inside has a negative volume.
+    const auto whole = combine(pointers(all), {}, "UNION");
+    for (const auto &piece : its_split((whole ? *whole : all.front()).its))
+        if (its_volume(piece) > 0.001) ++result.loose;
+    return result;
+}
+
+}}} // namespace Slic3r::GUI::AssistantDrawing
+
+#endif

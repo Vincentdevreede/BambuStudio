@@ -22491,6 +22491,42 @@ msgstr "Bunu da geri al: %s"
 msgid "The settings are back as they were."
 msgstr "Ayarlar yeniden eskisi gibi."
 
+msgid "Drawing"
+msgstr "Tasarım"
+
+msgid "drawn again"
+msgstr "yeniden çizildi"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d ayrı parça"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Tasarım plaka için çok büyük: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Tasarımın %d. parçası oluşturulamıyor. Yeniden isteyin veya farklı anlatın."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Tasarımdan geriye bir şey kalmıyor. Yeniden isteyin veya farklı anlatın."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Yalnızca asistanın bu oturumda çizdiği ve şekli sonradan değişmemiş olanlar yeniden çizilebilir. Bunun yerine yeni bir tasarım isteyin."
+
+msgid "Design something"
+msgstr "Bir şey tasarla"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Ne yapmak istediğinizi anlatın veya fotoğraf ekleyin"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "boyama, kenar kulakları, değişken katman yüksekliği ve ayrı parçaların ayarları kaybolur"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Tasarımda çok fazla ayrıntı var. Daha basit bir tasarım isteyin."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

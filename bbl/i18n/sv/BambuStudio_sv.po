@@ -22479,6 +22479,42 @@ msgstr "Ångra även: %s"
 msgid "The settings are back as they were."
 msgstr "Inställningarna är som de var igen."
 
+msgid "Drawing"
+msgstr "Ritning"
+
+msgid "drawn again"
+msgstr "ritad på nytt"
+
+#, c-format
+msgid "%d loose pieces"
+msgstr "%d lösa delar"
+
+#, c-format
+msgid "The drawing is too large for the plate: %s."
+msgstr "Ritningen är för stor för plattan: %s."
+
+#, c-format
+msgid "Piece %d of the drawing cannot be made. Ask for it again, or describe it differently."
+msgstr "Del %d av ritningen kan inte skapas. Fråga igen eller beskriv den på ett annat sätt."
+
+msgid "Nothing is left of the drawing. Ask for it again, or describe it differently."
+msgstr "Inget blir kvar av ritningen. Fråga igen eller beskriv den på ett annat sätt."
+
+msgid "Only what the assistant drew in this session, without later changes to its shape, can be drawn again. Ask for a new drawing instead."
+msgstr "Endast det som assistenten har ritat i den här sessionen, utan senare ändringar av formen, kan ritas på nytt. Be om en ny ritning i stället."
+
+msgid "Design something"
+msgstr "Designa något"
+
+msgid "Describe what you want to make, or add a photo"
+msgstr "Beskriv vad du vill göra eller lägg till ett foto"
+
+msgid "painting, brim ears, a variable layer height and settings of separate parts are lost"
+msgstr "målning, brim-öron, variabel lagerhöjd och inställningar för enskilda delar går förlorade"
+
+msgid "The drawing has too much detail. Ask for a simpler one."
+msgstr "Ritningen har för många detaljer. Be om en enklare."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 
