@@ -22512,6 +22512,116 @@ msgstr "%s は Bambu Lab の署名がないため、プリンターがこのア�
 msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
 msgstr "これは Bambu Studio ではないか、ファイルをプログラムとして実行する権限がありません。"
 
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "プロジェクトが置き換えられたか空になったため、新しい会話を始めます。前の会話は「以前の会話」にあります。"
+
+msgid "This conversation cannot be opened."
+msgstr "この会話を開けません。"
+
+msgid "Earlier conversations"
+msgstr "以前の会話"
+
+msgid "There are no earlier conversations."
+msgstr "以前の会話はありません。"
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "写真を除き、このコンピューターにのみ保存されます。最新の50件が残ります。"
+
+msgid "Click again to delete everything"
+msgstr "すべて削除するにはもう一度クリック"
+
+msgid "centered"
+msgstr "中央揃え"
+
+msgid "centered from left to right"
+msgstr "左右の中央揃え"
+
+msgid "centered from front to back"
+msgstr "前後の中央揃え"
+
+msgid "left sides in line"
+msgstr "左側を揃える"
+
+msgid "right sides in line"
+msgstr "右側を揃える"
+
+msgid "fronts in line"
+msgstr "前面を揃える"
+
+msgid "backs in line"
+msgstr "背面を揃える"
+
+msgid "tops at the same height"
+msgstr "上面を同じ高さに"
+
+msgid "undersides at the same height"
+msgstr "底面を同じ高さに"
+
+msgid "middles at the same height"
+msgstr "中心を同じ高さに"
+
+msgid "placed on top"
+msgstr "上に配置"
+
+msgid "It is not clear how to merge."
+msgstr "どのように結合するのかが不明です。"
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%sには穴があるため、別のオブジェクトから差し引けません。"
+
+#, c-format
+msgid "take away %s"
+msgstr "%sを差し引く"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "%sと1つのオブジェクトにする"
+
+msgid "No size was given."
+msgstr "サイズが指定されていません。"
+
+#, c-format
+msgid "new size %s"
+msgstr "新しいサイズ %s"
+
+msgid "It is not clear how to align."
+msgstr "どのように揃えるのかが不明です。"
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "パーツはパーツ同士で揃えます。オブジェクト全体を動かすには、オブジェクトを指定してください。"
+
+msgid "There is nothing to align this with."
+msgstr "揃える相手がありません。"
+
+#, c-format
+msgid "compared with %s"
+msgstr "%sを基準に"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "複数のコピーがあるオブジェクトは揃えられません。"
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "オブジェクトはプレートの上に浮かせられません。1つのオブジェクトにすることも依頼してください。"
+
+msgid "on the plate"
+msgstr "プレート上"
+
+msgid "It is not clear what the part should become."
+msgstr "パーツを何にするのかが不明です。"
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "負にできるのはオブジェクトのパーツだけです。あるオブジェクトを別のオブジェクトから差し引くよう依頼してください。"
+
+msgid "becomes solid"
+msgstr "ソリッドになります"
+
+msgid "becomes negative, so it takes material away"
+msgstr "負のパーツになり、材料を取り除きます"
+
+msgid "becomes a modifier"
+msgstr "モディファイアになります"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

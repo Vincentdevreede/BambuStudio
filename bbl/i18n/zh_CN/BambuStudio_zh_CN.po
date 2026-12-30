@@ -22502,6 +22502,116 @@ msgstr "%s 没有 Bambu Lab 的签名，因此打印机可能会拒绝此应用�
 msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
 msgstr "这不是 Bambu Studio，或者该文件没有作为程序运行的权限。"
 
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "项目已被替换或清空，因此这是一个新对话。之前的对话在“以前的对话”中。"
+
+msgid "This conversation cannot be opened."
+msgstr "无法打开此对话。"
+
+msgid "Earlier conversations"
+msgstr "以前的对话"
+
+msgid "There are no earlier conversations."
+msgstr "没有以前的对话。"
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "对话仅保存在这台电脑上，不含照片。保留最近 50 个。"
+
+msgid "Click again to delete everything"
+msgstr "再次点击以全部删除"
+
+msgid "centered"
+msgstr "居中"
+
+msgid "centered from left to right"
+msgstr "左右居中"
+
+msgid "centered from front to back"
+msgstr "前后居中"
+
+msgid "left sides in line"
+msgstr "左侧对齐"
+
+msgid "right sides in line"
+msgstr "右侧对齐"
+
+msgid "fronts in line"
+msgstr "前面对齐"
+
+msgid "backs in line"
+msgstr "后面对齐"
+
+msgid "tops at the same height"
+msgstr "顶面同高"
+
+msgid "undersides at the same height"
+msgstr "底面同高"
+
+msgid "middles at the same height"
+msgstr "中心同高"
+
+msgid "placed on top"
+msgstr "放在上面"
+
+msgid "It is not clear how to merge."
+msgstr "不清楚如何合并。"
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s 自身有孔，因此不能从其他对象中减去。"
+
+#, c-format
+msgid "take away %s"
+msgstr "减去 %s"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "与 %s 合为一个对象"
+
+msgid "No size was given."
+msgstr "未指定尺寸。"
+
+#, c-format
+msgid "new size %s"
+msgstr "新尺寸 %s"
+
+msgid "It is not clear how to align."
+msgstr "不清楚如何对齐。"
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "零件之间相互对齐。要移动整个对象，请指明对象。"
+
+msgid "There is nothing to align this with."
+msgstr "没有可以对齐的参照。"
+
+#, c-format
+msgid "compared with %s"
+msgstr "相对于 %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "有多个副本的对象无法对齐。"
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "对象不能悬浮在打印板上方。请同时要求把它们合为一个对象。"
+
+msgid "on the plate"
+msgstr "在打印板上"
+
+msgid "It is not clear what the part should become."
+msgstr "不清楚零件应变成什么。"
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "只有对象的零件可以变为负零件。请要求从一个对象中减去另一个对象。"
+
+msgid "becomes solid"
+msgstr "变为实体"
+
+msgid "becomes negative, so it takes material away"
+msgstr "变为负零件，即去除材料"
+
+msgid "becomes a modifier"
+msgstr "变为修改器"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

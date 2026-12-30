@@ -41,6 +41,11 @@ svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:roun
 header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px}
 header h1{flex:1;font-size:15px}
 #chat{flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-gutter:stable;padding:14px 10px 12px 16px;display:flex;flex-direction:column;gap:14px}
+#history{flex:1 1 0;min-height:0;overflow-y:auto;padding:6px 10px 12px 16px;display:flex;flex-direction:column;gap:8px}
+#history>*{flex:none}
+#history .row{display:flex;align-items:center;gap:4px}
+#history .row button:first-child{flex:1;height:auto;padding:8px 12px;text-align:left}
+#history .row span{display:block}
 #chat>*{flex:none;user-select:text;animation:in .18s ease-out}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
 .start{margin-top:auto;display:flex;flex-direction:column;gap:8px}
@@ -124,10 +129,12 @@ textarea::placeholder{color:var(--muted)}
 <body>
 <header>
   <h1 data-t>AI assistant</h1>
+  <button class="icon" id="past" type="button" title="Earlier conversations" aria-label="Earlier conversations" aria-expanded="false"><svg width="18" height="18"><path d="M3.2 6.2A6.5 6.5 0 1 1 2.5 9.5M2.5 3v3.5H6M9 5.5V9l2.5 1.8"/></svg></button>
   <button class="icon" id="new" type="button" title="New conversation" aria-label="New conversation"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
   <button class="icon" id="close" type="button" title="Close (Ctrl+Alt+K)" aria-label="Close panel"><svg width="18" height="18"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg></button>
 </header>
 <main id="chat" aria-live="polite"></main>
+<div id="history" role="region" aria-label="Earlier conversations" hidden></div>
 <footer>
   <div id="menu" role="dialog" aria-label="Provider, model and effort" hidden></div>
   <div class="context"><svg width="16" height="16" stroke-width="1.3"><path d="M8 1.5l5.5 3v7L8 14.5l-5.5-3v-7zM2.5 4.5L8 7.5l5.5-3M8 7.5v7"/></svg><span class="cut" id="context"></span></div>
@@ -292,6 +299,25 @@ function menuView() {
     el('div', { className: 'efforts' }, ...s.efforts.map(e => el('button', { type: 'button', pressed: e.on, onclick: () => send('effort', { id: e.id }) }, e.label)))];
 }
 
+// Earlier conversations, in place of the current one.
+function openHistory(open) {
+  $('history').hidden = !open;
+  $('chat').hidden = open;
+  $('past').setAttribute('aria-expanded', open);
+  if (open) send('chats');
+  else $('chat').scrollTop = $('chat').scrollHeight;
+}
+function chats(rows) {
+  const when = seconds => new Date(seconds * 1000).toLocaleString(document.documentElement.lang, { dateStyle: 'medium', timeStyle: 'short' });
+  const all = button(t('Delete all'), () => { if (all.dataset.sure) return send('forget-all'); all.dataset.sure = 1; all.textContent = t('Click again to delete everything'); });
+  $('history').replaceChildren(el('h2', {}, t('Earlier conversations')), ...(rows.length ? rows.map(r => {
+    const gone = el('button', { type: 'button', className: 'icon', title: t('Delete'), ariaLabel: t('Delete') + ': ' + r.title, onclick: () => send('forget', { id: r.id }) });
+    gone.innerHTML = '<svg width="16" height="16"><path d="M2.5 4.5h11M6 4.5v-2h4v2M4 4.5l.6 9h6.8l.6-9M6.7 7v4M9.3 7v4"/></svg>';
+    return el('div', { className: 'row' }, el('button', { type: 'button', title: r.title, onclick: () => { openHistory(false); send('open-chat', { id: r.id }); } },
+      el('span', { className: 'cut' }, r.title), el('span', { className: 'small cut' }, (r.project ? r.project + ', ' : '') + when(r.time))), gone);
+  }) : [el('p', {}, t('There are no earlier conversations.'))]), el('p', { className: 'small' }, t('They are only kept on this computer, without photos. The last 50 stay.')), ...(rows.length ? [all] : []));
+}
+
 function drawMenu() {
   const top = $('menu').scrollTop;
   $('menu').hidden = !menu;
@@ -371,6 +397,7 @@ function ask(text, example = false) {
   text = text.trim() || (!photo ? '' : wish === 'design' ? t('Design something') : t('What went wrong with this print?'));
   if (!text) return false;
   openMenu(false);
+  if (!$('history').hidden) openHistory(false);
   if (photo) store('small' + photo.id, photo.small);
   send('ask', { text, example, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
   keepSent(photo ? { ...photo, at: Date.now() } : null);
@@ -434,7 +461,8 @@ $('input').addEventListener('keydown', e => {
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');
-$('new').onclick = () => { openMenu(false); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
+$('past').onclick = () => { openMenu(false); openHistory($('history').hidden); };
+$('new').onclick = () => { openMenu(false); openHistory(false); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
 $('close').onclick = () => send('close');
 $('choice').onclick = () => openMenu(!menu);
 $('more').onclick = () => { more = !more; drawShared(); };
@@ -449,6 +477,7 @@ document.addEventListener('keydown', e => {
     const edit = { c: 'copy', x: 'cut', a: 'selectAll', z: e.shiftKey ? 'redo' : 'undo', v: 'paste' }[e.key.toLowerCase()];
     if (edit) { e.preventDefault(); edit === 'paste' ? send('paste') : document.execCommand(edit); }
   }
+  if (e.key === 'Escape' && !menu && !$('history').hidden) { openHistory(false); $('past').focus(); }
   if (e.key === 'Escape' && menu) { openMenu(false); $('choice').focus(); }
   if (command && e.altKey && !e.getModifierState('AltGraph') && e.code === 'KeyK') { e.preventDefault(); send('close'); }
   // Browser shortcuts that make no sense in a panel.

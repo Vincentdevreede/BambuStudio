@@ -22551,6 +22551,116 @@ msgstr "%s tidak ditandatangani oleh Bambu Lab, sehingga printer Anda dapat meno
 msgid "This is not Bambu Studio, or the file is not allowed to run as a program."
 msgstr "Ini bukan Bambu Studio, atau file tidak diizinkan berjalan sebagai program."
 
+msgid "The project was replaced or cleared, so this is a new conversation. The previous one is under Earlier conversations."
+msgstr "Proyek diganti atau dikosongkan, jadi ini percakapan baru. Yang sebelumnya ada di Percakapan sebelumnya."
+
+msgid "This conversation cannot be opened."
+msgstr "Percakapan ini tidak dapat dibuka."
+
+msgid "Earlier conversations"
+msgstr "Percakapan sebelumnya"
+
+msgid "There are no earlier conversations."
+msgstr "Tidak ada percakapan sebelumnya."
+
+msgid "They are only kept on this computer, without photos. The last 50 stay."
+msgstr "Hanya disimpan di komputer ini, tanpa foto. 50 yang terakhir tetap ada."
+
+msgid "Click again to delete everything"
+msgstr "Klik lagi untuk menghapus semua"
+
+msgid "centered"
+msgstr "di tengah"
+
+msgid "centered from left to right"
+msgstr "di tengah dari kiri ke kanan"
+
+msgid "centered from front to back"
+msgstr "di tengah dari depan ke belakang"
+
+msgid "left sides in line"
+msgstr "sisi kiri sejajar"
+
+msgid "right sides in line"
+msgstr "sisi kanan sejajar"
+
+msgid "fronts in line"
+msgstr "sisi depan sejajar"
+
+msgid "backs in line"
+msgstr "sisi belakang sejajar"
+
+msgid "tops at the same height"
+msgstr "sisi atas sama tinggi"
+
+msgid "undersides at the same height"
+msgstr "sisi bawah sama tinggi"
+
+msgid "middles at the same height"
+msgstr "bagian tengah sama tinggi"
+
+msgid "placed on top"
+msgstr "diletakkan di atas"
+
+msgid "It is not clear how to merge."
+msgstr "Tidak jelas cara menggabungkannya."
+
+#, c-format
+msgid "%s has a hole of its own, so it cannot be taken away from another object."
+msgstr "%s memiliki lubang sendiri, jadi tidak dapat dikurangkan dari objek lain."
+
+#, c-format
+msgid "take away %s"
+msgstr "kurangi dengan %s"
+
+#, c-format
+msgid "make one object with %s"
+msgstr "jadikan satu objek dengan %s"
+
+msgid "No size was given."
+msgstr "Tidak ada ukuran yang diberikan."
+
+#, c-format
+msgid "new size %s"
+msgstr "ukuran baru %s"
+
+msgid "It is not clear how to align."
+msgstr "Tidak jelas cara menyejajarkannya."
+
+msgid "Parts are aligned with each other. To move the whole object, ask for the object."
+msgstr "Bagian disejajarkan satu sama lain. Untuk memindahkan seluruh objek, mintalah objeknya."
+
+msgid "There is nothing to align this with."
+msgstr "Tidak ada acuan untuk menyejajarkan ini."
+
+#, c-format
+msgid "compared with %s"
+msgstr "terhadap %s"
+
+msgid "An object with several copies cannot be aligned."
+msgstr "Objek dengan beberapa salinan tidak dapat disejajarkan."
+
+msgid "An object cannot float above the plate. Ask to make them one object as well."
+msgstr "Objek tidak dapat melayang di atas pelat. Mintalah juga agar dijadikan satu objek."
+
+msgid "on the plate"
+msgstr "di pelat"
+
+msgid "It is not clear what the part should become."
+msgstr "Tidak jelas bagian ini harus menjadi apa."
+
+msgid "Only a part of an object can become negative. To take one object away from another, ask for that."
+msgstr "Hanya bagian dari objek yang dapat menjadi negatif. Mintalah untuk mengurangi satu objek dari yang lain."
+
+msgid "becomes solid"
+msgstr "menjadi padat"
+
+msgid "becomes negative, so it takes material away"
+msgstr "menjadi negatif, jadi mengurangi material"
+
+msgid "becomes a modifier"
+msgstr "menjadi pengubah"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 
