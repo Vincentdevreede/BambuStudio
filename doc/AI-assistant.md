@@ -133,7 +133,7 @@ project clears the conversation and the proposal.
   itself, or when another window of Bambu Studio is open. For this the app looks in every sentence for a verb that fits the
   action, or for a general verb such as "set" together with the subject. So "Set the infill to 30%" gives no permission to
   change the walls, and "Should I increase the infill?" is not an instruction. This works in all languages of Bambu Studio.
-  If the app does not recognise an instruction, you simply confirm it.
+  If the app does not recognise an instruction, you simply confirm it. That also goes for a sentence that says "not".
 - Claude gets no tools, MCP servers or user settings. For Codex the shell, apps, plugins, browser, subagents and web search
   are switched off, and the sandbox stays read-only.
 - The process gets a fixed list of environment variables, so no API keys or tokens of other programs. Proxy settings are
@@ -221,6 +221,11 @@ In the app, with a copy of a project and a separate `--datadir`:
 - Restore applies to the last instruction, until the project changes again. Selecting, saving and slicing do not count as a
   change. A setting that you change yourself afterwards stays as it is.
 - If you change something during a comparison, open another plate or close the panel, the comparison stops. Your change stays.
+  It also stops when you save, export or print, so that the settings it tries out do not end up there. Slice again to export
+  or print the sliced plate.
+- Removing, renaming, assigning a filament and support can be about one part. Everything else changes the whole object; split it
+  first, or change the part by hand.
+- Layer heights stay within what the nozzle can print, and the bed within the limit of the printer.
 - Slicing, arranging and comparing apply to the current plate, even if the button is set to **Slice all**.
 - If a plate has its own build plate type, the assistant changes that one. A plate's own print sequence or spiral vase is
   yours to change.
