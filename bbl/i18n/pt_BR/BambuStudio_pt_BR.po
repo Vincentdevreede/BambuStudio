@@ -22500,6 +22500,10 @@ msgstr "Não sobraria nada de %s ao redor deste furo."
 msgid "There is no room for this on the plate."
 msgstr "Não há espaço para isto na placa."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Desfazer também: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
 

@@ -85,6 +85,8 @@ input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--go)}
 .done.odd{background:none;border:1px solid var(--warn)}
 .done div{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
 .done b{display:block;line-height:1.3}
+.done.undone{opacity:.55}
+.also{margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .problem{padding:14px;border:1px solid var(--warn);border-radius:10px;display:flex;flex-direction:column;gap:10px}
 
 footer{position:relative;padding:4px 16px 12px;display:flex;flex-direction:column;gap:8px}
@@ -206,16 +208,16 @@ function message(m) {
   if (m.kind === 'done') {
     const icon = el('span');
     icon.innerHTML = m.ok ? '<svg width="20" height="20" style="display:block;stroke:#fff;stroke-width:2"><circle cx="10" cy="10" r="10" fill="#1b8844" stroke="none"/><path d="M5.5 10.5l3 3 6-6.5"/></svg>' : '';
-    return el('div', { className: m.ok ? 'done' : 'done odd' }, m.ok ? icon : null,
+    return el('div', { className: 'done' + (m.ok ? '' : ' odd') + (m.undone ? ' undone' : '') }, m.ok ? icon : null,
       el('div', {}, el('b', {}, m.title), el('span', { className: 'small' }, m.detail)),
-      m.id && m.id === state.undo ? button(t('Restore'), () => send('undo')) : null);
+      m.id && m.id === state.undo ? button(t('Restore'), () => send('undo', { id: m.id })) : null);
   }
   if (m.kind === 'compare') return el('div', { className: 'card' }, el('h2', {}, t('Comparison')), el('div', {}, ...m.rows.map(r =>
     el('div', { className: 'try' }, el('div', { className: 'what' }, el('b', {}, r.title), el('span', { className: 'small' }, r.detail)),
       el('div', { className: 'result' }, el(r.fastest ? 'b' : 'span', { title: r.fastest ? t('Fastest') : '' }, r.time), el(r.leanest ? 'b' : 'span', { title: r.leanest ? t('Least filament') : '' }, r.grams)),
       r.index < 0 || !r.ok ? el('span', { className: 'gap' }) : button(t('Use this'), () => send('use', { id: m.id, index: r.index }), m.id === state.compare ? '' : 'gone')))),
     el('p', {}, t('Bold is the fastest or the most economical. Your settings have not been changed.')));
-  return el('div', { className: 'note' }, m.text);
+  return el('div', { className: 'note' }, m.text, m.next && m.next === state.undo ? el('div', {}, button(t('Also restore: %s', m.title), () => send('undo', { id: m.next }), 'also')) : null);
 }
 
 function startView() {

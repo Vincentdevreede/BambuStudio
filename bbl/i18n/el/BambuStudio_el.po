@@ -22494,6 +22494,10 @@ msgstr "Γύρω από αυτή την τρύπα δεν θα έμενε τίπ
 msgid "There is no room for this on the plate."
 msgstr "Δεν υπάρχει χώρος για αυτό στην πλάκα."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Αναίρεση και του: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

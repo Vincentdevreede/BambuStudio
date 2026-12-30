@@ -22468,6 +22468,10 @@ msgstr "Inget av %s skulle bli kvar runt det här hålet."
 msgid "There is no room for this on the plate."
 msgstr "Det finns ingen plats för detta på plattan."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Ångra även: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

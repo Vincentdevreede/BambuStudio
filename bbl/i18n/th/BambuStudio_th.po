@@ -22474,6 +22474,10 @@ msgstr "จะไม่มีส่วนใดของ %s เหลืออ�
 msgid "There is no room for this on the plate."
 msgstr "ไม่มีที่ว่างสำหรับสิ่งนี้บนเพลต"
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "เลิกทำสิ่งนี้ด้วย: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

@@ -22484,6 +22484,10 @@ msgstr "Rond dit gat zou er niets van %s overblijven."
 msgid "There is no room for this on the plate."
 msgstr "Hier is geen ruimte voor op het printbed."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Ook herstellen: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 

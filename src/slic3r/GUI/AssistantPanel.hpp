@@ -69,12 +69,18 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     CustomGCode::Info      m_requested_layers;
     Selection::IndicesList m_requested_selection;
 
-    // The last applied change: what to take back, and the project before it to verify that.
-    int                     m_undo_id = 0; // 0: nothing to undo
-    size_t                  m_undo_step = 0, m_undo_base = 0; // step of the undo history after and before the change
-    SettingsChange          m_undo_settings;
-    Json                    m_before;
-    std::vector<ObjectLook> m_before_look;
+    // An applied change: what to take back, and the project before it to verify that.
+    struct Change
+    {
+        int                     id = 0;
+        std::string             title, summary;
+        size_t                  step = 0, base = 0; // step of the undo history after and before the change
+        SettingsChange          settings;
+        Json                    before;
+        std::vector<ObjectLook> before_look;
+    };
+    Change              m_change;  // that is being made
+    std::vector<Change> m_changes; // that can be taken back, the last one first
 
     // Steps that take a while and run one after the other: orient, arrange, slice.
     std::vector<Step>       m_applied, m_queue;
@@ -105,18 +111,16 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     {
         if (m_epoch == assistant_project_epoch) return;
         m_epoch      = assistant_project_epoch;
-        m_undo_id    = 0;
         m_compare_id = 0;
         // Only if these are still exactly the settings of a trial, and not those of a new project.
         if (!m_trial.full.empty() && wxGetApp().preset_bundle->prints.get_edited_preset().name == m_trial.process && print_config().diff(m_trial.full).empty())
             restore_settings(wxGetApp().plater(), m_trial);
         m_trial      = {};
-        m_before     = nullptr;
+        m_change     = {};
         m_last_slice = nullptr;
         m_queue.clear();
         m_applied.clear();
         m_steps.clear();
-        m_undo_settings = {};
         m_started = false;
         const bool used = !m_messages.empty();
         reset_conversation();
@@ -141,6 +145,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         m_original     = nullptr;
         m_conversation = Json::array();
         m_messages     = Json::array();
+        m_changes.clear();
     }
 
     // Remembers a turn for the next question. The oldest turns make room for new ones, but not for a
@@ -616,13 +621,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             m_queue = steps;
             return;
         }
-        // Kept in case it fails; then the change before this one can still be undone.
-        const auto earlier = std::make_tuple(m_undo_id, m_before, m_before_look, m_undo_base, m_undo_settings);
-        m_undo_id       = 0;
-        m_before        = capture_objects(p);
-        m_before_look   = look(p);
-        m_undo_base     = next_undo(p);
-        m_undo_settings = {};
+        m_change             = {};
+        m_change.before      = capture_objects(p);
+        m_change.before_look = look(p);
+        m_change.base        = next_undo(p);
         const unsigned epoch = m_epoch;
         const wxWeakRef<AssistantPanel> alive(this);
         // Bambu Studio can show a dialog in here, and with that run our timer.
@@ -630,18 +632,17 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const wxString failure  = change_model(p, steps);
         const auto     settings = failure.empty() ? change_settings(p, steps) : SettingsChange();
         if (!failure.empty()) {
-            for (int i = 0; i < 6 && next_undo(p) != m_undo_base && p->can_undo(); ++i) p->undo();
+            for (int i = 0; i < 6 && next_undo(p) != m_change.base && p->can_undo(); ++i) p->undo();
             sync_plate(p);
         }
         if (!alive) return;
         m_applying      = false;
         if (epoch != assistant_project_epoch) return follow_project();
         if (!failure.empty()) {
-            std::tie(m_undo_id, m_before, m_before_look, m_undo_base, m_undo_settings) = earlier;
             add_turn("app", "Not carried out. " + utf(failure));
             return say(failure == cancelled() ? failure : _L("Nothing was changed.") + " " + failure);
         }
-        m_undo_settings = settings;
+        m_change.settings = settings;
         for (const auto &step : steps) (step.runs_later() ? m_queue : m_applied).push_back(step);
         if (m_queue.empty() || m_queue.front().type == "slice") report(p);
     }
@@ -654,16 +655,14 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         bool ok = true;
         const bool removed = std::all_of(m_applied.begin(), m_applied.end(), [](const Step &step) { return step.type == "remove" && step.part >= 0; });
         if (removed) {
-            auto expected = m_before_look;
+            auto expected = m_change.before_look;
             std::vector<std::pair<int, int>> parts;
             for (const auto &step : m_applied) parts.emplace_back(step.object, step.part);
             std::sort(parts.rbegin(), parts.rend());
             for (const auto &[object, part] : parts) expected[object].second.erase(expected[object].second.begin() + part);
             ok = same_look(look(p), expected);
         }
-        const wxString other = differences(m_applied, m_undo_settings);
-        m_undo_step = next_undo(p);
-        m_undo_id   = ++m_last_id;
+        const wxString other = differences(m_applied, m_change.settings);
 
         std::string title, detail;
         if (removed) {
@@ -681,7 +680,14 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         }
         detail += utf(wxString(other).Trim(m_applied.size() == 1));
         add_turn("app", ok ? "Carried out on the order of the user:\n" + summary(m_applied) + "\n" + utf(other) : "The result differs from the proposal: " + summary(m_applied));
-        m_messages.push_back({{"kind", "done"}, {"id", m_undo_id}, {"ok", ok}, {"title", title}, {"detail", detail}});
+        m_change.id      = ++m_last_id;
+        m_change.step    = next_undo(p);
+        m_change.title   = title;
+        m_change.summary = summary(m_applied);
+        m_messages.push_back({{"kind", "done"}, {"id", m_change.id}, {"ok", ok}, {"title", title}, {"detail", detail}});
+        m_changes.push_back(std::move(m_change));
+        if (m_changes.size() > 50) m_changes.erase(m_changes.begin());
+        m_change = {};
         m_applied.clear();
     }
 
@@ -889,26 +895,46 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (!stats.is_null() || (m_sliced && m_quiet > 8) || assistant_ticks() - m_started_at > 15000) finish_slice(p, stats);
     }
 
-    void undo()
+    // The change that can be taken back now: the last one in the undo history of Bambu Studio. A change of the user that
+    // came later hides it, until that is undone.
+    const Change *undoable(Plater *p) const
     {
-        auto p = wxGetApp().plater();
-        if (!m_undo_id || !idle() || working()) return;
-        const bool model = m_undo_step != m_undo_base;
-        if (!make_ready(p, model || m_undo_settings.plate >= 0) || m_undo_step != next_undo(p) || (model && !p->can_undo()))
+        const size_t step = next_undo(p);
+        const auto   it   = std::find_if(m_changes.rbegin(), m_changes.rend(), [&](const Change &change) { return change.step == step; });
+        return it == m_changes.rend() ? nullptr : &*it;
+    }
+
+    // Takes back one change. After that the one before it can be taken back.
+    void undo(int id)
+    {
+        auto       p    = wxGetApp().plater();
+        const auto last = undoable(p);
+        if (!last || last->id != id || !idle() || working()) return; // such as a second click
+        const Change change = *last;
+        const bool   model  = change.step != change.base;
+        if (!make_ready(p, model || change.settings.plate >= 0) || change.step != next_undo(p) || (model && !p->can_undo()))
             return say(_L("Restoring is not possible now. Close any open tool and wait until slicing is done, or use Ctrl+Z in the 3D view."));
-        m_undo_id  = 0;
+        m_changes.erase(std::find_if(m_changes.begin(), m_changes.end(), [&](const Change &other) { return other.id == id; }));
         m_proposal = nullptr;
         m_applying = true;
         const wxWeakRef<AssistantPanel> alive(this);
-        for (int i = 0; i < 6 && next_undo(p) != m_undo_base && p->can_undo(); ++i) p->undo();
+        for (int i = 0; i < 6 && next_undo(p) != change.base && p->can_undo(); ++i) p->undo();
         sync_plate(p);
-        const bool settings = restore_settings(p, m_undo_settings);
+        const bool settings = restore_settings(p, change.settings);
         if (!alive) return;
         m_applying = false;
-        add_turn("app", "The user has undone the last change.");
-        const bool same = capture_objects(p) == m_before && same_look(look(p), m_before_look);
+        if (m_epoch != assistant_project_epoch) return follow_project();
+        add_turn("app", "The user has undone this change:\n" + change.summary);
+        for (auto &message : m_messages)
+            if (message["kind"] == "done" && message["id"] == id) message["undone"] = true;
+        const bool same = capture_objects(p) == change.before && same_look(look(p), change.before_look);
         say(same && settings ? _L("Restored. Everything is back as it was.") : same ? _L("The model was restored, but a setting was changed in the meantime. Check the print settings.")
                              : _L("Undone, but the project differs from how it was before. Check the model."));
+        // The change before it can be far up in the conversation.
+        if (const auto next = undoable(p); next && !m_messages.empty() && m_messages.back()["kind"] == "note") {
+            m_messages.back()["next"]  = next->id;
+            m_messages.back()["title"] = next->title;
+        }
     }
 
     // ---- Page ---------------------------------------------------------------------------------
@@ -917,8 +943,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         const auto &chosen = m_providers[m_choice];
         const auto  name   = std::string(assistant_providers()[m_choice].name);
         const bool  running = !idle() || working();
+        const auto  last    = running ? nullptr : undoable(p);
         Json state = {{"dark", wxGetApp().dark_mode()}, {"name", name}, {"messages", m_messages}, {"running", running}, {"draft", m_draft},
-                      {"undo", running ? 0 : m_undo_id}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
+                      {"undo", last ? last->id : 0}, {"compare", running ? 0 : m_compare_id}, {"problem", nullptr}, {"proposal", nullptr}, {"working", nullptr},
                       {"providers", Json::array()}, {"models", Json::array()}, {"efforts", Json::array()}};
 
         for (size_t i = 0; i < m_providers.size(); ++i) {
@@ -1000,6 +1027,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             L("AI assistant"),
             L("New conversation"),
             L("Close (Ctrl+Alt+K)"),
+            L("Also restore: %s"),
             L("Close panel"),
             L("Provider, model and effort"),
             L("Your question"),
@@ -1121,8 +1149,8 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         else if (action == "paste")
             paste_photo();
 #endif
-        else if (action == "undo")
-            undo();
+        else if (action == "undo" && message.contains("id") && message["id"].is_number_integer())
+            undo(message["id"].get<int>());
         else if (action == "model")
             set_model(text("id"), flag("confirmed"));
         else if (action == "effort")
@@ -1228,7 +1256,6 @@ class AssistantPanel final : public wxPanel, private AssistantProject
         if (!IsShown() && !m_applying) return;
         if (m_applying) return draw(p);
         work(p);
-        if (m_undo_id && m_undo_step != next_undo(p)) m_undo_id = 0;
         if (m_proposal.is_object() && changes_model(m_steps) && (p->get_active_snapshot_time() != m_requested_at || p->get_selection().get_volume_idxs() != m_requested_selection)) {
             m_proposal = nullptr;
             say(_L("Proposal expired: the project or the selection has changed."));

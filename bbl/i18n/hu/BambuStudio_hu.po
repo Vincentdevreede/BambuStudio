@@ -22479,6 +22479,10 @@ msgstr "E lyuk körül semmi sem maradna ebből: %s."
 msgid "There is no room for this on the plate."
 msgstr "Ennek nincs hely a tálcán."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Ennek visszavonása is: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

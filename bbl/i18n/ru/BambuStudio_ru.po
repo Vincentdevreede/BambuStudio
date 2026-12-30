@@ -22734,6 +22734,10 @@ msgstr "Вокруг этого отверстия от %s ничего не о�
 msgid "There is no room for this on the plate."
 msgstr "Для этого нет места на печатной пластине."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Отменить также: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

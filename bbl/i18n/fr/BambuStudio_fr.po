@@ -22470,6 +22470,10 @@ msgstr "Il ne resterait rien de %s autour de ce trou."
 msgid "There is no room for this on the plate."
 msgstr "Il n'y a pas de place pour cela sur le plateau."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Annuler aussi : %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

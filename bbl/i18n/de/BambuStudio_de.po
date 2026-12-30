@@ -22486,6 +22486,10 @@ msgstr "Um dieses Loch herum würde von %s nichts übrig bleiben."
 msgid "There is no room for this on the plate."
 msgstr "Dafür ist auf der Druckplatte kein Platz."
 
+#, c-format
+msgid "Also restore: %s"
+msgstr "Auch rückgängig machen: %s"
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

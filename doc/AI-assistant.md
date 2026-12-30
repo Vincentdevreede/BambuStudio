@@ -220,7 +220,8 @@ In the app, with a copy of a project and a separate `--datadir`:
 - A rotated object can sometimes only be scaled by the same amount in all directions.
 - Nothing can be changed during slicing, or while a tool with its own undo history is open. A proposal then stays as it is.
   From Preview the app switches to Prepare by itself when needed.
-- Restore applies to the last instruction, until the project changes again. Selecting, saving and slicing do not count as a
+- Restore takes back the last instruction, and after that the one before it, up to the start of the conversation. After a
+  change of your own to the model you first undo that one, with Ctrl+Z. Selecting, saving and slicing do not count as a
   change. A setting that you change yourself afterwards stays as it is.
 - If you change something during a comparison, open another plate or close the panel, the comparison stops. Your change stays.
   It also stops when you save, export or print, so that the settings it tries out do not end up there. Slice again to export
