@@ -22362,6 +22362,116 @@ msgstr "ugyanazokat az objektumbeállításokat kapják, a magasságtartományok
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s csak egészben módosítható, egyetlen része nem."
 
+msgid "It is not clear what should be added."
+msgstr "Nem világos, mit kell hozzáadni."
+
+msgid "It is not clear where this should go."
+msgstr "Nem világos, hová kerüljön."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Egy méretnek %s és %s mm között kell lennie."
+
+msgid "on the front"
+msgstr "az elején"
+
+msgid "on the back"
+msgstr "a hátulján"
+
+msgid "on the left side"
+msgstr "a bal oldalán"
+
+msgid "on the right side"
+msgstr "a jobb oldalán"
+
+msgid "on top"
+msgstr "a tetején"
+
+msgid "on the bottom"
+msgstr "az alján"
+
+msgid "This text cannot be used."
+msgstr "Ez a szöveg nem használható."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Ebben a szövegben olyan karakterek vannak, amelyek az alkalmazás egyik betűtípusában sincsenek meg."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "szöveg \"%s\""
+
+msgid "on a plate of its own"
+msgstr "saját lapon"
+
+msgid "with a hole to hang it"
+msgstr "akasztólyukkal"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s ezen az oldalon sehol sem elég sík ehhez a szöveghez. Próbálj kisebb méretet, rövidebb szöveget vagy másik oldalt."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "%s mm-es betűk"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "%s mm mély"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "%s mm-re kiemelkedő"
+
+msgid "block"
+msgstr "hasáb"
+
+msgid "cylinder"
+msgstr "henger"
+
+msgid "cone"
+msgstr "kúp"
+
+msgid "ball"
+msgstr "gömb"
+
+msgid "hexagon"
+msgstr "hatszög"
+
+msgid "ring"
+msgstr "gyűrű"
+
+msgid "eyelet"
+msgstr "akasztófül"
+
+msgid "The hole in the ring is too large."
+msgstr "A gyűrű lyuka túl nagy."
+
+msgid "hole"
+msgstr "lyuk"
+
+msgid "new object"
+msgstr "új tárgy"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s azon a helyen nem tartalmaz anyagot."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s ott nem elég sík, vagy túl kicsi ehhez a formához."
+
+msgid "all the way through"
+msgstr "teljesen átmenő"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Szöveg és forma egyszerre csak egy tárgyhoz adható."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Ezt külön utasításban add hozzá: a javaslat egy másik lépése ugyanarról a tárgyról szól."
+
+msgid "plate"
+msgstr "lap"
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

@@ -22356,6 +22356,116 @@ msgstr "semuanya mendapat pengaturan objek yang sama, termasuk rentang ketinggia
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s hanya dapat diubah secara keseluruhan, bukan satu bagiannya saja."
 
+msgid "It is not clear what should be added."
+msgstr "Tidak jelas apa yang harus ditambahkan."
+
+msgid "It is not clear where this should go."
+msgstr "Tidak jelas di mana ini harus ditempatkan."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Ukuran harus antara %s dan %s mm."
+
+msgid "on the front"
+msgstr "di sisi depan"
+
+msgid "on the back"
+msgstr "di sisi belakang"
+
+msgid "on the left side"
+msgstr "di sisi kiri"
+
+msgid "on the right side"
+msgstr "di sisi kanan"
+
+msgid "on top"
+msgstr "di sisi atas"
+
+msgid "on the bottom"
+msgstr "di sisi bawah"
+
+msgid "This text cannot be used."
+msgstr "Teks ini tidak dapat digunakan."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Teks ini memiliki karakter yang tidak ada di font mana pun dalam aplikasi."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "teks \"%s\""
+
+msgid "on a plate of its own"
+msgstr "di pelat tersendiri"
+
+msgid "with a hole to hang it"
+msgstr "dengan lubang untuk menggantung"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s tidak memiliki tempat yang cukup datar di sisi itu untuk teks ini. Coba ukuran lebih kecil, teks lebih pendek, atau sisi lain."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "huruf %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "kedalaman %s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "timbul %s mm"
+
+msgid "block"
+msgstr "balok"
+
+msgid "cylinder"
+msgstr "silinder"
+
+msgid "cone"
+msgstr "kerucut"
+
+msgid "ball"
+msgstr "bola"
+
+msgid "hexagon"
+msgstr "segi enam"
+
+msgid "ring"
+msgstr "cincin"
+
+msgid "eyelet"
+msgstr "lubang gantungan"
+
+msgid "The hole in the ring is too large."
+msgstr "Lubang pada cincin terlalu besar."
+
+msgid "hole"
+msgstr "lubang"
+
+msgid "new object"
+msgstr "objek baru"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s tidak memiliki material di tempat itu."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s di sana tidak cukup datar, atau terlalu kecil, untuk bentuk ini."
+
+msgid "all the way through"
+msgstr "tembus seluruhnya"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Teks dan bentuk ditambahkan ke satu objek setiap kali."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Tambahkan ini dalam perintah terpisah: langkah lain dalam usulan ini menyangkut objek yang sama."
+
+msgid "plate"
+msgstr "pelat"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

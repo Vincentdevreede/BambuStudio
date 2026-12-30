@@ -88,7 +88,7 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"}},)"
         R"("required":["type","objects","parts","setting","value","x","y","z","variant"],"additionalProperties":false}}},)"
@@ -265,6 +265,8 @@ inline bool asks_for(const std::string &type, const std::string &question, const
         {"rename",   {{"hernoem", "hernoemen", "noem", "rename", "name", "call"}, {"naam", "name"}}},
         {"split",    {{"splits", "splitsen", "opsplitsen", "scheid", "scheiden", "losmaken", "opdelen", "split", "separate"}, {}}}, // or how the sentence ends
         {"merge",    {{"samenvoegen", "combineer", "combineren", "groepeer", "groeperen", "verenig", "merge", "combine", "assemble", "group", "join", "unite"}, {}}},
+        {"text",     {{"graveer", "graveren", "schrijf", "engrave", "emboss", "write"}, {"tekst", "naam", "letter", "letters", "woord", "opschrift", "naambord", "naambordje", "naamplaatje", "initialen", "text", "name", "word", "sign", "nameplate", "initials"}}},
+        {"shape",    {{"boor", "boren", "drill"}, {"gat", "gaten", "gaatje", "kubus", "blok", "blokje", "cilinder", "bol", "kegel", "ring", "zeshoek", "oog", "oogje", "ophangoog", "hole", "holes", "cube", "box", "block", "cylinder", "sphere", "ball", "cone", "hexagon", "loop", "eyelet"}}},
         {"pause",    {{"pauzeer", "pauzeren", "pause"}, {"pauze", "pauzes", "pauses"}}},
         {"swap",     {{"wissel", "wisselen", "switch", "swap"}, {"filament", "filamentwissel", "kleurwissel"}}}}; // and the colours
 
@@ -399,7 +401,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape"};
     Json clean = Json::array();
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;

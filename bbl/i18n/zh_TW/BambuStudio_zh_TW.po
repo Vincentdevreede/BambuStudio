@@ -22301,6 +22301,116 @@ msgstr "它們會使用相同的物件設定，包括高度範圍"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s只能作為整體變更，不能只變更其中一個零件。"
 
+msgid "It is not clear what should be added."
+msgstr "不清楚要新增什麼。"
+
+msgid "It is not clear where this should go."
+msgstr "不清楚應該放在哪裡。"
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "尺寸必須在%s到%s mm之間。"
+
+msgid "on the front"
+msgstr "正面"
+
+msgid "on the back"
+msgstr "背面"
+
+msgid "on the left side"
+msgstr "左側"
+
+msgid "on the right side"
+msgstr "右側"
+
+msgid "on top"
+msgstr "頂部"
+
+msgid "on the bottom"
+msgstr "底部"
+
+msgid "This text cannot be used."
+msgstr "無法使用此文字。"
+
+msgid "This text has characters that no font of the app has."
+msgstr "此文字包含應用程式字型中沒有的字元。"
+
+#, c-format
+msgid "text \"%s\""
+msgstr "文字「%s」"
+
+msgid "on a plate of its own"
+msgstr "帶獨立底板"
+
+msgid "with a hole to hang it"
+msgstr "帶掛孔"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s的那一面沒有足夠平整的位置放置此文字。請嘗試更小的尺寸、更短的文字或另一面。"
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "字高%s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "深%s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "凸起%s mm"
+
+msgid "block"
+msgstr "方塊"
+
+msgid "cylinder"
+msgstr "圓柱"
+
+msgid "cone"
+msgstr "圓錐"
+
+msgid "ball"
+msgstr "球體"
+
+msgid "hexagon"
+msgstr "六角形"
+
+msgid "ring"
+msgstr "圓環"
+
+msgid "eyelet"
+msgstr "掛環"
+
+msgid "The hole in the ring is too large."
+msgstr "圓環的孔太大。"
+
+msgid "hole"
+msgstr "孔"
+
+msgid "new object"
+msgstr "新物件"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s在該位置沒有材料。"
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s在該位置不夠平整或太小，無法放置此形狀。"
+
+msgid "all the way through"
+msgstr "完全貫穿"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "文字和形狀一次只能新增到一個物件。"
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "請單獨下達此新增指令：此提案中的另一個步驟涉及同一物件。"
+
+msgid "plate"
+msgstr "底板"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

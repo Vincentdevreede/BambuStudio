@@ -22307,6 +22307,116 @@ msgstr "它们会使用相同的对象设置，包括高度范围"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s只能作为整体更改，不能只更改其中一个零件。"
 
+msgid "It is not clear what should be added."
+msgstr "不清楚要添加什么。"
+
+msgid "It is not clear where this should go."
+msgstr "不清楚应该放在哪里。"
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "尺寸必须在%s到%s mm之间。"
+
+msgid "on the front"
+msgstr "正面"
+
+msgid "on the back"
+msgstr "背面"
+
+msgid "on the left side"
+msgstr "左侧"
+
+msgid "on the right side"
+msgstr "右侧"
+
+msgid "on top"
+msgstr "顶部"
+
+msgid "on the bottom"
+msgstr "底部"
+
+msgid "This text cannot be used."
+msgstr "无法使用此文字。"
+
+msgid "This text has characters that no font of the app has."
+msgstr "此文字包含应用字体中没有的字符。"
+
+#, c-format
+msgid "text \"%s\""
+msgstr "文字“%s”"
+
+msgid "on a plate of its own"
+msgstr "带独立底板"
+
+msgid "with a hole to hang it"
+msgstr "带挂孔"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s的那一面没有足够平整的位置放置此文字。请尝试更小的尺寸、更短的文字或另一面。"
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "字高%s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "深%s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "凸起%s mm"
+
+msgid "block"
+msgstr "方块"
+
+msgid "cylinder"
+msgstr "圆柱"
+
+msgid "cone"
+msgstr "圆锥"
+
+msgid "ball"
+msgstr "球体"
+
+msgid "hexagon"
+msgstr "六角形"
+
+msgid "ring"
+msgstr "圆环"
+
+msgid "eyelet"
+msgstr "挂环"
+
+msgid "The hole in the ring is too large."
+msgstr "圆环的孔太大。"
+
+msgid "hole"
+msgstr "孔"
+
+msgid "new object"
+msgstr "新对象"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s在该位置没有材料。"
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s在该位置不够平整或太小，无法放置此形状。"
+
+msgid "all the way through"
+msgstr "完全贯穿"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "文字和形状一次只能添加到一个对象。"
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "请单独下达此添加指令：此提案中的另一个步骤涉及同一对象。"
+
+msgid "plate"
+msgstr "底板"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

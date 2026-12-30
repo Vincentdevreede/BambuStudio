@@ -1,7 +1,7 @@
 {
 "cs": {
  "forbidden": ["Nemaž tu modrou část","Neposouvej krychli doleva","Ještě to neslicuj"],
- "orders": {
+ "orders": {"text": ["Vyryj Vincent na přední stranu","Přidej nahoru jméno Vincent","Napiš na přední stranu Ahoj"], "shape": ["Vyvrtej uprostřed otvor 5 mm","Přidej krychli 20 mm","Udělej uprostřed díru 5 mm"],
   "remove": ["Smaž tu modrou část","Odstraň prosím ten malý válec vzadu","Můžeš vyhodit druhou krychli z podložky?","ten červený díl dej pryč","Vymažte všechny objekty kromě podstavce","Smaž levou kostku","Můžeš odstranit ten malý díl v rohu?"],
   "rotate": ["Otoč model o 45 stupňů","Převrať to vzhůru nohama","Polož držák naplocho na podložku","Mohl bys tu figurku natočit o 90° kolem osy Z?","Pootočte prosím víko trochu doprava","Otoč kryt o 90 stupňů","Natoč držák o 30° kolem osy X"],
   "scale": ["Zvětši to o 20 %","Udělej tu vázu vysokou 30 mm","Zmenšit model na polovinu","Potřebuju, aby ta krabička byla o 10 procent menší","Můžete změnit velikost kostky na 50 mm?","Zvětši vázu o 20 %","Zmenši ozubené kolo na 40 mm"],
@@ -32,7 +32,7 @@
 },
 "de": {
  "forbidden": ["Dreh den Deckel, aber lösche die Basis nicht","Lösche das rote Teil nicht","Verschiebe den Würfel nicht nach links","Noch nicht slicen"],
- "orders": {
+ "orders": {"text": ["Graviere Vincent in die Vorderseite","Setz meinen Namen Vincent auf die Oberseite","Mach ein Namensschild mit Emma"], "shape": ["Bohr ein Loch von 5 mm durch die Mitte","Füg einen Würfel von 20 mm hinzu","Mach eine Öse dran"],
   "remove": ["Lösch bitte das blaue Teil","Den kleinen Würfel links entfernen","Kannst du den Deckel von der Platte nehmen?","Schmeiß die beiden hinteren Teile raus","Das rote Teil brauche ich nicht mehr, mach es weg","Lösch bitte den linken Würfel","Kannst du das kleine Teil hinten rechts entfernen?"],
   "rotate": ["Dreh das Teil um 45 Grad","Stell die Vase bitte auf den Kopf","Leg den Halter flach auf die Druckplatte","Könnten Sie das Modell um 90° um die Z-Achse drehen?","Gehäuse einmal um 180 Grad rotieren","Dreh das Gehäuse um 90 Grad um die Z-Achse","Könntest du den Halter auf den Kopf stellen?"],
   "scale": ["Mach die Figur 20 % größer","Skaliere den Würfel auf 30 mm Höhe","Kannst du das Ganze auf die Hälfte verkleinern?","Bitte das rote Teil auf 150 Prozent vergrößern","Der Ring soll 5 cm breit werden","Mach die Vase 20 % größer","Skaliere das Zahnrad auf 45 mm Breite"],
@@ -63,7 +63,7 @@
 },
 "el": {
  "forbidden": ["Γύρισε το καπάκι, αλλά μην διαγράψεις τη βάση","Μην διαγράψεις το μπλε κομμάτι","Μη μετακινήσεις τον κύβο αριστερά","Μην το κόψεις σε στρώσεις ακόμα"],
- "orders": {
+ "orders": {"text": ["Χάραξε Vincent στην μπροστινή πλευρά","Βάλε το όνομα Vincent από πάνω","Γράψε Γεια στην μπροστινή πλευρά"], "shape": ["Τρύπησε το κέντρο με 5 mm","Πρόσθεσε έναν κύβο 20 mm","Κάνε μια τρύπα 5 mm στο κέντρο"],
   "remove": ["Διάγραψε το μπλε κομμάτι","Βγάλε σε παρακαλώ τον μικρό κύλινδρο που είναι πίσω","Μπορείς να σβήσεις τον δεύτερο κύβο;","Αφαιρέστε το κόκκινο εξάρτημα από την πλάκα","πέτα τη βάση, δεν τη χρειάζομαι","Διάγραψε τον αριστερό κύβο","Μπορείς να αφαιρέσεις το μικρό κομμάτι στη γωνία;"],
   "rotate": ["Περίστρεψε το μοντέλο κατά 45 μοίρες","Γύρισέ το ανάποδα","Ξάπλωσε τη βάση στήριξης στην επίπεδη πλευρά της","Θα μπορούσατε να στρέψετε τη φιγούρα 90° γύρω από τον άξονα Z;","Στρίψε το καπάκι λίγο προς τα δεξιά","Στρίψε λίγο το λογότυπο, γύρω στις 15 μοίρες","Περίστρεψε τη βάση κατά 45° στον άξονα X"],
   "scale": ["Μεγάλωσέ το κατά 20%","Κάνε το βάζο 30 mm ψηλό","Μίκρυνε το κουτί στο μισό","Μπορείς να κάνεις τον κύβο 10 τοις εκατό μικρότερο;","Αλλάξτε παρακαλώ το πλάτος του κομματιού σε 50 χιλιοστά","Μεγάλωσε το βάζο κατά 20%","Μίκρυνε το γρανάζι στα 40 mm"],
@@ -94,7 +94,7 @@
 },
 "es": {
  "forbidden": ["Gira la tapa, pero no elimines la base","No elimines la pieza azul","No muevas el cubo a la izquierda","No lamines todavía"],
- "orders": {
+ "orders": {"text": ["Graba Vincent en la parte delantera","Pon el nombre Vincent encima","Haz un letrero con el texto Hola"], "shape": ["Taladra un agujero de 5 mm en el centro","Añade un cubo de 20 mm","Pon una argolla a la izquierda"],
   "remove": ["Borra la pieza azul","Quita el cubo pequeño de la derecha","¿Puedes eliminar la tapa?","Elimine los dos objetos del fondo, por favor","Sácame ese cilindro de la placa","Borra el cilindro pequeño","¿Me quitas la pieza que está en la esquina?"],
   "rotate": ["Gira la pieza 45 grados","Pon el jarrón boca abajo","¿Podría rotar el modelo 90° en el eje Z?","Tumba el soporte para que quede plano sobre la cama","Dale la vuelta a la carcasa","Gira la carcasa 180 grados","Rota el soporte 30° en el eje X, por favor"],
   "scale": ["Haz la figura un 20 % más grande","Escala el cubo a 30 mm de alto","Quiero que el anillo mida 5 cm de ancho","¿Me lo reduces todo a la mitad?","Aumentar el tamaño de la pieza roja al 150 %","Haz el jarrón un 15 % más grande","Reduce el engranaje a la mitad"],
@@ -125,7 +125,7 @@
 },
 "fr": {
  "forbidden": ["Tourne le couvercle, mais ne supprime pas la base","Ne supprime pas la pièce bleue","Ne déplace pas le cube vers la gauche","N'enlève pas la fleur"],
- "orders": {
+ "orders": {"text": ["Grave Vincent sur la face avant","Mets le texte Bonjour sur le dessus","Fais une plaque nominative pour Emma"], "shape": ["Perce un trou de 5 mm au milieu","Ajoute un cube de 20 mm","Ajoute un anneau à gauche"],
   "remove": ["Supprime la pièce bleue","Enlevez le petit cube à droite s'il vous plaît","Tu peux virer le couvercle ?","Retirer l'objet du fond","Efface les deux cylindres, je n'en ai plus besoin","Supprime le cube de gauche","Tu peux enlever la petite pièce au fond du plateau ?"],
   "rotate": ["Tourne la pièce de 45 degrés","Mets le vase à l'envers","Pouvez-vous coucher le support à plat sur le plateau ?","Faire pivoter le modèle de 90° sur l'axe Z","Retourne-moi le boîtier, la face avant vers le bas","Tourne le support de 45 degrés sur l'axe Z","Fais pivoter la figurine d'un quart de tour, s'il te plaît"],
   "scale": ["Agrandis la figurine de 20 %","Je voudrais que le cube fasse 30 mm de haut","Réduis tout de moitié","Peux-tu mettre la pièce rouge à l'échelle 150 % ?","Redimensionner l'anneau à 5 cm de large","Agrandis le vase de 30 %","Peux-tu réduire l'engrenage à 50 mm de large ?"],
@@ -156,7 +156,7 @@
 },
 "hu": {
  "forbidden": ["Forgasd el a fedelet, de ne töröld az alapot","Ne töröld a kék részt","Ne mozgasd a kockát balra","Még ne szeleteld"],
- "orders": {
+ "orders": {"text": ["Gravírozd az elejére, hogy Vincent","Tedd a tetejére a Vincent nevet","Írd az elejére, hogy Szia"], "shape": ["Fúrj egy 5 mm-es lyukat a közepébe","Adj hozzá egy 20 mm-es kockát","Csinálj egy 5 mm-es lyukat a közepére"],
   "remove": ["Töröld a kék részt","Vedd ki légyszi azt a kis hengert hátul","Ki tudnád törölni a második kockát?","Távolítsa el a piros alkatrészt a tálcáról","a talpat szedd le, nem kell","Töröld a bal oldali kockát","El tudnád távolítani azt a kis darabot a sarokból?"],
   "rotate": ["Forgasd el a modellt 45 fokkal","Fordítsd fejjel lefelé","Fektesd le a tartót a lapos oldalára","El tudnád forgatni a figurát 90 fokkal a Z tengely körül?","Kérem, fordítsa a fedelet egy kicsit jobbra","Forgasd el a házat 90 fokkal","Döntsd meg a táblát 30 fokkal hátra"],
   "scale": ["Nagyítsd fel 20%-kal","Legyen a váza 30 mm magas","Kicsinyítsd le a dobozt a felére","Meg tudnád csinálni a kockát 10 százalékkal kisebbre?","Méretezze át az alkatrészt 50 mm szélesre","Nagyítsd meg a vázát 20%-kal","Kicsinyítsd le a fogaskereket 40 mm-re"],
@@ -187,7 +187,7 @@
 },
 "id": {
  "forbidden": ["Putar tutupnya, tapi jangan hapus alasnya","Jangan hapus bagian biru","Jangan geser kubus ke kiri","Jangan slice dulu"],
- "orders": {
+ "orders": {"text": ["Ukir Vincent di bagian depan","Tambahkan nama Vincent di atas","Tambahkan teks Halo di depan"], "shape": ["Bor lubang 5 mm di tengah","Tambahkan kubus 20 mm","Buat lubang 5 mm di tengah"],
   "remove": ["Hapus bagian yang biru","Tolong buang model kecil yang di belakang itu","Bisa hilangkan roda gigi merah dari plate?","Singkirkan silindernya, sudah nggak dipakai","Mohon hapus objek yang sedang dipilih","Hapus kubus di sebelah kiri","Bisa tolong buang part kecil yang di pojok?"],
   "rotate": ["Putar modelnya 45 derajat di sumbu Z","Tolong dibalik, bagian atas jadi di bawah","Rebahkan saja biar sisi datarnya di bawah","Bisa diputar 90 derajat searah jarum jam?","Balikkan tutupnya dong","Miringkan logonya 15 derajat searah jarum jam","Balikkan dudukannya jadi terbalik"],
   "scale": ["Perbesar 20%","Ubah tingginya jadi 30 mm","Tolong kecilkan kotak ini jadi setengahnya","Bisa dibikin agak kecil lagi? Sekitar 90% aja","Sesuaikan ukurannya supaya lebarnya 50 mm","Naganya dibesarkan jadi 1,4 kali ya","Kecilkan roda gigi jadi 40 mm"],
@@ -218,7 +218,7 @@
 },
 "it": {
  "forbidden": ["Ruota il coperchio, ma non eliminare la base","Non eliminare il pezzo blu","Non spostare il cubo a sinistra","Non fare ancora lo slicing"],
- "orders": {
+ "orders": {"text": ["Incidi Vincent sul lato anteriore","Metti il nome Vincent sopra","Fai una targhetta con Emma"], "shape": ["Fora il centro con un diametro di 5 mm","Aggiungi un cubo di 20 mm","Metti un occhiello a sinistra"],
   "remove": ["Elimina il pezzo blu","Togli il cubetto a destra","Puoi cancellare il coperchio?","Rimuova i due oggetti in fondo, per favore","Levami quel cilindro dal piatto","Elimina il cubo a destra","Puoi togliere il pezzo piccolo dal piatto?"],
   "rotate": ["Ruota il pezzo di 45 gradi","Metti il vaso a testa in giù","Potrebbe girare il modello di 90° sull'asse Z?","Appoggia il supporto di piatto sul piano","Capovolgere la scocca","Ruota la staffa di 90 gradi","Gira la statuina a testa in giù"],
   "scale": ["Ingrandisci la statuina del 20%","Scala il cubo a 30 mm di altezza","Vorrei l'anello largo 5 cm","Mi rimpicciolisci tutto della metà?","Portare il pezzo rosso al 150%","Ingrandisci il vaso del 25%","Porta l'ingranaggio a 60 mm di larghezza"],
@@ -249,7 +249,7 @@
 },
 "ja": {
  "forbidden": ["蓋は消すな、回転だけして","青いパーツを削除しないで","立方体を左に移動しないでください","青いパーツは消すな"],
- "orders": {
+ "orders": {"text": ["正面にVincentと刻印して","上面にVincentという文字を追加して","Emmaのネームプレートを作って"], "shape": ["中央に5mmの穴を開けて","20mmの立方体を追加して","左側にリングを追加して"],
   "remove": ["青いパーツを削除して","この小さい方のモデルはもういらないので消してください","右奥にあるオブジェクトを取り除いてもらえますか？","プレートから赤い歯車を外して","選択中のパーツ、消しちゃって","左の立方体を削除して","隅にある小さいパーツを消してもらえますか？"],
   "rotate": ["このモデルをZ軸で45度回転させて","上下逆さまにしてください","平らな面が下になるように寝かせてくれる？","時計回りに90度回して","フタをひっくり返してもらえますか","ロゴを時計回りに15度だけ傾けて","ホルダーを上下逆さまにしてください"],
   "scale": ["全体を20%大きくして","高さが30mmになるように拡大してください","この箱を半分のサイズに縮小して","もうちょっと小さくできる？90%くらいで","幅を50mmに合わせてサイズを変更してほしい","ドラゴン、もうちょい大きく。1.4倍で","歯車を幅40mmに縮小して"],
@@ -280,7 +280,7 @@
 },
 "ko": {
  "forbidden": ["뚜껑은 돌리고 받침은 지우지 마","파란 부품을 삭제하지 마","큐브를 왼쪽으로 옮기지 마세요","파란 부품은 지우지 말아 줘"],
- "orders": {
+ "orders": {"text": ["앞면에 Vincent라고 새겨 줘","윗면에 Vincent 이름을 추가해 줘","앞면에 안녕이라는 글자를 넣어 줘"], "shape": ["가운데에 5mm 구멍을 뚫어 줘","20mm 큐브를 추가해 줘","왼쪽에 고리를 추가해 줘"],
   "remove": ["파란색 부품 삭제해 줘","이 작은 모델은 필요 없으니까 지워주세요","뒤쪽에 있는 원통 좀 없애줄래?","플레이트에서 빨간 톱니바퀴 빼줘","선택한 객체를 제거해 주시겠어요?","왼쪽 큐브 삭제해 줘","구석에 있는 작은 부품 좀 지워 줄래?"],
   "rotate": ["모델을 Z축으로 45도 돌려줘","이거 위아래로 뒤집어 주세요","넓은 면이 바닥에 닿게 눕혀줄 수 있어?","시계 방향으로 90도 회전시켜","뚜껑을 거꾸로 놓아주세요","로고를 시계 방향으로 15도만 틀어 줘","거치대를 거꾸로 뒤집어 주세요"],
   "scale": ["전체 크기를 20% 키워줘","높이가 30mm가 되도록 크기 조절해 주세요","이 상자 절반 크기로 줄여줘","조금만 더 작게 해줄래? 90% 정도로","가로 길이를 50mm로 맞춰서 확대해 주실 수 있나요?","용을 좀 더 크게, 1.4배로 해 줘","톱니바퀴를 40mm로 줄여 주세요"],
@@ -311,7 +311,7 @@
 },
 "pl": {
  "forbidden": ["Obróć pokrywę, ale nie usuwaj podstawy","Nie usuwaj niebieskiej części","Nie przesuwaj kostki w lewo","Nie tnij jeszcze na warstwy"],
- "orders": {
+ "orders": {"text": ["Wygraweruj Vincent z przodu","Dodaj na górze imię Vincent","Napisz z przodu Cześć"], "shape": ["Wywierć na środku otwór 5 mm","Dodaj sześcian 20 mm","Zrób otwór 5 mm na środku"],
   "remove": ["Usuń niebieską część","Wywal ten mały walec z tyłu","Czy możesz skasować drugi sześcian?","Proszę usunąć czerwony element ze stołu","pozbądź się tej podstawki, nie jest mi potrzebna","Usuń lewy sześcian","Możesz skasować tę małą część w rogu?"],
   "rotate": ["Obróć model o 45 stopni","Odwróć to do góry nogami","Połóż uchwyt na płasko","Mógłbyś przekręcić figurkę o 90 stopni w osi Z?","Proszę obrócić pokrywkę trochę w prawo","Przekręć logo o 15 stopni w prawo","Odwróć uchwyt do góry nogami"],
   "scale": ["Powiększ to o 20%","Zrób z tego wazon o wysokości 30 mm","Zmniejsz pudełko o połowę","Przeskaluj model do 150 procent","Czy może Pan zmienić szerokość kostki na 50 mm?","Powiększ wazon o 30%","Zmniejsz koło zębate do 45 mm"],
@@ -342,7 +342,7 @@
 },
 "pt_BR": {
  "forbidden": ["Gire a tampa, mas não remova a base","Não remova a peça azul","Não mova o cubo para a esquerda","Não fatie ainda"],
- "orders": {
+ "orders": {"text": ["Grave Vincent na frente","Coloque o nome Vincent em cima","Faça uma plaquinha com Emma"], "shape": ["Fure o centro com 5 mm","Adicione um cubo de 20 mm","Coloque uma argola à esquerda"],
   "remove": ["Apaga a peça azul","Remova o cubinho da direita","Você pode excluir a tampa?","Tira esses dois objetos do fundo","Deletar o cilindro, por favor","Apaga o cubo da esquerda","Dá pra remover essa pecinha do canto?"],
   "rotate": ["Gira a peça 45 graus","Coloque o vaso de cabeça para baixo","Dá pra rotacionar o modelo 90° no eixo Z?","Deita o suporte na mesa","Vire a carcaça ao contrário","Gira a carcaça 90 graus no eixo Z","Vira o suporte de cabeça pra baixo"],
   "scale": ["Deixa o boneco 20% maior","Redimensione o cubo para 30 mm de altura","Quero o anel com 5 cm de largura","Consegue diminuir tudo pela metade?","Aumentar a peça vermelha para 150%","Aumenta o vaso em 10%","Deixa a engrenagem com 40 mm de largura"],
@@ -373,7 +373,7 @@
 },
 "ro": {
  "forbidden": ["Rotește capacul, dar nu șterge baza","Nu șterge piesa albastră","Nu muta cubul la stânga","Te rog nu elimina floarea"],
- "orders": {
+ "orders": {"text": ["Gravează Vincent pe față","Pune numele Vincent deasupra","Adaugă textul Salut pe partea din față"], "shape": ["Găurește centrul cu 5 mm","Adaugă un cub de 20 mm","Fă o gaură de 5 mm în mijloc"],
   "remove": ["Șterge piesa albastră","Elimină cubul mic din dreapta","Poți să scoți capacul?","Ștergeți cele două obiecte din spate, vă rog","Dă jos cilindrul ăla de pe placă","Șterge cubul din stânga","Poți să elimini piesa mică din colț?"],
   "rotate": ["Rotește piesa cu 45 de grade","Pune vaza cu susul în jos","Puteți roti modelul cu 90° pe axa Z?","Culcă suportul pe placă","Întoarce carcasa pe partea cealaltă","Rotește carcasa cu 90 de grade","Întoarce suportul cu susul în jos, te rog"],
   "scale": ["Mărește figurina cu 20%","Scalează cubul la 30 mm înălțime","Vreau ca inelul să aibă 5 cm lățime","Poți să micșorezi totul la jumătate?","Fă piesa roșie de o dată și jumătate mai mare","Mărește vaza cu 25%","Micșorează roata dințată la 30 mm"],
@@ -404,7 +404,7 @@
 },
 "ru": {
  "forbidden": ["Поверни крышку, но не удаляй основание","Не удаляй синюю деталь","Не двигай куб влево","Пока не нарезай"],
- "orders": {
+ "orders": {"text": ["Выгравируй Vincent спереди","Добавь сверху имя Vincent","Напиши спереди Привет"], "shape": ["Просверли в центре отверстие 5 мм","Добавь куб 20 мм","Сделай отверстие 5 мм в центре"],
   "remove": ["Удали синюю часть","Убери, пожалуйста, маленький цилиндр сзади","Можешь удалить второй кубик?","Уберите красную деталь со стола","выкинь эту подставку, она не нужна","Удали куб слева","Можешь убрать мелкую деталь в углу?"],
   "rotate": ["Поверни модель на 45 градусов","Переверни её вверх ногами","Положи держатель плашмя","Не могли бы вы повернуть фигурку на 90° вокруг оси Z?","Разверни крышку немного вправо","Поверни корпус на 90 градусов по оси Z","Переверни держатель вверх ногами"],
   "scale": ["Увеличь модель на 20%","Сделай вазу высотой 30 мм","Уменьшить коробку в два раза","Можешь сделать кубик процентов на 10 поменьше?","Измените, пожалуйста, ширину детали на 50 мм","Сделай дракона покрупнее, процентов на 40","Уменьши шестерёнку до 50 мм"],
@@ -435,7 +435,7 @@
 },
 "sv": {
  "forbidden": ["Vrid locket, men ta inte bort basen","Ta inte bort den blå delen","Flytta inte kuben åt vänster","Skiva inte än"],
- "orders": {
+ "orders": {"text": ["Gravera Vincent på framsidan","Sätt namnet Vincent ovanpå","Lägg till texten Hej på framsidan"], "shape": ["Borra ett hål på 5 mm i mitten","Lägg till en kub på 20 mm","Gör ett hål i mitten"],
   "remove": ["Ta bort den blå delen","Radera den lilla kuben till höger","Kan du plocka bort locket?","Släng de två bakersta delarna","Den röda biten behövs inte längre, ta väck den","Ta bort den vänstra kuben","Kan du radera den lilla delen i hörnet?"],
   "rotate": ["Rotera delen 45 grader","Vänd vasen upp och ner","Kan du snurra modellen 90° runt Z-axeln?","Lägg hållaren platt på plattan","Vrid höljet ett halvt varv","Vrid höljet 90 grader","Rotera hållaren 45 grader runt x-axeln"],
   "scale": ["Gör figuren 20 % större","Skala kuben till 30 mm höjd","Jag vill att ringen ska vara 5 cm bred","Skulle du kunna krympa allt till hälften?","Förstora den röda delen till 150 procent","Gör vasen 20 % större","Skala ner kugghjulet till 35 mm"],
@@ -466,7 +466,7 @@
 },
 "th": {
  "forbidden": ["หมุนฝา แต่อย่าลบฐาน","อย่าลบชิ้นส่วนสีน้ำเงิน","อย่าเลื่อนลูกบาศก์ไปทางซ้าย","ห้ามลบดอกไม้"],
- "orders": {
+ "orders": {"text": ["สลักคำว่า Vincent ที่ด้านหน้า","ใส่ชื่อ Vincent ด้านบน","เพิ่มข้อความ สวัสดี ที่ด้านหน้า"], "shape": ["เจาะรูขนาด 5 มม. ตรงกลาง","เพิ่มลูกบาศก์ขนาด 20 มม.","เพิ่มห่วงที่ด้านซ้าย"],
   "remove": ["ลบชิ้นส่วนสีน้ำเงินออก","ช่วยเอาโมเดลตัวเล็กออกให้หน่อย","ไม่เอาทรงกระบอกด้านหลังแล้ว ลบทิ้งเลย","รบกวนนำเฟืองสีแดงออกจากเพลทด้วยครับ","ลบชิ้นที่เลือกอยู่ให้ได้ไหมคะ","ลบลูกบาศก์ด้านซ้ายออก","ช่วยลบชิ้นเล็กตรงมุมให้หน่อยได้ไหม"],
   "rotate": ["หมุนโมเดลนี้ 45 องศารอบแกน Z","กลับหัวให้หน่อย","ช่วยวางให้นอนราบ เอาด้านแบนลงได้ไหม","หมุนตามเข็มนาฬิกา 90 องศาครับ","พลิกฝากล่องกลับด้านให้ที","เอียงโลโก้ตามเข็มนาฬิกา 15 องศา","พลิกที่จับกลับหัวให้หน่อย"],
   "scale": ["ขยายให้ใหญ่ขึ้น 20%","ปรับความสูงเป็น 30 มม. ให้หน่อยครับ","ย่อกล่องนี้ลงครึ่งหนึ่ง","ทำให้เล็กลงอีกนิดได้ไหม เอาสัก 90%","ช่วยปรับขนาดให้กว้าง 50 มิลลิเมตรค่ะ","อยากได้มังกรใหญ่ขึ้น ขยายเป็น 1.4 เท่าเลย","ย่อเฟืองให้เหลือ 40 มม."],
@@ -497,7 +497,7 @@
 },
 "tr": {
  "forbidden": ["Kapağı çıkarma, sadece döndür","Kapağı kaldırmayın lütfen","Mavi parçayı silme","Küpü sola taşıma","Çiçeği kaldırma lütfen"],
- "orders": {
+ "orders": {"text": ["Ön yüzüne Vincent yaz","Üstüne Vincent ismini ekle","Ön tarafa Merhaba metnini ekle"], "shape": ["Ortasına 5 mm delik aç","20 mm bir küp ekle","Sol tarafa bir halka ekle"],
   "remove": ["Mavi parçayı sil","Arkadaki küçük silindiri kaldırır mısın?","İkinci küpü siler misiniz lütfen","Kırmızı parçayı tabladan çıkar","şu altlığı at gitsin, lazım değil","Soldaki küpü sil","Köşedeki küçük parçayı kaldırır mısın?"],
   "rotate": ["Modeli 45 derece döndür","Bunu baş aşağı çevir","Tutucuyu düz tarafının üstüne yatır","Figürü Z ekseninde 90 derece döndürebilir misin?","Kapağı biraz sağa çevirin lütfen","Logoyu saat yönünde 15 derece çevir","Tutucuyu baş aşağı çevir"],
   "scale": ["%20 büyüt","Vazonun yüksekliğini 30 mm yap","Kutuyu yarı yarıya küçült","Küpü yüzde 10 daha küçük yapabilir misin?","Parçanın genişliğini 50 mm olarak ayarlayın","Ejderhayı biraz büyütelim, yüzde 40 olsun","Dişliyi 40 mm'ye küçült"],
@@ -528,7 +528,7 @@
 },
 "uk": {
  "forbidden": ["Поверни кришку, але не видаляй основу","Не видаляй синю деталь","Не рухай куб ліворуч","Поки не нарізай"],
- "orders": {
+ "orders": {"text": ["Вигравіруй Vincent спереду","Додай зверху ім'я Vincent","Напиши спереду Привіт"], "shape": ["Просвердли посередині отвір 5 мм","Додай куб 20 мм","Зроби отвір 5 мм посередині"],
   "remove": ["Видали синю частину","Прибери, будь ласка, той маленький циліндр ззаду","Можеш видалити другий кубик?","Приберіть червону деталь зі столу","викинь цю підставку, вона мені не потрібна","Видали лівий куб","Можеш прибрати ту маленьку деталь у кутку?"],
   "rotate": ["Поверни модель на 45 градусів","Переверни її догори дном","Поклади тримач плазом на стіл","Чи не могли б ви повернути фігурку на 90° навколо осі Z?","Розверни кришку трохи праворуч","Поверни корпус на 90 градусів","Переверни тримач догори дном"],
   "scale": ["Збільш модель на 20%","Зроби вазу заввишки 30 мм","Зменшити коробку вдвічі","Можеш зробити кубик на 10 відсотків меншим?","Змініть, будь ласка, ширину деталі до 50 мм","Збільш вазу на 20%","Зменши шестерню до 40 мм"],
@@ -559,7 +559,7 @@
 },
 "vi": {
  "forbidden": ["Xoay nắp nhưng không xóa đế","Đừng xóa phần màu xanh","Đừng di chuyển khối lập phương sang trái","Không được xóa bông hoa"],
- "orders": {
+ "orders": {"text": ["Khắc Vincent ở mặt trước","Thêm tên Vincent ở phía trên","Thêm chữ Xin chào ở mặt trước"], "shape": ["Khoan một lỗ 5 mm ở giữa","Thêm một khối lập phương 20 mm","Thêm một vòng ở bên trái"],
   "remove": ["Xóa phần màu xanh dương đi","Bỏ giúp mình cái mô hình nhỏ kia","Bạn có thể gỡ bánh răng đỏ khỏi bàn in không?","Loại bỏ hình trụ ở phía sau","Vui lòng xóa đối tượng đang chọn","Xóa khối lập phương bên trái","Bạn bỏ giúp mình chi tiết nhỏ ở góc được không?"],
   "rotate": ["Xoay mô hình 45 độ quanh trục Z","Lật ngược cái này lại giúp mình","Đặt nó nằm phẳng xuống nhé","Bạn quay nó 90 độ theo chiều kim đồng hồ được không?","Úp cái nắp xuống","Nghiêng cái logo 15 độ theo chiều kim đồng hồ","Lật ngược cái giá đỡ lại"],
   "scale": ["Phóng to lên 20%","Chỉnh chiều cao thành 30 mm giúp tôi","Thu nhỏ cái hộp này còn một nửa","Làm nhỏ lại chút được không, khoảng 90% thôi","Hãy đổi kích thước sao cho chiều rộng là 50 mm","Cho con rồng to lên 1,4 lần","Thu nhỏ bánh răng còn 40 mm"],
@@ -590,7 +590,7 @@
 },
 "zh_CN": {
  "forbidden": ["旋转盖子，别删除底座","把盖子放大，但是不要删除底座","不要删除蓝色零件","别把立方体移到左边","先别切片"],
- "orders": {
+ "orders": {"text": ["在正面刻上Vincent","在顶部添加文字Vincent","做一个Emma的铭牌"], "shape": ["在中间打一个5毫米的孔","添加一个20毫米的立方体","在左侧添加一个吊环"],
   "remove": ["把蓝色的零件删掉","这个小模型不要了，帮我去掉","麻烦移除右后方的那个圆柱","能不能把红色齿轮从盘上拿走？","删除选中的对象","删除左边的立方体","能帮我把角落里那个小零件删掉吗？"],
   "rotate": ["绕Z轴旋转45度","把这个模型倒过来放","帮我把它放平，大的那面朝下","可以顺时针转90度吗？","请将盖子翻个面","标志顺时针转15度就行","将支架上下翻转一下"],
   "scale": ["整体放大20%","把高度改成30mm，等比缩放","这个盒子缩小一半","能再弄小一点吗？90%左右就行","请把宽度调整到50毫米","龙再大一点，放大到1.4倍","齿轮缩小到40毫米"],
@@ -621,7 +621,7 @@
 },
 "zh_TW": {
  "forbidden": ["旋轉蓋子，別刪除底座","不要刪除藍色零件","別把立方體移到左邊","先別切片"],
- "orders": {
+ "orders": {"text": ["在正面刻上Vincent","在頂部新增文字Vincent","做一個Emma的名牌"], "shape": ["在中間打一個5公釐的孔","新增一個20公釐的立方體","在左側新增一個吊環"],
   "remove": ["幫我把藍色零件刪掉","後面那個圓柱不需要了，拿掉吧","請移除選取的物件","可以把紅色齒輪從列印板上刪除嗎？","把最小的那個模型砍掉","刪掉左邊的方塊","可以幫我移除角落那個小零件嗎？"],
   "rotate": ["將模型沿Z軸轉45度","幫我上下顛倒","可以讓它躺平嗎？平的那面朝下","逆時針旋轉90度","麻煩把蓋子翻過來","把招牌往後傾斜30度","支架幫我上下顛倒"],
   "scale": ["放大20%","請把高度縮放到30mm","這個盒子幫我縮成一半大","可以再小一點嗎？大概九成就好","寬度調成50公釐，比例不要變","花瓶放大20%","將齒輪縮小到40 mm"],

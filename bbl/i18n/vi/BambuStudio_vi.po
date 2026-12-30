@@ -22360,6 +22360,116 @@ msgstr "chúng nhận cùng cài đặt vật thể, kể cả khoảng độ ca
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s chỉ có thể thay đổi toàn bộ, không thể thay đổi riêng một phần."
 
+msgid "It is not clear what should be added."
+msgstr "Không rõ cần thêm gì."
+
+msgid "It is not clear where this should go."
+msgstr "Không rõ cần đặt ở đâu."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Kích thước phải nằm trong khoảng %s đến %s mm."
+
+msgid "on the front"
+msgstr "ở mặt trước"
+
+msgid "on the back"
+msgstr "ở mặt sau"
+
+msgid "on the left side"
+msgstr "ở mặt trái"
+
+msgid "on the right side"
+msgstr "ở mặt phải"
+
+msgid "on top"
+msgstr "ở mặt trên"
+
+msgid "on the bottom"
+msgstr "ở mặt dưới"
+
+msgid "This text cannot be used."
+msgstr "Không thể dùng văn bản này."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Văn bản này có ký tự không có trong phông chữ nào của ứng dụng."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "văn bản \"%s\""
+
+msgid "on a plate of its own"
+msgstr "trên một tấm riêng"
+
+msgid "with a hole to hang it"
+msgstr "có lỗ để treo"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s không có chỗ nào đủ phẳng ở mặt đó cho văn bản này. Hãy thử cỡ nhỏ hơn, văn bản ngắn hơn hoặc mặt khác."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "chữ cao %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "sâu %s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "nổi %s mm"
+
+msgid "block"
+msgstr "khối hộp"
+
+msgid "cylinder"
+msgstr "hình trụ"
+
+msgid "cone"
+msgstr "hình nón"
+
+msgid "ball"
+msgstr "hình cầu"
+
+msgid "hexagon"
+msgstr "hình lục giác"
+
+msgid "ring"
+msgstr "vòng"
+
+msgid "eyelet"
+msgstr "móc treo"
+
+msgid "The hole in the ring is too large."
+msgstr "Lỗ của vòng quá lớn."
+
+msgid "hole"
+msgstr "lỗ"
+
+msgid "new object"
+msgstr "vật thể mới"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s không có vật liệu ở chỗ đó."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s ở chỗ đó không đủ phẳng hoặc quá nhỏ cho hình này."
+
+msgid "all the way through"
+msgstr "xuyên suốt"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Mỗi lần chỉ thêm văn bản và hình vào một vật thể."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Hãy thêm điều này trong một lệnh riêng: một bước khác trong đề xuất này cũng về vật thể đó."
+
+msgid "plate"
+msgstr "tấm"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

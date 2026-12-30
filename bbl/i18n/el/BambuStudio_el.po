@@ -22377,6 +22377,116 @@ msgstr "παίρνουν τις ίδιες ρυθμίσεις αντικειμέ
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "Το %s μπορεί να αλλάξει μόνο ως σύνολο, όχι ένα μέρος του."
 
+msgid "It is not clear what should be added."
+msgstr "Δεν είναι σαφές τι πρέπει να προστεθεί."
+
+msgid "It is not clear where this should go."
+msgstr "Δεν είναι σαφές πού πρέπει να μπει αυτό."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Μια διάσταση πρέπει να είναι μεταξύ %s και %s mm."
+
+msgid "on the front"
+msgstr "στην μπροστινή πλευρά"
+
+msgid "on the back"
+msgstr "στην πίσω πλευρά"
+
+msgid "on the left side"
+msgstr "στην αριστερή πλευρά"
+
+msgid "on the right side"
+msgstr "στη δεξιά πλευρά"
+
+msgid "on top"
+msgstr "στην επάνω πλευρά"
+
+msgid "on the bottom"
+msgstr "στην κάτω πλευρά"
+
+msgid "This text cannot be used."
+msgstr "Αυτό το κείμενο δεν μπορεί να χρησιμοποιηθεί."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Αυτό το κείμενο έχει χαρακτήρες που δεν υπάρχουν σε καμία γραμματοσειρά της εφαρμογής."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "κείμενο \"%s\""
+
+msgid "on a plate of its own"
+msgstr "σε δική του πλακέτα"
+
+msgid "with a hole to hang it"
+msgstr "με τρύπα για κρέμασμα"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "Το %s δεν έχει σε αυτή την πλευρά αρκετά επίπεδο σημείο για αυτό το κείμενο. Δοκιμάστε μικρότερο μέγεθος, συντομότερο κείμενο ή άλλη πλευρά."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "γράμματα %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "βάθος %s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "ανάγλυφο %s mm"
+
+msgid "block"
+msgstr "μπλοκ"
+
+msgid "cylinder"
+msgstr "κύλινδρος"
+
+msgid "cone"
+msgstr "κώνος"
+
+msgid "ball"
+msgstr "σφαίρα"
+
+msgid "hexagon"
+msgstr "εξάγωνο"
+
+msgid "ring"
+msgstr "δακτύλιος"
+
+msgid "eyelet"
+msgstr "κρίκος"
+
+msgid "The hole in the ring is too large."
+msgstr "Η τρύπα στον δακτύλιο είναι πολύ μεγάλη."
+
+msgid "hole"
+msgstr "τρύπα"
+
+msgid "new object"
+msgstr "νέο αντικείμενο"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "Το %s δεν έχει υλικό σε εκείνο το σημείο."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "Το %s δεν είναι αρκετά επίπεδο εκεί, ή είναι πολύ μικρό, για αυτό το σχήμα."
+
+msgid "all the way through"
+msgstr "πέρα ως πέρα"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Κείμενο και σχήματα προστίθενται σε ένα αντικείμενο τη φορά."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Προσθέστε το με ξεχωριστή εντολή: ένα άλλο βήμα αυτής της πρότασης αφορά το ίδιο αντικείμενο."
+
+msgid "plate"
+msgstr "πλακέτα"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

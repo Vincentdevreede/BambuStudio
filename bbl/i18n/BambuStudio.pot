@@ -21699,3 +21699,113 @@ msgstr ""
 #, c-format
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr ""
+
+msgid "It is not clear what should be added."
+msgstr ""
+
+msgid "It is not clear where this should go."
+msgstr ""
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr ""
+
+msgid "on the front"
+msgstr ""
+
+msgid "on the back"
+msgstr ""
+
+msgid "on the left side"
+msgstr ""
+
+msgid "on the right side"
+msgstr ""
+
+msgid "on top"
+msgstr ""
+
+msgid "on the bottom"
+msgstr ""
+
+msgid "This text cannot be used."
+msgstr ""
+
+msgid "This text has characters that no font of the app has."
+msgstr ""
+
+#, c-format
+msgid "text \"%s\""
+msgstr ""
+
+msgid "on a plate of its own"
+msgstr ""
+
+msgid "with a hole to hang it"
+msgstr ""
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr ""
+
+#, c-format
+msgid "letters of %s mm"
+msgstr ""
+
+#, c-format
+msgid "%s mm deep"
+msgstr ""
+
+#, c-format
+msgid "%s mm raised"
+msgstr ""
+
+msgid "block"
+msgstr ""
+
+msgid "cylinder"
+msgstr ""
+
+msgid "cone"
+msgstr ""
+
+msgid "ball"
+msgstr ""
+
+msgid "hexagon"
+msgstr ""
+
+msgid "ring"
+msgstr ""
+
+msgid "eyelet"
+msgstr ""
+
+msgid "The hole in the ring is too large."
+msgstr ""
+
+msgid "hole"
+msgstr ""
+
+msgid "new object"
+msgstr ""
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr ""
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr ""
+
+msgid "all the way through"
+msgstr ""
+
+msgid "Text and shapes are added to one object at a time."
+msgstr ""
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr ""
+
+msgid "plate"
+msgstr ""

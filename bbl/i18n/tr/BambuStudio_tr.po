@@ -22363,6 +22363,116 @@ msgstr "yükseklik aralıkları dahil aynı nesne ayarlarını alırlar"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s yalnızca bütün olarak değiştirilebilir, tek bir parçası değiştirilemez."
 
+msgid "It is not clear what should be added."
+msgstr "Neyin ekleneceği açık değil."
+
+msgid "It is not clear where this should go."
+msgstr "Bunun nereye geleceği açık değil."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Bir ölçü %s ile %s mm arasında olmalıdır."
+
+msgid "on the front"
+msgstr "ön yüzde"
+
+msgid "on the back"
+msgstr "arka yüzde"
+
+msgid "on the left side"
+msgstr "sol tarafta"
+
+msgid "on the right side"
+msgstr "sağ tarafta"
+
+msgid "on top"
+msgstr "üst yüzde"
+
+msgid "on the bottom"
+msgstr "alt yüzde"
+
+msgid "This text cannot be used."
+msgstr "Bu metin kullanılamaz."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Bu metinde uygulamanın hiçbir yazı tipinde bulunmayan karakterler var."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "metin \"%s\""
+
+msgid "on a plate of its own"
+msgstr "kendi plakasında"
+
+msgid "with a hole to hang it"
+msgstr "asmak için delikli"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s nesnesinin o tarafında bu metin için yeterince düz bir yer yok. Daha küçük bir boyut, daha kısa bir metin veya başka bir taraf deneyin."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "%s mm harfler"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "%s mm derin"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "%s mm kabartma"
+
+msgid "block"
+msgstr "blok"
+
+msgid "cylinder"
+msgstr "silindir"
+
+msgid "cone"
+msgstr "koni"
+
+msgid "ball"
+msgstr "küre"
+
+msgid "hexagon"
+msgstr "altıgen"
+
+msgid "ring"
+msgstr "halka"
+
+msgid "eyelet"
+msgstr "askı halkası"
+
+msgid "The hole in the ring is too large."
+msgstr "Halkanın deliği çok büyük."
+
+msgid "hole"
+msgstr "delik"
+
+msgid "new object"
+msgstr "yeni nesne"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s nesnesinin o yerinde malzeme yok."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s orada bu şekil için yeterince düz değil veya çok küçük."
+
+msgid "all the way through"
+msgstr "boydan boya"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Metin ve şekiller her seferinde tek bir nesneye eklenir."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Bunu ayrı bir komutla ekleyin: bu önerideki başka bir adım aynı nesneyle ilgili."
+
+msgid "plate"
+msgstr "plaka"
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

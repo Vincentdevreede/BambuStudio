@@ -22441,6 +22441,116 @@ msgstr "dostanou stejná nastavení objektu včetně výškových rozsahů"
 msgid "%s can only be changed as a whole, not one part of it."
 msgstr "%s lze změnit jen jako celek, ne jednu jeho část."
 
+msgid "It is not clear what should be added."
+msgstr "Není jasné, co se má přidat."
+
+msgid "It is not clear where this should go."
+msgstr "Není jasné, kam to má přijít."
+
+#, c-format
+msgid "A size has to be between %s and %s mm."
+msgstr "Rozměr musí být mezi %s a %s mm."
+
+msgid "on the front"
+msgstr "na přední straně"
+
+msgid "on the back"
+msgstr "na zadní straně"
+
+msgid "on the left side"
+msgstr "na levé straně"
+
+msgid "on the right side"
+msgstr "na pravé straně"
+
+msgid "on top"
+msgstr "na horní straně"
+
+msgid "on the bottom"
+msgstr "na spodní straně"
+
+msgid "This text cannot be used."
+msgstr "Tento text nelze použít."
+
+msgid "This text has characters that no font of the app has."
+msgstr "Tento text obsahuje znaky, které nemá žádné písmo aplikace."
+
+#, c-format
+msgid "text \"%s\""
+msgstr "text \"%s\""
+
+msgid "on a plate of its own"
+msgstr "na vlastní destičce"
+
+msgid "with a hole to hang it"
+msgstr "s otvorem na zavěšení"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this text. Try a smaller size, a shorter text or another side."
+msgstr "%s nemá na té straně místo dost rovné pro tento text. Zkuste menší velikost, kratší text nebo jinou stranu."
+
+#, c-format
+msgid "letters of %s mm"
+msgstr "písmena %s mm"
+
+#, c-format
+msgid "%s mm deep"
+msgstr "hloubka %s mm"
+
+#, c-format
+msgid "%s mm raised"
+msgstr "vystouplé o %s mm"
+
+msgid "block"
+msgstr "kvádr"
+
+msgid "cylinder"
+msgstr "válec"
+
+msgid "cone"
+msgstr "kužel"
+
+msgid "ball"
+msgstr "koule"
+
+msgid "hexagon"
+msgstr "šestiúhelník"
+
+msgid "ring"
+msgstr "kroužek"
+
+msgid "eyelet"
+msgstr "očko"
+
+msgid "The hole in the ring is too large."
+msgstr "Otvor v kroužku je příliš velký."
+
+msgid "hole"
+msgstr "otvor"
+
+msgid "new object"
+msgstr "nový objekt"
+
+#, c-format
+msgid "%s has no material at that place."
+msgstr "%s nemá na tom místě materiál."
+
+#, c-format
+msgid "%s is not flat enough there, or too small, for this shape."
+msgstr "%s tam není dost rovný nebo je příliš malý pro tento tvar."
+
+msgid "all the way through"
+msgstr "skrz naskrz"
+
+msgid "Text and shapes are added to one object at a time."
+msgstr "Text a tvary se přidávají vždy k jednomu objektu."
+
+msgid "Add this in a separate order: another step in this proposal is about the same object."
+msgstr "Přidejte to samostatným pokynem: jiný krok tohoto návrhu se týká stejného objektu."
+
+msgid "plate"
+msgstr "destička"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

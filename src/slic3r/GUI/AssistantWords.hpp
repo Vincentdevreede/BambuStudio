@@ -119,6 +119,8 @@ mirror: ^spiegel_ spiegle_ spiegeln_ / spiegelbild
 rename: umbenenn umzubenenn benenn nenn_ nenne_ / name_ namen_
 split: ^teil_ ^teile_ bitte_teile_ aufteil zerleg trenne_ trennen_ trennst_ aufspalt / einzelne_objekte$ einzelne_teile$
 merge: zusammenfüg zusammenfass verbinde_ verbinden_ vereinig kombinier gruppier verschmelz / objekte_zusammen$ teile_zusammen$ alles_zusammen$ sie_zusammen$
+text: gravier schreib beschrift präg / text name_ namen_ schriftzug buchstaben beschriftung namensschild
+shape: bohr / loch löcher würfel quader block zylinder kugel kegel ring_ sechseck öse_
 orient: orientier ausricht richt / ausrichtung orientierung druckausrichtung
 arrange: anordn ordne verteil arrangier sortier räum aufräum platzier / ordentlich
 slice: slic schneide
@@ -155,6 +157,8 @@ mirror: symétrise / en_miroir un_miroir symétrie
 rename: renomm nomme_ nommez_ appelle_ appelez_ rebaptis / nom_
 split: sépare_ séparez_ séparer_ divise_ divisez_ diviser_ éclate_ éclater_ scinde_ scinder_ décompose_ décomposez_ décomposer_ / objets_séparés$ objets_distincts$ pièces_séparées$
 merge: fusionn assemble_ assemblez_ assembler_ combine_ combinez_ combiner_ regroup joindre_ joins_ réunis_ réunir_ / un_seul_objet$
+text: grave_ graver gravez écri inscri / texte prénom nom_ lettres inscription plaque_nominative
+shape: perce_ percer percez / trou cube bloc cylindre sphère boule cône anneau hexagone œillet
 orient: orient / orientation sens_d_impression
 arrange: arrang dispos organis range_ ranger rangez répart réorganis réarrang / disposition proprement
 slice: tranch slic découpe découpez découper / découpage
@@ -191,6 +195,8 @@ mirror: refleja_ reflejar_ refleje_ / en_espejo un_espejo simetría
 rename: renombra renombre cambia_el_nombre llama_ llámalo llámala nombra_ / nombre_
 split: separa_ separar_ separe_ divide_ dividir_ divida_ descompon desglos / objetos_separados$ objetos_distintos$ piezas_separadas$
 merge: fusiona_ fusionar_ fusione_ une_los une_las une_el une_la une_ambos une_todo une_estos une_estas unir_ combina_ combinar_ combine_ agrupa_ agrupar_ agrupe_ ensambla_ ensamblar_ ^junta_ juntar_ / un_solo_objeto$
+text: graba_ grabar grabe_ escrib / texto nombre letras letrero inscripción
+shape: taladr perfor / agujero orificio cubo bloque cilindro esfera bola cono anillo hexágono argolla
 orient: orient / orientación mejor_posición
 arrange: organi orden distribu dispon coloca_todo acomod acomód / distribución ordenad quepan quepa
 slice: lamin slic rebana corta_la_placa
@@ -227,6 +233,8 @@ mirror: specchia_ specchiare_ ^specchi_ rifletti_ riflettere_ / a_specchio specu
 rename: rinomin chiama_ chiamalo_ chiamala_ nomina_ / nome_
 split: separa_ separare_ dividi_ dividere_ scomponi_ scomporre_ suddividi_ suddividere_ / oggetti_separati$ oggetti_distinti$ parti_separate$
 merge: unisci_ unire_ uniscili_ fondi_ fondere_ combina_ combinare_ raggruppa_ raggruppare_ assembla_ assemblare_ accorpa_ / un_solo_oggetto$ un_unico_oggetto$
+text: incidi_ incidere scrivi scrivere / testo nome_ lettere scritta targhetta
+shape: fora_ forare trapan / foro_ fori_ buco cubo blocco cilindro sfera cono anello esagono occhiello
 orient: orient / orientamento posizione_migliore
 arrange: dispon organizz ordina sistem distribu riordin / ordinat disposizione
 slice: slic affett
@@ -262,6 +270,8 @@ mirror: espelhe_ espelhar_ espelha_ refletir_ reflita_ / em_espelho
 rename: renome chama_ chame_ nomei / nome_
 split: separe_ separar_ separa_ divida_ dividir_ divide_ desmembr decompor_ decomponha_ / objetos_separados$ objetos_distintos$ peças_separadas$
 merge: una_os una_as una_o_ una_todos una_todas una_estes una_estas unir_ unifique_ unificar_ mescle_ mesclar_ combine_ combinar_ junte_ juntar_ agrupe_ agrupar_ funda_ fundir_ / um_só_objeto$ um_único_objeto$
+text: grave_ gravar grava_ escrev / texto nome_ letras plaquinha
+shape: fure_ furar fura_ perfur / furo buraco cubo bloco cilindro esfera bola cone_ anel hexágono argola
 orient: orient / orientação melhor_posição
 arrange: organi arrum dispo distribu arranj orden ajeit reorganiz / organizad distribuição
 slice: fati slic
@@ -297,6 +307,8 @@ mirror: spegla_ spegelvänd / spegelbild
 rename: byt_namn döp_ döpa_ ^kalla_ namnge / namn_ namnet_
 split: separera_ dela_upp dela_ sära_ uppdela_ / separata_objekt$ enskilda_objekt$ separata_delar$
 merge: slå_ihop slå_samman sätt_ihop sammanfoga förena_ gruppera_ kombinera_ foga_ihop / till_ett_objekt$
+text: graver skriv_ skriva_ / text namn bokstäver skylt
+shape: borra / hål kub_ block cylinder klot sfär kon_ ring_ sexkant ögla
 orient: orientera rikta autoorient / orientering bästa_läge utskriftsläge
 arrange: ordna arrangera placera fördela organisera sortera sprid städa_upp / prydligt snyggt
 slice: slic skiva_ bered_ skär
@@ -334,6 +346,8 @@ mirror: oglindește_ oglindești_ oglindi_ oglindiți_ / în_oglindă
 rename: redenum numește_ denumește_ / nume_ numele_
 split: separă_ separați_ separi_ separa_ împarte_ împărți_ împărțiți_ descompune_ / obiecte_separate$ obiecte_distincte$
 merge: unește_ uniți_ unești_ uni_ combină_ combina_ combinați_ îmbină_ grupează_ grupa_ grupați_ contopește_ / singur_obiect$
+text: gravea scrie_ scrieți / text nume_ numele_ litere inscripți
+shape: găureș găuriți / gaură gaura orificiu cub_ bloc_ cilindru sfer con_ inel hexagon
 orient: orient / orientare cea_mai_bună_poziție
 arrange: aranj ordon organiz distribui așaz așeaz așez / ordonat ordine
 slice: felia slic secțion feli
@@ -369,6 +383,8 @@ mirror: zrcadli_ zrcadlit_ ozrcadl / zrcadlově
 rename: přejmenu pojmenu nazvi_ nazvěte_ / název_ jméno_
 split: rozděl_ rozdělit_ rozdělte_ rozlož_ oddělit_ odděl_ rozpoj_ / samostatné_objekty$ jednotlivé_díly$
 merge: spoj_ spojit_ spojte_ sluč_ slouč_ sloučit_ slučte_ sjednoť_ sjednotit_ seskup_ seskupit_ zkombinuj_ / jednoho_objektu$
+text: vyryj vyrýt napiš napsat / text jmén písmen nápis cedulk
+shape: vyvrt vrtej / otvor dír krychl kvádr blok válec válc koul kužel prsten krouž šestiúheln očko
 orient: orientuj zorientuj natoč_automat zorientovat orientovat co_nejlíp / orientac tiskly tisklo
 arrange: uspořád rozmíst srovnej rozlož seřaď zarovnej poskládej přesklád přerovn / uspořádán
 slice: slic nařež nakrájej rozřež naslic
@@ -405,6 +421,8 @@ mirror: odbij_ odbić_ / lustrzan
 rename: zmień_nazwę nazwij_ przemianuj zmienić_nazwę / nazwę_
 split: rozdziel_ rozdzielić_ podziel_ podzielić_ rozłóż_ rozbij_ / osobne_obiekty$ oddzielne_obiekty$
 merge: połącz_ połączyć_ scal_ scalić_ zgrupuj_ zgrupować_ złóż_ / jeden_obiekt$
+text: wygraweruj graweruj napisz napisać / tekst imię liter napis tabliczk
+shape: wywierć wierć / otwór otwor dziur sześcian blok walec walc kulę kula stożek pierścień sześciokąt oczko uszko
 orient: zorientuj orientuj zorientow orientow / orientacj najlepsz
 arrange: rozmieść ułóż rozłóż uporządkuj rozstaw poukładaj rozplanuj rozłoży poukład / równo
 slice: potnij pokrój slic tnij pociąć potnijcie / cięci
@@ -441,6 +459,8 @@ mirror: віддзеркал / дзеркально
 rename: переймен назви_ назвіть_ назвати_ / назву_ ім_
 split: розділи_ розділити_ розділіть_ роз_єднай роз_єднати розбий_ розбийте_ розбити_ поділи_ поділити_ / окремі_об_єкти$
 merge: об_єднай об_єднати з_єднай_ з_єднайте_ з_єднати_ злити_ згрупуй_ згрупувати_ / один_об_єкт$
+text: вигравіруй гравіруй напиши написати / текст ім_я імен літер напис табличк
+shape: просвердли свердли / отвір отвор дірк куб блок циліндр сфер кулю куля конус кільц шестикут вушко
 orient: орієнту зорієнту автоорієнт / орієнтац положення автоорієнт
 arrange: розміст розстав впорядкуй розклад упорядкуй розташу розкласти / рівно акуратно
 slice: наріж нарізати поріж слайс / нарізк
@@ -478,6 +498,8 @@ mirror: отрази_ отразить_ отразите_ отзеркал / з�
 rename: переимен назови_ назовите_ назвать_ / имя_ название_
 split: раздели_ разделить_ разделите_ разъедини разбить_ разбей_ разбейте_ / отдельные_объекты$
 merge: объедини_ объединить_ объедините_ соедини_ соединить_ соедините_ сгруппируй_ сгруппировать_ слей_ слить_ скомбинируй_ / один_объект$
+text: выгравируй гравируй напиши написать / текст имя_ букв надпис табличк
+shape: просверли сверли / отверсти дырк куб блок цилиндр сфер шар_ конус кольц шестигранник ушко петельк
 orient: ориентир сориентир автоориент / ориентац положен автоориент лучше_для_печати
 arrange: расстав располож размест упорядоч разлож распредел / ровно аккуратно
 slice: нареж нарезать порежь слайс / нарезк
@@ -514,6 +536,8 @@ mirror: tükrözd_ tükrözni_ tükrözze_ tükrözzük_ / tükörkép
 rename: nevezd átnevez nevezze_ hívd_ / nevét_ nevet_
 split: válaszd_szét szétválaszt bontsd_ szétbontani_ oszd_fel oszd_szét / külön_objektumokra$
 merge: egyesítsd_ egyesíteni_ egyesítse_ olvaszd_össze összeolvasztani_ kapcsold_össze csoportosítsd_ csoportosítani_ illeszd_össze / egyetlen_objektummá$
+text: gravíroz írd_ írj_ vésd / szöveg név_ nevem nevet betű felirat tábl
+shape: fúrj_ fúrd_ / lyuk furat kock tömb henger gömb kúp gyűrű hatszög
 orient: tájol orientál / tájolás helyzet
 arrange: rendez elrendez oszd pakold rendezze / rendezett szépen
 slice: szelet slic
@@ -549,6 +573,8 @@ mirror: καθρέφτισ καθρεφτίσ αντικατόπτρισ / κα�
 rename: μετονόμασ μετονομάσ ονόμασ ονομάσ / όνομα_
 split: χώρισε_ χωρίσεις_ χωρίσετε_ διαχώρισε_ διαχωρίσεις_ διαίρεσε_ διαιρέσεις_ / ξεχωριστά_αντικείμενα$
 merge: ένωσε_ ενώσεις_ ενώσετε_ συγχώνευσε_ συγχωνεύσεις_ συνδύασε_ συνδυάσεις_ ομαδοποίησε_ ομαδοποιήσεις_ / ένα_αντικείμενο$
+text: χάραξε χαράξτε γράψε γράψτε / κείμενο όνομα γράμματα επιγραφή ταμπέλ ταμπελ
+shape: τρύπησε τρυπήστε / τρύπα τρύπες οπή κύβο μπλοκ κύλινδρο σφαίρα κώνο δακτύλι δαχτυλίδι κρίκο εξάγωνο
 orient: προσανατόλισ προσανατολίσ / προσανατολισμ καλύτερη_θέση
 arrange: τακτοποί διάταξ διατάξ οργάνωσ κατάνειμ στοίχισ άπλωσ απλώσ τοποθετήστ σε_τάξη χωράνε / διάταξη τακτοποιημέν
 slice: τεμάχισ τεμαχίσ κόψε κόψτε slic / τεμαχισμ
@@ -586,6 +612,8 @@ mirror: aynala_ aynalay yansıt_ / aynalı
 rename: yeniden_adlandır adlandır / adını_ ismini_
 split: ayır_ ayırın_ ayırır_ böl_ bölün_ bölebilir_ parçala_
 merge: birleştir_ birleştirin_ birleştirir_ birleştirebilir_ grupla_ gruplay kaynaştır_
+text: kazı_ yaz_ yazın_ işle_ / metin yazı isim ismi adımı_ adını_ harf tabela
+shape: del_ delin_ / delik deliğ küp blok silindir küre koni halka altıgen
 orient: yönlendir / yönelim yön_ en_iyi_baskı en_uygun baskı_yönü iyi_konum
 arrange: düzenle yerleştir diz_ dizin sırala hizala dağıt / düzgün düzenli
 slice: dilimle slic
@@ -621,6 +649,8 @@ mirror: 反転 ミラー 鏡像
 rename: 名前を変 名前を付 名前をつけ リネーム 改名 / 名前
 split: 分割 分離 分けて ばらして バラして
 merge: 結合 統合 一つにまとめ 1つにまとめ ひとつにまとめ 合体 グループ化 くっつけ
+text: 刻印 彫って 書いて / 文字 テキスト 名前 ネームプレート 名札
+shape: 穴を開け 穴をあけ 穴あけ / 穴 立方体 ブロック 円柱 球 円錐 リング 六角 輪
 orient: 自動方向 自動向き 方向を最適 向きを最適 向きを自動 / 方向 向き
 arrange: 配置 並べ 整列 整理 レイアウト / きれい
 slice: スライス
@@ -657,6 +687,8 @@ mirror: 대칭 미러 반전
 rename: 이름을_바 이름_변경 이름을_변경 이름_바 이름을_지 / 이름
 split: 분리 나눠 나누 쪼개 분할
 merge: 합쳐 합치 병합 결합 묶어 그룹화 / 하나의_객체로
+text: 새겨 써_ 써줘 적어 각인 / 글자 텍스트 이름 문구 명패
+shape: 뚫어 / 구멍 큐브 정육면체 블록 원기둥 구체 원뿔 링 고리 육각
 orient: 자동_방향 방향을_자동 방향_최적 방향을_맞 방향을_최적 / 방향
 arrange: 정렬 배치 배열 정리 / 깔끔
 slice: 슬라이스 슬라이싱
@@ -694,6 +726,8 @@ mirror: 镜像 翻转成镜
 rename: 重命名 改名 命名 / 名字 名称
 split: 拆分 分离 拆成 拆开 分割 / 成单独的对象$
 merge: 合并 组合起来 组合成 组合在一起 合成一 拼合 编组 / 成一个对象$
+text: 刻上 刻字 写上 雕刻 / 文字 名字 字母 铭牌 姓名
+shape: 钻孔 打孔 钻一个 打一个 / 孔 洞 立方体 方块 圆柱 球 圆锥 圆环 六角 吊环
 orient: 自动朝向 朝向 定向 摆正 换个朝向 / 朝向 方向 最适合打印
 arrange: 排列 摆放 布局 整理 排 摆 自动摆 / 整齐
 slice: 切片 切一 切当前 再切
@@ -731,6 +765,8 @@ mirror: 鏡像 鏡射
 rename: 重新命名 改名 命名 / 名字 名稱
 split: 拆分 分離 拆成 拆開 分割 / 成單獨的物件$
 merge: 合併 組合起來 組合成 組合在一起 合成一 拼合 組成群組 / 成一個物件$
+text: 刻上 刻字 寫上 雕刻 / 文字 名字 字母 名牌 姓名
+shape: 鑽孔 打孔 鑽一個 打一個 / 孔 洞 立方體 方塊 圓柱 球 圓錐 圓環 六角 吊環
 orient: 自動定向 自動朝向 朝向 定向 擺正 擺法 / 朝向 方向
 arrange: 排列 擺放 佈局 整理 排 擺 / 整齊
 slice: 切片 切一 切目前 再切
@@ -768,6 +804,8 @@ mirror: มิเรอร์ สะท้อน พลิกกระจก แ
 rename: เปลี่ยนชื่อ ตั้งชื่อ
 split: แยกโมเดล แยกวัตถุ แยกชิ้น แยกเป็น แยกออก แยกตัว แบ่ง
 merge: เข้าด้วยกัน รวมวัตถุ รวมชิ้น รวมโมเดล รวมทุก รวมเป็น ผสาน จัดกลุ่ม
+text: สลัก เขียน / ข้อความ ตัวอักษร ชื่อ
+shape: เจาะ / รูขนาด รูตรง รูที่ ลูกบาศก์ บล็อก ทรงกระบอก ทรงกลม กรวย วงแหวน หกเหลี่ยม ห่วง
 orient: จัดทิศ ปรับทิศ จัดวางทิศ วางแนว ปรับแนว จัดแนว หันโมเดล / ทิศทาง การวางแนว พิมพ์ได้ดีที่สุด
 arrange: จัดเรียง จัดวาง เรียง จัดระเบียบ จัด / เรียบร้อย ระเบียบ
 slice: สไลซ์ สไลด์ ตัดแบ่ง slice สไลส์
@@ -804,6 +842,8 @@ mirror: lật_gương phản_chiếu đối_xứng
 rename: đổi_tên đặt_tên đặt_lại_tên gọi_là / tên_
 split: tách_ chia_cụm chia_mô chia_vật chia_thành phân_tách / vật_thể_riêng_biệt$
 merge: gộp_ ghép_hai ghép_các ghép_tay ghép_tất ghép_chúng hợp_nhất kết_hợp ^nhóm_ nhóm_tất_cả nhóm_các nối_hai nối_các / một_vật_thể$
+text: khắc_ viết_ / chữ_ văn_bản tên_ bảng_tên
+shape: khoan_ đục_ / lỗ_ khối_ hình_lập_phương hình_trụ hình_cầu hình_nón vòng_ lục_giác móc_
 orient: định_hướng tự_định_hướng xoay_hướng về_hướng / hướng_ dễ_in
 arrange: sắp_xếp xếp_ bố_trí dàn_ / gọn_ ngay_ngắn
 slice: slice cắt_lớp cắt_lát
@@ -840,6 +880,8 @@ mirror: cerminkan mencerminkan / jadi_cermin
 rename: ganti_nama ubah_nama namai namakan beri_nama / nama_
 split: pisahkan_ memisahkan_ ^pecah_ pecahkan_ bagi_menjadi uraikan_ / objek_terpisah$
 merge: gabungkan_ menggabungkan_ satukan_ menyatukan_ kelompokkan_ rakit_ / satu_objek$
+text: ukir tulis grafir / teks nama_ namaku huruf tulisan papan_nama
+shape: bor_ lubangi / lubang kubus balok silinder bola_ kerucut cincin segi_enam
 orient: orientasikan arahkan / orientasi arah_yang arah_cetak
 arrange: susun tata_ atur_semua rapikan atur_ulang atur_otomatis / rapi posisinya
 slice: slice potong iris_
