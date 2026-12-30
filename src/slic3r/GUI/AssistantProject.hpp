@@ -928,6 +928,7 @@ protected:
     static std::vector<std::string> topics(const Step &step)
     {
         std::vector<std::string> words;
+        if (step.type == "text") return words_of(step.value); // "put Vincent on the front" names what to write
         if (step.type != "set" && step.type != "range") return words;
         static const std::vector<std::pair<std::string, std::vector<std::string>>> others = {
             {"infill", {"infill", "vulling", "opvulling"}}, {"wall", {"wand", "wanden", "muur", "muren", "walls"}}, {"support", {"support", "ondersteuning", "steun"}}, {"brim", {"brim", "rand"}},

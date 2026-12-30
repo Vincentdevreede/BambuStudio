@@ -145,6 +145,19 @@ inline std::string plain_question(const std::string &text)
     return out;
 }
 
+// The words in a text of the user, as asks_for() compares them. Short ones say too little.
+inline std::vector<std::string> words_of(const std::string &text)
+{
+    std::vector<std::string> words;
+    std::string              word;
+    for (char c : plain_question(text) + " ") {
+        if ((c >= 'a' && c <= 'z') || (unsigned char) c >= 128) { word += c; continue; }
+        if (word.size() >= 3) words.push_back(word);
+        word.clear();
+    }
+    return words;
+}
+
 // Whether this sentence orders an action, by the words of one language. The sentence has a space around every word.
 inline bool asks_for(const AssistantWords &words, const std::string &type, const std::string &sentence, bool question, const std::vector<std::string> &topics, const std::string &setting)
 {
@@ -166,6 +179,7 @@ inline bool asks_for(const AssistantWords &words, const std::string &type, const
     if (any(entry.words)) return type != "swap" || any(entry.about) || any(words["colours"].words);
     bool about = any(entry.about) || any(names[type].about) || ((type == "filament" || type == "swap") && any(words["colours"].words));
     if (type == "cut" && (any(words["layer"].words) || any(names["layer"].words))) about = false; // "set the top layers to 5"
+    if (type == "text") about |= std::any_of(topics.begin(), topics.end(), [&](const std::string &topic) { return words.has(sentence, words.spaced ? topic + " " : topic); });
     if (type == "set") {
         for (const char *group : {"infill", "wall", "support", "layer", "brim", "speed"})
             about |= setting.find(group) != std::string::npos && (any(words[group].words) || any(names[group].words));
