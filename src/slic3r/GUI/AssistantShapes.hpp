@@ -170,9 +170,16 @@ public:
     // material: how much there has to be below the lowest point, everywhere.
     std::optional<Range> range(double u, double v, double width, double height, double material, double most) const
     {
+        // First a quick look, and then close enough to notice the letters of another text.
+        return measure(u, v, width, height, material, most, 1.5, 24) ? measure(u, v, width, height, material, most, 0.4, 250) : std::nullopt;
+    }
+
+private:
+    std::optional<Range> measure(double u, double v, double width, double height, double material, double most, double step, int limit) const
+    {
         Range     found{std::numeric_limits<double>::max(), std::numeric_limits<double>::lowest()};
         double    end = std::numeric_limits<double>::max(); // where the material stops first
-        const int columns = std::clamp(int(width / 1.5), 2, 24), rows = std::clamp(int(height / 1.5), 2, 12);
+        const int columns = std::clamp(int(width / step), 2, limit), rows = std::clamp(int(height / step), 2, limit / 2);
         for (int row = 0; row <= rows; ++row)
             for (int column = 0; column <= columns; ++column) {
                 double     thickness = 0;
