@@ -61,8 +61,9 @@ The time-out is 3 minutes, 6 minutes with high effort and 12 minutes above that.
 
 ### Usage of your subscription
 
-The half circle at the top of the panel shows how much of your subscription is used, for the provider you chose. It shows the
-limit that is closest to full, turns orange from 75% and red from 95%. Click it for every limit, such as per 5 hours and per
+The half circle at the top of the panel shows how much of your subscription is used, for the provider you chose. The outer
+line and the number are for the shortest period, usually 5 hours, and the inner line is for the week. A line turns orange from
+75% and red from 95%. Once the week is at 75% and fuller than the 5 hours, the number is that of the week. Click it for every limit, such as per 5 hours and per
 week, and when each one starts again. The numbers come from the provider and are percentages, not tokens; use outside this
 app counts too.
 
