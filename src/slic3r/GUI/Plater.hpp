@@ -981,6 +981,7 @@ public:
 
     const GLToolbar& get_collapse_toolbar() const;
     GLToolbar& get_collapse_toolbar();
+    GLToolbar& get_assistant_toolbar();
     /**
      * \brief Icon size of the sidebar collapse toolbar, in physical pixels.
      * \return 20 px multiplied by the DPI factor. The factor is 1.0 on macOS,

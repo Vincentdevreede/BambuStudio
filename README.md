@@ -68,7 +68,7 @@ The hand-over is new. So far it has only been tested on Windows, with Bambu Stud
 1. Install at least one of the two tools and sign in with your own account:
    - Claude Code: `claude auth login`
    - Codex: `codex login`, with ChatGPT
-2. Open the panel with the button with stars at the top of the window, with `Ctrl+Alt+K` (`Cmd+Option+K` on macOS), or with **Help > AI assistant**.
+2. Open the panel with the button with stars at the top of the window, with `Ctrl+Alt+K` (`Cmd+Option+K` on macOS), or with **View > Mosu Studio AI**.
 3. Choose Claude or Codex at the bottom of the panel, and ask your question.
 
 Questions count towards the limits of your subscription. The assistant does not use API keys. The terms of Anthropic and OpenAI apply to your use of their tools.

@@ -195,7 +195,7 @@ void KBShortcutsDialog::fill_shortcuts()
             #else
                 { ctrl + "P", L("Preferences") },
                 #ifdef _WIN32
-                { ctrl + alt + "K", L("Show or hide the AI assistant") },
+                { ctrl + alt + "K", L("Show or hide Mosu Studio AI") },
                 #endif
             #endif
             //3Dconnexion control

@@ -1834,6 +1834,7 @@ void GLCanvas3D::on_change_color_mode(bool is_dark, bool reinit) {
                 p_main_toolbar->set_icon_dirty();
             }
             wxGetApp().plater()->get_collapse_toolbar().set_icon_dirty();
+            wxGetApp().plater()->get_assistant_toolbar().set_icon_dirty();
         }
     }
     if (m_canvas_type == CanvasAssembleView) {
@@ -2894,7 +2895,7 @@ void GLCanvas3D::update_volumes_colors_by_extruder()
 
 int GLCanvas3D::get_main_toolbar_offset() const
 {
-    const float cnv_width              = get_canvas_size().get_width();
+    const float cnv_width              = get_canvas_size().get_width() - get_assistant_toolbar_reserve();
     const float collapse_toolbar_width = get_collapse_toolbar_width() * 2;
 
     float main_toolbar_width = 0.0f;
@@ -2955,6 +2956,11 @@ float GLCanvas3D::get_collapse_toolbar_width() const
     const auto state            = wxGetApp().plater()->get_sidebar_docking_state();
 
     return state != Sidebar::None ? collapse_toolbar.get_width() : 0;
+}
+
+float GLCanvas3D::get_assistant_toolbar_reserve() const
+{
+    return _has_assistant_toolbar() ? wxGetApp().plater()->get_assistant_toolbar().get_width() * 2.0f : 0.0f;
 }
 
 float GLCanvas3D::get_collapse_toolbar_height() const
@@ -3304,6 +3310,9 @@ void GLCanvas3D::render(bool only_init)
 
 	    if (tooltip.empty())
             tooltip = wxGetApp().plater()->get_collapse_toolbar().get_tooltip();
+
+        if (tooltip.empty() && _has_assistant_toolbar())
+            tooltip = wxGetApp().plater()->get_assistant_toolbar().get_tooltip();
 
         // Show tip when hovering an unprintable object volume.
         if (tooltip.empty() && !m_hover_volume_idxs.empty()) {
@@ -4659,6 +4668,7 @@ bool GLCanvas3D::_do_idle_work()
         wxGetApp().plater()->sidebar().cancel_update_3d_state();
     }
     m_dirty |= wxGetApp().plater()->get_collapse_toolbar().update_items_state();
+    m_dirty |= wxGetApp().plater()->get_assistant_toolbar().update_items_state();
     bool mouse3d_controller_applied = wxGetApp().plater()->get_mouse3d_controller().apply(get_active_camera());
     m_dirty |= mouse3d_controller_applied;
     m_dirty |= wxGetApp().plater()->get_notification_manager()->update_notifications(*this);
@@ -5829,7 +5839,8 @@ void GLCanvas3D::on_mouse(wxMouseEvent& evt)
         }
     }
 
-    if (wxGetApp().plater()->get_collapse_toolbar().on_mouse(evt, *this)) {
+    if (wxGetApp().plater()->get_collapse_toolbar().on_mouse(evt, *this) ||
+        (_has_assistant_toolbar() && wxGetApp().plater()->get_assistant_toolbar().on_mouse(evt, *this))) {
         if (evt.LeftUp() || evt.MiddleUp() || evt.RightUp())
             mouse_up_cleanup();
         m_mouse.set_start_position_3D_as_invalid();
@@ -8095,6 +8106,7 @@ void GLCanvas3D::_switch_toolbars_icon_filename()
     }
 
     wxGetApp().plater()->get_collapse_toolbar().init(background_data);
+    wxGetApp().plater()->get_assistant_toolbar().init(background_data);
 
 }
 bool GLCanvas3D::_init_toolbars()
@@ -9562,6 +9574,7 @@ void GLCanvas3D::_check_and_update_toolbar_icon_scale()
     }
 
     collapse_toolbar.set_scale(sc);
+    wxGetApp().plater()->get_assistant_toolbar().set_scale(sc);
     size *= m_retina_helper->get_scale_factor();
 
     auto* m_notification = wxGetApp().plater()->get_notification_manager();
@@ -9572,6 +9585,7 @@ void GLCanvas3D::_check_and_update_toolbar_icon_scale()
         p_main_toolbar->set_icons_size(size);
     }
     collapse_toolbar.set_icons_size(wxGetApp().plater()->get_collapse_toolbar_size());
+    wxGetApp().plater()->get_assistant_toolbar().set_icons_size(wxGetApp().plater()->get_collapse_toolbar_size());
 #endif // ENABLE_RETINA_GL
     // Update collapse toolbar
     collapse_toolbar.set_enabled(wxGetApp().plater()->get_sidebar_docking_state() != Sidebar::None);
@@ -9850,6 +9864,7 @@ void GLCanvas3D::_render_main_toolbar()
         else {
             p_main_toolbar->set_offset(0.0f);
         }
+        p_main_toolbar->set_right_reserve(get_assistant_toolbar_reserve());
     }
     p_main_toolbar->render(t_camera);
     if (m_toolbar_highlighter.m_render_arrow){
@@ -10817,6 +10832,23 @@ void GLCanvas3D::_render_collapse_toolbar() const
 
     const auto& t_camera = get_active_camera();
     collapse_toolbar.render(t_camera);
+}
+
+bool GLCanvas3D::_has_assistant_toolbar() const
+{
+    return !wxGetApp().is_gcode_viewer() && (m_canvas_type == ECanvasType::CanvasView3D || m_canvas_type == ECanvasType::CanvasPreview);
+}
+
+void GLCanvas3D::_render_assistant_toolbar() const
+{
+    if (!_has_assistant_toolbar())
+        return;
+    GLToolbar&  toolbar  = wxGetApp().plater()->get_assistant_toolbar();
+    const auto& t_camera = get_active_camera();
+    const auto& viewport = t_camera.get_viewport();
+    const float inv_zoom = (float) t_camera.get_inv_zoom();
+    toolbar.set_position(0.5f * (float) viewport[3] * inv_zoom, (0.5f * (float) viewport[2] - toolbar.get_width()) * inv_zoom);
+    toolbar.render(t_camera);
 }
 
 //BBS reander assemble toolbar
@@ -12684,6 +12716,7 @@ void GLCanvas3D::_render_toolbar()
 {
     _render_main_toolbar();
     _render_collapse_toolbar();
+    _render_assistant_toolbar();
 
     //BBS: GUI refactor: GLToolbar
     _render_imgui_select_plate_toolbar();

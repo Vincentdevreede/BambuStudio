@@ -39,7 +39,7 @@ svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:roun
 [hidden]{display:none!important}
 
 header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 16px}
-header h1{flex:1;font-size:15px}
+header h1{flex:1;font-size:15px;white-space:nowrap}
 #usage path:not(.rest){stroke:var(--accent)}
 #usage text{fill:var(--ink);stroke:none;font-size:10px;font-weight:700;text-anchor:middle}
 #usage .rest{stroke:var(--line)}
@@ -161,12 +161,11 @@ textarea::placeholder{color:var(--muted)}
 </head>
 <body>
 <header>
-  <h1 data-t>AI assistant</h1>
+  <h1 data-t>Mosu Studio AI</h1>
   <button class="icon" id="usage" type="button" aria-expanded="false" hidden><svg width="20" height="18" style="stroke-width:2.5;stroke-linecap:butt"><path class="rest" d="M1.25 10a8.75 8.75 0 0 1 17.5 0"/><path id="used" pathLength="100" d="M1.25 10a8.75 8.75 0 0 1 17.5 0"/><g id="long"><path class="rest" d="M3.75 10a6.25 6.25 0 0 1 12.5 0"/><path id="used-long" pathLength="100" d="M3.75 10a6.25 6.25 0 0 1 12.5 0"/></g><text x="10" y="17"></text></svg></button>
   <button class="icon" id="past" type="button" title="Earlier conversations" aria-label="Earlier conversations" aria-expanded="false"><svg width="18" height="18"><path d="M3.2 6.2A6.5 6.5 0 1 1 2.5 9.5M2.5 3v3.5H6M9 5.5V9l2.5 1.8"/></svg></button>
   <button class="icon" id="log" type="button" title="Print log" aria-label="Print log" aria-pressed="false"><svg width="18" height="18"><path d="M4.5 2.5h9v13h-9zM7 6h4M7 9h4M7 12h2.5"/></svg></button>
   <button class="icon" id="new" type="button" title="New conversation" aria-label="New conversation"><svg width="18" height="18"><path d="M9 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15h9a1.5 1.5 0 0 0 1.5-1.5V9M13.5 2.5l2 2-6 6L7 11l.5-2.5z"/></svg></button>
-  <button class="icon" id="close" type="button" title="Close (Ctrl+Alt+K)" aria-label="Close panel"><svg width="18" height="18"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg></button>
 </header>
 <div id="usage-box" role="dialog" hidden></div>
 <main id="chat" aria-live="polite"></main>
@@ -212,7 +211,6 @@ function translate(translations, language) {
   for (const e of document.querySelectorAll('[data-t]')) e.textContent = t(e.textContent);
   for (const name of ['title', 'aria-label'])
     for (const e of document.querySelectorAll('[' + name + ']')) if (texts[e.getAttribute(name)]) e.setAttribute(name, t(e.getAttribute(name)));
-  macTitle();
 }
 
 // menu: '' (closed), 'choice' (provider, model and effort) or 'saved' (saved instructions).
@@ -681,7 +679,6 @@ $('send').onclick = submit;
 $('stop').onclick = () => send('stop');
 $('past').onclick = () => { openMenu(''); if (state && state.log !== null) send('log-close'); openHistory($('history').hidden); };
 $('new').onclick = () => { openMenu(''); openHistory(false); if (state && state.log !== null) send('log-close'); afterReading = null; keepSent(null); wish = ''; if (state) placeholder(); send('new'); focusInput(); };
-$('close').onclick = () => send('close');
 $('usage').onclick = () => { openMenu(menu === 'usage' ? '' : 'usage'); if (menu) send('usage'); };
 setInterval(drawUsage, 60000); // a limit can start again in the meantime
 $('choice').onclick = () => openMenu(menu === 'choice' ? '' : 'choice');
@@ -691,8 +688,6 @@ $('more').onclick = () => { more = !more; drawShared(); };
 document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target) && !$('saved').contains(e.target) && !$('usage').contains(e.target) && !$('usage-box').contains(e.target)) openMenu(''); });
 // On macOS the menu of the app has shortcuts for the 3D view, so editing the question goes through here.
 const mac = navigator.platform.startsWith('Mac');
-const macTitle = () => { if (mac) $('close').title = $('close').title.replace('Ctrl+Alt+K', '\u2325\u2318K'); };
-macTitle();
 document.addEventListener('keydown', e => {
   const command = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey;
   if (mac && command && !e.altKey) {

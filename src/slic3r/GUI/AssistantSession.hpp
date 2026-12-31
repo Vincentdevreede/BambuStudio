@@ -12,4 +12,8 @@ inline unsigned assistant_project_epoch = 0;
 inline std::function<bool()> assistant_ends_trial;
 // Whether such settings are active now, so that a backup has to wait.
 inline std::function<bool()> assistant_holds_backup;
+
+// For the button at the right edge of the 3D view.
+inline std::function<void()> assistant_toggle;
+inline bool                  assistant_is_open = false;
 }} // namespace Slic3r::GUI
