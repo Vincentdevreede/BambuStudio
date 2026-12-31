@@ -1,4 +1,5 @@
 #include "GUI_Utils.hpp"
+#include "libslic3r/AppIdentity.hpp"
 #include "GUI_App.hpp"
 #include <wx/panel.h>
 #include <wx/bitmap.h>
@@ -503,7 +504,7 @@ void PartSkipDialog::fetchUrl(boost::weak_ptr<PrinterFileSystem> wfs)
                     url += "&dev_ver=" + dv;
                     url += "&refresh_url=" + boost::lexical_cast<std::string>(&refresh_agora_url);
                     url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-                    url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+                    url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
                 }
                 CallAfter([=] {
                     boost::shared_ptr fs(wfs.lock());

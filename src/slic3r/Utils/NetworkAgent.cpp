@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <cstdlib>
 #if defined(_MSC_VER) || defined(_WIN32)
 #include <Windows.h>
 #else
@@ -7,6 +8,7 @@
 #endif
 
 #include <boost/nowide/convert.hpp>
+#include <nlohmann/json.hpp>
 #include "libslic3r/Utils.hpp"
 #include "slic3r/Utils/BBLUtil.hpp"
 #include "NetworkAgent.hpp"
@@ -18,6 +20,38 @@
 using namespace BBL;
 
 namespace Slic3r {
+
+static bool net_read_only()
+{
+    static const bool on = [] {
+        const char* value = std::getenv("MOSU_NET_READ_ONLY");
+        return value == nullptr || std::string(value) != "0";
+    }();
+    return on;
+}
+
+// Only messages that ask a printer for information may pass
+static bool net_message_blocked(const std::string& message)
+{
+    if (!net_read_only())
+        return false;
+    try {
+        const nlohmann::json j = nlohmann::json::parse(message);
+        bool allowed = j.is_object() && !j.empty();
+        for (const auto& [group, body] : j.items()) {
+            if (group == "user_id")
+                continue;
+            const std::string command = body.is_object() ? body.value("command", std::string()) : std::string();
+            allowed = allowed && ((group == "pushing" && (command == "pushall" || command == "start")) ||
+                                  (group == "info" && command == "get_version") ||
+                                  (group == "system" && command == "get_access_code") ||
+                                  (group == "print" && (command == "extrusion_cali_get" || command == "extrusion_cali_get_result")));
+        }
+        return !allowed;
+    } catch (...) {
+        return true;
+    }
+}
 
 #define BAMBU_SOURCE_LIBRARY "BambuSource"
 
@@ -953,6 +987,8 @@ void NetworkAgent::enable_multi_machine(bool enable)
 
 int NetworkAgent::send_message(std::string dev_id, std::string json_str, int qos, int flag)
 {
+    if (net_message_blocked(json_str))
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && send_message_ptr) {
         ret = send_message_ptr(network_agent, dev_id, json_str, qos, flag);
@@ -988,6 +1024,8 @@ int NetworkAgent::disconnect_printer()
 
 int NetworkAgent::send_message_to_printer(std::string dev_id, std::string json_str, int qos, int flag)
 {
+    if (net_message_blocked(json_str))
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && send_message_to_printer_ptr) {
         ret = send_message_to_printer_ptr(network_agent, dev_id, json_str, qos, flag);
@@ -1166,6 +1204,8 @@ int NetworkAgent::set_server_callback(OnServerErrFn fn)
 
 int NetworkAgent::bind(std::string dev_ip, std::string dev_id, std::string dev_model, std::string sec_link, std::string timezone,  bool improved, OnUpdateStatusFn update_fn)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && bind_ptr) {
         ret = bind_ptr(network_agent, dev_ip, dev_id, dev_model, sec_link, timezone, improved, update_fn);
@@ -1178,6 +1218,8 @@ int NetworkAgent::bind(std::string dev_ip, std::string dev_id, std::string dev_m
 
 int NetworkAgent::unbind(std::string dev_id)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && unbind_ptr) {
         ret = unbind_ptr(network_agent, dev_id);
@@ -1219,6 +1261,8 @@ int NetworkAgent::set_user_selected_machine(std::string dev_id)
 
 int NetworkAgent::start_print(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && start_print_ptr) {
         ret = start_print_ptr(network_agent, params, update_fn, cancel_fn, wait_fn);
@@ -1230,6 +1274,8 @@ int NetworkAgent::start_print(PrintParams params, OnUpdateStatusFn update_fn, Wa
 
 int NetworkAgent::start_print_queue_task(PrintQueueTaskParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !start_print_queue_task_ptr)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return start_print_queue_task_ptr(network_agent, std::move(params), update_fn, cancel_fn, wait_fn);
@@ -1237,6 +1283,8 @@ int NetworkAgent::start_print_queue_task(PrintQueueTaskParams params, OnUpdateSt
 
 int NetworkAgent::upload_print_queue_content(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, std::string* response_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !upload_print_queue_content_ptr || !response_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return upload_print_queue_content_ptr(network_agent, params, update_fn, cancel_fn, response_body);
@@ -1244,6 +1292,8 @@ int NetworkAgent::upload_print_queue_content(PrintParams params, OnUpdateStatusF
 
 int NetworkAgent::start_local_print_with_record(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && start_local_print_with_record_ptr) {
         ret = start_local_print_with_record_ptr(network_agent, params, update_fn, cancel_fn, wait_fn);
@@ -1255,6 +1305,8 @@ int NetworkAgent::start_local_print_with_record(PrintParams params, OnUpdateStat
 
 int NetworkAgent::start_send_gcode_to_sdcard(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, OnWaitFn wait_fn)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && start_send_gcode_to_sdcard_ptr) {
         ret = start_send_gcode_to_sdcard_ptr(network_agent, params, update_fn, cancel_fn, wait_fn);
@@ -1266,6 +1318,8 @@ int NetworkAgent::start_send_gcode_to_sdcard(PrintParams params, OnUpdateStatusF
 
 int NetworkAgent::start_local_print(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (network_agent && start_local_print_ptr) {
         ret = start_local_print_ptr(network_agent, params, update_fn, cancel_fn);
@@ -1280,6 +1334,8 @@ int NetworkAgent::start_local_print(PrintParams params, OnUpdateStatusFn update_
 
 int NetworkAgent::start_sdcard_print(PrintParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && start_sdcard_print_ptr) {
         ret = start_sdcard_print_ptr(network_agent, params, update_fn, cancel_fn);
@@ -1301,6 +1357,8 @@ int NetworkAgent::get_user_presets(std::map<std::string, std::map<std::string, s
 
 std::string NetworkAgent::request_setting_id(std::string name, std::map<std::string, std::string>* values_map, unsigned int* http_code)
 {
+    if (net_read_only())
+        return {};
     std::string ret;
     if (network_agent && request_setting_id_ptr) {
         ret = request_setting_id_ptr(network_agent, name, values_map, http_code);
@@ -1312,6 +1370,8 @@ std::string NetworkAgent::request_setting_id(std::string name, std::map<std::str
 
 int NetworkAgent::put_setting(std::string setting_id, std::string name, std::map<std::string, std::string>* values_map, unsigned int* http_code)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret;
     if (network_agent && put_setting_ptr) {
         ret = put_setting_ptr(network_agent, setting_id, name, values_map, http_code);
@@ -1347,6 +1407,8 @@ int NetworkAgent::get_setting_list2(std::string bundle_version, CheckFn chk_fn, 
 
 int NetworkAgent::delete_setting(std::string setting_id)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && delete_setting_ptr) {
         ret = delete_setting_ptr(network_agent, setting_id);
@@ -1423,6 +1485,8 @@ int NetworkAgent::get_user_tasks(TaskQueryParams params, std::string* http_body)
 
 int NetworkAgent::create_print_queue_project(PrintQueueProjectCreateParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !create_print_queue_project_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return create_print_queue_project_ptr(network_agent, params, http_body);
@@ -1437,6 +1501,8 @@ int NetworkAgent::get_print_queue_projects(PrintQueueProjectsQueryParams params,
 
 int NetworkAgent::update_print_queue_project(PrintQueueProjectUpdateParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !update_print_queue_project_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return update_print_queue_project_ptr(network_agent, params, http_body);
@@ -1444,6 +1510,8 @@ int NetworkAgent::update_print_queue_project(PrintQueueProjectUpdateParams param
 
 int NetworkAgent::sort_print_queue_project(PrintQueueProjectSortParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !sort_print_queue_project_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return sort_print_queue_project_ptr(network_agent, params, http_body);
@@ -1451,6 +1519,8 @@ int NetworkAgent::sort_print_queue_project(PrintQueueProjectSortParams params, s
 
 int NetworkAgent::delete_print_queue_project(PrintQueueProjectDeleteParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !delete_print_queue_project_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return delete_print_queue_project_ptr(network_agent, params, http_body);
@@ -1458,6 +1528,8 @@ int NetworkAgent::delete_print_queue_project(PrintQueueProjectDeleteParams param
 
 int NetworkAgent::update_print_queue_plate(PrintQueuePlateUpdateParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !update_print_queue_plate_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return update_print_queue_plate_ptr(network_agent, params, http_body);
@@ -1465,6 +1537,8 @@ int NetworkAgent::update_print_queue_plate(PrintQueuePlateUpdateParams params, s
 
 int NetworkAgent::sort_print_queue_plate(PrintQueuePlateSortParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !sort_print_queue_plate_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return sort_print_queue_plate_ptr(network_agent, params, http_body);
@@ -1472,6 +1546,8 @@ int NetworkAgent::sort_print_queue_plate(PrintQueuePlateSortParams params, std::
 
 int NetworkAgent::delete_print_queue_plate(PrintQueuePlateDeleteParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !delete_print_queue_plate_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return delete_print_queue_plate_ptr(network_agent, params, http_body);
@@ -1479,6 +1555,8 @@ int NetworkAgent::delete_print_queue_plate(PrintQueuePlateDeleteParams params, s
 
 int NetworkAgent::extract_print_queue_plate(PrintQueuePlateExtractParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !extract_print_queue_plate_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return extract_print_queue_plate_ptr(network_agent, params, http_body);
@@ -1486,6 +1564,8 @@ int NetworkAgent::extract_print_queue_plate(PrintQueuePlateExtractParams params,
 
 int NetworkAgent::delete_unavailable_print_queue_plates(PrintQueueUnavailablePlatesDeleteParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !delete_unavailable_print_queue_plates_ptr || !http_body)
         return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     return delete_unavailable_print_queue_plates_ptr(network_agent, params, http_body);
@@ -1519,6 +1599,8 @@ int NetworkAgent::get_filament_spools(FilamentQueryParams params, std::string* h
 
 int NetworkAgent::create_filament_spool(std::string request_body, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !create_filament_spool_ptr) {
         BOOST_LOG_TRIVIAL(error) << "unavailable ( " << KV(log_key::network_agent, network_agent) << "func_ptr=" << (void*)create_filament_spool_ptr
                                  << ")";
@@ -1531,6 +1613,8 @@ int NetworkAgent::create_filament_spool(std::string request_body, std::string* h
 
 int NetworkAgent::update_filament_spool(std::string spool_id, std::string request_body, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !update_filament_spool_ptr) {
         BOOST_LOG_TRIVIAL(error) << "unavailable ( " << KV(log_key::network_agent, network_agent) << "func_ptr=" << (void*)update_filament_spool_ptr
                                  << ")";
@@ -1543,6 +1627,8 @@ int NetworkAgent::update_filament_spool(std::string spool_id, std::string reques
 
 int NetworkAgent::delete_filament_spools(FilamentDeleteParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !delete_filament_spools_ptr) {
         BOOST_LOG_TRIVIAL(error) << "unavailable ( " << KV(log_key::network_agent, network_agent) << "func_ptr=" << (void*)delete_filament_spools_ptr
                                  << ")";
@@ -1645,6 +1731,8 @@ int NetworkAgent::query_bind_status(std::vector<std::string> query_list, unsigne
 
 int NetworkAgent::modify_printer_name(std::string dev_id, std::string dev_name)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && modify_printer_name_ptr) {
         ret = modify_printer_name_ptr(network_agent, dev_id, dev_name);
@@ -1720,6 +1808,8 @@ int NetworkAgent::get_hms_snapshot(std::string dev_id, std::string file_name, st
 
 int NetworkAgent::sync_ams_filaments(AmsSyncParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !sync_ams_filaments_ptr) {
         BOOST_LOG_TRIVIAL(error) << "unavailable ( " << KV(log_key::network_agent, network_agent) << "func_ptr=" << (void*)sync_ams_filaments_ptr
                                  << ")";
@@ -1732,6 +1822,8 @@ int NetworkAgent::sync_ams_filaments(AmsSyncParams params, std::string* http_bod
 
 int NetworkAgent::sync_slot_mappings(SlotMappingsSyncParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !sync_slot_mappings_ptr) {
         BOOST_LOG_TRIVIAL(error) << "unavailable ( " << KV(log_key::network_agent, network_agent) << "func_ptr=" << (void*)sync_slot_mappings_ptr
                                  << ")";
@@ -1756,6 +1848,8 @@ int NetworkAgent::get_soft_match_pending(SoftMatchPendingParams params, std::str
 
 int NetworkAgent::post_soft_match_pending(SoftMatchPendingActionParams params, std::string* http_body)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     if (!network_agent || !post_soft_match_pending_ptr) {
         BOOST_LOG_TRIVIAL(error) << "unavailable ( " << KV(log_key::network_agent, network_agent) << "func_ptr=" << (void*)post_soft_match_pending_ptr
                                  << ")";
@@ -1804,6 +1898,8 @@ int NetworkAgent::get_child_registration_key(std::string* http_body)
 
 int NetworkAgent::start_publish(PublishParams params, OnUpdateStatusFn update_fn, WasCancelledFn cancel_fn, std::string *out)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && start_publish_ptr) {
         ret = start_publish_ptr(network_agent, params, update_fn, cancel_fn, out);
@@ -1962,6 +2058,8 @@ int NetworkAgent::track_get_property(std::string name, std::string& value, std::
 
 int NetworkAgent::put_model_mall_rating(int rating_id, int score, std::string content, std::vector<std::string> images, unsigned int &http_code, std::string &http_error)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && get_model_publish_url_ptr) {
         ret = put_model_mall_rating_url_ptr(network_agent, rating_id, score, content, images, http_code, http_error);
@@ -1982,6 +2080,8 @@ int NetworkAgent::get_oss_config(std::string &config, std::string country_code, 
 
 int NetworkAgent::put_rating_picture_oss(std::string &config, std::string &pic_oss_path, std::string model_id, int profile_id, unsigned int &http_code, std::string &http_error)
 {
+    if (net_read_only())
+        return BAMBU_NETWORK_ERR_INVALID_HANDLE;
     int ret = 0;
     if (network_agent && put_rating_picture_oss_ptr) {
         ret = put_rating_picture_oss_ptr(network_agent, config, pic_oss_path, model_id, profile_id, http_code, http_error);

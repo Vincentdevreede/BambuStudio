@@ -1,4 +1,5 @@
 #include "MediaFilePanel.h"
+#include "libslic3r/AppIdentity.hpp"
 #include "ImageGrid.h"
 #include "I18N.hpp"
 #include "GUI_App.hpp"
@@ -585,7 +586,7 @@ void MediaFilePanel::fetchUrl(boost::weak_ptr<PrinterFileSystem> wfs)
         url += "&net_ver=" + agent_version;
         url += "&dev_ver=" + m_dev_ver;
         url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-        url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+        url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
         fs->SetUrl(url);
         return;
     }
@@ -614,7 +615,7 @@ void MediaFilePanel::fetchUrl(boost::weak_ptr<PrinterFileSystem> wfs)
                 url += "&dev_ver=" + dv;
                 url += "&refresh_url=" + boost::lexical_cast<std::string>(&refresh_agora_url);
                 url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-                url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+                url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
             }
 
 #if !BBL_RELEASE_TO_PUBLIC

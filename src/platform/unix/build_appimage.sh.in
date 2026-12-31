@@ -36,7 +36,7 @@ Categories=Graphics;3DGraphics;Engineering;
 MimeType=model/stl;model/3mf;application/vnd.ms-3mfdocument;application/prs.wavefront-obj;application/x-amf;x-scheme-handler/bambustudio;x-scheme-handler/bambustudioopen;
 Keywords=3D;Printing;Slicer;slice;3D;printer;convert;gcode;stl;obj;amf;SLA
 StartupNotify=false
-StartupWMClass=@SLIC3R_APP_CMD@
+StartupWMClass=com.mosustudio.ai
 X-AppImage-Version=@SLIC3R_VERSION@
 EOF
 

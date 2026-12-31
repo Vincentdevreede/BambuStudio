@@ -1,6 +1,7 @@
 #include "AboutDialog.hpp"
 #include "I18N.hpp"
 
+#include "libslic3r/AppIdentity.hpp"
 #include "libslic3r/Utils.hpp"
 #include "libslic3r/BuildInfo.hpp"
 #include "GUI.hpp"
@@ -289,14 +290,13 @@ AboutDialog::AboutDialog()
         name->SetForegroundColour(wxColour("#FFFFFD"));
         name->SetBackgroundColour(wxColour("#025348"));
         vesizer->Add(name, 0, wxALL | wxALIGN_CENTER_HORIZONTAL, FromDIP(2));
-        auto version_text = GUI_App::format_display_version();
 #if BBL_INTERNAL_TESTING
         wxString versionText    = BBL_INTERNAL_TESTING == 1 ? _L("Internal Version") : _L("Beta Version");
-        auto     version_string = versionText + " " + std::string(version_text);
+        auto     version_string = versionText + " v" MOSU_APP_VERSION;
 #else
-        auto version_string = _L("Version") + " " + std::string(version_text) + " (Alpha)";
+        wxString version_string = "v" MOSU_APP_VERSION " (Alpha)";
 #endif
-        wxStaticText* version = new wxStaticText(this, wxID_ANY, version_string.c_str(), wxDefaultPosition, wxDefaultSize);
+        wxStaticText* version = new wxStaticText(this, wxID_ANY, version_string, wxDefaultPosition, wxDefaultSize);
         wxFont version_font = GetFont();
         #ifdef __WXMSW__
         version_font.SetPointSize(version_font.GetPointSize()-1);
@@ -308,6 +308,11 @@ AboutDialog::AboutDialog()
         version->SetForegroundColour(wxColour("#FFFFFD"));
         version->SetBackgroundColour(wxColour("#025348"));
         vesizer->Add(version, 0, wxALL | wxALIGN_CENTER_HORIZONTAL, FromDIP(5));
+        wxStaticText *base_version = new wxStaticText(this, wxID_ANY, wxString::Format(_L("Based on Bambu Studio v%s"), GUI_App::format_display_version()));
+        base_version->SetFont(Label::Body_13);
+        base_version->SetForegroundColour(wxColour("#FFFFFD"));
+        base_version->SetBackgroundColour(wxColour("#025348"));
+        vesizer->Add(base_version, 0, wxALIGN_CENTER_HORIZONTAL);
 #if BBL_INTERNAL_TESTING
         wxString plugin_version = wxString::Format("Plugin Version: %s", wxGetApp().getAgent() ? wxGetApp().getAgent()->get_version() : "");
         wxStaticText *plugin_version_text = new wxStaticText(this, wxID_ANY, plugin_version, wxDefaultPosition, wxDefaultSize);

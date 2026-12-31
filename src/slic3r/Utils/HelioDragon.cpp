@@ -1,4 +1,5 @@
 #include "HelioDragon.hpp"
+#include "libslic3r/AppIdentity.hpp"
 
 #include <string>
 #include <wx/string.h>
@@ -376,8 +377,8 @@ void HelioQuery::request_remaining_optimizations(const std::string & helio_api_u
 
     http.header("Content-Type", "application/json")
         .header("Authorization", "Bearer " + helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     http.timeout_connect(20)
@@ -472,8 +473,8 @@ SupportDataHttpResponse helio_fetch_support_data_page(SupportDataCatalogKind kin
     auto http = Http::post(helio_api_url);
     http.header("Content-Type", "application/json")
         .header("Authorization", "Bearer " + helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(request_body.dump())
         .timeout_connect(20)
         .timeout_max(100)
@@ -604,8 +605,8 @@ void HelioQuery::request_print_priority_options(
             auto http = Http::post(helio_api_url);
             http.header("Content-Type", "application/json")
                 .header("Authorization", "Bearer " + helio_api_key)
-                .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-                .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION));
+                .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+                .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL);
             if (is_china) {
                 http.header("Accept-Language", "zh-CN");
             }
@@ -826,8 +827,8 @@ void HelioQuery::optimization_feedback(const std::string helio_api_url, const st
 
     http.header("Content-Type", "application/json")
         .header("Authorization", helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     http.timeout_connect(20)
@@ -859,8 +860,8 @@ HelioQuery::PresignedURLResult HelioQuery::create_presigned_url(const std::strin
 
     http.header("Content-Type", "application/json")
         .header("Authorization", helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     if (GUI::wxGetApp().app_config->get("language") == "zh_CN") {
@@ -934,8 +935,8 @@ HelioQuery::UploadFileResult HelioQuery::upload_file_to_presigned_url(const std:
 
     Http http = Http::put(upload_url);
     http.header("Content-Type", "application/octet-stream")
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION));
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL);
 
     boost::filesystem::path file_path(file_path_string);
 
@@ -1151,8 +1152,8 @@ HelioQuery::CreateGCodeResult helio_create_gcode_and_poll(const std::string& hel
         auto http = Http::post(helio_api_url);
         http.header("Content-Type", "application/json")
             .header("Authorization", helio_api_key)
-            .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-            .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+            .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+            .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
             .set_post_body(query_body);
         helio_attach_idempotency_key(http, idempotency_key);
 
@@ -1564,8 +1565,8 @@ std::string HelioQuery::create_optimization_default_get(const std::string helio_
 
     http.header("Content-Type", "application/json")
         .header("Authorization", helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     std::string response_headers;
@@ -1641,8 +1642,8 @@ HelioQuery::CreateSimulationResult HelioQuery::create_simulation(const std::stri
 
         http.header("Content-Type", "application/json")
             .header("Authorization", helio_api_key)
-            .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-            .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+            .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+            .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
             .set_post_body(query_body);
         helio_attach_idempotency_key(http, effective_idempotency_key);
 
@@ -1776,8 +1777,8 @@ void HelioQuery::stop_simulation(const std::string helio_api_url, const std::str
 
     http.header("Content-Type", "application/json")
         .header("Authorization", helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     http.timeout_connect(20)
@@ -1819,8 +1820,8 @@ HelioQuery::CheckSimulationProgressResult HelioQuery::check_simulation_progress(
 
     http.header("Content-Type", "application/json")
         .header("Authorization", helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     if (GUI::wxGetApp().app_config->get("language") == "zh_CN") {
@@ -2056,8 +2057,8 @@ Slic3r::HelioQuery::CreateOptimizationResult HelioQuery::create_optimization(con
         auto http = Http::post(helio_api_url);
         http.header("Content-Type", "application/json")
             .header("Authorization", helio_api_key)
-            .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-            .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+            .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+            .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
             .set_post_body(query_body);
         helio_attach_idempotency_key(http, effective_idempotency_key);
 
@@ -2191,8 +2192,8 @@ void HelioQuery::stop_optimization(const std::string helio_api_url, const std::s
 
     http.header("Content-Type", "application/json")
         .header("Authorization", helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     http.timeout_connect(20)
@@ -2234,8 +2235,8 @@ Slic3r::HelioQuery::CheckOptimizationResult HelioQuery::check_optimization_progr
 
     http.header("Content-Type", "application/json")
         .header("Authorization", helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     if (GUI::wxGetApp().app_config->get("language") == "zh_CN") {
@@ -3099,8 +3100,8 @@ HelioQuery::GetRecentRunsResult HelioQuery::get_recent_runs(const std::string& h
 
     http.header("Content-Type", "application/json")
         .header("Authorization", "Bearer " + helio_api_key)
-        .header("HelioAdditive-Client-Name", SLIC3R_APP_NAME)
-        .header("HelioAdditive-Client-Version", GUI::VersionInfo::convert_full_version(SLIC3R_VERSION))
+        .header("HelioAdditive-Client-Name", MOSU_APP_NETWORK_NAME)
+        .header("HelioAdditive-Client-Version", MOSU_APP_VERSION_FULL)
         .set_post_body(query_body);
 
     // Create temporary vectors to avoid issues with reference capture and reallocation

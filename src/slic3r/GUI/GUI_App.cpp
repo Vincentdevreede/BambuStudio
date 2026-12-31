@@ -1,5 +1,6 @@
 #include "libslic3r/Technologies.hpp"
 #include "GUI_App.hpp"
+#include "libslic3r/AppIdentity.hpp"
 #include "WebViewSecurity.hpp"
 #include "BindDialog.hpp"
 #include "GUI_Init.hpp"
@@ -393,6 +394,8 @@ public:
         memDc.SetFont(m_constant_text.version_font);
         memDc.SetTextForeground(StateColor::darkModeColorFor(wxColor(134, 134, 134)));
         memDc.DrawLabel(m_constant_text.version, version_rect, wxALIGN_LEFT | wxALIGN_BOTTOM);
+        memDc.SetFont(m_constant_text.credits_font);
+        memDc.DrawLabel(m_constant_text.base_version, wxRect(0, top_margin + title_height + 2 * text_padding, width, memDc.GetCharHeight()), wxALIGN_CENTER);
 
 #if BBL_INTERNAL_TESTING
         wxString versionText = BBL_INTERNAL_TESTING == 1 ? _L("Internal Version") : _L("Beta Version");
@@ -489,6 +492,7 @@ private:
     {
         wxString title;
         wxString version;
+        wxString base_version;
         wxString credits;
 
         wxFont   title_font;
@@ -501,7 +505,8 @@ private:
             title = wxGetApp().is_editor() ? SLIC3R_APP_FULL_NAME : GCODEVIEWER_APP_NAME;
 
             // dynamically get the version to display
-            version = _L("V") + " " + GUI_App::format_display_version();
+            version = "v" MOSU_APP_VERSION;
+            base_version = wxString::Format(_L("Based on Bambu Studio v%s"), GUI_App::format_display_version());
 
             // credits infornation
             credits = "";
@@ -2771,7 +2776,7 @@ void GUI_App::init_app_config()
     SetAppName("MosuStudioAI");
 //	SetAppName(SLIC3R_APP_KEY "-alpha");
 //  SetAppName(SLIC3R_APP_KEY "-beta");
-//	SetAppDisplayName(SLIC3R_APP_NAME);
+    SetAppDisplayName(SLIC3R_APP_FULL_NAME);
 
 	// Set the Slic3r data directory at the Slic3r XS module.
 	// Unix: ~/ .Slic3r
@@ -2889,8 +2894,8 @@ std::map<std::string, std::string> GUI_App::get_extra_header()
 {
     std::map<std::string, std::string> extra_headers;
     extra_headers.insert(std::make_pair("X-BBL-Client-Type", "slicer"));
-    extra_headers.insert(std::make_pair("X-BBL-Client-Name", SLIC3R_APP_NAME));
-    extra_headers.insert(std::make_pair("X-BBL-Client-Version", VersionInfo::convert_full_version(SLIC3R_VERSION)));
+    extra_headers.insert(std::make_pair("X-BBL-Client-Name", MOSU_APP_NETWORK_NAME));
+    extra_headers.insert(std::make_pair("X-BBL-Client-Version", SLIC3R_VERSION));
 #if defined(__WINDOWS__)
 #ifdef _M_X64
     extra_headers.insert(std::make_pair("X-BBL-OS-Type", "windows"));
@@ -3240,7 +3245,7 @@ static void init_live_view_track_context(AppConfig* app_config)
     namespace track = BambuLiveViewTrack;
 
     track::ClientInfo client;
-    client.client_ver = SLIC3R_VERSION;
+    client.client_ver = MOSU_APP_VERSION_FULL;
     if (app_config) {
         client.client_id = app_config->get("slicer_uuid");
     }
@@ -6283,11 +6288,11 @@ void GUI_App::check_track_enable()
     if (app_config && app_config->get("firstguide", "privacyuse") == "true") {
         //enable track event
         json header_json;
-        header_json["ver"] = SLIC3R_VERSION;
+        header_json["ver"] = MOSU_APP_VERSION_FULL;
         wxString os_desc = wxGetOsDescription();
         int major = 0, minor = 0, micro = 0;
         header_json["os"] = std::string(os_desc.ToUTF8());
-        header_json["name"] = std::string(SLIC3R_APP_NAME);
+        header_json["name"] = std::string(MOSU_APP_NETWORK_NAME);
         header_json["uuid"] = app_config->get("slicer_uuid");
         if (m_agent) {
             m_agent->track_enable(true);

@@ -1,6 +1,7 @@
 #include "GUI_Init.hpp"
 
 #include "libslic3r/AppConfig.hpp"
+#include "libslic3r/AppIdentity.hpp"
 #include "libslic3r/PerfTrace.hpp"
 
 #include "slic3r/GUI/GUI.hpp"
@@ -20,6 +21,9 @@
 
 #ifndef _WIN32
     #include <signal.h>
+#endif
+#ifdef __WXGTK__
+    #include <glib.h>
 #endif
 
 namespace Slic3r {
@@ -65,6 +69,11 @@ int GUI_Run(GUI_InitParams &params)
         // wxEntry blocks until the app exits; its cost covers OnInit + main loop lifetime.
         // Stage breakdown inside OnInit is logged separately under startup.* names.
         perf_mark("startup.wxEntry enter");
+#ifdef __WXGTK__
+        // The desktop matches the window with the desktop file by this name.
+        g_set_prgname(MOSU_APP_ID);
+        g_set_application_name("Mosu Studio AI");
+#endif
         if (params.argc > 1) {
             // STUDIO-273 wxWidgets report error when opening some files with specific names
             // wxWidgets does not handle parameters, so intercept parameters here, only keep the app name

@@ -1,4 +1,5 @@
 #include "SendToPrinter.hpp"
+#include "libslic3r/AppIdentity.hpp"
 #include "I18N.hpp"
 
 #include "libslic3r/Utils.hpp"
@@ -1768,7 +1769,7 @@ void SendToPrinterDialog::GetConnection()
                     url += "&dev_ver=" + dv;
                     url += "&refresh_url=" + boost::lexical_cast<std::string>(&refresh_agora_url);
                     url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-                    url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+                    url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
                 }
 
                 if (m_url_timer && m_url_timer->IsRunning())

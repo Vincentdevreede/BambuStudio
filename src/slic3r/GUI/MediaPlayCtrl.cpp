@@ -1,4 +1,5 @@
 #include "MediaPlayCtrl.h"
+#include "libslic3r/AppIdentity.hpp"
 #include "Widgets/Button.hpp"
 #include "Widgets/CheckBox.hpp"
 #include "Widgets/Label.hpp"
@@ -601,7 +602,7 @@ void MediaPlayCtrl::Play()
         url += "&net_ver=" + agent_version;
         url += "&dev_ver=" + m_dev_ver;
         url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-        url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+        url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
 
 #if !BBL_RELEASE_TO_PUBLIC
         BOOST_LOG_TRIVIAL(info) << "MediaPlayCtrl: " << hide_passwd(hide_id_middle_string(url, url.find(m_lan_ip), m_lan_ip.length()), {m_lan_passwd});
@@ -659,7 +660,7 @@ void MediaPlayCtrl::Play()
                 url += "&dev_ver=" + dv;
                 url += "&refresh_url=" + boost::lexical_cast<std::string>(&refresh_agora_url);
                 url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-                url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+                url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
             }
 
 #if !BBL_RELEASE_TO_PUBLIC
@@ -929,7 +930,7 @@ void MediaPlayCtrl::ToggleStream()
             url += "&dev_ver=" + dv;
             url += "&refresh_url=" + boost::lexical_cast<std::string>(&refresh_agora_url);
             url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-            url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+            url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
         }
 
 #if !BBL_RELEASE_TO_PUBLIC
@@ -1011,7 +1012,7 @@ void MediaPlayCtrl::RequestFileSystemUrl(std::function<void(std::string url)> cb
             url += "&dev_ver=" + dv;
             url += "&refresh_url=" + boost::lexical_cast<std::string>(&refresh_agora_url);
             url += "&cli_id=" + wxGetApp().app_config->get("slicer_uuid");
-            url += "&cli_ver=" + std::string(SLIC3R_VERSION);
+            url += "&cli_ver=" + std::string(MOSU_APP_VERSION_FULL);
         }
 
         CallAfter([cb = std::move(cb), url = std::move(url)]() mutable { cb(std::move(url)); });
