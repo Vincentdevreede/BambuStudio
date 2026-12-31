@@ -16,4 +16,9 @@
 #define MOSU_APP_VERSION_FULL "00.01.00.00"
 #define MOSU_APP_USER_AGENT   MOSU_APP_NETWORK_NAME "/" MOSU_APP_VERSION
 
+// Whether this application may start prints on printers of Bambu Lab itself. Bambu Lab has not given permission for that, so
+// the sliced plate is opened in Bambu Studio instead. With permission, set this to true: the own print window and its options
+// in the menu of the print button come back, and become the default again.
+constexpr bool MOSU_DIRECT_PRINT = false;
+
 #endif

@@ -18,6 +18,7 @@
 #include <boost/property_tree/ptree.hpp>
 #include <boost/nowide/convert.hpp>
 
+#include "libslic3r/AppIdentity.hpp"
 #include "libslic3r/Print.hpp"
 #include "libslic3r/Polygon.hpp"
 #include "libslic3r/SLAPrint.hpp"
@@ -2612,10 +2613,12 @@ wxBoxSizer* MainFrame::create_side_tools()
                     p->Dismiss();
                     });
 
-                p->append_button(print_plate_btn);
-                p->append_button(print_all_btn);
-                p->append_button(send_to_printer_btn);
-                p->append_button(send_to_printer_all_btn);
+                for (SideButton* direct_btn : {print_plate_btn, print_all_btn, send_to_printer_btn, send_to_printer_all_btn}) {
+                    if (MOSU_DIRECT_PRINT)
+                        p->append_button(direct_btn);
+                    else
+                        direct_btn->Hide();
+                }
                 p->append_button(export_sliced_file_btn);
                 p->append_button(export_all_sliced_file_btn);
 
@@ -2651,7 +2654,7 @@ wxBoxSizer* MainFrame::create_side_tools()
                 }
 
 
-                if (enable_multi_machine) {
+                if (MOSU_DIRECT_PRINT && enable_multi_machine) {
                     SideButton* print_multi_machine_btn = new SideButton(p, _L("Send to Multi-device"), "");
                     print_multi_machine_btn->SetCornerRadius(0);
                     print_multi_machine_btn->Bind(wxEVT_BUTTON, [this, p](wxCommandEvent&) {
@@ -4698,22 +4701,25 @@ void MainFrame::on_config_changed(DynamicPrintConfig* config) const
 
 MainFrame::PrintSelectType MainFrame::preferred_print_type() const
 {
-    // A plain G-code file has no plate to hand over.
-    if (m_plater && m_plater->only_gcode_mode())
+    // The own print window sends a plain G-code file to the printer.
+    if (MOSU_DIRECT_PRINT && m_plater && m_plater->only_gcode_mode())
         return ePrintPlate;
     const std::string chosen = wxGetApp().app_config->get("print_with");
-    if (chosen == "this_app")
-        return ePrintPlate;
+    if (chosen == "bambu_connect" && BambuPrint::available(BambuTool::Connect))
+        return ePrintBambuConnect;
     if (chosen == "bambu_studio")
         return ePrintBambuStudio;
-    if (BambuPrint::available(BambuTool::Connect) && (chosen == "bambu_connect" || BambuPrint::installed(BambuTool::Connect)))
-        return ePrintBambuConnect;
-    return BambuPrint::installed(BambuTool::Studio) ? ePrintBambuStudio : ePrintPlate;
+    if (MOSU_DIRECT_PRINT)
+        return ePrintPlate;
+    // Also without Bambu Studio on this computer: the button then tells how to get it.
+    return !BambuPrint::installed(BambuTool::Studio) && BambuPrint::installed(BambuTool::Connect) ? ePrintBambuConnect : ePrintBambuStudio;
 }
 
 void MainFrame::print_plate()
 {
-    if ((m_print_select != ePrintBambuConnect && m_print_select != ePrintBambuStudio) || m_plater->only_gcode_mode()) {
+    // The shortcut also comes here while the button is set to something else, such as an export.
+    const int target = m_print_select == ePrintBambuConnect || m_print_select == ePrintBambuStudio ? m_print_select : int(preferred_print_type());
+    if (target == ePrintPlate || (MOSU_DIRECT_PRINT && m_plater->only_gcode_mode())) {
         wxPostEvent(m_plater, SimpleEvent(EVT_GLTOOLBAR_PRINT_PLATE));
         return;
     }
@@ -4721,14 +4727,15 @@ void MainFrame::print_plate()
     if (m_handing_over || std::chrono::steady_clock::now() - m_handed_over < std::chrono::seconds(1))
         return;
     m_handing_over = true;
-    CallAfter([this, tool = m_print_select == ePrintBambuConnect ? BambuTool::Connect : BambuTool::Studio] {
+    // Bambu Connect only takes sliced projects, no plain G-code.
+    CallAfter([this, tool = target == ePrintBambuConnect && !m_plater->only_gcode_mode() ? BambuTool::Connect : BambuTool::Studio] {
         ScopeGuard done([this] {
             m_handing_over = false;
             m_handed_over  = std::chrono::steady_clock::now();
         });
         if (!BambuPrint::installed(tool) && !BambuPrint::offer(this, tool))
             return;
-        const boost::filesystem::path file = m_plater->export_plate_for_print();
+        const boost::filesystem::path file = m_plater->only_gcode_mode() ? into_path(m_plater->get_last_loaded_gcode()) : m_plater->export_plate_for_print();
         if (file.empty())
             return;
         if (BambuPrint::open(tool, file))

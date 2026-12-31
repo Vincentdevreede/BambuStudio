@@ -195,14 +195,16 @@ public:
         MessageDialog dialog(parent,
                              connect ? _L("Bambu Connect was not found. It is a small program by Bambu Lab that sends sliced files to your printer.") :
                                        _L("Bambu Studio was not found. Choose the program if it is installed in another place."),
-                             name(tool), wxYES | wxCANCEL);
-        dialog.SetButtonLabel(wxID_YES, connect ? _L("Open download page") : _L("Choose program"));
-        if (dialog.ShowModal() != wxID_YES)
+                             name(tool), connect ? wxYES | wxCANCEL : wxYES | wxNO | wxCANCEL);
+        dialog.SetButtonLabel(wxID_YES, _L("Open download page"));
+        if (!connect)
+            dialog.SetButtonLabel(wxID_NO, _L("Choose program"));
+        const int answer = dialog.ShowModal();
+        if (answer == wxID_YES)
+            wxLaunchDefaultBrowser(connect ? "https://wiki.bambulab.com/en/software/bambu-connect" :
+                                             "https://github.com/bambulab/BambuStudio/releases/latest");
+        if (connect || answer != wxID_NO)
             return false;
-        if (connect) {
-            wxLaunchDefaultBrowser("https://wiki.bambulab.com/en/software/bambu-connect");
-            return false;
-        }
         wxFileDialog files(parent, _L("Choose program"), "", "", wxFileSelectorDefaultWildcardStr, wxFD_OPEN | wxFD_FILE_MUST_EXIST);
         if (files.ShowModal() != wxID_OK)
             return false;

@@ -6458,6 +6458,10 @@ bool GUI_App::is_slice_version_blocked()
 
 bool GUI_App::check_send_print_version_policy()
 {
+    if (!MOSU_DIRECT_PRINT) {
+        MessageDialog(mainframe, wxString::Format(_L("Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."), SLIC3R_APP_FULL_NAME), "", wxOK | wxICON_INFORMATION).ShowModal();
+        return false;
+    }
     const PolicyCheckResult result = check_version_policy(PolicyCheckPoint::BeforeSend);
     if (!result.has_message()) {
         return true;

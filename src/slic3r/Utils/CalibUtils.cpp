@@ -7,6 +7,7 @@
 #include "../GUI/GLCanvas3D.hpp"
 #include "../GUI/OpenGLManager.hpp"
 
+#include "libslic3r/AppIdentity.hpp"
 #include "libslic3r/Model.hpp"
 #include "../GUI/MsgDialog.hpp"
 
@@ -2400,6 +2401,11 @@ bool CalibUtils::process_and_store_3mf(Model *model, const DynamicPrintConfig &f
 
 void CalibUtils::send_to_print(const CalibInfo &calib_info, wxString &error_message, int flow_ratio_mode)
 {
+    if (!MOSU_DIRECT_PRINT) {
+        error_message = wxString::Format(_L("Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."), SLIC3R_APP_FULL_NAME);
+        return;
+    }
+
     {  // before send
         json j;
         j["print"]["cali_mode"]       = calib_info.params.mode;
@@ -2535,6 +2541,11 @@ void CalibUtils::send_to_print(const CalibInfo &calib_info, wxString &error_mess
 
 void CalibUtils::send_to_print(const std::vector<CalibInfo> &calib_infos, wxString &error_message, int flow_ratio_mode)
 {
+    if (!MOSU_DIRECT_PRINT) {
+        error_message = wxString::Format(_L("Bambu Lab did not sign %s, so your printer can refuse commands from this app. Slice here, and choose Bambu Connect or Bambu Studio in the menu of the print button to print."), SLIC3R_APP_FULL_NAME);
+        return;
+    }
+
     if (calib_infos.empty()) {
         BOOST_LOG_TRIVIAL(error) << "calib_infos is empty, abort sending calibration job";
         error_message = _L("Please select filament to calibrate.");
