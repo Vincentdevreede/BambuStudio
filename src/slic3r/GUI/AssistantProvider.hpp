@@ -163,6 +163,15 @@ inline std::string colour_name(const std::string &code)
     return name;
 }
 
+// Reads a colour such as "#00ae42" as "#00AE42". Anything else is refused.
+inline bool parse_assistant_colour(const std::string &text, std::string &code)
+{
+    if (text.size() != 7 || text[0] != '#' || !std::all_of(text.begin() + 1, text.end(), [](unsigned char c) { return std::isxdigit(c); })) return false;
+    code = text;
+    std::transform(code.begin(), code.end(), code.begin(), [](unsigned char c) { return char(std::toupper(c)); });
+    return true;
+}
+
 inline bool normalize_assistant_pieces(const nlohmann::json &raw, nlohmann::json &clean, int &total)
 {
     using Json = nlohmann::json;

@@ -81,6 +81,7 @@ numbers, there is no half circle.
 | Change settings between two heights | such as finer layers at a curved top; per object |
 | Change filament settings | temperatures, flow, speed limit, cooling, shrinkage and price, within safe limits |
 | Assign filament | to an object or part; painted surfaces keep their colour |
+| Change the colour of a filament | in the project, for everything printed with it; you load that colour in the printer yourself |
 | Rotate, scale, mirror, move | whole objects or parts of an object, by percent or to a size in mm |
 | Align | center objects on each other or on the plate, put sides in line, or stack them; also the parts of an object |
 | Distribute | the same space between objects, or between parts of an object, from left to right, front to back or bottom to top; evenly between the outermost ones, or with a space you give |
@@ -310,7 +311,7 @@ In the app, with a copy of a project and a separate `--datadir`:
 7. Ask "Which is faster: layer height 0.16 or 0.24?". Check that the settings are put back afterwards, choose a variant with
    **Use this** and click Restore. With a large model, press Stop halfway.
 8. Switch the filament and process profile while you have a changed setting of your own, and click Restore. Add a pause at a
-   height, slice and check the layer slider in Preview.
+   height, slice and check the layer slider in Preview. Ask to make a filament green, and click Restore.
 9. Open a model with a hole and a part that sticks out, switch support on and ask "No support in the hole". Slice and check
    that there is no support there, but that there is elsewhere. Click Restore. Then ask "Only support under the arm".
 10. Add a photo of a failed print and ask both providers what went wrong. Cancel the proposal and ask a follow-up question:

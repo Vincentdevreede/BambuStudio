@@ -30,6 +30,7 @@
 #include <wx/datetime.h>
 #include <atomic>
 #include <functional>
+#include <array>
 #include <map>
 #include <memory>
 #include <set>
@@ -105,6 +106,22 @@ protected:
             for (auto &part : object["parts"])
                 part["selected"] = selected.count({object["index"].get<int>(), part["index"].get<int>()}) != 0;
         return state;
+    }
+
+    // The colour of a filament as the project keeps it: the main one, all of them, and how they go together.
+    using FilamentColour = std::array<std::string, 3>;
+    static const std::array<const char *, 3> &colour_keys()
+    {
+        static const std::array<const char *, 3> keys = {"filament_colour", "filament_multi_colour", "filament_colour_type"};
+        return keys;
+    }
+    static FilamentColour plain_colour(const std::string &code) { return {code, code, "1"}; }
+    static FilamentColour filament_colour(size_t index)
+    {
+        FilamentColour colour;
+        for (size_t i = 0; i < colour.size(); ++i)
+            if (const auto option = wxGetApp().preset_bundle->project_config.option<ConfigOptionStrings>(colour_keys()[i]); option && index < option->values.size()) colour[i] = option->values[index];
+        return colour;
     }
 
     // Name and colour of each filament. Parts refer to these by slot.
@@ -1136,7 +1153,7 @@ protected:
         bool needs_slice() const { return type == "export" && (value == "sliced" || value == "gcode"); }
         bool changes_layers() const { return type == "pause" || type == "swap"; }
         // Outside the undo history of Bambu Studio.
-        bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "bed" || changes_layers(); }
+        bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "color" || type == "bed" || changes_layers(); }
         bool changes_model() const { return type != "slice" && type != "compare" && !saves() && !changes_settings(); }
     };
 
@@ -2432,6 +2449,27 @@ protected:
             } else if (type == "profile") {
                 const bool        process = action["setting"] == "process";
                 std::string name = action["value"];
+                if (action["setting"] == "color") {
+                    const int slot = int(amount.x());
+                    if (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size()) return _L("That filament is not in the project.");
+                    // The colour of a mixed filament follows from the ones in it.
+                    std::string code;
+                    if (!parse_assistant_colour(name, code) || wxGetApp().preset_bundle->is_mixed_filament(slot - 1))
+                        return wxString::Format(_L("The assistant cannot change the setting %s."), _L("Color"));
+                    steps.erase(std::remove_if(steps.begin(), steps.end(), [slot](const Step &other) { return other.type == "color" && other.slot == slot; }), steps.end());
+                    const FilamentColour now = filament_colour(slot - 1);
+                    if (now == plain_colour(code)) continue;
+                    Json after = filaments[slot - 1];
+                    after["color"] = code;
+                    Step &step = add(-1, -1);
+                    step.type      = "color";
+                    step.slot      = slot;
+                    step.value     = code;
+                    step.title     = wxString::Format(_L("Filament %d"), slot);
+                    step.detail    = _L("Color") + ": " + clean(now[0]) + L" \x2192 " + clean(code);
+                    step.filaments = Json::array({filaments[slot - 1], after});
+                    continue;
+                }
                 if (!process && action["setting"] != "filament") return _L("Only the process profile and filament profiles can be switched.");
                 const int slot = process ? 0 : int(amount.x());
                 if (!process && (slot != amount.x() || slot < 1 || size_t(slot) > filaments.size())) return _L("That filament is not in the project.");
@@ -2908,6 +2946,7 @@ protected:
         static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "fill", "arrange", "slice", "save", "export"};
         auto rank = [](const Step &step) {
             if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
+            if (step.type == "color") return std::ptrdiff_t(1);
             static const std::set<std::string> changes = {"align", "kind", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"};
             if (changes.count(step.type)) return std::ptrdiff_t(2);
             if (step.type == "join") return std::ptrdiff_t(3);
@@ -3742,6 +3781,7 @@ protected:
         DynamicPrintConfig       before, after;  // only what changed, including what Bambu Studio changed along
         DynamicPrintConfig       edits, full;    // what the user had changed in the earlier profile, and all settings after the change
         std::vector<std::string> filaments_before, filaments;
+        std::map<size_t, std::pair<FilamentColour, FilamentColour>> colours; // per filament: before and after
         std::string              bed_before, bed;
         int                      bed_plate = -1; // with a type of its own, -1: that of the project
         std::string              filament_open, filament; // the filament profile that was open for editing, and the one with other settings
@@ -3752,7 +3792,7 @@ protected:
 
         bool empty() const
         {
-            return process == process_before && before.empty() && filaments == filaments_before && bed == bed_before && filament_before.empty() && plate < 0;
+            return process == process_before && before.empty() && filaments == filaments_before && colours.empty() && bed == bed_before && filament_before.empty() && plate < 0;
         }
     };
 
@@ -3799,6 +3839,27 @@ protected:
         bundle->export_selections(*wxGetApp().app_config);
         if (wxGetApp().app_config->get("auto_calculate_flush") == "all") p->sidebar().auto_calc_flushing_volumes(int(index));
         for (auto plate : p->get_partplate_list().get_plate_list()) plate->update_slice_result_valid_state(false);
+    }
+
+    // Like choosing a colour in the sidebar.
+    static void set_filament_colour(Plater *p, size_t index, const FilamentColour &colour)
+    {
+        auto              &bundle = *wxGetApp().preset_bundle;
+        DynamicPrintConfig config = bundle.project_config;
+        for (size_t i = 0; i < colour.size(); ++i) {
+            auto &values = config.option<ConfigOptionStrings>(colour_keys()[i], true)->values;
+            if (values.size() <= index) values.resize(index + 1);
+            values[index] = colour[i];
+        }
+        bundle.project_config.apply(config);
+        p->update_project_dirty_from_presets();
+        bundle.export_selections(*wxGetApp().app_config);
+        p->sidebar().update_presets(Preset::TYPE_FILAMENT);
+        p->on_config_change(config);
+        // At once, because slicing can be the next step: how much is flushed depends on the colours.
+        wxCommandEvent event(EVT_FILAMENT_COLOR_CHANGED);
+        event.SetInt(int(index));
+        p->GetEventHandler()->ProcessEvent(event);
     }
 
     // Shows this profile in the filament settings, as clicking the edit button of a filament does. No slot gets
@@ -3875,6 +3936,12 @@ protected:
         for (const auto &step : steps)
             if (step.type == "profile" && step.slot && size_t(step.slot) <= bundle.filament_presets.size()) set_filament_profile(p, step.slot - 1, step.value);
         change.filaments = bundle.filament_presets;
+        for (const auto &step : steps) {
+            if (step.type != "color" || size_t(step.slot) > bundle.filament_presets.size()) continue;
+            const FilamentColour old = filament_colour(step.slot - 1);
+            set_filament_colour(p, step.slot - 1, plain_colour(step.value));
+            change.colours[step.slot - 1] = {old, filament_colour(step.slot - 1)};
+        }
 
         DynamicPrintConfig values;
         for (const auto &step : steps) {
@@ -3977,6 +4044,10 @@ protected:
             }
         } else if (change.filaments != change.filaments_before)
             complete = false;
+        for (const auto &[index, colour] : change.colours) { // after the profiles, because those can bring a colour
+            if (change.filaments.size() == bundle.filament_presets.size() && filament_colour(index) == colour.second) set_filament_colour(p, index, colour.first);
+            if (filament_colour(index) != colour.first) complete = false;
+        }
         if (change.bed != change.bed_before) {
             const bool own = change.bed_plate >= 0;
             auto now = [&] { return own ? bed_type(p, change.bed_plate) : bed_key(wxGetApp().preset_bundle->project_config.opt_enum<BedType>("curr_bed_type")); };
