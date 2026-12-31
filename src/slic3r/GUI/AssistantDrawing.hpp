@@ -18,7 +18,7 @@ using Ring = std::vector<Vec2d>; // a closed outline in mm
 
 struct Piece
 {
-    std::string shape, text;
+    std::string shape, text, part; // part: the name of the part of the object it belongs to
     bool        hole = false, smooth = false;
     int         slot = 1, count = 1; // count: copies around the z axis of the drawing
     Vec3d       size = Vec3d::Zero(), at = Vec3d::Zero(), turn = Vec3d::Zero();
@@ -31,6 +31,7 @@ struct Piece
         auto vec = [&row](const char *key) { return Vec3d(row[key][0], row[key][1], row[key][2]); };
         shape  = row["shape"];
         text   = row["text"];
+        part   = row["part"];
         hole   = row["hole"];
         smooth = row["smooth"];
         slot   = std::max(1, row["slot"].get<int>());
@@ -357,10 +358,13 @@ inline std::vector<indexed_triangle_set> make(const Piece &piece)
     return meshes;
 }
 
+using Key = std::pair<std::string, int>; // the name that the provider gave a part, if any, and its filament
+inline Key key_of(const Json &piece) { return {piece.value("part", std::string()), std::max(1, piece.value("slot", 1))}; }
+
 struct Result
 {
-    struct Part { int slot; TriangleMesh mesh; };
-    std::vector<Part> parts;      // one per filament
+    struct Part { Key key; TriangleMesh mesh; int slot() const { return key.second; } };
+    std::vector<Part> parts;      // one per name and filament
     int               failed = 0; // the number of the piece that cannot be made, from 1
     bool              heavy  = false; // too many triangles
     int               loose  = 0; // separate bodies, 0 if that is not known
@@ -598,9 +602,9 @@ inline TriangleMesh join(const std::vector<TriangleMesh> &meshes, bool &joined, 
 // Where filaments overlap the later piece counts.
 inline Result build(const Json &rows)
 {
-    // Solid pieces of one filament that follow each other. The result of one operation is not always clean enough for
+    // Solid pieces of one part that follow each other. The result of one operation is not always clean enough for
     // the next one, so everything that comes later is taken out of the original pieces at once.
-    struct Run { int slot; size_t holes_before; int number; std::vector<TriangleMesh> meshes; };
+    struct Run { Key key; size_t holes_before; int number; std::vector<TriangleMesh> meshes; };
     struct Hole { int number; TriangleMesh mesh; };
     std::vector<Run>  runs;
     std::vector<Hole> holes;
@@ -617,7 +621,8 @@ inline Result build(const Json &rows)
         result.failed = made.empty() ? number : 0;
         result.heavy  = triangles > 500000;
         if (result.failed || result.heavy) return result;
-        if (!piece.hole && (runs.empty() || runs.back().slot != piece.slot || runs.back().holes_before != holes.size())) runs.push_back({piece.slot, holes.size(), number, {}});
+        const Key key(piece.part, piece.slot);
+        if (!piece.hole && (runs.empty() || runs.back().key != key || runs.back().holes_before != holes.size())) runs.push_back({key, holes.size(), number, {}});
         for (int i = 0; i < piece.count; ++i)
             for (const auto &mesh : made) {
                 indexed_triangle_set copy = mesh;
@@ -632,9 +637,9 @@ inline Result build(const Json &rows)
             }
     }
 
-    // One part per filament, in the order in which they were last used. The slicer lets a later part win.
-    std::map<int, size_t> last;
-    for (size_t i = 0; i < runs.size(); ++i) last[runs[i].slot] = i;
+    // In the order in which they were last used. The slicer lets a later part win where filaments overlap.
+    std::map<Key, size_t> last;
+    for (size_t i = 0; i < runs.size(); ++i) last[runs[i].key] = i;
     std::map<size_t, std::vector<TriangleMesh>> bodies; // by that order
     bool                                        joined = true;
     for (size_t i = 0; i < runs.size(); ++i) {
@@ -642,8 +647,8 @@ inline Result build(const Json &rows)
         BoundingBoxf3     box;
         std::vector<Hole> later(holes.begin() + run.holes_before, holes.end());
         for (const auto &mesh : run.meshes) box.merge(mesh.bounding_box());
-        for (size_t k = i + 1; k < runs.size(); ++k) // a later piece that ends up in an earlier part
-            if (last[runs[k].slot] < last[run.slot])
+        for (size_t k = i + 1; k < runs.size(); ++k) // a later piece in another filament that ends up in an earlier part
+            if (runs[k].key.second != run.key.second && last[runs[k].key] < last[run.key])
                 for (const auto &mesh : runs[k].meshes) later.push_back({runs[k].number, mesh});
         later.erase(std::remove_if(later.begin(), later.end(), [&box](const Hole &hole) { return !box.intersects(hole.mesh.bounding_box()); }), later.end());
 
@@ -668,12 +673,12 @@ inline Result build(const Json &rows)
             result.failed      = culprit == later.end() ? later.back().number : culprit->number;
             return result;
         }
-        if (!body->empty() && body->volume() >= 0.01) bodies[last[run.slot]].push_back(std::move(*body));
+        if (!body->empty() && body->volume() >= 0.01) bodies[last[run.key]].push_back(std::move(*body));
     }
 
     std::vector<TriangleMesh> all;
     for (const auto &[order, meshes] : bodies) {
-        result.parts.push_back({runs[order].slot, join(meshes, joined, until)});
+        result.parts.push_back({runs[order].key, join(meshes, joined, until)});
         result.box.merge(result.parts.back().mesh.bounding_box());
         all.push_back(result.parts.back().mesh);
         if (auto better = without_errors(result.parts.back().mesh)) result.parts.back().mesh = std::move(*better);

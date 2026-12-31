@@ -103,16 +103,19 @@ numbers, there is no half circle.
 | Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
 | Text | raised or engraved on a side of an object, at the best place for it or one you give, or as a name plate, with or without a hole to hang it |
 | Change a text | other letters at the same place, in the same size, depth and font; for a text of the assistant and for a flat one of the text tool of Bambu Studio |
-| Draw a model | the assistant designs a new object itself, such as a decoration, holder, box, figure or magnet, in one or more filaments, and changes that drawing when you ask |
+| Draw a model | the assistant designs a new object itself, such as a decoration, holder, box, figure or magnet, in one or more filaments and in parts with a name, and changes that drawing when you ask |
 | Simple shapes | block, cylinder, cone, ball, hexagon, ring and eyelet, as a new object or on a side of an object, or a hole in that shape |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
 | Save or export | save the project, or export all objects as one STL, every object as its own STL, a generic 3MF, the sliced file or the G-code of the current plate; you choose where |
 
 **Draw a model.** Say what you want, such as "design a flower with a hole in the back for a magnet of 5 x 5 x 2 mm", or add a
 photo. The assistant describes the model as solid and hollow pieces: blocks, cylinders, balls, rings, drawn outlines,
-turned profiles and text. The app makes them into one closed model on the plate. After that you can ask for changes, such
-as "make the petals blue and a bit larger". This works for what was drawn since the project was opened; after that it is an
-ordinary object. A drawing holds at most 80 pieces, so it suits simple and stylised models better than lifelike figures.
+turned profiles and text. The app makes them into one object, with a closed part for everything you would name, such as the
+flower, the stem and each leaf. You can select, colour, rename or remove such a part yourself. Ask for it if you want more
+parts, such as every petal. After that you can ask for changes, such as "make the petals blue and a bit larger". Parts that
+you removed stay away, and names, filaments and settings of parts come along. This works for what was drawn since the
+project was opened; after that it is an ordinary object. It also no longer works if you moved or changed the shape of a
+part, because drawing it again would undo that; click Restore or Ctrl+Z first. A drawing holds at most 80 pieces, so it suits simple and stylised models better than lifelike figures.
 Look at it before you print it: the assistant can be wrong about sizes.
 
 An empty conversation starts with a few buttons. **Design something** waits for your description. **Check before printing** looks for problems such as objects outside the
