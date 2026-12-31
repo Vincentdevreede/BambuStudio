@@ -104,8 +104,8 @@ public:
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"},)"
         R"("pieces":{"type":"array","items":{"type":"object","properties":{"shape":{"type":"string","enum":["box","cylinder","sphere","ring","outline","turned","text"]},"hole":{"type":"boolean"},"slot":{"type":"integer"},)"
         R"("size":{"type":"array","items":{"type":"number"}},"at":{"type":"array","items":{"type":"number"}},"turn":{"type":"array","items":{"type":"number"}},)"
-        R"("taper":{"type":"number"},"corner":{"type":"number"},"round":{"type":"number"},"count":{"type":"integer"},"points":{"type":"array","items":{"type":"number"}},"smooth":{"type":"boolean"},"text":{"type":"string"}},)"
-        R"("required":["shape","hole","slot","size","at","turn","taper","corner","round","count","points","smooth","text"],"additionalProperties":false}}},)"
+        R"("taper":{"type":"number"},"corner":{"type":"number"},"round":{"type":"number"},"count":{"type":"integer"},"points":{"type":"array","items":{"type":"number"}},"smooth":{"type":"boolean"},"text":{"type":"string"},"part":{"type":"string"}},)"
+        R"("required":["shape","hole","slot","size","at","turn","taper","corner","round","count","points","smooth","text","part"],"additionalProperties":false}}},)"
         R"("required":["type","objects","parts","setting","value","x","y","z","variant","pieces"],"additionalProperties":false}}},)"
         R"("required":["answer","direct","actions"],"additionalProperties":false})";
 };
@@ -211,8 +211,10 @@ inline bool normalize_assistant_pieces(const nlohmann::json &raw, nlohmann::json
         if (!row["points"].is_array() || row["points"].size() > 400 || row["points"].size() % 2) return false;
         for (const auto &one : row["points"])
             if (!number(one, 1000)) return false;
-        row["text"] = piece.value("text", Json(""));
-        if (!row["text"].is_string() || row["text"].get_ref<const std::string &>().size() > 120) return false;
+        for (const char *key : {"text", "part"}) {
+            row[key] = piece.value(key, Json(""));
+            if (!row[key].is_string() || row[key].get_ref<const std::string &>().size() > 120) return false;
+        }
         clean.push_back(row);
     }
     return total <= 400;
