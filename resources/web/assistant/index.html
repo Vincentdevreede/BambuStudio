@@ -31,6 +31,7 @@ svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:roun
 .dots{flex:none;display:flex}
 .dots i{width:14px;height:14px;border:1px solid var(--edge);border-radius:50%}
 .dots i+i{margin-left:-5px}
+.swatch{display:inline-block;width:12px;height:12px;border:1px solid var(--edge);border-radius:50%;vertical-align:-2px}
 .size{font-size:13px;color:var(--muted);white-space:nowrap}
 .cut{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ::-webkit-scrollbar{width:6px}
@@ -254,7 +255,7 @@ function message(m, i, all) {
     const icon = el('span');
     icon.innerHTML = m.ok ? '<svg width="20" height="20" style="display:block;stroke:#fff;stroke-width:2"><circle cx="10" cy="10" r="10" fill="#1b8844" stroke="none"/><path d="M5.5 10.5l3 3 6-6.5"/></svg>' : '';
     return el('div', { className: 'done' + (m.ok ? '' : ' odd') + (m.undone ? ' undone' : '') }, m.ok ? icon : null,
-      el('div', {}, el('b', {}, m.title), el('span', { className: 'small' }, m.detail)),
+      el('div', {}, el('b', {}, m.title), el('span', { className: 'small' }, ...swatches(m.detail))),
       m.id && m.id === state.undo ? button(t('Restore'), () => send('undo', { id: m.id })) : null);
   }
   if (m.kind === 'compare') return el('div', { className: 'card' }, el('h2', {}, t('Comparison')), el('div', {}, ...m.rows.map(r =>
@@ -343,6 +344,16 @@ function dots(filaments) {
   }));
 }
 
+// Shows colour codes in a text as the colour itself.
+function swatches(text) {
+  return text.split(/(#[0-9A-F]{6})(?![0-9A-Za-z])/).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const dot = el('i', { className: 'swatch', title: part, role: 'img', ariaLabel: part });
+    dot.style.background = part;
+    return dot;
+  });
+}
+
 function proposalView(p) {
   const chosen = () => p.rows.filter(x => !off.has(x.index)), only = p.rows.every(x => x.remove);
   const title = el('h2'), rest = p.object === null ? null : el('p');
@@ -360,7 +371,7 @@ function proposalView(p) {
   const rows = p.rows.map(x => el('label', { title: x.title + (x.detail ? ': ' + x.detail : '') },
     el('input', { type: 'checkbox', checked: !off.has(x.index), onchange: e => { e.target.checked ? off.delete(x.index) : off.add(x.index); store('off' + p.id, [...off]); update(); } }),
     x.filaments.length ? dots(x.filaments) : null,
-    rest ? el('b', { className: 'cut' }, x.title) : el('span', { className: 'what' }, el('b', {}, x.remove && !only ? t('Remove: %s', x.title) : x.title), rest ? null : el('span', { className: 'small' }, x.detail)),
+    rest ? el('b', { className: 'cut' }, x.title) : el('span', { className: 'what' }, el('b', {}, x.remove && !only ? t('Remove: %s', x.title) : x.title), rest ? null : el('span', { className: 'small' }, ...swatches(x.detail))),
     rest ? el('span', { className: 'size' }, x.detail) : null));
   update();
   return el('div', { className: 'card' }, title, el('div', { className: 'rows' }, ...rows), rest,

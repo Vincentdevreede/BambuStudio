@@ -1051,6 +1051,17 @@ TEST_CASE("Colours get their usual name", "[AssistantProvider]")
     }
 }
 
+TEST_CASE("Only a complete hex code is a colour", "[AssistantProvider]")
+{
+    std::string code;
+    CHECK((parse_assistant_colour("#00ae42", code) && code == "#00AE42"));
+    CHECK((parse_assistant_colour("#FFFFFF", code) && code == "#FFFFFF"));
+    for (const char *bad : {"", "green", "00AE42", "#00AE4", "#00AE42FF", "#00AE4G", " #00AE42", "#0AE"}) {
+        INFO(bad);
+        CHECK_FALSE(parse_assistant_colour(bad, code));
+    }
+}
+
 TEST_CASE("The pieces of a drawing are checked one by one", "[AssistantProvider]")
 {
     const Json petal = {{"shape", "outline"}, {"hole", false}, {"slot", 2}, {"size", {0, 0, 3}}, {"at", {0, 0, 0}}, {"turn", {0, 0, 0}}, {"taper", 0}, {"corner", 0}, {"round", 1.2}, {"count", 7}, {"points", {0, 0, 14, 5, 14, -5}}, {"smooth", true}, {"text", ""}};
