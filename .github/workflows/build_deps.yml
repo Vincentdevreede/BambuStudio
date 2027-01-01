@@ -121,7 +121,8 @@ jobs:
         working-directory: ${{ github.workspace }}
         run: |
             brew install automake texinfo nasm yasm x264
-            brew uninstall --ignore-dependencies zstd
+            # Unlink, not uninstall: the curl of Homebrew itself needs zstd to download anything.
+            brew unlink zstd
             # Recent versions of Homebrew cannot install an old version of CMake any more, so take the official package.
             cmake_name=cmake-3.31.0-macos10.10-universal
             /usr/bin/curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
@@ -134,14 +135,15 @@ jobs:
                 (cd "${{ github.workspace }}/deps/build/${arch}" && \
                 find . -mindepth 1 -maxdepth 1 ! -name 'BambuStudio_deps' -exec rm -rf {} +)
             done
-            brew install zstd
+            brew link zstd
       
       - name: Build on Mac ${{ inputs.arch }}
         if: inputs.os == 'macos-15' || inputs.os == 'macos-26'
         working-directory: ${{ github.workspace }}
         run: |
             brew install automake texinfo nasm yasm x264
-            brew uninstall --ignore-dependencies zstd
+            # Unlink, not uninstall: the curl of Homebrew itself needs zstd to download anything.
+            brew unlink zstd
             # Recent versions of Homebrew cannot install an old version of CMake any more, so take the official package.
             cmake_name=cmake-3.31.0-macos10.10-universal
             /usr/bin/curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
@@ -154,7 +156,7 @@ jobs:
                 (cd "${{ github.workspace }}/deps/build/${arch}" && \
                 find . -mindepth 1 -maxdepth 1 ! -name 'BambuStudio_deps' -exec rm -rf {} +)
             done
-            brew install zstd
+            brew link zstd
 
       - name: pack deps on Macos
         if: inputs.os == 'macos-15-intel' || inputs.os == 'macos-15' || inputs.os == 'macos-26'
