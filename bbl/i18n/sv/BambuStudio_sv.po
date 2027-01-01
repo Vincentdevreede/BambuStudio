@@ -23027,6 +23027,40 @@ msgstr "Börjar om: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Uppmätt: %s. Användning utanför appen räknas också."
 
+msgid "Description"
+msgstr "Beskrivning"
+
+msgid "Profile name"
+msgstr "Profilnamn"
+
+msgid "Profile description"
+msgstr "Profilbeskrivning"
+
+msgid "no name yet"
+msgstr "inget namn än"
+
+msgid "Write a description"
+msgstr "Skriv en beskrivning"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Skriv ett namn och en beskrivning för det här projektet, för personer som vill skriva ut det."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Texterna på fliken Projekt skickas också med."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Du redigerar fliken Projekt. Spara eller avbryt det först."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Texten för %s är för lång."
+
+msgid "The pictures in the old text go away."
+msgstr "Bilderna i den gamla texten försvinner."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Fliken Projekt behöver både ett modellnamn och en beskrivning."
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

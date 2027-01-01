@@ -22983,6 +22983,40 @@ msgstr "重新开始：%s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "测量时间：%s。在此应用之外的使用也计算在内。"
 
+msgid "Description"
+msgstr "描述"
+
+msgid "Profile name"
+msgstr "配置名称"
+
+msgid "Profile description"
+msgstr "配置描述"
+
+msgid "no name yet"
+msgstr "尚无名称"
+
+msgid "Write a description"
+msgstr "撰写描述"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "为这个项目写一个名称和描述,面向想要打印它的人。"
+
+msgid "The texts of the Project tab go along too."
+msgstr "“项目”页面中的文字也会一并发送。"
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "您正在编辑“项目”页面。请先保存或取消。"
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "%s 的文字太长。"
+
+msgid "The pictures in the old text go away."
+msgstr "原文字中的图片将会消失。"
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "“项目”页面需要同时填写模型名字和描述。"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

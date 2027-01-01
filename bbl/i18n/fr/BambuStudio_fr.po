@@ -23029,6 +23029,40 @@ msgstr "Redémarre : %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Mesuré : %s. L'utilisation hors de cette application compte aussi."
 
+msgid "Description"
+msgstr "Description"
+
+msgid "Profile name"
+msgstr "Nom du profil"
+
+msgid "Profile description"
+msgstr "Description du profil"
+
+msgid "no name yet"
+msgstr "pas encore de nom"
+
+msgid "Write a description"
+msgstr "Écrire une description"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Écris un nom et une description pour ce projet, pour les personnes qui veulent l'imprimer."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Les textes de l'onglet Projet sont aussi envoyés."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "L'onglet Projet est en cours de modification. Enregistrez ou annulez d'abord."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Le texte pour %s est trop long."
+
+msgid "The pictures in the old text go away."
+msgstr "Les images de l'ancien texte disparaissent."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "L'onglet Projet a besoin d'un nom de modèle et d'une description."
+
 #~ msgid "Unknown error"
 #~ msgstr "Erreur inconnue"
 

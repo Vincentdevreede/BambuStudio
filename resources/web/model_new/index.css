@@ -176,3 +176,14 @@ hr {
 #profileDescript {
   margin-top: 8px;
 }
+
+/* Next to the assistant the page has less room. */
+@media (max-width: 1100px) {
+  .container {
+    min-width: 0;
+  }
+  .content {
+    width: auto;
+    min-width: 0;
+  }
+}

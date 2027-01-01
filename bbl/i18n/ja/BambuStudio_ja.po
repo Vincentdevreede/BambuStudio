@@ -22993,6 +22993,40 @@ msgstr "リセット: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "測定: %s。このアプリ以外での使用も含まれます。"
 
+msgid "Description"
+msgstr "説明"
+
+msgid "Profile name"
+msgstr "プロファイル名"
+
+msgid "Profile description"
+msgstr "プロファイルの説明"
+
+msgid "no name yet"
+msgstr "名前はまだありません"
+
+msgid "Write a description"
+msgstr "説明を書く"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "このプロジェクトを印刷したい人に向けて、名前と説明を書いてください。"
+
+msgid "The texts of the Project tab go along too."
+msgstr "「プロジェクト」タブの文章も送信されます。"
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "「プロジェクト」タブを編集中です。先に保存またはキャンセルしてください。"
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "%s の文章が長すぎます。"
+
+msgid "The pictures in the old text go away."
+msgstr "元の文章に含まれる画像はなくなります。"
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "「プロジェクト」タブにはモデル名と説明の両方が必要です。"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

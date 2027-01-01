@@ -61,27 +61,25 @@ ProjectPanel::ProjectPanel(wxWindow *parent, wxWindowID id, const wxPoint &pos, 
     if (strlang != "")
         m_project_home_url = wxString::Format("file://%s/web/model_new/index.html?lang=%s", from_u8(resources_dir()), strlang);
 
-    wxBoxSizer* main_sizer = new wxBoxSizer(wxVERTICAL);
-
     m_browser = WebView::CreateWebView(this, m_project_home_url, "Project");
     if (m_browser == nullptr) {
         BOOST_LOG_TRIVIAL(info) << boost::format("load web view of project page failed");
         return;
     }
     //m_browser->Hide();
-    main_sizer->Add(m_browser, wxSizerFlags().Expand().Proportion(1));
+    m_layout.SetManagedWindow(this);
+    m_layout.SetDockSizeConstraint(1, 1);
+    m_layout.AddPane(m_browser, wxAuiPaneInfo().Name("main").CenterPane().PaneBorder(false));
     m_browser->Bind(wxEVT_WEBVIEW_NAVIGATED, &ProjectPanel::on_navigated, this);
     m_browser->Bind(wxEVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, &ProjectPanel::OnScriptMessage, this, m_browser->GetId());
     Bind(wxEVT_WEBVIEW_NAVIGATING, &ProjectPanel::onWebNavigating, this, m_browser->GetId());
     Bind(wxEVT_WEBVIEW_NEWWINDOW, &ProjectPanel::OnNewWindow, this);
     Bind(EVT_PROJECT_RELOAD, &ProjectPanel::on_reload, this);
 
-    SetSizer(main_sizer);
-    Layout();
-    Fit();
+    m_layout.Update();
 }
 
-ProjectPanel::~ProjectPanel() {}
+ProjectPanel::~ProjectPanel() { m_layout.UnInit(); }
 
 std::string trim(const std::string &str, const std::string &charsToTrim)
 {

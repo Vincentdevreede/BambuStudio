@@ -23036,6 +23036,40 @@ msgstr "Bắt đầu lại: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Đo lúc: %s. Việc sử dụng ngoài ứng dụng này cũng được tính."
 
+msgid "Description"
+msgstr "Mô tả"
+
+msgid "Profile name"
+msgstr "Tên hồ sơ"
+
+msgid "Profile description"
+msgstr "Mô tả hồ sơ"
+
+msgid "no name yet"
+msgstr "chưa có tên"
+
+msgid "Write a description"
+msgstr "Viết mô tả"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Viết tên và mô tả cho dự án này, dành cho những người muốn in nó."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Nội dung trong thẻ Dự án cũng được gửi kèm."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Bạn đang chỉnh sửa thẻ Dự án. Hãy lưu hoặc hủy trước."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Nội dung cho %s quá dài."
+
+msgid "The pictures in the old text go away."
+msgstr "Hình ảnh trong nội dung cũ sẽ mất."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Thẻ Dự án cần cả tên mô hình và mô tả."
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

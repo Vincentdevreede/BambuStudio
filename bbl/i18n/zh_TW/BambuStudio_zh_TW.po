@@ -22977,6 +22977,40 @@ msgstr "重新開始：%s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "測量時間：%s。在此應用程式之外的使用也計算在內。"
 
+msgid "Description"
+msgstr "描述"
+
+msgid "Profile name"
+msgstr "設定檔名稱"
+
+msgid "Profile description"
+msgstr "設定檔描述"
+
+msgid "no name yet"
+msgstr "尚無名稱"
+
+msgid "Write a description"
+msgstr "撰寫描述"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "為這個專案寫一個名稱和描述,給想要列印它的人看。"
+
+msgid "The texts of the Project tab go along too."
+msgstr "「專案」頁面中的文字也會一併傳送。"
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "您正在編輯「專案」頁面。請先儲存或取消。"
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "%s 的文字太長。"
+
+msgid "The pictures in the old text go away."
+msgstr "原文字中的圖片將會消失。"
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "「專案」頁面需要同時填寫模型名字和描述。"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

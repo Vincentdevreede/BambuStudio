@@ -22769,6 +22769,40 @@ msgstr "Почнеться знову: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Виміряно: %s. Використання поза цією програмою теж враховується."
 
+msgid "Description"
+msgstr "Опис"
+
+msgid "Profile name"
+msgstr "Назва профілю"
+
+msgid "Profile description"
+msgstr "Опис профілю"
+
+msgid "no name yet"
+msgstr "ще без назви"
+
+msgid "Write a description"
+msgstr "Написати опис"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Напиши назву й опис цього проєкту для тих, хто захоче його надрукувати."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Тексти вкладки «Проєкт» також надсилаються."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Вкладка «Проєкт» зараз редагується. Спочатку збережіть або скасуйте зміни."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Текст для поля «%s» задовгий."
+
+msgid "The pictures in the old text go away."
+msgstr "Зображення зі старого тексту зникнуть."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Для вкладки «Проєкт» потрібні і назва моделі, і опис."
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

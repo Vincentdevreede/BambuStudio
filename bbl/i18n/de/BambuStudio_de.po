@@ -23045,6 +23045,40 @@ msgstr "Beginnt neu: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Gemessen: %s. Die Nutzung außerhalb dieser App zählt mit."
 
+msgid "Description"
+msgstr "Beschreibung"
+
+msgid "Profile name"
+msgstr "Profilname"
+
+msgid "Profile description"
+msgstr "Profilbeschreibung"
+
+msgid "no name yet"
+msgstr "noch kein Name"
+
+msgid "Write a description"
+msgstr "Beschreibung schreiben"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Schreibe einen Namen und eine Beschreibung für dieses Projekt, für Leute, die es drucken möchten."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Die Texte des Tabs „Projekt“ werden ebenfalls gesendet."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Du bearbeitest gerade den Tab „Projekt“. Speichere oder verwirf das zuerst."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Der Text für %s ist zu lang."
+
+msgid "The pictures in the old text go away."
+msgstr "Die Bilder im alten Text gehen verloren."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Der Tab „Projekt“ braucht einen Modellnamen und eine Beschreibung."
+
 #~ msgid "Unknown error"
 #~ msgstr "Unbekannter Fehler"
 

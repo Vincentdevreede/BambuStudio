@@ -23070,6 +23070,40 @@ msgstr "Repornește: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Măsurat: %s. Se numără și utilizarea din afara acestei aplicații."
 
+msgid "Description"
+msgstr "Descriere"
+
+msgid "Profile name"
+msgstr "Numele profilului"
+
+msgid "Profile description"
+msgstr "Descrierea profilului"
+
+msgid "no name yet"
+msgstr "încă fără nume"
+
+msgid "Write a description"
+msgstr "Scrie o descriere"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Scrie un nume și o descriere pentru acest proiect, pentru cei care vor să îl printeze."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Se trimit și textele din fila Proiect."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Editezi fila Proiect. Mai întâi salvează sau anulează modificările."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Textul pentru %s este prea lung."
+
+msgid "The pictures in the old text go away."
+msgstr "Imaginile din textul vechi dispar."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Fila Proiect are nevoie de un nume al modelului și de o descriere."
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

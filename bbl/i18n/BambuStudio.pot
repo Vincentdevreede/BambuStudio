@@ -22375,3 +22375,37 @@ msgstr ""
 #, c-format
 msgid "Measured at %s. Use outside this app counts too."
 msgstr ""
+
+msgid "Description"
+msgstr ""
+
+msgid "Profile name"
+msgstr ""
+
+msgid "Profile description"
+msgstr ""
+
+msgid "no name yet"
+msgstr ""
+
+msgid "Write a description"
+msgstr ""
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr ""
+
+msgid "The texts of the Project tab go along too."
+msgstr ""
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr ""
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr ""
+
+msgid "The pictures in the old text go away."
+msgstr ""
+
+msgid "The Project tab needs both a model name and a description."
+msgstr ""

@@ -4,6 +4,7 @@
 #include "slic3r/GUI/AssistantProviders.hpp"
 #include "slic3r/GUI/AssistantSaved.hpp"
 #include "slic3r/GUI/AssistantLog.hpp"
+#include "slic3r/GUI/AssistantInfo.hpp"
 #include <iostream>
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
@@ -170,6 +171,34 @@ static Json claude_ok() { return claude({{"out", R"({"type":"result","subtype":"
 
 static bool contains(const Json &list, const std::string &value) { return std::find(list.begin(), list.end(), value) != list.end(); }
 
+TEST_CASE("Texts of the Project tab become HTML and come back", "[info]")
+{
+    using namespace AssistantInfo;
+    const std::string text = "A **sturdy** stand.\nFits < 9 mm & more.\n\n## Print\n- 0.2 mm layers\n- No support\n\nHave fun!";
+    const std::string html = to_html(text);
+    CHECK(html == "<p>A <strong>sturdy</strong> stand.<br>Fits &lt; 9 mm &amp; more.</p><h4>Print</h4><ul><li>0.2 mm layers</li><li>No support</li></ul><p>Have fun!</p>");
+    CHECK(to_text(html) == text);
+    CHECK(to_html("").empty());
+    CHECK(to_html("2 ** 3") == "<p>2 ** 3</p>");
+    CHECK(to_html("#1 in size") == "<p>#1 in size</p>");
+    // A provider cannot bring in markup.
+    CHECK(to_html("<img src=x onerror=alert(1)>") == "<p>&lt;img src=x onerror=alert(1)&gt;</p>");
+    CHECK(to_text(to_html("<b>&lt;")) == "<b>&lt;");
+}
+
+TEST_CASE("Descriptions made elsewhere can be read", "[info]")
+{
+    using namespace AssistantInfo;
+    CHECK(to_text("<div class=\"a\"><p>One&nbsp;two</p>\n<p>caf&#233; &#x20AC;5</p></div>") == "One two\n\ncaf\xC3\xA9 \xE2\x82\xAC" "5");
+    CHECK(to_text("<ul><li><p>First</p></li><li><p>Second</p></li></ul>") == "- First\n- Second");
+    CHECK(to_text("a<script>bad()</script>b<style>p{}</style>c") == "abc");
+    CHECK(to_text("text <unfinished") == "text");
+    CHECK(to_text("5 &unknown; & 6 &#0;") == "5 &unknown; & 6");
+    CHECK(has_picture("<p><IMG src='a'></p>"));
+    CHECK(!has_picture("<p>img</p>"));
+    CHECK(to_text("<p>x<img src=\"data:image/png;base64,AAAA\"></p>") == "x[picture]");
+}
+
 TEST_CASE("Only complete numbers are read", "[assistant]")
 {
     double value   = 0;
@@ -293,7 +322,14 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     refused("/answer", 1);
     refused("/actions", nullptr);
     refused("/actions/0", 1);
-    for (const char *type : {"align", "kind", "merge", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"}) {
+    Json written = Json::parse(good_reply); // only a text of the Project tab can be long
+    written["actions"][0]["value"] = std::string(5000, 'a');
+    CHECK_FALSE(normalize_assistant_reply(written).error.empty());
+    written["actions"][0]["type"] = "info";
+    CHECK(normalize_assistant_reply(written).content["actions"][0]["value"].get<std::string>().size() == 5000);
+    written["actions"][0]["value"] = std::string(40000, 'a');
+    CHECK_FALSE(normalize_assistant_reply(written).error.empty());
+    for (const char *type : {"align", "kind", "merge", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext", "info"}) {
         Json known = Json::parse(good_reply);
         known["actions"][0]["type"] = type;
         CHECK(normalize_assistant_reply(known).content["actions"][0]["type"] == type);

@@ -99,7 +99,7 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape","design","align","kind","save","export","distribute","printable","repair","simplify","smooth","units","retext"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape","design","align","kind","save","export","distribute","printable","repair","simplify","smooth","units","retext","info"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"},)"
         R"("pieces":{"type":"array","items":{"type":"object","properties":{"shape":{"type":"string","enum":["box","cylinder","sphere","ring","outline","turned","text"]},"hole":{"type":"boolean"},"slot":{"type":"integer"},)"
@@ -233,15 +233,16 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape", "design", "align", "kind", "save", "export", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape", "design", "align", "kind", "save", "export", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext", "info"};
     Json clean = Json::array();
     int  drawn = 0;
     for (const auto &action : *actions) {
         if (!action.is_object()) return invalid;
         Json row;
         for (const char *key : {"type", "setting", "value"}) {
-            const auto field = action.find(key);
-            if (field == action.end() || !field->is_string() || field->get_ref<const std::string &>().size() > 120) return invalid;
+            const auto   field = action.find(key);
+            const size_t limit = key == std::string("value") && row["type"] == "info" ? 32768 : 120; // a description is a whole text
+            if (field == action.end() || !field->is_string() || field->get_ref<const std::string &>().size() > limit) return invalid;
             row[key] = *field;
         }
         if (std::find(types.begin(), types.end(), row["type"].get<std::string>()) == types.end()) return invalid;

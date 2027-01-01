@@ -23117,6 +23117,40 @@ msgstr "Začne znovu: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Změřeno: %s. Počítá se i použití mimo tuto aplikaci."
 
+msgid "Description"
+msgstr "Popis"
+
+msgid "Profile name"
+msgstr "Název profilu"
+
+msgid "Profile description"
+msgstr "Popis profilu"
+
+msgid "no name yet"
+msgstr "zatím bez názvu"
+
+msgid "Write a description"
+msgstr "Napsat popis"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Napiš název a popis tohoto projektu pro lidi, kteří ho chtějí vytisknout."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Odesílají se také texty z karty Projekt."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Právě upravujete kartu Projekt. Nejdříve změny uložte nebo zrušte."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Text pro %s je příliš dlouhý."
+
+msgid "The pictures in the old text go away."
+msgstr "Obrázky ve starém textu zmizí."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Karta Projekt potřebuje název modelu i popis."
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

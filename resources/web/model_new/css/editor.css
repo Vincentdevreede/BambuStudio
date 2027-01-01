@@ -258,3 +258,14 @@ hr {
   margin-bottom: 19px;
   border-top: 1px solid #EBEBEB
 }
+
+/* Next to the assistant the page has less room. */
+@media (max-width: 1100px) {
+  .container {
+    width: auto;
+    margin: 50px 0 40px;
+  }
+  .editorInput {
+    box-sizing: border-box;
+  }
+}

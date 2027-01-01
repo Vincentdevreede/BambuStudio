@@ -23032,6 +23032,40 @@ msgstr "Mulai lagi: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Diukur: %s. Penggunaan di luar aplikasi ini juga dihitung."
 
+msgid "Description"
+msgstr "Deskripsi"
+
+msgid "Profile name"
+msgstr "Nama profil"
+
+msgid "Profile description"
+msgstr "Deskripsi profil"
+
+msgid "no name yet"
+msgstr "belum ada nama"
+
+msgid "Write a description"
+msgstr "Tulis deskripsi"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Tulis nama dan deskripsi untuk proyek ini, bagi orang yang ingin mencetaknya."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Teks di tab Proyek juga ikut dikirim."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Anda sedang mengedit tab Proyek. Simpan atau batalkan dulu."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Teks untuk %s terlalu panjang."
+
+msgid "The pictures in the old text go away."
+msgstr "Gambar dalam teks lama akan hilang."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Tab Proyek memerlukan nama model dan deskripsi."
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

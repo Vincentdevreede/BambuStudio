@@ -23293,6 +23293,40 @@ msgstr "Начнётся заново: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Измерено: %s. Использование вне этого приложения тоже учитывается."
 
+msgid "Description"
+msgstr "Описание"
+
+msgid "Profile name"
+msgstr "Имя профиля"
+
+msgid "Profile description"
+msgstr "Описание профиля"
+
+msgid "no name yet"
+msgstr "пока без названия"
+
+msgid "Write a description"
+msgstr "Написать описание"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Напиши название и описание этого проекта для тех, кто захочет его напечатать."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Тексты вкладки «Проект» тоже отправляются."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Вкладка «Проект» сейчас редактируется. Сначала сохраните или отмените изменения."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Текст для поля «%s» слишком длинный."
+
+msgid "The pictures in the old text go away."
+msgstr "Изображения из старого текста исчезнут."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Для вкладки «Проект» нужны и название модели, и описание."
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

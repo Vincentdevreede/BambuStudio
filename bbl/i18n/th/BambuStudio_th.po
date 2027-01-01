@@ -23033,6 +23033,40 @@ msgstr "เริ่มใหม่: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "วัดเมื่อ: %s การใช้งานนอกแอปนี้นับรวมด้วย"
 
+msgid "Description"
+msgstr "คำอธิบาย"
+
+msgid "Profile name"
+msgstr "ชื่อโปรไฟล์"
+
+msgid "Profile description"
+msgstr "คำอธิบายโปรไฟล์"
+
+msgid "no name yet"
+msgstr "ยังไม่มีชื่อ"
+
+msgid "Write a description"
+msgstr "เขียนคำอธิบาย"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "เขียนชื่อและคำอธิบายสำหรับโปรเจกต์นี้ ให้คนที่อยากพิมพ์มัน"
+
+msgid "The texts of the Project tab go along too."
+msgstr "ข้อความในแท็บโปรเจกต์จะถูกส่งไปด้วย"
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "คุณกำลังแก้ไขแท็บโปรเจกต์อยู่ โปรดบันทึกหรือยกเลิกก่อน"
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "ข้อความสำหรับ %s ยาวเกินไป"
+
+msgid "The pictures in the old text go away."
+msgstr "รูปภาพในข้อความเดิมจะหายไป"
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "แท็บโปรเจกต์ต้องมีทั้งชื่อโมเดลและคำอธิบาย"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

@@ -23034,6 +23034,40 @@ msgstr "Riparte: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Misurato: %s. Conta anche l'uso al di fuori di questa app."
 
+msgid "Description"
+msgstr "Descrizione"
+
+msgid "Profile name"
+msgstr "Nome del profilo"
+
+msgid "Profile description"
+msgstr "Descrizione del profilo"
+
+msgid "no name yet"
+msgstr "ancora senza nome"
+
+msgid "Write a description"
+msgstr "Scrivi una descrizione"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Scrivi un nome e una descrizione per questo progetto, per chi vuole stamparlo."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Vengono inviati anche i testi della scheda Progetto."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Stai modificando la scheda Progetto. Prima salva o annulla."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Il testo per %s è troppo lungo."
+
+msgid "The pictures in the old text go away."
+msgstr "Le immagini nel vecchio testo vanno perse."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "La scheda Progetto richiede sia un nome del modello sia una descrizione."
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

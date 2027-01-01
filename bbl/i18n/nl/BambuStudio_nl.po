@@ -23043,6 +23043,40 @@ msgstr "Begint opnieuw: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Gemeten: %s. Gebruik buiten deze app telt ook mee."
 
+msgid "Description"
+msgstr "Beschrijving"
+
+msgid "Profile name"
+msgstr "Profielnaam"
+
+msgid "Profile description"
+msgstr "Profielbeschrijving"
+
+msgid "no name yet"
+msgstr "nog geen naam"
+
+msgid "Write a description"
+msgstr "Schrijf een beschrijving"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Schrijf een naam en een beschrijving voor dit project, voor mensen die het willen printen."
+
+msgid "The texts of the Project tab go along too."
+msgstr "De teksten van het tabblad Project gaan ook mee."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Je bent het tabblad Project aan het bewerken. Sla dat eerst op of annuleer het."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "De tekst voor %s is te lang."
+
+msgid "The pictures in the old text go away."
+msgstr "De afbeeldingen in de oude tekst verdwijnen."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Het tabblad Project heeft zowel een modelnaam als een beschrijving nodig."
+
 #~ msgid "Unknown error"
 #~ msgstr "Onbekende fout"
 
