@@ -59,9 +59,11 @@ Bambu Lab only accepts some print commands from software that it signed itself. 
 | Bambu Studio | Choose **Print with Bambu Studio** in the same menu. The official version opens with your sliced plate | Windows, macOS, Linux |
 | SD card or USB drive | Choose **Export plate sliced file**, and start the print on the printer | All systems |
 
-The app chooses Bambu Connect if it is installed, and otherwise Bambu Studio. You choose the printer and start the print there. The other options stay in the menu, for example for a printer in LAN mode with Developer Mode on.
+The menu always shows the options for your system, also if the program is not installed yet. The app remembers what you choose there. Until then it takes Bambu Connect if it is installed, otherwise Bambu Studio, and if neither is installed its own **Print plate**. That last one is for example for a printer in LAN mode with Developer Mode on.
 
-The hand-over is new. So far it has only been tested on Windows, with Bambu Studio.
+In Bambu Connect and Bambu Studio you choose the printer and start the print there.
+
+The hand-over is new. So far it has only been tested on Windows and Linux, with Bambu Studio.
 
 ## Use the assistant
 
