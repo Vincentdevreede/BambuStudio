@@ -5,7 +5,7 @@
 
 The assistant is a panel to the right of the 3D view in **Prepare** and **Preview**. Open and close it with the
 button with stars next to **Slice plate** (green while the panel is open), with `Ctrl+Alt+K`
-(`Cmd+Option+K` on macOS), or with **Help > AI assistant**. The app remembers the width, the chosen
+(`Cmd+Option+K` on macOS), or with **View > Mosu Studio AI**. The app remembers the width, the chosen
 provider and whether the panel was open.
 
 ## Requirements

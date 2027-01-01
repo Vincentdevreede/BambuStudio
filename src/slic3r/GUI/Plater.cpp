@@ -10529,6 +10529,7 @@ public:
     // BBS
     //GLToolbar view_toolbar;
     GLToolbar collapse_toolbar;
+    GLToolbar assistant_toolbar;
     Preview *preview;
     AssembleView* assemble_view { nullptr };
     std::unique_ptr<NotificationManager> notification_manager;
@@ -11283,6 +11284,7 @@ Plater::priv::priv(Plater *q, MainFrame *main_frame)
     , m_job_prepare_state(Job::JobPrepareState::PREPARE_STATE_DEFAULT)
     , delayed_scene_refresh(false)
     , collapse_toolbar(GLToolbar::EType::Normal, "Collapse")
+    , assistant_toolbar(GLToolbar::EType::Normal, "Assistant")
     //BBS :partplatelist construction
     , partplate_list(this->q, &model)
 {
@@ -22477,6 +22479,33 @@ bool Plater::priv::init_collapse_toolbar()
     // is updated before the toolbar is first used.
     wxGetApp().plater()->collapse_sidebar(wxGetApp().plater()->is_sidebar_collapsed());
     collapse_toolbar.set_icons_size(q->get_collapse_toolbar_size());
+
+    // The same button for the assistant, mirrored at the right edge.
+    if (!assistant_toolbar.init(background_data))
+        return false;
+    assistant_toolbar.set_layout_type(ToolbarLayout::EType::Vertical);
+    assistant_toolbar.set_horizontal_orientation(ToolbarLayout::HO_Left);
+    assistant_toolbar.set_vertical_orientation(ToolbarLayout::VO_Top);
+    assistant_toolbar.set_border(0.0f);
+    assistant_toolbar.set_separator_size(5);
+    assistant_toolbar.set_gap_size(2);
+    assistant_toolbar.set_position_mode(ToolbarLayout::EPositionMode::Custom);
+
+    GLToolbarItem::Data assistant_item;
+    assistant_item.name = "toggle_assistant";
+#ifdef __APPLE__
+    assistant_item.tooltip = _u8L("Show or hide Mosu Studio AI") + " [\u2325\u2318K]";
+#else
+    assistant_item.tooltip = _u8L("Show or hide Mosu Studio AI") + " [Ctrl+Alt+K]";
+#endif
+    assistant_item.icon_filename_callback = [](bool) -> std::string { return assistant_is_open ? "sidebar_expand.svg" : "sidebar_collapse.svg"; };
+    assistant_item.sprite_id = 0;
+    // Later, because opening the panel for the first time creates a web view, which handles events itself.
+    assistant_item.left.action_callback = [] { wxGetApp().CallAfter([] { if (assistant_toggle) assistant_toggle(); }); };
+    if (!assistant_toolbar.add_item(assistant_item))
+        return false;
+    assistant_toolbar.set_icons_size(q->get_collapse_toolbar_size());
+    assistant_toolbar.set_enabled(true);
     return true;
 }
 
@@ -32676,6 +32705,11 @@ const GLToolbar& Plater::get_collapse_toolbar() const
 GLToolbar& Plater::get_collapse_toolbar()
 {
     return p->collapse_toolbar;
+}
+
+GLToolbar& Plater::get_assistant_toolbar()
+{
+    return p->assistant_toolbar;
 }
 
 int Plater::get_collapse_toolbar_size() {

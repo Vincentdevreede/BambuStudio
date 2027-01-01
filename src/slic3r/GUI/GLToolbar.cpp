@@ -493,6 +493,11 @@ void GLToolbar::set_offset(float offset)
     m_layout.offset = offset;
 }
 
+void GLToolbar::set_right_reserve(float width)
+{
+    m_layout.right_reserve = width;
+}
+
 void GLToolbar::set_position(float top, float left)
 {
     m_layout.top = top;
@@ -1788,7 +1793,7 @@ void ToolbarAutoSizeRenderer::calculate_position(const GLToolbar& t_toolbar, con
             left += (t_layout.offset * inv_zoom);
         }
         else {
-            const float offset = (cnv_width - final_width) / 2.f;
+            const float offset = std::max(0.f, cnv_width - t_layout.right_reserve - final_width) / 2.f;
             left += (offset + t_layout.offset) * inv_zoom;
         }
 
@@ -1905,7 +1910,7 @@ void ToolbarKeepSizeRenderer::render(const GLToolbar& t_toolbar, const Camera& t
     float final_toolbar_width = toolbar_width;
     float final_toolbar_height = toolbar_height;
 
-    const auto final_canvas_width = canvas_width - toolbar_offset;
+    const auto final_canvas_width = canvas_width - toolbar_offset - t_layout.right_reserve;
 
     float collapse_width = 0.0f;
     recalculate_item_pos(t_toolbar, t_camera, final_toolbar_width, final_toolbar_height, collapse_width);
@@ -2060,7 +2065,7 @@ void ToolbarKeepSizeRenderer::calculate_position(const GLToolbar& t_toolbar, con
             left += (t_layout.offset * inv_zoom);
         }
         else {
-            const float offset = (cnv_width - final_width) / 2.f;
+            const float offset = std::max(0.f, cnv_width - t_layout.right_reserve - final_width) / 2.f;
             left += (offset + t_layout.offset) * inv_zoom;
         }
 
@@ -2088,7 +2093,7 @@ void ToolbarKeepSizeRenderer::recalculate_item_pos(const GLToolbar& t_toolbar, c
     const auto toolbar_height = t_toolbar.get_height();
     const auto toolbar_offset = t_layout.offset >= canvas_width ? 0.0f : t_layout.offset;
 
-    const auto final_canvas_width = canvas_width - toolbar_offset;
+    const auto final_canvas_width = canvas_width - toolbar_offset - t_layout.right_reserve;
 
     m_b_needs_collapsed = false;
     const auto& t_items = t_toolbar.get_items();

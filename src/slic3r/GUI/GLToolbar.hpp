@@ -316,6 +316,7 @@ struct ToolbarLayout
     EVerticalOrientation vertical_orientation;
     EPositionMode position_mode;
     float offset;
+    float right_reserve{ 0.0f }; // space that a centered toolbar leaves free at the right
     float top;
     float left;
     float border;
@@ -374,6 +375,7 @@ public:
 
     void set_position_mode(ToolbarLayout::EPositionMode t_position_mode);
     void set_offset(float offset);
+    void set_right_reserve(float width);
     void set_position(float top, float left);
     void set_border(float border);
     void set_separator_size(float size);

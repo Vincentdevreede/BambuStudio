@@ -1400,7 +1400,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
     static Json page_texts()
     {
         static const std::vector<const char *> texts = {
-            L("AI assistant"),
+            L("Mosu Studio AI"),
             L("New conversation"),
             L("Earlier conversations"),
             L("There are no earlier conversations."),
@@ -1415,9 +1415,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             L("Delete"),
             L("Delete all"),
             L("Click again to delete everything"),
-            L("Close (Ctrl+Alt+K)"),
             L("Also restore: %s"),
-            L("Close panel"),
             L("Provider, model and effort"),
             L("Your question"),
             L("Choose provider, model and effort"),
@@ -1970,9 +1968,11 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             panel     = new AssistantPanel(plater);
             panel->Hide(); // a new window counts as shown, and then the first toggle would close it
             int width = atoi(config().get("assistant", "width").c_str());
-            if (width < panel->FromDIP(260) || width > panel->FromDIP(900)) width = panel->FromDIP(340);
+            const wxSize smallest = panel->FromDIP(wxSize(300, 300)); // the title and its buttons fit on one row
+            if (width <= 0 || width > panel->FromDIP(900)) width = panel->FromDIP(340);
+            width = std::max(width, smallest.GetWidth());
             aui->AddPane(panel.get(), wxAuiPaneInfo().Name("assistant").Right().Layer(1).CaptionVisible(false).CloseButton(false).Floatable(false)
-                                          .Movable(false).Resizable(true).PaneBorder(false).MinSize(panel->FromDIP(wxSize(260, 300)))
+                                          .Movable(false).Resizable(true).PaneBorder(false).MinSize(smallest)
                                           .BestSize(width, panel->FromDIP(600)).Hide());
         }
         return panel;
@@ -1999,17 +1999,18 @@ public:
         return id;
     }
 
-    // Shows in the top bar whether the panel is open.
+    // Shows in the top bar and at the edge of the 3D view whether the panel is open.
     static void show_state()
     {
         auto panel = instance(false);
         auto bar   = wxGetApp().mainframe ? wxGetApp().mainframe->expand_program_holder : nullptr;
         if (!panel || !bar) return;
-        panel->m_button_on = panel->IsShown();
+        panel->m_button_on = assistant_is_open = panel->IsShown();
+        if (auto plater = wxGetApp().plater()) plater->get_assistant_toolbar().set_icon_dirty();
         bar->updateExpandButtonBitmap(button_id(), panel->m_button_on ? "topbar_assistant_on" : "topbar_assistant");
     }
 
-    // The button in the top bar, Ctrl+Alt+K and the Help menu. The panel lives in the Prepare and Preview tabs.
+    // The buttons in the top bar and at the edge of the 3D view, Ctrl+Alt+K and the View menu. The panel lives in the Prepare and Preview tabs.
     static void toggle(MainFrame *frame)
     {
         const int  tab     = frame->m_tabpanel->GetSelection();

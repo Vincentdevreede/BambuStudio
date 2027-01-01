@@ -2185,12 +2185,13 @@ wxBoxSizer* MainFrame::create_side_tools()
     expand_program_holder->addExpandButton(expand_helio_id, "helio_icon_topbar");
     expand_program_holder->addExpandButton(expand_program_id, "expand_program");
     expand_program_holder->addExpandButton(AssistantPanel::button_id(), "topbar_assistant");
+    assistant_toggle = [this] { AssistantPanel::toggle(this); };
 #ifdef __APPLE__
     const wxString assistant_keys = L" (\x2325\x2318K)";
 #else
     const wxString assistant_keys = " (Ctrl+Alt+K)";
 #endif
-    expand_program_holder->SetExpandButtonTooltip(AssistantPanel::button_id(), _L("AI assistant") + assistant_keys);
+    expand_program_holder->SetExpandButtonTooltip(AssistantPanel::button_id(), _L("Mosu Studio AI") + assistant_keys);
     expand_program_holder->Bind(wxEXPAND_LEFT_DOWN, [=](const wxCommandEvent& e) {
 
         if (e.GetInt() == expand_helio_id) {
@@ -3046,8 +3047,6 @@ static const wxString sep_space = "";
 static wxMenu* generate_help_menu()
 {
     wxMenu* helpMenu = new wxMenu();
-    append_menu_item(helpMenu, wxID_ANY, _L("AI assistant") + "\tCtrl+Alt+K", _L("Show or hide the AI assistant (Claude or Codex)"),
-        [](wxCommandEvent &) { AssistantPanel::toggle(wxGetApp().mainframe); });
 #ifdef __WINDOWS__
     // shortcut key
     auto alt = GUI::shortkey_alt_prefix();
@@ -3649,6 +3648,10 @@ void MainFrame::init_menubar_as_editor()
             [this](wxCommandEvent &) { m_plater->reset_window_layout(); }, "", this,
             [this]() { return (m_tabpanel->GetSelection() == TabPosition::tp3DEditor || m_tabpanel->GetSelection() == TabPosition::tpPreview) && m_plater->is_sidebar_enabled(); },
             this);
+        viewMenu->AppendSeparator();
+        append_menu_check_item(viewMenu, wxID_ANY, _L("Mosu Studio AI") + "\tCtrl+Alt+K", _L("Show or hide Mosu Studio AI"),
+            [this](wxCommandEvent &) { AssistantPanel::toggle(this); },
+            this, []() { return true; }, []() { return assistant_is_open; }, this);
         viewMenu->AppendSeparator();
         auto curr_plate_is_by_object = [this]() {
             PartPlate *plate = m_plater->get_partplate_list().get_curr_plate();

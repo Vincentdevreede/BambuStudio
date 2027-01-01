@@ -1033,6 +1033,7 @@ public:
     bool  is_collapse_toolbar_on_left() const;
     float get_collapse_toolbar_width() const;
     float get_collapse_toolbar_height() const;
+    float get_assistant_toolbar_reserve() const;
 
     void update_volumes_colors_by_extruder();
 
@@ -1453,6 +1454,8 @@ private:
     void _render_return_toolbar();
     void _render_fit_camera_toolbar();
     void _render_collapse_toolbar() const;
+    bool _has_assistant_toolbar() const;
+    void _render_assistant_toolbar() const;
     // BBS
     //void _render_view_toolbar() const;
     void _render_paint_toolbar() const;
