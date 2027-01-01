@@ -9,6 +9,7 @@
 #include <deque>
 #include <map>
 #include <new>
+#include <set>
 
 // Drawings of the assistant: solid and hollow pieces that become one model.
 namespace Slic3r { namespace GUI { namespace AssistantDrawing {
@@ -166,6 +167,17 @@ inline std::optional<Ring> inset(const Ring &ring, double by)
     return smaller;
 }
 
+// The triangles that fill an outline. Nothing if it crosses itself, even a little: that gives corners that are no points of it.
+inline std::optional<Triangulation::Indices> fill(const Ring &ring)
+{
+    const auto triangles = Triangulation::triangulate(polygon_of(ring));
+    if (triangles.size() + 2 != ring.size()) return {};
+    for (const auto &corners : triangles)
+        for (int k = 0; k < 3; ++k)
+            if (size_t(corners[k]) >= ring.size()) return {};
+    return triangles;
+}
+
 // An outline that stands up from z = 0. taper: how much smaller it is at the top, in percent. round: the radius of
 // the upper edge.
 inline indexed_triangle_set stand_up(const Ring &ring, double height, double taper, double round)
@@ -201,7 +213,8 @@ inline indexed_triangle_set stand_up(const Ring &ring, double height, double tap
     }
 
     const bool pointed = scaled(height) < 0.02;
-    std::vector<std::pair<Ring, double>> rings;
+    std::vector<std::pair<Ring, double>>  rings;
+    std::optional<Triangulation::Indices> bottom, top;
     for (double radius = pointed ? 0. : round;; radius = radius < 0.1 ? 0. : radius / 2) { // a smaller radius if the outline is too narrow for it
         rings.clear();
         bool fits = true;
@@ -211,9 +224,15 @@ inline indexed_triangle_set stand_up(const Ring &ring, double height, double tap
             if (!(fits = part.has_value())) break;
             rings.emplace_back(*part, level.z);
         }
+        if (fits) {
+            bottom = fill(rings.front().first);
+            top    = fill(rings.back().first);
+            fits   = bottom && top;
+        }
         if (fits || radius == 0) break;
     }
     if (rings.empty()) return {};
+    if (!bottom || !top) return AssistantShapes::body(parts_of(ring), height).its;
 
     indexed_triangle_set mesh;
     const int            n = int(ring.size());
@@ -225,20 +244,20 @@ inline indexed_triangle_set stand_up(const Ring &ring, double height, double tap
             mesh.indices.emplace_back(a, b, b + n);
             mesh.indices.emplace_back(a, b + n, a + n);
         }
-    auto close = [&](const Ring &outline, int first, bool up) {
-        for (const auto &corners : Triangulation::triangulate(polygon_of(outline))) {
+    auto close = [&](const Ring &outline, const Triangulation::Indices &triangles, int first, bool up) {
+        for (const auto &corners : triangles) {
             const bool turns_left = cross(outline[corners[1]] - outline[corners[0]], outline[corners[2]] - outline[corners[0]]) > 0;
             if (turns_left == up) mesh.indices.emplace_back(first + corners[0], first + corners[1], first + corners[2]);
             else mesh.indices.emplace_back(first + corners[0], first + corners[2], first + corners[1]);
         }
     };
     const int last = int(rings.size() - 1) * n;
-    close(rings.front().first, 0, false);
+    close(rings.front().first, *bottom, 0, false);
     if (pointed) {
         mesh.vertices.emplace_back(float(middle.x()), float(middle.y()), float(height));
         for (int i = 0; i < n; ++i) mesh.indices.emplace_back(last + i, last + (i + 1) % n, int(mesh.vertices.size()) - 1);
     } else
-        close(rings.back().first, last, true);
+        close(rings.back().first, *top, last, true);
     return mesh;
 }
 
@@ -480,7 +499,8 @@ struct MemoryGuard
 // on, each gets a bottom of its own, a hundred thousandth of a mm lower than the one before it. What is taken away comes
 // last, so nothing of the bottom stays behind in a hole.
 // The library also looks along X to find out what is inside. With Z as its X it does not look along those bottoms.
-inline std::deque<TriangleMesh> prepared(std::vector<MeshBoolean::BooleanOperand> &operands)
+// lean: how far everything leans over per mm of height, so that it does not look along upright walls either.
+inline std::deque<TriangleMesh> prepared(std::vector<MeshBoolean::BooleanOperand> &operands, const Vec2d &lean)
 {
     size_t count  = 0;
     double lowest = std::numeric_limits<double>::max();
@@ -494,7 +514,10 @@ inline std::deque<TriangleMesh> prepared(std::vector<MeshBoolean::BooleanOperand
     for (auto &meshes : operands)
         for (auto &mesh : meshes) {
             indexed_triangle_set its = mesh->its;
-            for (auto &v : its.vertices) v = Vec3f(v.z() <= float(lowest) ? v.z() - step * all.size() : v.z(), v.x(), v.y());
+            for (auto &v : its.vertices) {
+                const double z = v.z() <= float(lowest) ? v.z() - step * all.size() : v.z();
+                v = Vec3f(float(z), float(v.x() + lean.x() * z), float(v.y() + lean.y() * z));
+            }
             mesh = &all.emplace_back(std::move(its));
         }
     return all;
@@ -502,10 +525,13 @@ inline std::deque<TriangleMesh> prepared(std::vector<MeshBoolean::BooleanOperand
 
 // The result is checked, because surfaces or edges that only just touch can silently give an open or incomplete one.
 // first: together one body, others: what is added to it (UNION) or taken away from it (A_NOT_B).
-// exact: the pieces two by two with a slower method, that can deal with cases in which the usual one makes errors. It
-// stops at the given time, because the app waits for it.
-using Until = std::optional<std::chrono::steady_clock::time_point>;
-inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh *> &first, const std::vector<const TriangleMesh *> &others, const char *how, const Until &exact = {})
+// Straight: the usual way. It makes errors where upright walls just touch, such as between two petals.
+// Slant: the same while everything leans over. That goes well with such walls, but it can count material double where
+// shapes share a side.
+// Exact: the pieces two by two with a slower method. It stops at the given time, because the app waits for it.
+enum class Way { Straight, Slant, OtherSlant, Exact };
+using Until = std::chrono::steady_clock::time_point;
+inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh *> &first, const std::vector<const TriangleMesh *> &others, const char *how, Way way = Way::Straight, const Until &until = {})
 {
     if (first.size() == 1 && others.empty()) return *first.front();
     // The library cannot deal with a mesh that has errors.
@@ -523,17 +549,33 @@ inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh 
     for (const auto mesh : others) operands.push_back({usable(mesh)});
     for (const auto &meshes : operands)
         if (std::count(meshes.begin(), meshes.end(), nullptr)) return {};
-    std::vector<TriangleMesh> made;
-    bool                      failed = false;
+    BoundingBoxf3 before;
+    for (const auto &meshes : operands)
+        for (const auto mesh : meshes) before.merge(mesh->bounding_box());
+    // The result if it is closed and complete.
+    auto checked = [&before, how](const std::vector<TriangleMesh> &made) -> std::optional<TriangleMesh> {
+        TriangleMesh all;
+        for (const auto &mesh : made) all.merge(mesh);
+        if (its_num_open_edges(all.its) > 0) return {};
+        if (how == std::string("UNION")) {
+            const BoundingBoxf3 after = all.bounding_box();
+            if (!after.defined || (after.min - before.min).norm() > 0.02 || (after.max - before.max).norm() > 0.02) return {};
+        }
+        return with_closed_holes(all);
+    };
     try {
         const MemoryGuard guard;
-        if (exact) {
+        if (way == Way::Exact) {
             const bool                                 minus = how == std::string("A_NOT_B");
             std::deque<MeshBoolean::cgal::CGALMeshPtr> bodies, away;
             for (size_t i = 0; i < operands.size(); ++i)
                 for (const auto mesh : operands[i]) (i > 0 && minus ? away : bodies).push_back(MeshBoolean::cgal::triangle_mesh_to_cgal(*mesh));
             while (bodies.size() > 1 || !away.empty()) {
-                if (std::chrono::steady_clock::now() > *exact) return {};
+                if (std::chrono::steady_clock::now() > until) return {};
+                if (bodies.size() == 1 && MeshBoolean::cgal::empty(*bodies[0])) return TriangleMesh(); // everything is taken away
+                // It can crash on a surface that is not closed or that crosses itself.
+                for (const auto *mesh : {&*bodies[0], bodies.size() > 1 ? &*bodies[1] : &*away.front()})
+                    if (MeshBoolean::cgal::empty(*mesh) || its_num_open_edges(MeshBoolean::cgal::cgal_to_triangle_mesh(*mesh).its) > 0 || MeshBoolean::cgal::does_self_intersect(*mesh)) return {};
                 if (bodies.size() > 1) { // small ones first, that is a lot faster than one that keeps growing
                     MeshBoolean::cgal::plus(*bodies[0], *bodies[1]);
                     bodies.push_back(std::move(bodies[0]));
@@ -543,30 +585,62 @@ inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh 
                     away.pop_front();
                 }
             }
-            made.push_back(MeshBoolean::cgal::cgal_to_triangle_mesh(*bodies[0]));
-        } else {
-            auto       turned = operands;
-            const auto meshes = prepared(turned);
-            MeshBoolean::make_boolean(turned, made, how, nullptr, nullptr, [&failed]() { failed = true; });
-            for (auto &mesh : made) {
-                indexed_triangle_set its = std::move(mesh.its);
-                for (auto &v : its.vertices) v = Vec3f(v.y(), v.z(), v.x());
-                mesh = TriangleMesh(std::move(its));
-            }
+            if (MeshBoolean::cgal::empty(*bodies[0])) return TriangleMesh();
+            return checked({MeshBoolean::cgal::cgal_to_triangle_mesh(*bodies[0])});
         }
-    } catch (const std::exception &) { failed = true; }
-    if (failed) return {};
-    TriangleMesh all;
-    for (const auto &mesh : made) all.merge(mesh);
-    if (its_num_open_edges(all.its) > 0) return {};
-    if (how == std::string("UNION")) {
-        BoundingBoxf3 before;
-        for (const auto &meshes : operands)
-            for (const auto mesh : meshes) before.merge(mesh->bounding_box());
-        const BoundingBoxf3 after = all.bounding_box();
-        if (!after.defined || (after.min - before.min).norm() > 0.02 || (after.max - before.max).norm() > 0.02) return {};
+        const Vec2d               lean   = way == Way::Slant ? Vec2d(0.375, 0.21875) : way == Way::OtherSlant ? Vec2d(-0.28125, 0.40625) : Vec2d(0, 0);
+        const auto                meshes = prepared(operands, lean);
+        std::vector<TriangleMesh> made;
+        bool                      failed = false;
+        MeshBoolean::make_boolean(operands, made, how, nullptr, nullptr, [&failed]() { failed = true; });
+        if (failed) return {};
+        for (auto &mesh : made) {
+            indexed_triangle_set its = std::move(mesh.its);
+            for (auto &v : its.vertices) v = Vec3f(float(v.y() - lean.x() * v.x()), float(v.z() - lean.y() * v.x()), v.x());
+            mesh = TriangleMesh(std::move(its));
+        }
+        return checked(made);
+    } catch (const std::exception &) { return {}; }
+}
+
+// its_volume() adds up in float, and that is too rough for a small hole in a large piece.
+inline double volume_of(const TriangleMesh &mesh)
+{
+    if (mesh.empty()) return 0;
+    const Vec3d middle = mesh.bounding_box().center();
+    double      volume = 0;
+    for (const auto &corners : mesh.its.indices) {
+        const Vec3d a = mesh.its.vertices[corners[0]].cast<double>() - middle, b = mesh.its.vertices[corners[1]].cast<double>() - middle, c = mesh.its.vertices[corners[2]].cast<double>() - middle;
+        volume += a.dot(b.cross(c)) / 6;
     }
-    return with_closed_holes(all);
+    return volume;
+}
+
+// For what goes wrong in the usual way: a result without errors, or nothing. rough: the result with errors, if there is
+// one. more: something will be added to the result, and for that it has to be as clean as possible.
+// A slanted result can have too much material. So it has to have as much as the rough one or the other slanted one. The
+// rough one is not exact, because of its errors, but it is never more than a few percent off.
+// The slanted ways get a few seconds more than the exact one, because they are fast and a model with errors is of little use.
+inline std::optional<TriangleMesh> careful(const std::vector<const TriangleMesh *> &first, const std::vector<const TriangleMesh *> &others, const char *how, const std::optional<TriangleMesh> &rough, const Until &until, bool more = false)
+{
+    size_t triangles = 0;
+    for (const auto meshes : {&first, &others})
+        for (const auto mesh : *meshes) triangles += mesh->facets_count();
+    const bool             fast = !more && triangles > 30000; // the exact way would probably not be ready in time
+    const std::vector<Way> ways = fast ? std::vector<Way>{Way::Slant, Way::OtherSlant, Way::Exact} : std::vector<Way>{Way::Exact, Way::Slant, Way::OtherSlant};
+    std::vector<double>    known; // how much material there was in the other results
+    if (rough) known.push_back(volume_of(*rough));
+    for (const Way way : ways) {
+        const bool exact = way == Way::Exact;
+        if (std::chrono::steady_clock::now() > (exact ? until : until + std::chrono::seconds(3))) continue;
+        auto result = combine(first, others, how, way, until);
+        if (!result || !without_errors(*result)) continue;
+        const double volume = volume_of(*result);
+        if (rough && std::abs(volume - known.front()) > 0.03 * std::abs(known.front())) continue;
+        if (exact || std::any_of(known.begin(), known.end(), [volume](double other) { return std::abs(volume - other) < 0.1 + std::min(5., 0.0005 * std::abs(other)); })) return result;
+        known.push_back(volume);
+    }
+    return {};
 }
 
 inline std::vector<const TriangleMesh *> pointers(const std::vector<TriangleMesh> &meshes)
@@ -587,8 +661,9 @@ inline std::vector<TriangleMesh> spread(std::vector<TriangleMesh> meshes)
 inline TriangleMesh join(const std::vector<TriangleMesh> &meshes, bool &joined, const Until &until)
 {
     const auto whole = combine(pointers(meshes), {}, "UNION");
-    if (whole && (without_errors(*whole) || std::chrono::steady_clock::now() > *until)) return *whole;
-    if (const auto exact = combine(pointers(meshes), {}, "UNION", until); exact && without_errors(*exact)) return *exact;
+    if (whole && without_errors(*whole)) return *whole;
+    if (const auto better = careful(pointers(meshes), {}, "UNION", whole, until)) return *better;
+    if (whole && std::chrono::steady_clock::now() > until) return *whole;
     const auto moved = combine(pointers(spread(meshes)), {}, "UNION");
     if (moved && (!whole || without_errors(*moved))) return *moved;
     if (whole) return *whole;
@@ -596,6 +671,68 @@ inline TriangleMesh join(const std::vector<TriangleMesh> &meshes, bool &joined, 
     TriangleMesh all;
     for (const auto &mesh : meshes) all.merge(mesh);
     return all;
+}
+
+// A solid piece, and what is taken away from it.
+struct Cut { const TriangleMesh *mesh; std::vector<const TriangleMesh *> away; };
+
+// First takes away from each piece what has to go, and then makes them one body at once. An operation on the result of
+// another one is what goes wrong most. Pieces from which the same is taken away are cut together: on their own they would
+// get walls in the same place, and the library can keep calculating forever on those.
+// Nothing if there is an error in the result.
+inline std::optional<TriangleMesh> cut_and_join(const std::vector<Cut> &cuts, const Until &until)
+{
+    std::map<const TriangleMesh *, Polygon> outlines; // seen from above, without hollows
+    auto outline = [&outlines](const TriangleMesh *mesh) -> const Polygon & {
+        auto found = outlines.find(mesh);
+        return (found != outlines.end() ? found : outlines.emplace(mesh, mesh->convex_hull()).first)->second;
+    };
+    // Whether the hole can reach the piece. Better once too often than that a hole gets lost.
+    auto reaches = [&outline](const TriangleMesh *hole, const TriangleMesh *piece) {
+        return hole->bounding_box().intersects(piece->bounding_box()) && !intersection(Polygons{outline(hole)}, Polygons{outline(piece)}).empty();
+    };
+    std::vector<std::vector<const TriangleMesh *>> away(cuts.size()); // what can reach the piece
+    std::vector<size_t>                            group(cuts.size());
+    std::map<const TriangleMesh *, size_t>         user;
+    auto top = [&group](size_t i) { while (group[i] != i) i = group[i]; return i; };
+    for (size_t i = 0; i < cuts.size(); ++i) {
+        group[i] = i;
+        for (const auto mesh : cuts[i].away) {
+            if (!reaches(mesh, cuts[i].mesh)) continue;
+            away[i].push_back(mesh);
+            group[top(i)] = top(user.emplace(mesh, i).first->second);
+        }
+    }
+    std::deque<TriangleMesh>          made; // keeps the addresses
+    std::vector<const TriangleMesh *> all;
+    for (size_t first = 0; first < cuts.size(); ++first) {
+        if (top(first) != first) continue; // it goes with another one
+        std::vector<const TriangleMesh *> pieces, holes;
+        for (size_t i = 0; i < cuts.size(); ++i) {
+            if (top(i) != first) continue;
+            pieces.push_back(cuts[i].mesh);
+            for (const auto mesh : away[i])
+                if (std::find(holes.begin(), holes.end(), mesh) == holes.end()) holes.push_back(mesh);
+        }
+        if (holes.empty()) {
+            all.push_back(pieces.front());
+            continue;
+        }
+        for (size_t i = 0; i < cuts.size(); ++i) // a piece that was drawn after the hole has to stay whole
+            if (top(i) == first)
+                for (const auto mesh : holes)
+                    if (std::find(cuts[i].away.begin(), cuts[i].away.end(), mesh) == cuts[i].away.end() && reaches(mesh, cuts[i].mesh)) return {};
+        auto rest = combine(pieces, holes, "A_NOT_B");
+        if (!rest || !without_errors(*rest)) rest = careful(pieces, holes, "A_NOT_B", rest, until, true);
+        if (!rest) return {};
+        if (volume_of(*rest) < 1e-4) continue;
+        made.push_back(std::move(*rest));
+        all.push_back(&made.back());
+    }
+    if (all.empty()) return {};
+    const auto whole = combine(all, {}, "UNION");
+    if (whole && without_errors(*whole)) return whole;
+    return careful(all, {}, "UNION", whole, until);
 }
 
 // The pieces in their order: a hole goes through everything that was drawn before it, and not through what comes after.
@@ -642,15 +779,40 @@ inline Result build(const Json &rows)
     for (size_t i = 0; i < runs.size(); ++i) last[runs[i].key] = i;
     std::map<size_t, std::vector<TriangleMesh>> bodies; // by that order
     bool                                        joined = true;
-    for (size_t i = 0; i < runs.size(); ++i) {
-        const Run        &run = runs[i];
+    // What is taken away from a run, as far as it reaches the box.
+    auto taken_from = [&](size_t i, const BoundingBoxf3 &box) {
+        std::vector<std::pair<int, const TriangleMesh *>> later;
+        for (size_t k = runs[i].holes_before; k < holes.size(); ++k) later.emplace_back(holes[k].number, &holes[k].mesh);
+        // A later piece that ends up in an earlier part. Also in the same filament, because a part can get another one.
+        for (size_t k = i + 1; k < runs.size(); ++k)
+            if (last[runs[k].key] < last[runs[i].key])
+                for (const auto &mesh : runs[k].meshes) later.emplace_back(runs[k].number, &mesh);
+        later.erase(std::remove_if(later.begin(), later.end(), [&box](const auto &one) { return !box.intersects(one.second->bounding_box()); }), later.end());
+        return later;
+    };
+    std::set<Key> ready; // the parts that are done
+    auto          in_steps = [&runs](const Key &key) { return std::count_if(runs.begin(), runs.end(), [&key](const Run &run) { return run.key == key; }) > 1; };
+    for (const auto &[key, order] : last) {
+        if (!in_steps(key)) continue; // everything is taken away at once already
+        std::vector<Cut> cuts;
+        for (size_t i = 0; i < runs.size(); ++i)
+            if (runs[i].key == key)
+                for (const auto &mesh : runs[i].meshes) {
+                    cuts.push_back({&mesh, {}});
+                    for (const auto &one : taken_from(i, mesh.bounding_box())) cuts.back().away.push_back(one.second);
+                }
+        if (auto body = cut_and_join(cuts, until)) {
+            bodies[order].push_back(std::move(*body));
+            ready.insert(key);
+        }
+    }
+    for (size_t i = 0; i < runs.size(); ++i) { // the others run by run
+        const Run &run = runs[i];
+        if (ready.count(run.key)) continue;
         BoundingBoxf3     box;
-        std::vector<Hole> later(holes.begin() + run.holes_before, holes.end());
+        std::vector<Hole> later;
         for (const auto &mesh : run.meshes) box.merge(mesh.bounding_box());
-        for (size_t k = i + 1; k < runs.size(); ++k) // a later piece in another filament that ends up in an earlier part
-            if (runs[k].key.second != run.key.second && last[runs[k].key] < last[run.key])
-                for (const auto &mesh : runs[k].meshes) later.push_back({runs[k].number, mesh});
-        later.erase(std::remove_if(later.begin(), later.end(), [&box](const Hole &hole) { return !box.intersects(hole.mesh.bounding_box()); }), later.end());
+        for (const auto &one : taken_from(i, box)) later.push_back({one.first, *one.second});
 
         std::optional<TriangleMesh> body, rough; // rough: right, but with an error in the mesh
         if (later.empty()) body = join(run.meshes, joined, until);
@@ -661,11 +823,11 @@ inline Result build(const Json &rows)
                 away.push_back(&hole.mesh);
             }
             const auto moved = attempt > 1 ? spread(run.meshes) : std::vector<TriangleMesh>();
-            body             = combine(pointers(attempt > 1 ? moved : run.meshes), away, "A_NOT_B", attempt == 1 ? until : Until());
+            body             = attempt == 1 ? careful(pointers(run.meshes), away, "A_NOT_B", rough, until, in_steps(run.key)) : combine(pointers(attempt > 1 ? moved : run.meshes), away, "A_NOT_B");
             if (!body || without_errors(*body)) continue;
             if (!rough) rough = body;
             body.reset();
-            if (std::chrono::steady_clock::now() > *until) break; // it is good enough
+            if (attempt > 0 && std::chrono::steady_clock::now() > until) break; // it is good enough
         }
         if (!body) body = rough;
         if (!body) {
