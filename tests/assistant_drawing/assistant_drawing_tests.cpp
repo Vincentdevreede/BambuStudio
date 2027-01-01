@@ -140,6 +140,16 @@ TEST_CASE("A small hole in a large piece stays", "[AssistantDrawing]")
     }
 }
 
+// The flat top of the mug is one fan of triangles up to the axis, and the hole has the same axis.
+TEST_CASE("The inside of a mug is taken out of a solid turned shape", "[AssistantDrawing]")
+{
+    const auto drawing = AssistantDrawing::build(pieces(R"([
+        {"shape": "turned", "part": "Mug", "points": [0, 0, 34, 0, 34, 84, 39, 89, 39, 94, 38.7, 94.7, 38, 95, 0, 95]},
+        {"shape": "turned", "hole": true, "points": [0, 4, 29.5, 4, 31, 5.5, 31, 94, 31.3, 94.7, 32, 95, 32, 97, 0, 97]}])"));
+    check_clean(drawing);
+    CHECK(volume(drawing, 1) == Approx(79986).epsilon(0.01)); // solid it is 354505
+}
+
 TEST_CASE("A part that was drawn over another one is not inside it", "[AssistantDrawing]")
 {
     // The flower comes after the stem because of its heart, so without this it would win where they overlap.
