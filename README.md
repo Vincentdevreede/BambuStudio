@@ -17,11 +17,12 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Check a project before you print it**, and propose fixes for real problems.
 - **Change print settings**, for the whole project, for one object or one part of it, or only between two heights.
 - **Change filament settings** such as the temperature, within the limits of the filament.
+- **Change the color of a filament** in the project, for everything that is printed with it.
 - **Edit the plate:** move, rotate, scale, mirror, align, distribute, copy, rename, remove, orient and arrange objects, fill the plate with copies, leave an object out of the print, and assign filaments. Also one part of an object, a size in mm, or a hole made by taking one object away from another.
 - **Compare:** slice several variants and show the difference in time and filament, for example to print faster, stronger or nicer.
 - **Cut** an object into pieces, with or without connectors, **split** it into its loose parts, or **merge** objects.
 - **Repair a model**, simplify it, make it smoother, or give a model in inches its right size. Repairing only works on Windows.
-- **Draw a model:** describe what you want, such as a flower with a hole for a magnet, a phone stand or a key ring. The assistant draws it in one or more filaments, and changes it when you ask.
+- **Draw a model:** describe what you want, such as a flower with a hole for a magnet, a phone stand or a key ring. The assistant draws it in one or more filaments, and changes it when you ask. A drawing has separate parts with a name, such as the stem and each leaf, so you can select, color or remove them yourself.
 - **Add text and simple shapes:** a name on a side of an object, a name plate, a hole, or an eyelet to hang it. You can also change the text later.
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
@@ -29,7 +30,10 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Save your own instructions**, such as your standard for PETG, and choose them from the panel later.
 - **Keep a print log** of what went well or wrong per printer and filament. The assistant can take it into account.
 - **See how much of your subscription is used**, per 5 hours and per week, for the provider you chose.
+- **Describe your project:** write the name, the description and the text about the print profile in the **Project** tab, for people who want to print it.
 - **Save or export** the project, as STL, 3MF, sliced file or G-code. You always choose where in the usual window.
+
+The panel and the conversation go along between **Prepare**, **Preview** and **Project**, and the assistant knows which of them is open.
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 
@@ -77,7 +81,7 @@ Questions count towards the limits of your subscription. The assistant does not 
 
 ## Privacy
 
-Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. Saved instructions stay on your computer. The print log stays on your computer; only its entries for the printer and filaments of the project go along, and you can switch that off. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
+Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. If you ask it in the **Project** tab, the texts of that tab go along too. Saved instructions stay on your computer. The print log stays on your computer; only its entries for the printer and filaments of the project go along, and you can switch that off. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
 
 The full list is in the [documentation of the assistant](doc/AI-assistant.md).
 
