@@ -5,6 +5,7 @@
 #include "AssistantProcess.hpp"
 #include "AssistantProvider.hpp"
 #include "AssistantDrawing.hpp"
+#include "WipeTowerDialog.hpp"
 #include "AssistantShapes.hpp"
 #include "AssistantParts.hpp"
 #include "AssistantLog.hpp"
@@ -187,7 +188,7 @@ protected:
         return found;
     }
     // The names of the parts of a drawing in the list of objects, each different.
-    static std::vector<std::string> part_names(const std::vector<AssistantDrawing::Result::Part> &parts, const std::string &object)
+    template<class Part> static std::vector<std::string> part_names(const std::vector<Part> &parts, const std::string &object)
     {
         if (parts.size() == 1) return {object};
         std::vector<std::string> names;
@@ -204,12 +205,10 @@ protected:
     {
         return volume.config.has("extruder") ? volume.config.opt_int("extruder") : object.config.has("extruder") ? object.config.opt_int("extruder") : 0;
     }
-    // With the parts that are left, and the names and filaments they have now. Nothing if its shape was changed since then,
-    // because drawing it again would undo that.
-    static std::optional<Json> drawing_of(const ModelObject &object)
+    // The drawing that the object is, and which part of it each part of the object is. Nothing if its shape was changed.
+    static const Drawing *drawn(const ModelObject &object, std::vector<size_t> &found)
     {
         const Drawing           *best = nullptr;
-        std::vector<size_t>      found;
         std::vector<std::string> meshes;
         for (const auto &drawing : drawings()) {
             if (best && drawing.parts.size() > best->parts.size()) continue; // the one with the fewest parts gone
@@ -218,19 +217,37 @@ protected:
                 found = std::move(*parts);
             }
         }
+        return best;
+    }
+    // What the parts of the object are called in its drawing. Those are the names they have now, unless some of these are
+    // the same: then they could not be told apart, so the drawing keeps its own names.
+    static std::vector<std::string> names_in(const ModelObject &object, const Drawing &drawing, const std::vector<size_t> &found)
+    {
+        std::vector<std::string> names;
+        for (const auto volume : object.volumes) names.push_back(volume->name);
+        if (std::set<std::string>(names.begin(), names.end()).size() == names.size()) return names;
+        const auto own = part_names(drawing.parts, object.name);
+        for (size_t i = 0; i < names.size(); ++i) names[i] = own[found[i]];
+        return names;
+    }
+    // With the parts that are left, and the names and filaments they have now. Nothing if its shape was changed since then,
+    // because drawing it again would undo that.
+    static std::optional<Json> drawing_of(const ModelObject &object)
+    {
+        std::vector<size_t> found;
+        const Drawing      *best = drawn(object, found);
         if (!best) return {};
-        const auto &volumes = object.volumes;
-        Json        pieces  = Json::array();
+        const auto names  = names_in(object, *best, found);
+        Json       pieces = Json::array();
         for (Json piece : best->pieces) {
             const auto key  = AssistantDrawing::key_of(piece);
             const auto part = std::find_if(best->parts.begin(), best->parts.end(), [&key](const DrawnPart &one) { return one.key == key; });
             if (!piece.value("hole", false) && part != best->parts.end()) {
                 const auto at = std::find(found.begin(), found.end(), size_t(part - best->parts.begin()));
                 if (at == found.end()) continue; // that part is gone
-                const ModelVolume &volume = *volumes[at - found.begin()];
-                piece["slot"]             = std::max(1, slot_of(object, volume));
-                const bool known          = std::count_if(volumes.begin(), volumes.end(), [&volume](const ModelVolume *other) { return other->name == volume.name; }) == 1;
-                if (!key.first.empty() && best->parts.size() > 1 && known) piece["part"] = volume.name;
+                const size_t i = at - found.begin();
+                piece["slot"]  = std::max(1, slot_of(object, *object.volumes[i]));
+                if (!key.first.empty() && best->parts.size() > 1) piece["part"] = names[i];
             }
             pieces.push_back(std::move(piece));
         }
@@ -2128,10 +2145,15 @@ protected:
                 bool           gone = false; // something of the object that cannot come along
                 if (index >= 0) {
                     const auto names = part_names(drawing->parts, name.empty() ? objects[index]->name : utf(name));
-                    gone = !objects[index]->brim_points.empty() || std::any_of(objects[index]->volumes.begin(), objects[index]->volumes.end(), [&](const ModelVolume *v) {
-                        const bool stays = names.size() == 1 && objects[index]->volumes.size() == 1 || std::count(names.begin(), names.end(), v->name);
-                        return v->is_mm_painted() || v->is_seam_painted() || v->is_fdm_support_painted() || v->is_fuzzy_skin_facets_painted() || (!stays && !own_settings(*v).empty());
-                    });
+                    std::vector<size_t> found;
+                    const Drawing      *old       = drawn(*objects[index], found);
+                    const auto          names_now = names_in(*objects[index], *old, found);
+                    gone = !objects[index]->brim_points.empty();
+                    for (size_t i = 0; i < names_now.size(); ++i) {
+                        const ModelVolume *v     = objects[index]->volumes[i];
+                        const bool         stays = names.size() == 1 && names_now.size() == 1 || std::count(names.begin(), names.end(), names_now[i]);
+                        gone |= v->is_mm_painted() || v->is_seam_painted() || v->is_fdm_support_painted() || v->is_fuzzy_skin_facets_painted() || (!stays && !own_settings(*v).empty());
+                    }
                 }
                 Step &step   = add(index, -1);
                 step.drawing = drawing;
@@ -3126,7 +3148,8 @@ protected:
     struct Earlier
     {
         std::string name; DynamicPrintConfig config; t_layer_config_ranges ranges; std::vector<double> layers; std::vector<Geometry::Transformation> places; std::vector<bool> printable;
-        std::vector<std::pair<std::string, DynamicPrintConfig>> parts; // by name
+        struct Part { std::string in_drawing, name; DynamicPrintConfig config; }; // in_drawing: see names_in()
+        std::vector<Part> parts;
     };
 
     static bool add_drawing(Plater *p, const Step &step, const Earlier *earlier)
@@ -3149,8 +3172,12 @@ protected:
             for (size_t k = 0; k < parts.size(); ++k) {
                 auto volume  = object->add_volume(TriangleMesh(parts[k].mesh));
                 volume->name = names[k];
-                for (size_t n = 0; earlier && n < earlier->parts.size(); ++n)
-                    if (earlier->parts[n].first == names[k] || (parts.size() == 1 && earlier->parts.size() == 1)) volume->config.assign_config(earlier->parts[n].second);
+                for (size_t n = 0; earlier && n < earlier->parts.size(); ++n) {
+                    const auto &old = earlier->parts[n];
+                    if (old.in_drawing != names[k] && (parts.size() > 1 || earlier->parts.size() > 1)) continue;
+                    volume->config.assign_config(old.config);
+                    if (parts.size() > 1) volume->name = old.name;
+                }
                 if (parts.size() > 1) volume->config.set_key_value("extruder", new ConfigOptionInt(parts[k].slot()));
             }
             if (earlier) put_down(p, object, *place, earlier->places, earlier->printable);
@@ -3332,10 +3359,17 @@ protected:
                     old.name          = object->name;
                     old.config        = object->config.get();
                     old.ranges        = object->layer_config_ranges;
-                    for (const auto volume : object->volumes) old.parts.emplace_back(volume->name, own_settings(*volume));
+                    std::vector<size_t> found;
+                    if (const Drawing *drawing = drawn(*object, found)) {
+                        const auto names = names_in(*object, *drawing, found);
+                        for (size_t i = 0; i < names.size(); ++i) old.parts.push_back({names[i], object->volumes[i]->name, own_settings(*object->volumes[i])});
+                    }
                     if (same_height(*object, *step.drawing)) old.layers = object->layer_height_profile.get();
+                    const Vec3d middle = object->raw_mesh_bounding_box().center(); // not where the object has its zero if parts are gone
                     for (const auto instance : object->instances) {
-                        old.places.push_back(instance->get_transformation());
+                        Geometry::Transformation place = instance->get_transformation();
+                        place.set_offset(place.get_offset() + place.get_matrix_no_offset().linear() * middle);
+                        old.places.push_back(place);
                         old.printable.push_back(instance->printable);
                     }
                     items.emplace_back(itObject, step.object, -1);
@@ -3854,6 +3888,7 @@ protected:
         DynamicPrintConfig       edits, full;    // what the user had changed in the earlier profile, and all settings after the change
         std::vector<std::string> filaments_before, filaments;
         std::map<size_t, std::pair<FilamentColour, FilamentColour>> colours; // per filament: before and after
+        std::vector<double>      flush_before, flush;
         std::string              bed_before, bed;
         int                      bed_plate = -1; // with a type of its own, -1: that of the project
         std::string              filament_open, filament; // the filament profile that was open for editing, and the one with other settings
@@ -3932,6 +3967,25 @@ protected:
         wxCommandEvent event(EVT_FILAMENT_COLOR_CHANGED);
         event.SetInt(int(index));
         p->GetEventHandler()->ProcessEvent(event);
+        for (auto plate : p->get_partplate_list().get_plate_list()) plate->update_slice_result_valid_state(false);
+    }
+
+    // How much is flushed from each filament to each other one. Bambu Studio calculates it again when a colour or a
+    // profile changes, and the user can have changed it.
+    static std::vector<double> flush_volumes()
+    {
+        const auto option = wxGetApp().preset_bundle->project_config.option<ConfigOptionFloats>("flush_volumes_matrix");
+        return option ? option->values : std::vector<double>();
+    }
+    static void set_flush_volumes(Plater *p, const std::vector<double> &volumes)
+    {
+        wxGetApp().preset_bundle->project_config.option<ConfigOptionFloats>("flush_volumes_matrix", true)->values = volumes;
+        // As the window for these volumes does it.
+        p->sidebar().set_flushing_volume_warning(is_flush_config_modified());
+        wxGetApp().preset_bundle->export_selections(*wxGetApp().app_config);
+        p->update_project_dirty_from_presets();
+        p->update();
+        for (auto plate : p->get_partplate_list().get_plate_list()) plate->update_slice_result_valid_state(false);
     }
 
     // Shows this profile in the filament settings, as clicking the edit button of a filament does. No slot gets
@@ -4005,6 +4059,7 @@ protected:
         }
         change.full = print_config();
 
+        change.flush_before = flush_volumes();
         for (const auto &step : steps)
             if (step.type == "profile" && step.slot && size_t(step.slot) <= bundle.filament_presets.size()) set_filament_profile(p, step.slot - 1, step.value);
         change.filaments = bundle.filament_presets;
@@ -4014,6 +4069,7 @@ protected:
             set_filament_colour(p, step.slot - 1, plain_colour(step.value));
             change.colours[step.slot - 1] = {old, filament_colour(step.slot - 1)};
         }
+        change.flush = flush_volumes();
 
         DynamicPrintConfig values;
         for (const auto &step : steps) {
@@ -4073,6 +4129,7 @@ protected:
     {
         auto &bundle   = *wxGetApp().preset_bundle;
         bool  complete = true;
+        const bool flush_back = change.flush != change.flush_before && flush_volumes() == change.flush; // not if the user changed it since then
         const std::string process = bundle.prints.get_edited_preset().name;
         // Before the profiles, because these are changes of a profile.
         if (!change.filament_before.empty()) {
@@ -4120,6 +4177,7 @@ protected:
             if (change.filaments.size() == bundle.filament_presets.size() && filament_colour(index) == colour.second) set_filament_colour(p, index, colour.first);
             if (filament_colour(index) != colour.first) complete = false;
         }
+        if (flush_back && flush_volumes() != change.flush_before) set_flush_volumes(p, change.flush_before); // after the filaments, because those calculate it again
         if (change.bed != change.bed_before) {
             const bool own = change.bed_plate >= 0;
             auto now = [&] { return own ? bed_type(p, change.bed_plate) : bed_key(wxGetApp().preset_bundle->project_config.opt_enum<BedType>("curr_bed_type")); };
