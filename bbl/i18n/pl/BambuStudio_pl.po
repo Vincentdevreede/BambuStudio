@@ -23044,6 +23044,40 @@ msgstr "Odnowi się: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Zmierzono: %s. Liczy się też użycie poza tą aplikacją."
 
+msgid "Description"
+msgstr "Opis"
+
+msgid "Profile name"
+msgstr "Nazwa profilu"
+
+msgid "Profile description"
+msgstr "Opis profilu"
+
+msgid "no name yet"
+msgstr "jeszcze bez nazwy"
+
+msgid "Write a description"
+msgstr "Napisz opis"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Napisz nazwę i opis tego projektu dla osób, które chcą go wydrukować."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Teksty z karty Projekt też są wysyłane."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Karta Projekt jest właśnie edytowana. Najpierw zapisz lub anuluj zmiany."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Tekst pola %s jest za długi."
+
+msgid "The pictures in the old text go away."
+msgstr "Obrazy ze starego tekstu znikną."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Karta Projekt wymaga nazwy modelu i opisu."
+
 #~ msgid "Unknown error"
 #~ msgstr "Nieznany błąd"
 

@@ -9,6 +9,9 @@
 #include "AssistantShapes.hpp"
 #include "AssistantParts.hpp"
 #include "AssistantLog.hpp"
+#include "AssistantInfo.hpp"
+#include "MainFrame.hpp"
+#include "Project.hpp"
 #include "DeviceCore/DevConfigUtil.h"
 #include "GUI_Factories.hpp"
 #include "GUI_ObjectList.hpp"
@@ -97,6 +100,7 @@ protected:
                 state["slice"]["warnings"] = slice_warnings(p);
             }
         }
+        state["info"]          = capture_info(p);
         state["layer_changes"] = capture_layer_changes(p);
         state["plate_type"]    = {{"value", bed_type(p)}, {"options", bed_types(p)}};
         state["settings"]  = capture_settings();
@@ -107,6 +111,52 @@ protected:
             for (auto &part : object["parts"])
                 part["selected"] = selected.count({object["index"].get<int>(), part["index"].get<int>()}) != 0;
         return state;
+    }
+
+    // ---- Texts of the Project tab -------------------------------------------------------------
+    // The names and descriptions that go with the project, as the project keeps them: a description is HTML.
+    using InfoTexts = std::array<std::string, 4>;
+    static const std::array<const char *, 4> &info_keys()
+    {
+        static const std::array<const char *, 4> keys = {"name", "description", "profile_name", "profile_description"};
+        return keys;
+    }
+    static wxString info_title(size_t index) { return index == 0 ? _L("Model Name") : index == 1 ? _L("Description") : index == 2 ? _L("Profile name") : _L("Profile description"); }
+    static InfoTexts info_texts(Plater *p)
+    {
+        InfoTexts texts;
+        if (const auto info = p->model().model_info) { texts[0] = info->model_name; texts[1] = info->description; }
+        if (const auto info = p->model().profile_info) { texts[2] = info->ProfileTile; texts[3] = info->ProfileDescription; }
+        return texts;
+    }
+    static void set_info_texts(Plater *p, const InfoTexts &texts)
+    {
+        // New ones, because an earlier state of the project can share the old ones.
+        auto &model   = p->model();
+        auto  info    = model.model_info ? std::make_shared<ModelInfo>(*model.model_info) : std::make_shared<ModelInfo>();
+        auto  profile = model.profile_info ? std::make_shared<ModelProfileInfo>(*model.profile_info) : std::make_shared<ModelProfileInfo>();
+        info->model_name            = texts[0];
+        info->description           = texts[1];
+        profile->ProfileTile        = texts[2];
+        profile->ProfileDescription = texts[3];
+        model.model_info   = info;
+        model.profile_info = profile;
+        p->mark_project_dirty();
+        if (auto page = wxGetApp().mainframe->m_project) page->update_model_data();
+    }
+    // The user is writing these texts at this moment; changing them now would lose that.
+    static bool writes_info()
+    {
+        const auto page = wxGetApp().mainframe->m_project;
+        return page && page->is_editing_page();
+    }
+    static wxString writes_info_text() { return _L("You are editing the Project tab. Save or cancel that first."); }
+    static Json capture_info(Plater *p)
+    {
+        const auto texts = info_texts(p);
+        Json       info  = {{"has_pictures_in_text", AssistantInfo::has_picture(texts[1]) || AssistantInfo::has_picture(texts[3])}};
+        for (size_t i = 0; i < texts.size(); ++i) info[info_keys()[i]] = i % 2 ? AssistantInfo::to_text(texts[i]) : texts[i];
+        return info;
     }
 
     // The colour of a filament as the project keeps it: the main one, all of them, and how they go together.
@@ -1218,7 +1268,7 @@ protected:
         bool needs_slice() const { return type == "export" && (value == "sliced" || value == "gcode"); }
         bool changes_layers() const { return type == "pause" || type == "swap"; }
         // Outside the undo history of Bambu Studio.
-        bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "color" || type == "bed" || changes_layers(); }
+        bool changes_settings() const { return (type == "set" && object < 0) || type == "profile" || type == "color" || type == "bed" || type == "info" || changes_layers(); }
         bool changes_model() const { return type != "slice" && type != "compare" && !saves() && !changes_settings(); }
     };
 
@@ -1896,9 +1946,9 @@ protected:
                         if (objects[index]->volumes[i]->is_model_part() && std::find(parts.begin(), parts.end(), int(i)) == parts.end())
                             return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
-            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design", "save", "export"};
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design", "save", "export", "info"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
-            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && type != "save" && objects.empty()) return _L("There is no object on the plate.");
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && type != "save" && type != "info" && objects.empty()) return _L("There is no object on the plate.");
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -2566,6 +2616,27 @@ protected:
                 step.title  = process ? wxString(_L("Process profile")) : wxString::Format(_L("Filament %d"), slot);
                 step.detail = clean(before) + L" \x2192 " + clean(name);
                 if (!process) step.filaments = Json::array({filaments[slot - 1]});
+            } else if (type == "info") {
+                const auto key = std::find(info_keys().begin(), info_keys().end(), action["setting"].get<std::string>());
+                if (key == info_keys().end()) return wxString::Format(_L("The assistant cannot change the setting %s."), clean(action["setting"].get<std::string>()));
+                if (writes_info()) return writes_info_text();
+                const size_t      index = key - info_keys().begin();
+                const bool        name  = index % 2 == 0;
+                const std::string text  = AssistantInfo::trimmed(action["value"].get<std::string>());
+                if (utf(text).length() > (name ? 120 : 10000)) return wxString::Format(_L("The text for %s is too long."), info_title(index));
+                const std::string value = name ? utf(clean(text, 120)) : AssistantInfo::to_html(text), now = info_texts(p)[index];
+                steps.erase(std::remove_if(steps.begin(), steps.end(), [&](const Step &other) { return other.type == "info" && other.setting == *key; }), steps.end());
+                if (value == now) continue;
+                Step &step   = add(-1, -1);
+                step.setting = *key;
+                step.value   = value;
+                step.title   = info_title(index);
+                step.detail  = text.empty() ? _L("removed") : utf(text);
+                // Only the user can tell whether those may go.
+                if (!name && AssistantInfo::has_picture(now)) {
+                    step.careful = true;
+                    step.detail += "\n" + _L("The pictures in the old text go away.");
+                }
             } else if (type == "bed") {
                 // Another plate can be opened in the same order.
                 int target = plate->get_index();
@@ -2997,6 +3068,15 @@ protected:
         }
         if (comparing) return {};
 
+        // The page stays empty without these two.
+        if (std::any_of(steps.begin(), steps.end(), [](const Step &step) { return step.type == "info"; })) {
+            auto texts = info_texts(p);
+            for (const auto &step : steps)
+                for (size_t i = 0; i < texts.size(); ++i)
+                    if (step.type == "info" && step.setting == info_keys()[i]) texts[i] = step.value;
+            if (texts[0].empty() || texts[1].empty()) return _L("The Project tab needs both a model name and a description.");
+        }
+
         if (!keeps_solid(p, steps)) return _L("At least one solid part has to remain.");
         // A removed object or part cannot be changed as well.
         steps.erase(std::remove_if(steps.begin(), steps.end(), [&](const Step &step) { // parts of an object that goes as a whole
@@ -3023,7 +3103,7 @@ protected:
         static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "fill", "arrange", "slice", "save", "export"};
         auto rank = [](const Step &step) {
             if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
-            if (step.type == "color") return std::ptrdiff_t(1);
+            if (step.type == "color" || step.type == "info") return std::ptrdiff_t(1);
             static const std::set<std::string> changes = {"align", "kind", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"};
             if (changes.count(step.type)) return std::ptrdiff_t(2);
             if (step.type == "join") return std::ptrdiff_t(3);
@@ -3296,7 +3376,7 @@ protected:
             if (type == "save" || type == "export") return 4;
             if (type == "slice") return 3;
             if (type == "orient" || type == "arrange" || (type == "copy" && action["value"] == "fill")) return 2;
-            return type == "profile" || type == "bed" || type == "pause" || type == "swap" || (type == "set" && action["objects"].empty()) ? 1 : 0;
+            return type == "profile" || type == "bed" || type == "info" || type == "pause" || type == "swap" || (type == "set" && action["objects"].empty()) ? 1 : 0;
         };
         std::vector<Json> sorted(actions.begin(), actions.end());
         std::stable_sort(sorted.begin(), sorted.end(), [&turn](const Json &a, const Json &b) { return turn(a) < turn(b); });
@@ -3890,6 +3970,7 @@ protected:
         std::map<size_t, std::pair<FilamentColour, FilamentColour>> colours; // per filament: before and after
         std::vector<double>      flush_before, flush;
         std::string              bed_before, bed;
+        InfoTexts                info_before, info;
         int                      bed_plate = -1; // with a type of its own, -1: that of the project
         std::string              filament_open, filament; // the filament profile that was open for editing, and the one with other settings
         DynamicPrintConfig       filament_before, filament_after;
@@ -3899,7 +3980,7 @@ protected:
 
         bool empty() const
         {
-            return process == process_before && before.empty() && filaments == filaments_before && colours.empty() && bed == bed_before && filament_before.empty() && plate < 0;
+            return process == process_before && before.empty() && filaments == filaments_before && colours.empty() && bed == bed_before && info == info_before && filament_before.empty() && plate < 0;
         }
     };
 
@@ -4093,6 +4174,12 @@ protected:
             }
         }
 
+        change.info_before = change.info = info_texts(p);
+        for (const auto &step : steps)
+            for (size_t i = 0; i < change.info.size(); ++i)
+                if (step.type == "info" && step.setting == info_keys()[i]) change.info[i] = step.value;
+        if (change.info != change.info_before) set_info_texts(p, change.info);
+
         change.bed_before = change.bed = bed_type(p);
         if (const auto plate = p->get_partplate_list().get_curr_plate(); plate->get_bed_type() != btDefault) change.bed_plate = plate->get_index();
         for (const auto &step : steps)
@@ -4183,6 +4270,15 @@ protected:
             auto now = [&] { return own ? bed_type(p, change.bed_plate) : bed_key(wxGetApp().preset_bundle->project_config.opt_enum<BedType>("curr_bed_type")); };
             if (now() == change.bed) set_bed_type(p, change.bed_plate, change.bed_before);
             if (now() != change.bed_before) complete = false;
+        }
+        if (change.info != change.info_before) {
+            auto texts = info_texts(p);
+            for (size_t i = 0; i < texts.size(); ++i) {
+                if (change.info[i] == change.info_before[i]) continue;
+                if (texts[i] == change.info[i] && !writes_info()) texts[i] = change.info_before[i];
+                else complete = false;
+            }
+            if (texts != info_texts(p)) set_info_texts(p, texts);
         }
         if (change.plate >= 0) {
             const auto now = p->model().plates_custom_gcodes.find(change.plate);

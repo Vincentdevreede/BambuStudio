@@ -30,6 +30,7 @@
 #include <vector>
 #include <memory>
 #include <functional>
+#include <wx/aui/framemanager.h>
 #include "Event.hpp"
 #include "libslic3r/ProjectTask.hpp"
 #include "wxExtensions.hpp"
@@ -64,6 +65,7 @@ private:
     bool       m_reload_already = {false};
 
     wxWebView* m_browser = {nullptr};
+    wxAuiManager m_layout; // the page, and the assistant next to it
     wxString   m_project_home_url;
     wxString   m_root_dir;
     std::map<std::string, std::string> m_model_id_map;

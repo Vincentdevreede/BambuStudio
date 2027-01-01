@@ -23003,6 +23003,40 @@ msgstr "Újraindul: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Mérve: %s. Az alkalmazáson kívüli használat is számít."
 
+msgid "Description"
+msgstr "Leírás"
+
+msgid "Profile name"
+msgstr "Profilnév"
+
+msgid "Profile description"
+msgstr "Profil leírása"
+
+msgid "no name yet"
+msgstr "még nincs neve"
+
+msgid "Write a description"
+msgstr "Leírás írása"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Írj nevet és leírást ehhez a projekthez azoknak, akik ki szeretnék nyomtatni."
+
+msgid "The texts of the Project tab go along too."
+msgstr "A Projekt lap szövegei is elküldésre kerülnek."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "A Projekt lap szerkesztés alatt áll. Előbb mentsd vagy vesd el a módosításokat."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "A(z) %s szövege túl hosszú."
+
+msgid "The pictures in the old text go away."
+msgstr "A régi szövegben lévő képek eltűnnek."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "A Projekt laphoz modellnév és leírás is szükséges."
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

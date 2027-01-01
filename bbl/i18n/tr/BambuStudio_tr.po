@@ -23004,6 +23004,40 @@ msgstr "Yeniden başlar: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Ölçüm: %s. Bu uygulama dışındaki kullanım da sayılır."
 
+msgid "Description"
+msgstr "Açıklama"
+
+msgid "Profile name"
+msgstr "Profil adı"
+
+msgid "Profile description"
+msgstr "Profil açıklaması"
+
+msgid "no name yet"
+msgstr "henüz adı yok"
+
+msgid "Write a description"
+msgstr "Açıklama yaz"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Bu projeyi yazdırmak isteyenler için bir ad ve açıklama yaz."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Proje sekmesindeki metinler de gönderilir."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Proje sekmesini düzenliyorsunuz. Önce kaydedin veya iptal edin."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "%s metni çok uzun."
+
+msgid "The pictures in the old text go away."
+msgstr "Eski metindeki resimler kaybolur."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Proje sekmesi için hem model adı hem de açıklama gerekir."
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

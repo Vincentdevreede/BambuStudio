@@ -91,6 +91,9 @@ input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--go)}
 .card .top{padding-top:12px}
 .card .what{flex:1;min-width:0;padding:8px 0;line-height:1.35}
 .card .what b,.card .what span{display:block;overflow-wrap:anywhere}
+.card .what span{white-space:pre-line}
+.card .rows label.long{align-items:flex-start}
+.card .rows label.long input{margin-top:9px}
 .try{display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid var(--line)}
 .try .result{text-align:right;font-size:13px;line-height:1.4;white-space:nowrap}
 .try .result>*{display:block}
@@ -318,6 +321,7 @@ function cross() { const s = el('span'); s.innerHTML = '<svg width="12" height="
 
 function startView() {
   return el('div', { className: 'start' }, el('h2', {}, t('What do you want to know or change?')),
+    state.screen === 'project' ? button(t('Write a description'), () => ask(t('Write a name and a description for this project, for people who want to print it.'), true)) : null,
     button(t('Check before printing'), () => ask(t('Check this project before I print it.'), true)),
     el('div', { className: 'goals', role: 'group', ariaLabel: t('Print goal') }, ...[
       ['Faster', 'How can this be printed as fast as possible? Compare a few variants.'],
@@ -368,7 +372,7 @@ function proposalView(p) {
     if (!only && n === p.rows.length) apply.textContent = t('Carry out');
     apply.disabled = !n;
   };
-  const rows = p.rows.map(x => el('label', { title: x.title + (x.detail ? ': ' + x.detail : '') },
+  const rows = p.rows.map(x => el('label', /\n/.test(x.detail || '') ? { className: 'long' } : { title: x.title + (x.detail ? ': ' + x.detail : '') },
     el('input', { type: 'checkbox', checked: !off.has(x.index), onchange: e => { e.target.checked ? off.delete(x.index) : off.add(x.index); store('off' + p.id, [...off]); update(); } }),
     x.filaments.length ? dots(x.filaments) : null,
     rest ? el('b', { className: 'cut' }, x.title) : el('span', { className: 'what' }, el('b', {}, x.remove && !only ? t('Remove: %s', x.title) : x.title), rest ? null : el('span', { className: 'small' }, ...swatches(x.detail))),
@@ -524,6 +528,7 @@ function drawShared() {
     ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t('The photo is made smaller first and sent without location and other details, only with this question.') : '')
     : photo ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
   if (s.log_matches > 0) $('shared').textContent += ' ' + t('Your print log for this printer and these filaments goes along too.');
+  if (more && s.screen === 'project') $('shared').textContent += ' ' + t('The texts of the Project tab go along too.');
   $('more').textContent = t(more ? 'Show less' : 'What exactly?');
   $('more').setAttribute('aria-expanded', more);
 }
@@ -551,8 +556,8 @@ function show(next) {
   // While the log is shown, an answer that arrives does not draw it again.
   // Opening or closing it always draws: the conversation can be the same as before the log was opened.
   const toggled = (next.log !== null) !== ($('chat').dataset.log === '1');
-  if (changed(next.log !== null ? ['log', 'log_now', 'log_note', 'log_shared', 'log_added'] : ['messages', 'proposal', 'problem', 'running', 'undo', 'compare', 'log']) || toggled) drawChat();
-  if (changed(['log_shared', 'log_matches'])) drawShared();
+  if (changed(next.log !== null ? ['log', 'log_now', 'log_note', 'log_shared', 'log_added'] : ['messages', 'proposal', 'problem', 'running', 'undo', 'compare', 'log', ...(next.messages.length ? [] : ['screen'])]) || toggled) drawChat();
+  if (changed(['log_shared', 'log_matches', 'screen'])) drawShared();
   if (changed(['object', 'selection'])) $('context').replaceChildren(...(next.object ? [el('b', {}, next.object), ', '] : []), next.selection);
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
   if (changed(['name'])) { placeholder(); drawShared(); }

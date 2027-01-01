@@ -23018,6 +23018,40 @@ msgstr "Ξεκινά ξανά: %s"
 msgid "Measured at %s. Use outside this app counts too."
 msgstr "Μέτρηση: %s. Μετρά και η χρήση εκτός αυτής της εφαρμογής."
 
+msgid "Description"
+msgstr "Περιγραφή"
+
+msgid "Profile name"
+msgstr "Όνομα προφίλ"
+
+msgid "Profile description"
+msgstr "Περιγραφή προφίλ"
+
+msgid "no name yet"
+msgstr "χωρίς όνομα ακόμη"
+
+msgid "Write a description"
+msgstr "Γράψε μια περιγραφή"
+
+msgid "Write a name and a description for this project, for people who want to print it."
+msgstr "Γράψε ένα όνομα και μια περιγραφή για αυτό το έργο, για όσους θέλουν να το εκτυπώσουν."
+
+msgid "The texts of the Project tab go along too."
+msgstr "Στέλνονται και τα κείμενα της καρτέλας Έργο."
+
+msgid "You are editing the Project tab. Save or cancel that first."
+msgstr "Επεξεργάζεστε την καρτέλα Έργο. Αποθηκεύστε ή ακυρώστε πρώτα."
+
+#, c-format
+msgid "The text for %s is too long."
+msgstr "Το κείμενο για %s είναι πολύ μεγάλο."
+
+msgid "The pictures in the old text go away."
+msgstr "Οι εικόνες στο παλιό κείμενο θα χαθούν."
+
+msgid "The Project tab needs both a model name and a description."
+msgstr "Η καρτέλα Έργο χρειάζεται όνομα μοντέλου και περιγραφή."
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

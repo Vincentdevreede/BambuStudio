@@ -3,7 +3,8 @@
 > [!NOTE]
 > This is an alpha version. It works on Windows and on Ubuntu 26. It has not been tested on macOS yet.
 
-The assistant is a panel to the right of the 3D view in **Prepare** and **Preview**. Open and close it with the
+The assistant is a panel on the right in **Prepare**, **Preview** and **Project**. It is one panel with one conversation: it goes
+along when you open another of these tabs, also while an answer is on its way, and the assistant knows which tab is open. Open and close it with the
 button with stars next to **Slice plate** (green while the panel is open), with `Ctrl+Alt+K`
 (`Cmd+Option+K` on macOS), or with **View > Mosu Studio AI**. The app remembers the width, the chosen
 provider and whether the panel was open.
@@ -97,6 +98,7 @@ numbers, there is no half circle.
 | Slice | shows time, filament and warnings, and compares with the previous time |
 | Compare variants | slices the current settings and up to 4 variants, and then puts everything back; **Use this** chooses a variant |
 | Switch profiles | the process profile, and filament profiles that fit the printer |
+| Texts of the Project tab | the model name, the description, and the name and description of the print profile; headings, lists and bold text. Pictures and attachments you add yourself |
 | Plates | move objects to another or a new plate, give every copy its own plate, add or open a plate |
 | Build plate | choose a type that fits the printer |
 | Cut | cut an object horizontally, from left to right or from front to back, also into more than two pieces; with or without connectors, or keep only one side |
@@ -143,6 +145,12 @@ support type of that object to manual.
 input box. The assistant names the likely cause, proposes a few changes at most, and says what to do at the printer or with
 the filament, such as drying it or cleaning the plate. You always confirm such changes yourself. A photo is only an aid: the
 assistant can be wrong about what it sees.
+
+**Project tab.** Ask "fill this in for people who want to print it", in any of the three tabs. The assistant writes from what it
+knows about the project, such as sizes, settings and slicing results, so check whether everything is right. The app shows this page
+only when there is a model name and a description. When you are editing the page yourself, save or cancel that first. If the old text
+has pictures in it, the app asks before they go away. These texts are not part of the undo history of Bambu Studio: use **Restore**,
+not Ctrl+Z.
 
 **Save or export.** Ask "save the project" or "export it as STL", in any language. The app opens its own window, the same
 as in the File menu, with the folder and name that Bambu Studio suggests. You choose where it goes, and Bambu Studio asks
@@ -222,6 +230,9 @@ Only after Send or Enter, and only with the chosen provider: your question, the 
 sizes, positions, selection, filaments with their name, colour, settings and price, printer and process profile, print settings, names of
 available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings), and
 the matching entries of the print log if you allow that. No mesh files.
+
+The texts of the Project tab go along with a question you ask in that tab. In the other tabs only whether they are filled in goes along.
+Pictures and attachments of the Project tab never do.
 
 Entries of the print log go along only as described under [Print log](#print-log).
 
@@ -329,6 +340,10 @@ In the app, with a copy of a project and a separate `--datadir`:
 14. Ask "save the project": the save window of the app opens. Cancel it and check that the panel says so, then save. Ask
     "export the G-code" on a plate that is not sliced: it slices first and opens the G-code window. Ask "how do I export
     the G-code?" and check that it only explains and opens no window.
+15. Ask a question in Prepare and open Project while the answer is on its way: the panel and the conversation go along. Ask it to
+    fill in the page, check all four texts and click Restore. Ask the same in Prepare: the Project tab opens by itself. Click Edit
+    on the page and ask for another text: it says that you have to save or cancel first. Save the project, open it again and
+    check the texts.
 
 ## Limits
 

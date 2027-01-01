@@ -196,9 +196,11 @@ const editorConfig = {
 script.onload = () => {
 	ClassicEditor.create(document.querySelector('#editor'), editorConfig).then( editor => {
 		window.projectEditor = editor;
+		if (projectEditorData) setProjectDescription(); // the project can arrive before the editor is ready
 	});
 	ClassicEditor.create(document.querySelector('#profile-editor'), editorConfig).then( editor => {
 		window.profileEditor = editor;
+		if (profileEditorData) setProfileDescription();
 	});
 };
 
