@@ -124,7 +124,7 @@ jobs:
             brew uninstall --ignore-dependencies zstd
             # Recent versions of Homebrew cannot install an old version of CMake any more, so take the official package.
             cmake_name=cmake-3.31.0-macos10.10-universal
-            curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
+            /usr/bin/curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
             echo "58863bf65412e0fcaacd7dae2fcf0b5f33d78e46d0b84b547c946c59f4d19960  $RUNNER_TEMP/cmake.tar.gz" | shasum -a 256 -c -
             tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
             export PATH="$RUNNER_TEMP/$cmake_name/CMake.app/Contents/bin:$PATH"
@@ -144,7 +144,7 @@ jobs:
             brew uninstall --ignore-dependencies zstd
             # Recent versions of Homebrew cannot install an old version of CMake any more, so take the official package.
             cmake_name=cmake-3.31.0-macos10.10-universal
-            curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
+            /usr/bin/curl -fsSL --retry 3 -o "$RUNNER_TEMP/cmake.tar.gz" "https://github.com/Kitware/CMake/releases/download/v3.31.0/$cmake_name.tar.gz"
             echo "58863bf65412e0fcaacd7dae2fcf0b5f33d78e46d0b84b547c946c59f4d19960  $RUNNER_TEMP/cmake.tar.gz" | shasum -a 256 -c -
             tar -xzf "$RUNNER_TEMP/cmake.tar.gz" -C "$RUNNER_TEMP"
             export PATH="$RUNNER_TEMP/$cmake_name/CMake.app/Contents/bin:$PATH"
