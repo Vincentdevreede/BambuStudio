@@ -20568,8 +20568,6 @@ bool Plater::priv::confirm_send_only_gcode()
 
 void Plater::priv::on_action_send_to_multi_machine(SimpleEvent&)
 {
-    if (!wxGetApp().check_send_print_version_policy()) return;
-
     if (!m_send_multi_dlg)
         m_send_multi_dlg = new SendMultiMachinePage(q);
     m_send_multi_dlg->prepare(partplate_list.get_curr_plate_index());
