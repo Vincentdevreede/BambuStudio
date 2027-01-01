@@ -523,6 +523,34 @@ inline std::deque<TriangleMesh> prepared(std::vector<MeshBoolean::BooleanOperand
     return all;
 }
 
+// Whether nothing is left inside what was taken away. The library can give back the piece as it was, closed and without
+// an error. Tested just under the surface of what is taken away, at places spread over it.
+inline bool is_gone(const TriangleMesh &rest, const std::vector<const TriangleMesh *> &away)
+{
+    if (rest.empty()) return true;
+    const AABBMesh      tree(rest.its);
+    const BoundingBoxf3 box = rest.bounding_box();
+    const Vec3d         way = Vec3d(0.313, 0.471, 0.825).normalized(); // along no axis
+    for (const auto mesh : away) {
+        if (!box.intersects(mesh->bounding_box())) continue;
+        const AABBMesh own(mesh->its);
+        const auto    &its   = mesh->its;
+        const size_t   step  = std::max<size_t>(1, its.indices.size() / 64);
+        int            tried = 0, left = 0;
+        for (size_t i = 0; i < its.indices.size(); i += step) {
+            const Vec3d a = its.vertices[its.indices[i][0]].cast<double>(), b = its.vertices[its.indices[i][1]].cast<double>(), c = its.vertices[its.indices[i][2]].cast<double>();
+            const Vec3d normal = (b - a).cross(c - a);
+            if (normal.norm() < 1e-6) continue;
+            const Vec3d point = (a + b + c) / 3 - 0.03 * normal.normalized();
+            if (!box.contains(point) || own.query_ray_hits(point, way).size() % 2 == 0) continue; // too thin there to tell
+            ++tried;
+            if (tree.query_ray_hits(point, way).size() % 2) ++left;
+        }
+        if (left > std::max(1, tried / 8)) return false;
+    }
+    return true;
+}
+
 // The result is checked, because surfaces or edges that only just touch can silently give an open or incomplete one.
 // first: together one body, others: what is added to it (UNION) or taken away from it (A_NOT_B).
 // Straight: the usual way. It makes errors where upright walls just touch, such as between two petals.
@@ -553,10 +581,11 @@ inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh 
     for (const auto &meshes : operands)
         for (const auto mesh : meshes) before.merge(mesh->bounding_box());
     // The result if it is closed and complete.
-    auto checked = [&before, how](const std::vector<TriangleMesh> &made) -> std::optional<TriangleMesh> {
+    auto checked = [&before, &others, how](const std::vector<TriangleMesh> &made) -> std::optional<TriangleMesh> {
         TriangleMesh all;
         for (const auto &mesh : made) all.merge(mesh);
         if (its_num_open_edges(all.its) > 0) return {};
+        if (how == std::string("A_NOT_B") && !is_gone(all, others)) return {};
         if (how == std::string("UNION")) {
             const BoundingBoxf3 after = all.bounding_box();
             if (!after.defined || (after.min - before.min).norm() > 0.02 || (after.max - before.max).norm() > 0.02) return {};
