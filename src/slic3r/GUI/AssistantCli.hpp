@@ -157,7 +157,7 @@ protected:
     virtual std::vector<AssistantLimit> read_limits(const std::string &out) const = 0;
 
     std::string        file(const char *leaf) const { return AssistantProcess::text(m_workspace / leaf); }
-    const std::string &instructions() const { return m_instructions; }
+    const std::string &instructions() const { return m_instructions; } // also as instructions.txt in the workspace
     const std::string &photo() const { return m_photo; } // also as photo.jpg in the workspace
 
     const AssistantOptions &options() const { return m_options; }
@@ -310,6 +310,7 @@ private:
         if (m_exe.empty())
             finish(AssistantReply::failure(assistant_text("%s CLI not found. %s", {name(), install_hint()}), AssistantProblem::NotInstalled));
         else if (!make_workspace() || !write(m_workspace / "request.txt", input) || !write(m_workspace / "schema.json", contract) ||
+                 (mode == Mode::Ask && !write(m_workspace / "instructions.txt", m_instructions)) ||
                  (mode == Mode::Ask && !m_photo.empty() && !write(m_workspace / "photo.jpg", m_photo)))
             finish(AssistantReply::failure(assistant_text("Cannot write temporary files.")));
         else if (!launch())

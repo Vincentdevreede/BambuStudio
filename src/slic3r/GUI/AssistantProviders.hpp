@@ -226,8 +226,9 @@ protected:
         Args args{"-p"};
         if (photo().empty()) args.insert(args.end(), {"--output-format", "json"});
         else args.insert(args.end(), {"--verbose", "--input-format", "stream-json", "--output-format", "stream-json"});
+        // The instructions go in a file: a command line on Windows holds 32767 characters, and they alone come close to that.
         args.insert(args.end(), {"--json-schema", contract, "--tools", "", "--restricted", "--safe-mode",
-                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt", instructions()});
+                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt-file", file("instructions.txt")});
         if (!options().model.empty()) args.insert(args.end(), {"--model", options().model});
         if (!options().effort.empty()) args.insert(args.end(), {"--effort", options().effort});
         return args;
