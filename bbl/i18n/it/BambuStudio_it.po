@@ -28118,3 +28118,15 @@ msgstr "I link nel vecchio testo vanno persi."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Se lavora a passaggi, ogni passaggio successivo invia di nuovo gli stessi tipi di dati."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Solo i colori dipinti differiscono da questo filamento. L'assistente non può modificarli."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "le parti negative vanno perse, quindi i loro fori si chiudono"
+
+msgid "painted colours stay"
+msgstr "i colori dipinti restano"
+
+msgid "%s could not be made simpler."
+msgstr "Impossibile semplificare %s."

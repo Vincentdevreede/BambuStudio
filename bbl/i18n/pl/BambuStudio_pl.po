@@ -28134,3 +28134,15 @@ msgstr "Linki ze starego tekstu znikną."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Jeśli praca odbywa się krokami, każdy kolejny krok ponownie wysyła te same rodzaje danych."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Tylko namalowane kolory różnią się od tego filamentu. Asystent nie może ich zmienić."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "części ujemne zostaną utracone, więc ich otwory się zamkną"
+
+msgid "painted colours stay"
+msgstr "namalowane kolory pozostaną"
+
+msgid "%s could not be made simpler."
+msgstr "Nie udało się uprościć %s."

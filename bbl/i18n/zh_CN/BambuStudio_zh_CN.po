@@ -32547,3 +32547,15 @@ msgstr "原文字中的链接将会消失。"
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "如果分步进行，之后的每一步都会再次发送同类数据。"
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "只有涂色部分的颜色与此耗材丝不同。助手无法更改涂色。"
+
+msgid "negative parts are lost, so their holes close"
+msgstr "负零件将会丢失，因此其孔洞会闭合"
+
+msgid "painted colours stay"
+msgstr "涂色保持不变"
+
+msgid "%s could not be made simpler."
+msgstr "无法简化 %s。"

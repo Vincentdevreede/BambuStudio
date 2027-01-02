@@ -42,18 +42,98 @@ struct AssistantReply
     static AssistantReply failure(const std::string &error, AssistantProblem problem = AssistantProblem::Other) { return {nullptr, error, problem, {}}; }
 };
 
-// Leaves only the value of every setting in settings and returns what each of them is: its name, unit, limits and choices.
-// That part hardly ever changes, so it goes with the instructions, which a provider keeps in its cache between questions.
+// ---- Less to send -------------------------------------------------------------------------------
+// What hardly ever changes goes with the instructions, which a provider keeps in its cache between questions. What goes
+// with every question is as short as it can be without leaving anything out: the instructions tell what a missing field means.
+
+// Leaves only the values that differ from the default in settings, and returns what each setting is: its name, unit,
+// limits, choices and default.
 inline nlohmann::json take_setting_info(nlohmann::json &settings)
 {
-    nlohmann::json info = nlohmann::json::object();
+    nlohmann::json info = nlohmann::json::object(), values = nlohmann::json::object();
     for (auto &[key, row] : settings.items()) {
-        nlohmann::json value = row["value"];
+        if (!row.contains("default") || row["default"] != row["value"]) values[key] = row["value"];
         row.erase("value");
         info[key] = std::move(row);
-        row       = std::move(value);
     }
+    settings = std::move(values);
     return info;
+}
+
+// The same for the settings of filaments. Their limits depend on the filament, so those stay with the value.
+inline nlohmann::json take_filament_info(nlohmann::json &profiles)
+{
+    nlohmann::json info = nlohmann::json::object();
+    for (auto &profile : profiles)
+        for (auto &[key, row] : profile["settings"].items())
+            for (const char *fixed : {"name", "unit"})
+                if (row.contains(fixed)) {
+                    info[key][fixed] = row[fixed];
+                    row.erase(fixed);
+                }
+    return info;
+}
+
+// Leaves out what speaks for itself, and gives a copy of an object only by where it differs from the first one.
+inline void shorten_objects(nlohmann::json &objects)
+{
+    std::vector<std::pair<nlohmann::json, size_t>> shown; // without what may differ
+    for (size_t i = 0; i < objects.size(); ++i) {
+        auto &object = objects[i];
+        if (object.value("instances", 0) == 1) object.erase("instances");
+        for (auto &part : object["parts"]) {
+            if (part.contains("selected") && part["selected"] == false) part.erase("selected");
+            if (part.contains("solid") && part["solid"] == true) part.erase("solid");
+            if (part.contains("slots") && part["slots"] == nlohmann::json::array({part["slot"]})) part.erase("slots");
+        }
+        nlohmann::json key = object;
+        for (const char *own : {"index", "name", "plate", "position_mm"}) key.erase(own);
+        const auto same = std::find_if(shown.begin(), shown.end(), [&key](const auto &one) { return one.first == key; });
+        if (same == shown.end()) {
+            shown.emplace_back(std::move(key), i);
+            continue;
+        }
+        nlohmann::json row = {{"same_as", same->second}};
+        for (const char *own : {"index", "name", "plate", "position_mm"})
+            if (object.contains(own) && (std::string(own) == "index" || object[own] != objects[same->second].value(own, nlohmann::json()))) row[own] = object[own];
+        object = std::move(row);
+    }
+}
+
+// And the same for the measurements, which are a row per object.
+inline void shorten_checks(nlohmann::json &checks)
+{
+    std::vector<std::pair<nlohmann::json, nlohmann::json>> shown;
+    for (auto &check : checks) {
+        nlohmann::json key = check;
+        key.erase("object");
+        const auto same = std::find_if(shown.begin(), shown.end(), [&key](const auto &one) { return one.first == key; });
+        if (same == shown.end()) shown.emplace_back(std::move(key), check["object"]);
+        else check = {{"object", check["object"]}, {"same_as", same->second}};
+    }
+}
+
+// Leaves out the settings of earlier prints that are the same now, and names the ones the user has changed since a profile
+// of which the entry says nothing. settings: of the process, changed: those of them that differ from the profile;
+// filaments: by profile.
+inline void shorten_log(nlohmann::json &log, const nlohmann::json &settings, const nlohmann::json &filaments, const nlohmann::json &changed)
+{
+    auto differ = [](nlohmann::json &then, const nlohmann::json &now) {
+        if (!then.is_object() || !now.is_object()) return;
+        for (auto it = then.begin(); it != then.end();)
+            if (now.contains(it.key()) && now[it.key()] == it.value()) it = then.erase(it);
+            else ++it;
+    };
+    for (auto &entry : log) {
+        if (entry.contains("settings") && entry["settings"].is_object()) {
+            for (const auto &row : changed.items())
+                if (!entry["settings"].contains(row.key())) entry["not_recorded"].push_back(row.key());
+            differ(entry["settings"], settings);
+        }
+        if (!entry.contains("filaments") || !entry["filaments"].is_array()) continue;
+        for (auto &filament : entry["filaments"])
+            if (filament.contains("settings") && filament.contains("name") && filament["name"].is_string()) differ(filament["settings"], filaments.value(filament["name"].get<std::string>(), nlohmann::json()));
+    }
 }
 
 // Empty means: whatever the provider uses by default.
@@ -122,6 +202,17 @@ public:
         R"("required":["shape","hole","slot","size","at","turn","taper","corner","round","count","points","smooth","text","part"],"additionalProperties":false}}},)"
         R"("required":["type","objects","parts","setting","value","x","y","z","variant","pieces"],"additionalProperties":false}},)"
         R"("next":{"type":"string"}},"required":["answer","direct","actions","next"],"additionalProperties":false})";
+
+    // The same, in which what mostly is 0 or empty can be left out, for a provider that allows that. Written answers are
+    // the most expensive part. Where an action is about is never optional: without it, it could be about everything.
+    static std::string short_contract()
+    {
+        auto  schema                     = nlohmann::json::parse(contract);
+        auto &action                     = schema["properties"]["actions"]["items"];
+        action["required"]               = {"type", "objects", "parts", "setting", "value"};
+        action["properties"]["pieces"]["items"]["required"] = {"shape", "size", "at"};
+        return schema.dump();
+    }
 };
 
 inline std::string assistant_base64(const std::string &bytes)
@@ -154,8 +245,6 @@ inline bool parse_assistant_number(std::string text, double &value, bool &percen
     return bool(stream >> value) && stream.peek() == std::istringstream::traits_type::eof() && std::isfinite(value);
 }
 
-// The pieces of a drawing, each with exactly the fields of the contract. Returns false if they cannot be used.
-// total: how many pieces there are so far, copies included.
 // The usual name of a colour such as "#FFC12F". Models often read the code itself wrong.
 inline std::string colour_name(const std::string &code)
 {
@@ -186,6 +275,8 @@ inline bool parse_assistant_colour(const std::string &text, std::string &code)
     return true;
 }
 
+// The pieces of a drawing, each with exactly the fields of the contract. Returns false if they cannot be used.
+// total: how many pieces there are so far, copies included.
 inline bool normalize_assistant_pieces(const nlohmann::json &raw, nlohmann::json &clean, int &total)
 {
     using Json = nlohmann::json;
@@ -262,15 +353,15 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
         }
         if (std::find(types.begin(), types.end(), row["type"].get<std::string>()) == types.end()) return invalid;
         for (const char *key : {"x", "y", "z"}) {
-            const auto field = action.find(key);
-            if (field == action.end() || !field->is_number()) return invalid;
-            const double number = field->get<double>();
+            const Json field = action.value(key, Json(0)); // see short_contract()
+            if (!field.is_number()) return invalid;
+            const double number = field.get<double>();
             if (!std::isfinite(number) || std::abs(number) > 100000) return invalid;
             row[key] = number;
         }
-        const auto variant = action.find("variant");
-        if (variant == action.end() || !variant->is_number_integer() || *variant < 0 || *variant > 4) return invalid;
-        row["variant"] = variant->get<int>();
+        const Json variant = action.value("variant", Json(0));
+        if (!variant.is_number_integer() || variant < 0 || variant > 4) return invalid;
+        row["variant"] = variant.get<int>();
         for (const char *key : {"objects", "parts"}) {
             const auto field = action.find(key);
             if (field == action.end() || !field->is_array() || field->size() > 1000) return invalid;

@@ -26017,3 +26017,15 @@ msgstr "Eski metindeki bağlantılar kaybolur."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Adım adım çalışırsa, sonraki her adım aynı türden verileri yeniden gönderir."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Yalnızca boyanmış renkler bu filamentten farklı. Asistan bunları değiştiremez."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "negatif parçalar kaybolur, bu yüzden delikleri kapanır"
+
+msgid "painted colours stay"
+msgstr "boyanmış renkler kalır"
+
+msgid "%s could not be made simpler."
+msgstr "%s basitleştirilemedi."

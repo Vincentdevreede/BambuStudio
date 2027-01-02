@@ -403,7 +403,7 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     Json many = Json::parse(good_reply);
     for (int i = 0; i < 40; ++i) many["actions"].push_back(many["actions"][0]);
     CHECK_FALSE(normalize_assistant_reply(many).error.empty());
-    for (const char *key : {"type", "objects", "parts", "setting", "value", "x", "y", "z", "variant"}) {
+    for (const char *key : {"type", "objects", "parts", "setting", "value"}) {
         INFO(key);
         Json missing = Json::parse(good_reply);
         missing["actions"][0].erase(key);
@@ -446,7 +446,7 @@ TEST_CASE("Claude answers through the structured output", "[assistant]")
     CHECK(calls[1]["stdin"] == data);
     const Json args = calls[1]["args"];
     // Quoting survives: the schema and the empty tool list arrive as single arguments.
-    CHECK(contains(args, AssistantProvider::contract));
+    CHECK(contains(args, AssistantProvider::short_contract()));
     const auto tools = std::find(args.begin(), args.end(), "--tools");
     REQUIRE(tools != args.end());
     CHECK(*(tools + 1) == "");
@@ -1151,15 +1151,84 @@ TEST_CASE("Colours get their usual name", "[AssistantProvider]")
 TEST_CASE("What a setting is goes apart from its value", "[AssistantProvider]")
 {
     using Json    = nlohmann::json;
-    Json settings = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"value", "4"}}}, {"rare", {{"value", "0"}}}};
+    Json settings = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"default", "2"}, {"value", "4"}}}, {"rare", {{"value", "0"}}}};
     const Json info = take_setting_info(settings);
     CHECK(settings == Json{{"wall_loops", "4"}, {"rare", "0"}});
-    CHECK(info == Json{{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}}}, {"rare", Json::object()}});
-    // Another value leaves the fixed part as it was, or the cache of the provider would not hold.
-    Json other = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"value", "2"}}}, {"rare", {{"value", "1"}}}};
+    CHECK(info == Json{{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"default", "2"}}}, {"rare", Json::object()}});
+    // Another value leaves the fixed part as it was, or the cache of the provider would not hold. One at its default is not sent.
+    Json other = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"default", "2"}, {"value", "2"}}}, {"rare", {{"value", "1"}}}};
     CHECK(take_setting_info(other) == info);
+    CHECK(other == Json{{"rare", "1"}});
     Json none = Json::object();
     CHECK(take_setting_info(none) == Json::object());
+}
+
+TEST_CASE("Only what is mostly empty can be left out of an answer", "[AssistantProvider]")
+{
+    using Json        = nlohmann::json;
+    const Json schema = Json::parse(AssistantProvider::short_contract()), &action = schema["properties"]["actions"]["items"];
+    CHECK(action["properties"].size() == 10);
+    CHECK(action["required"] == Json{"type", "objects", "parts", "setting", "value"});
+    CHECK(action["properties"]["pieces"]["items"]["required"] == Json{"shape", "size", "at"});
+
+    auto reply = [](const Json &action) { return normalize_assistant_reply({{"answer", "ok"}, {"direct", true}, {"actions", {action}}, {"next", ""}}); };
+    const Json shortest = {{"type", "set"}, {"objects", {1}}, {"parts", Json::array()}, {"setting", "wall_loops"}, {"value", "3"}};
+    const auto read     = reply(shortest);
+    REQUIRE(read.error.empty());
+    CHECK(read.content["actions"][0]["x"] == 0);
+    CHECK(read.content["actions"][0]["variant"] == 0);
+    for (const char *key : {"type", "objects", "parts", "setting", "value"}) {
+        Json without = shortest;
+        without.erase(key);
+        CHECK(!reply(without).error.empty());
+    }
+}
+
+TEST_CASE("The limits of a filament setting stay with its value", "[AssistantProvider]")
+{
+    using Json    = nlohmann::json;
+    Json profiles = {{{"profile", "PLA"}, {"settings", {{"temp", {{"name", "Nozzle"}, {"unit", "C"}, {"min", 190}, {"value", "220"}}}}}},
+                     {{"profile", "PETG"}, {"settings", {{"temp", {{"name", "Nozzle"}, {"unit", "C"}, {"min", 220}, {"value", "250"}}}, {"fan", {{"name", "Fan"}, {"value", "1"}}}}}}};
+    CHECK(take_filament_info(profiles) == Json{{"temp", {{"name", "Nozzle"}, {"unit", "C"}}}, {"fan", {{"name", "Fan"}}}});
+    CHECK(profiles[0]["settings"] == Json{{"temp", {{"min", 190}, {"value", "220"}}}});
+    CHECK(profiles[1]["settings"] == Json{{"temp", {{"min", 220}, {"value", "250"}}}, {"fan", {{"value", "1"}}}});
+}
+
+TEST_CASE("A copy of an object is only told by where it is", "[AssistantProvider]")
+{
+    using Json = nlohmann::json;
+    auto cube  = [](int index, const char *name, double x, bool selected) {
+        return Json{{"index", index}, {"name", name}, {"plate", 1}, {"position_mm", {x, 5}}, {"instances", 1}, {"size_mm", {10, 10, 10}},
+                    {"parts", {{{"index", 0}, {"name", "Cube"}, {"solid", true}, {"selected", selected}, {"slot", 1}, {"slots", {1}}}}}};
+    };
+    Json objects = {cube(0, "Cube", 10, false), cube(1, "Cube", 30, false), cube(2, "Other", 50, false), cube(3, "Cube", 70, true)};
+    objects.push_back(cube(4, "Cube", 90, false));
+    objects[4]["parts"][0]["slots"] = {1, 2}; // painted
+    objects[4]["instances"]         = 2;
+    shorten_objects(objects);
+    CHECK(objects[0] == Json{{"index", 0}, {"name", "Cube"}, {"plate", 1}, {"position_mm", {10, 5}}, {"size_mm", {10, 10, 10}}, {"parts", {{{"index", 0}, {"name", "Cube"}, {"slot", 1}}}}});
+    CHECK(objects[1] == Json{{"index", 1}, {"same_as", 0}, {"position_mm", {30, 5}}});
+    CHECK(objects[2] == Json{{"index", 2}, {"same_as", 0}, {"name", "Other"}, {"position_mm", {50, 5}}});
+    CHECK(objects[3]["parts"][0]["selected"] == true); // what "this" means has to stay clear
+    CHECK(!objects[4].contains("same_as"));
+    CHECK(objects[4]["parts"][0]["slots"] == Json{1, 2});
+    CHECK(objects[4]["instances"] == 2);
+
+    Json checks = {{{"object", 0}, {"overhang_mm2", 3}}, {{"object", 1}, {"overhang_mm2", 3}}, {{"object", 2}, {"overhang_mm2", 4}}};
+    shorten_checks(checks);
+    CHECK(checks == Json{{{"object", 0}, {"overhang_mm2", 3}}, {{"object", 1}, {"same_as", 0}}, {{"object", 2}, {"overhang_mm2", 4}}});
+}
+
+TEST_CASE("Of an earlier print only what is different now goes along", "[AssistantProvider]")
+{
+    using Json = nlohmann::json;
+    Json log   = {{{"note", "good"}, {"settings", {{"walls", "2"}, {"infill", "15%"}}}, {"filaments", {{{"name", "PLA"}, {"settings", {{"temp", "220"}, {"bed", "60"}}}}, {{"name", "Gone"}, {"settings", {{"temp", "220"}}}}, {{"name", "PETG"}}}}}};
+    shorten_log(log, {{"walls", "3"}, {"infill", "15%"}}, {{"PLA", {{"temp", "220"}, {"bed", "55"}}}}, {{"infill", "10%"}, {"seam", "back"}});
+    CHECK(log[0]["not_recorded"] == Json{"seam"}); // or it would seem to be the same as now
+    CHECK(log[0]["settings"] == Json{{"walls", "2"}});
+    CHECK(log[0]["filaments"][0]["settings"] == Json{{"bed", "60"}});
+    CHECK(log[0]["filaments"][1]["settings"] == Json{{"temp", "220"}});
+    CHECK(log[0]["note"] == "good");
 }
 
 TEST_CASE("Only a complete hex code is a colour", "[AssistantProvider]")

@@ -22436,3 +22436,15 @@ msgstr ""
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr ""
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr ""
+
+msgid "negative parts are lost, so their holes close"
+msgstr ""
+
+msgid "painted colours stay"
+msgstr ""
+
+msgid "%s could not be made simpler."
+msgstr ""
