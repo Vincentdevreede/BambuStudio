@@ -42,6 +42,20 @@ struct AssistantReply
     static AssistantReply failure(const std::string &error, AssistantProblem problem = AssistantProblem::Other) { return {nullptr, error, problem, {}}; }
 };
 
+// Leaves only the value of every setting in settings and returns what each of them is: its name, unit, limits and choices.
+// That part hardly ever changes, so it goes with the instructions, which a provider keeps in its cache between questions.
+inline nlohmann::json take_setting_info(nlohmann::json &settings)
+{
+    nlohmann::json info = nlohmann::json::object();
+    for (auto &[key, row] : settings.items()) {
+        nlohmann::json value = row["value"];
+        row.erase("value");
+        info[key] = std::move(row);
+        row       = std::move(value);
+    }
+    return info;
+}
+
 // Empty means: whatever the provider uses by default.
 struct AssistantOptions { std::string model, effort; };
 
