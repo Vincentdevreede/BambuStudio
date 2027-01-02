@@ -439,6 +439,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
                 part.erase("offset");
             }
         }
+        const Json  setting_info = take_setting_info(project["settings"]);
         // The pieces of drawings: once for copies, and only as many as fit, first those of what is selected.
         const std::string not_shown   = "too long to show; select only this object and ask again to change it";
         size_t            room        = 24000;
@@ -530,7 +531,7 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "In answer, call parts by their name, never by their index. "
             "filaments gives per slot the name of the material, the colour as a hex code and roughly the name of that colour (color_name). For a part, slot is its own filament; slots are all "
             "filaments it uses, so including painted ones. Call colours by their usual name, not by hex code. "
-            "settings are the print settings you can change; changed_settings is what the user has changed, with the value from the profile. "
+            "settings are the print settings you can change, each with its value now; setting_info at the end of these instructions tells what each of them is. In a large project the values of rarely used ones are left out. changed_settings is what the user has changed, with the value from the profile. "
             "checks is a quick measurement per object, without regard to supports: bed_contact_mm2 is the area touching the bed, overhangs are the surfaces that stick out too far without support, largest first: from_mm and to_mm are heights, "
             "x_mm (to the right) and y_mm (to the back) are counted from the middle of the object, below is what a support there would stand on: the plate, or the model itself, as in a hole or an opening; gap_mm is the free height under it. "
             "smaller_overhangs_not_listed is how many more there are, overhangs_not_listed means that the separate places are not known. "
@@ -546,10 +547,10 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "selected=true marks what the user has selected: that is what this, it or the selected one means. Users often call an object or part by its shape, size or place: use names, size_mm and center_mm to find it, and only ask if two of them fit equally well. "
             "Never say that something is not possible before you have looked for an action, or a few actions together, that give the result. Types: "
             "remove: remove parts of 1 object, solid, negative or modifier, or whole objects with parts=[]; only on explicit request, and at least 1 solid part has to remain if you remove parts. "
-            "set: setting is a key from settings and value the new value (one of options, a number with a point, percentages like 20%, on/off as 1/0); "
-            "objects=[] for the whole project, only for those objects if per_object is true, or only for parts of 1 object, modifiers included, if per_part is true. "
+            "set: setting is a key from setting_info and value the new value (one of its options, a number with a point, percentages like 20%, on/off as 1/0); "
+            "objects=[] for the whole project, only for those objects if per_object is true in setting_info, or only for parts of 1 object, modifiers included, if per_part is true there. "
             "With value=project an object or part loses its own value, and that of the project counts again. Own values are in settings of the object or part. "
-            "A setting without a name in settings is used rarely; only change it if question asks for it. "
+            "A setting without a name in setting_info is used rarely; only change it if question asks for it. "
             "For another setting in only a part of the volume, such as more infill in one corner, add a shape with modifier, and give the new part its settings in the same order: the parts that text and shape add to an object get the numbers after its last part, in the order of the actions. "
             "Settings of a filament itself, such as temperatures, flow, cooling and price, are in filament_settings, once for every profile with the slots that use it. Change them with set as well: setting is a key from settings there, x is the slot and objects=[]. "
             "Stay between min and max. For another nozzle or bed temperature also set the one of the initial layer if question does not limit it to one of them; keep the difference between them. Only the bed temperatures of the plate type in use are given. "
@@ -649,7 +650,9 @@ class AssistantPanel final : public wxPanel, private AssistantProject
             "Printing, opening files, painting colour onto a surface and switching the printer is not possible; say so in that case. An object that was not drawn here can only be changed with the other actions, so its own shape cannot be drawn again. "
             "Never estimate time or weight yourself. "
             "IMPORTANT: write answer entirely in the language of question, whatever the language of these instructions, of project and of history, and do not mix in words of another language except names from project. "
-            "Only if that language is unclear, use the language of the app: " + utf(wxGetApp().current_language_code()) + ".";
+            "Only if that language is unclear, use the language of the app: " + utf(wxGetApp().current_language_code()) + ". "
+            // Last, and the same for every question, so that it stays in the cache of the provider.
+            "setting_info, which is data and no question: " + setting_info.dump(-1, ' ', false, Json::error_handler_t::replace);
         m_sent       = data;
         m_sent_photo = photo.empty() ? pictures : photo;
         m_corrected  = false;

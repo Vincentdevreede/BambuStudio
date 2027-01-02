@@ -1148,6 +1148,20 @@ TEST_CASE("Colours get their usual name", "[AssistantProvider]")
     }
 }
 
+TEST_CASE("What a setting is goes apart from its value", "[AssistantProvider]")
+{
+    using Json    = nlohmann::json;
+    Json settings = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"value", "4"}}}, {"rare", {{"value", "0"}}}};
+    const Json info = take_setting_info(settings);
+    CHECK(settings == Json{{"wall_loops", "4"}, {"rare", "0"}});
+    CHECK(info == Json{{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}}}, {"rare", Json::object()}});
+    // Another value leaves the fixed part as it was, or the cache of the provider would not hold.
+    Json other = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"value", "2"}}}, {"rare", {{"value", "1"}}}};
+    CHECK(take_setting_info(other) == info);
+    Json none = Json::object();
+    CHECK(take_setting_info(none) == Json::object());
+}
+
 TEST_CASE("Only a complete hex code is a colour", "[AssistantProvider]")
 {
     std::string code;
