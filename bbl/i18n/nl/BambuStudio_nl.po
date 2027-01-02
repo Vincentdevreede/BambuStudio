@@ -28110,3 +28110,15 @@ msgstr "De links in de oude tekst verdwijnen."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Werkt de agent in stappen, dan stuurt elke volgende stap weer dezelfde soorten gegevens."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Alleen geverfde kleuren wijken af van dit filament. Die kan de assistent niet wijzigen."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "negatieve delen verdwijnen, dus hun gaten gaan dicht"
+
+msgid "painted colours stay"
+msgstr "geverfde kleuren blijven"
+
+msgid "%s could not be made simpler."
+msgstr "%s kon niet worden vereenvoudigd."

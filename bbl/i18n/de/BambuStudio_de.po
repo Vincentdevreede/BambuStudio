@@ -28066,3 +28066,15 @@ msgstr "Die Links im alten Text gehen verloren."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Bei der Arbeit in Schritten sendet jeder weitere Schritt erneut dieselben Arten von Daten."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Nur aufgemalte Farben weichen von diesem Filament ab. Diese kann der Assistent nicht ändern."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "negative Teile gehen verloren, ihre Löcher schließen sich also"
+
+msgid "painted colours stay"
+msgstr "aufgemalte Farben bleiben"
+
+msgid "%s could not be made simpler."
+msgstr "%s konnte nicht vereinfacht werden."

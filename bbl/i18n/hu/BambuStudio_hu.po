@@ -28053,3 +28053,15 @@ msgstr "A régi szövegben lévő hivatkozások eltűnnek."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Ha lépésekben dolgozik, minden további lépés ismét ugyanolyan típusú adatokat küld."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Csak a festett színek térnek el ettől a filamenttől. Ezeket az asszisztens nem tudja módosítani."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "a negatív részek elvesznek, így a lyukaik bezárulnak"
+
+msgid "painted colours stay"
+msgstr "a festett színek megmaradnak"
+
+msgid "%s could not be made simpler."
+msgstr "%s egyszerűsítése nem sikerült."

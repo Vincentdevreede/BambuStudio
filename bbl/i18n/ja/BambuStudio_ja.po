@@ -28116,3 +28116,15 @@ msgstr "元の文章に含まれるリンクはなくなります。"
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "段階的に作業する場合、次の各段階でも同じ種類のデータが再び送信されます。"
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "このフィラメントと異なるのはペイントした色だけです。アシスタントはその色を変更できません。"
+
+msgid "negative parts are lost, so their holes close"
+msgstr "ネガティブパーツは失われるため、その穴はふさがります"
+
+msgid "painted colours stay"
+msgstr "ペイントした色はそのまま残ります"
+
+msgid "%s could not be made simpler."
+msgstr "%s を簡略化できませんでした。"

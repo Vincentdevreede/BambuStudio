@@ -24444,3 +24444,15 @@ msgstr "Odkazy ve starém textu zmizí."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Pokud se pracuje v krocích, každý další krok znovu odešle stejné druhy dat."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Od tohoto filamentu se liší jen namalované barvy. Ty asistent změnit nemůže."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "negativní části se ztratí, takže se jejich otvory uzavřou"
+
+msgid "painted colours stay"
+msgstr "namalované barvy zůstanou"
+
+msgid "%s could not be made simpler."
+msgstr "%s se nepodařilo zjednodušit."

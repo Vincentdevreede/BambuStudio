@@ -25267,3 +25267,15 @@ msgstr "Ссылки из старого текста исчезнут."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Если работа выполняется по шагам, каждый следующий шаг снова отправляет те же виды данных."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "От этого филамента отличаются только нарисованные цвета. Ассистент не может их изменить."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "отрицательные части будут потеряны, поэтому их отверстия закроются"
+
+msgid "painted colours stay"
+msgstr "нарисованные цвета останутся"
+
+msgid "%s could not be made simpler."
+msgstr "Не удалось упростить %s."

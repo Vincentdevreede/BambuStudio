@@ -23816,3 +23816,15 @@ msgstr "ลิงก์ในข้อความเดิมจะหายไ
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "หากทำงานเป็นขั้นตอน ทุกขั้นตอนถัดไปจะส่งข้อมูลประเภทเดียวกันอีกครั้ง"
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "มีเพียงสีที่ระบายไว้เท่านั้นที่ต่างจากเส้นพลาสติกนี้ ผู้ช่วยไม่สามารถเปลี่ยนสีเหล่านั้นได้"
+
+msgid "negative parts are lost, so their holes close"
+msgstr "ชิ้นส่วนลบจะหายไป รูของชิ้นส่วนเหล่านั้นจึงปิดลง"
+
+msgid "painted colours stay"
+msgstr "สีที่ระบายไว้จะคงอยู่"
+
+msgid "%s could not be made simpler."
+msgstr "ไม่สามารถลดความซับซ้อนของ %s ได้"

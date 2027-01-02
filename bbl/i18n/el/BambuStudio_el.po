@@ -23832,3 +23832,15 @@ msgstr "Οι σύνδεσμοι στο παλιό κείμενο θα χαθού
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "Αν η εργασία γίνεται σε βήματα, κάθε επόμενο βήμα στέλνει ξανά τα ίδια είδη δεδομένων."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Μόνο τα ζωγραφισμένα χρώματα διαφέρουν από αυτό το νήμα. Ο βοηθός δεν μπορεί να τα αλλάξει."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "τα αρνητικά μέρη χάνονται, οπότε οι οπές τους κλείνουν"
+
+msgid "painted colours stay"
+msgstr "τα ζωγραφισμένα χρώματα παραμένουν"
+
+msgid "%s could not be made simpler."
+msgstr "Δεν ήταν δυνατή η απλοποίηση του %s."

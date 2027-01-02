@@ -618,6 +618,9 @@ function drawChat() {
     return;
   }
   chat.dataset.log = '';
+  // Something new comes into view, but who reads further up stays there when only a button changes.
+  const top = chat.scrollTop, follow = wasLog || next.messages.length !== shownMessages || chat.scrollHeight - top - chat.clientHeight < 40;
+  shownMessages = next.messages.length;
   const views = next.messages.map(message);
   if (!views.length && !next.problem) views.push(startView());
   if (next.problem) views.push(problemView(next.problem));
@@ -626,8 +629,9 @@ function drawChat() {
   views.forEach((v, i) => { if (wasLog || i < before - 1) v.style.animation = 'none'; });
   chat.replaceChildren(...views);
   drawBusy();
-  chat.scrollTop = chat.scrollHeight;
+  chat.scrollTop = follow ? chat.scrollHeight : top;
 }
+let shownMessages = 0;
 function focusInput() { $('input').focus(); }
 
 // An example is always confirmed: a click on it is not yet an order to remove something.
@@ -697,7 +701,7 @@ function keep() { store('draft', [$('input').value]); }
 
 $('input').addEventListener('input', () => { keep(); fit(); if (menu === 'saved') drawMenu(); });
 $('input').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); }
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');

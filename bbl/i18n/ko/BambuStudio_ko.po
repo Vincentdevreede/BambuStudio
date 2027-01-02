@@ -26140,3 +26140,15 @@ msgstr "이전 텍스트의 링크는 사라집니다."
 
 msgid "If it works in steps, every next step sends the same kinds of data again."
 msgstr "단계별로 작업하면 다음 단계마다 같은 종류의 데이터를 다시 보냅니다."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "칠한 색상만 이 필라멘트와 다릅니다. 어시스턴트는 칠한 색상을 변경할 수 없습니다."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "네거티브 파트가 사라져 해당 구멍이 막힙니다"
+
+msgid "painted colours stay"
+msgstr "칠한 색상은 그대로 유지됩니다"
+
+msgid "%s could not be made simpler."
+msgstr "%s을(를) 단순화할 수 없습니다."
