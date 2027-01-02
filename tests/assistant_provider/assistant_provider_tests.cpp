@@ -68,6 +68,11 @@ static int fake_cli(const fs::path &self, const std::vector<std::string> &args)
     for (int file = 3; file < 256; ++file)
         if (fcntl(file, F_GETFD) != -1) call["files"] = call["files"].get<int>() + 1;
 #endif
+    for (size_t i = 0; i + 1 < args.size(); ++i)
+        if (args[i] == "--system-prompt-file") {
+            std::ifstream file(AssistantProcess::path(args[i + 1]), std::ios::binary);
+            call["instructions"] = std::string(std::istreambuf_iterator<char>(file), {});
+        }
     const std::string first = args.empty() ? "" : args[0];
     const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : first == "debug" ? "models" : first == "app-server" || (args.size() > 1 && args[1] == "/usage") ? "usage" : "ask";
     if (step == "ask") call["stdin"] = std::string(std::istreambuf_iterator<char>(std::cin), {});
@@ -604,6 +609,24 @@ TEST_CASE("A photo goes along with one question", "[assistant]")
         ask_with(provider, {});
         CHECK_FALSE(contains(tool.calls()[5]["args"], "--image"));
     }
+}
+
+TEST_CASE("Instructions can be longer than a command line", "[assistant]")
+{
+    std::string instructions = "First \"line\"\n\xC3\xA9 \\";
+    while (instructions.size() < 100000) instructions += " more words";
+    FakeTool          claude_tool("claude", claude_ok()), codex_tool("codex", codex({{"reply", good_reply}}));
+    ClaudeCliProvider claude_provider(AssistantProcess::text(claude_tool.exe));
+    CodexCliProvider  codex_provider(AssistantProcess::text(codex_tool.exe));
+    for (AssistantProvider *provider : std::initializer_list<AssistantProvider *>{&claude_provider, &codex_provider}) {
+        provider->start(instructions, "{}", {});
+        const AssistantReply reply = wait(*provider);
+        CHECK(reply.error == "");
+        CHECK(reply.content == good_content);
+        CHECK(workspaces() == 0);
+    }
+    CHECK((claude_tool.calls()[1]["instructions"] == instructions));
+    CHECK((codex_tool.calls()[2]["stdin"] == instructions + "\n{}"));
 }
 
 #ifdef _WIN32
