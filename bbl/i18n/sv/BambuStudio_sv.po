@@ -28245,3 +28245,21 @@ msgstr "Vad ska hända med den här logotypen?"
 
 #~ msgid "⌥+Left mouse button"
 #~ msgstr "⌥+Vänster musknapp"
+
+msgid "The links in the old text go away."
+msgstr "Länkarna i den gamla texten försvinner."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Om arbetet sker i steg skickar varje nytt steg samma typer av data igen."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Endast målade färger skiljer sig från detta filament. Assistenten kan inte ändra dem."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "negativa delar går förlorade, så deras hål stängs"
+
+msgid "painted colours stay"
+msgstr "målade färger finns kvar"
+
+msgid "%s could not be made simpler."
+msgstr "%s kunde inte förenklas."

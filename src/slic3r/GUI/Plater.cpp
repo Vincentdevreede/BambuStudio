@@ -1445,7 +1445,9 @@ void Sidebar::priv::adjust_filament_title_layout()
 }
 bool Sidebar::priv::is_fila_switch_ready()
 {
-    if (!wxGetApp().plater()->is_same_printer_for_connected_and_selected(false)) {
+    // The sidebar is built inside the Plater's constructor, before GUI_App::plater() is set.
+    Plater *plater = wxGetApp().plater();
+    if (!plater || !plater->is_same_printer_for_connected_and_selected(false)) {
         return false;
     }
     auto device_manager = wxGetApp().getDeviceManager();
@@ -1475,7 +1477,9 @@ void Sidebar::priv::update_extruder_separator_icon(bool show, bool ready)
     last_show = show;
     last_ready = ready;
 
-    if (!wxGetApp().plater()->is_same_printer_for_connected_and_selected(false)) {
+    // Called from the Sidebar constructor too, before GUI_App::plater() is set.
+    Plater *plater = wxGetApp().plater();
+    if (!plater || !plater->is_same_printer_for_connected_and_selected(false)) {
         extruder_separator_icon->Hide();
         m_panel_printer_content->Refresh();
         return;
@@ -20168,8 +20172,9 @@ void Plater::priv::on_helio_processing_complete(HelioCompletionEvent &a)
         copy_file(a.path, a.tmp_path, copied);
 
         /*time improvement */
-        float      time_origin_value;
-        float      time_optimized_value;
+        // 0 when the plate has no slice result: HelioPlateResult also takes 0 as unknown.
+        float      time_origin_value    = 0.f;
+        float      time_optimized_value = 0.f;
         auto       aprint_stats = wxGetApp().plater()->get_partplate_list().get_current_fff_print().print_statistics();
         PartPlate* plate = wxGetApp().plater()->get_partplate_list().get_curr_plate();
         if (plate) {
@@ -20197,8 +20202,8 @@ void Plater::priv::on_helio_processing_complete(HelioCompletionEvent &a)
             wxString   time1;
             PartPlate* plate1 = wxGetApp().plater()->get_partplate_list().get_curr_plate();
             if (plate1) {
-                if (plate->get_slice_result()) {
-                    time_optimized_value = plate->get_slice_result()->print_statistics.modes[0].time;
+                if (plate1->get_slice_result()) {
+                    time_optimized_value = plate1->get_slice_result()->print_statistics.modes[0].time;
                     //time_optimized = wxString::Format("%s", short_time(get_time_dhms(plate->get_slice_result()->print_statistics.modes[0].time)));
                 }
             }
@@ -24688,8 +24693,10 @@ void Sidebar::set_btn_label(const ActionButtonType btn_type, const wxString& lab
 
 Plater::Plater(wxWindow *parent, MainFrame *main_frame)
     : wxPanel(parent, wxID_ANY, wxDefaultPosition, wxGetApp().get_min_size())
-    , p(new priv(this, main_frame))
 {
+    // Not in the initializer list: p is declared before m_only_gcode and the other flags that
+    // priv's constructor reads back through this Plater, so they would still be uninitialized.
+    p.reset(new priv(this, main_frame));
     // Initialization performed in the private c-tor
     enable_wireframe(true);
 }
@@ -25093,6 +25100,8 @@ int Plater::load_project(wxString const &filename2,
     }
     else
         m_loading_project = true;
+    ++assistant_project_loads;
+    ScopeGuard loaded([] { --assistant_project_loads; });
 
     m_only_gcode = false;
     m_exported_file = false;
@@ -26991,8 +27000,8 @@ bool Plater::load_same_type_files(const wxArrayString &filenames) {
         return true;
     }
 }
-// Files handed to us by the OS: double-click, "Open with", or a file association. A 3mf always
-// becomes the project here, Bambu project or not. load_files() cannot be used for that: it routes
+// Files handed to us by the OS: double-click, "Open with", or a file association. Into an empty
+// scene a 3mf becomes the project here, Bambu project or not. load_files() cannot be used for that: it routes
 // a non-Bambu 3mf through open_3mf_file() to LoadType::LoadGeometry, which imports the meshes into
 // the current scene and never names the project, so the title bar kept the "Untitled" that
 // post_init() sets. A Bambu 3mf already reached load_project() this way, so this only changes
@@ -27001,8 +27010,10 @@ bool Plater::load_same_type_files(const wxArrayString &filenames) {
 // saving cannot overwrite the source file.
 void Plater::open_files_from_desktop(const wxArrayString& filenames)
 {
+    // With objects loaded the files go to load_files() as in 2.9.1: a plain 3mf is added, a Bambu project asks.
     const bool open_as_project = filenames.GetCount() == 1
-                              && boost::iends_with(into_u8(filenames.front()), ".3mf");
+                              && boost::iends_with(into_u8(filenames.front()), ".3mf")
+                              && is_empty_project();
     BOOST_LOG_TRIVIAL(info) << "open files from desktop, " << KV(log_key::file_count, filenames.GetCount())
                             << ", as project " << open_as_project;
 

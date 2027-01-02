@@ -6,7 +6,9 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace Slic3r { namespace GUI {
@@ -57,6 +59,20 @@ public:
         return rows;
     }
 
+    // Whether the drive of a file is there. Without it a file that cannot be seen is not gone, only out of reach.
+    static bool reachable(const std::filesystem::path &file)
+    {
+        std::error_code error;
+        for (const char *mounts : {"/media", "/run/media", "/mnt", "/net", "/Volumes"}) {
+            const std::filesystem::path under(mounts);
+            if (std::mismatch(under.begin(), under.end(), file.begin(), file.end()).first == under.end()) return std::filesystem::exists(file.parent_path(), error);
+        }
+        auto root = file.root_path();
+        // Of a folder on the network only the share can be looked at, not the computer it is on.
+        if (const auto name = file.root_name().native(); name.size() > 2 && !file.relative_path().empty()) root /= *file.relative_path().begin();
+        return root.empty() || std::filesystem::exists(root, error);
+    }
+
     // The last conversation about this project file, or nothing. One about a file with the same name counts if that file is
     // gone, because then it was moved here.
     std::string last_about(const std::string &project_file) const
@@ -71,7 +87,7 @@ public:
             if (about == project_file) return id;
             std::error_code error;
             const auto      then = std::filesystem::u8path(about);
-            if (moved.empty() && then.filename() == path.filename() && !std::filesystem::exists(then, error) && !error) moved = id;
+            if (moved.empty() && then.filename() == path.filename() && reachable(then) && !std::filesystem::exists(then, error) && !error) moved = id;
         }
         return moved;
     }
@@ -93,8 +109,15 @@ public:
                 return false;
             }
         }
-        std::filesystem::rename(fresh, file(id), error);
-        if (error) return false;
+        for (int attempt = 0; attempt < 5; ++attempt) { // another window or a virus scanner can hold the old one for a moment
+            if (attempt) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            std::filesystem::rename(fresh, file(id), error);
+            if (!error) break;
+        }
+        if (error) {
+            std::filesystem::remove(fresh, error);
+            return false;
+        }
         const auto all = ids();
         for (size_t i = most; i < all.size(); ++i) remove(all[i]);
         return true;
@@ -124,10 +147,23 @@ public:
         return chat;
     }
 
+    // When it was last written, to notice that another window did that. Nothing if it is not there.
+    std::optional<std::filesystem::file_time_type> written(const std::string &id) const
+    {
+        std::error_code error;
+        if (!is_id(id)) return {};
+        const auto time = std::filesystem::last_write_time(file(id), error);
+        return error ? std::nullopt : std::make_optional(time);
+    }
+
     bool remove(const std::string &id) const
     {
         std::error_code error;
-        return is_id(id) && std::filesystem::remove(file(id), error);
+        if (!is_id(id)) return false;
+        auto fresh = file(id); // of a save that was cut short
+        fresh += ".new";
+        std::filesystem::remove(fresh, error);
+        return std::filesystem::remove(file(id), error);
     }
 
 private:

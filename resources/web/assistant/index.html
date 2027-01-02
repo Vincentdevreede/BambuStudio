@@ -531,7 +531,7 @@ function openMenu(open) {
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t(photo.svg ? 'The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer.' : 'The photo is made smaller first and sent without location and other details, only with this question.') : '')
+    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + ' ' + t('If it works in steps, every next step sends the same kinds of data again.') + (photo ? ' ' + t(photo.svg ? 'The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer.' : 'The photo is made smaller first and sent without location and other details, only with this question.') : '')
     : photo && !photo.svg ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
   if (s.log_matches > 0) $('shared').textContent += ' ' + t('Your print log for this printer and these filaments goes along too.');
   if (more && s.screen === 'project') $('shared').textContent += ' ' + t('The texts of the Project tab go along too.');
@@ -619,6 +619,9 @@ function drawChat() {
     return;
   }
   chat.dataset.log = '';
+  // Something new comes into view, but who reads further up stays there when only a button changes.
+  const top = chat.scrollTop, follow = wasLog || next.messages.length !== shownMessages || chat.scrollHeight - top - chat.clientHeight < 40;
+  shownMessages = next.messages.length;
   const views = next.messages.map(message);
   if (!views.length && !next.problem) views.push(startView());
   if (next.problem) views.push(problemView(next.problem));
@@ -627,8 +630,9 @@ function drawChat() {
   views.forEach((v, i) => { if (wasLog || i < before - 1) v.style.animation = 'none'; });
   chat.replaceChildren(...views);
   drawBusy();
-  chat.scrollTop = chat.scrollHeight;
+  chat.scrollTop = follow ? chat.scrollHeight : top;
 }
+let shownMessages = 0;
 function focusInput() { $('input').focus(); }
 
 // An example is always confirmed: a click on it is not yet an order to remove something.
@@ -707,7 +711,7 @@ function keep() { store('draft', [$('input').value]); }
 
 $('input').addEventListener('input', () => { keep(); fit(); if (menu === 'saved') drawMenu(); });
 $('input').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); submit(); }
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); }
 });
 $('send').onclick = submit;
 $('stop').onclick = () => send('stop');

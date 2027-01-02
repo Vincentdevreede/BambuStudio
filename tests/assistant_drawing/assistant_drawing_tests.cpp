@@ -140,6 +140,16 @@ TEST_CASE("A small hole in a large piece stays", "[AssistantDrawing]")
     }
 }
 
+// The flat top of the mug is one fan of triangles up to the axis, and the hole has the same axis.
+TEST_CASE("The inside of a mug is taken out of a solid turned shape", "[AssistantDrawing]")
+{
+    const auto drawing = AssistantDrawing::build(pieces(R"([
+        {"shape": "turned", "part": "Mug", "points": [0, 0, 34, 0, 34, 84, 39, 89, 39, 94, 38.7, 94.7, 38, 95, 0, 95]},
+        {"shape": "turned", "hole": true, "points": [0, 4, 29.5, 4, 31, 5.5, 31, 94, 31.3, 94.7, 32, 95, 32, 97, 0, 97]}])"));
+    check_clean(drawing);
+    CHECK(volume(drawing, 1) == Approx(79986).epsilon(0.01)); // solid it is 354505
+}
+
 TEST_CASE("A part that was drawn over another one is not inside it", "[AssistantDrawing]")
 {
     // The flower comes after the stem because of its heart, so without this it would win where they overlap.
@@ -193,4 +203,73 @@ TEST_CASE("Shapes that share a side are not counted double", "[AssistantDrawing]
     check_clean(drawing);
     CHECK(volume(drawing, 1) == Approx(742.2).epsilon(0.002));
     CHECK(volume(drawing, 2) == Approx(139.5).epsilon(0.002));
+}
+
+// The library kept calculating forever when these parts were joined only to count them.
+TEST_CASE("Counting loose pieces does not stop the app", "[AssistantDrawing]")
+{
+    const auto drawing = AssistantDrawing::build(pieces(R"([
+        {"at": [1, 20, 0], "part": "A", "shape": "cylinder", "size": [5, 0, 2]},
+        {"at": [-3, -20, 0], "part": "B", "points": [0, -10, 8, -4, 14, 4, 10, 11, 3, 12, 0, 8, -3, 12, -10, 11, -14, 4, -8, -4], "shape": "outline", "size": [0, 0, 4]},
+        {"at": [-3, 0, 2], "hole": true, "shape": "cylinder", "size": [20, 0, 2]},
+        {"at": [4, 5, 0], "count": 8, "part": "B", "points": [0, 0, 8, 0, 8, 4, 3, 6, 3, 12, 0, 12], "shape": "turned"},
+        {"at": [-15, 3, 1], "count": 7, "hole": true, "round": 1, "shape": "cylinder", "size": [12, 0, 5]}])"));
+    CHECK(drawing.failed == 0);
+    CHECK(drawing.parts.size() == 2);
+}
+
+TEST_CASE("Loose pieces are counted over all parts", "[AssistantDrawing]")
+{
+    auto loose = [](const char *text) { return AssistantDrawing::build(pieces(text)).loose; };
+    CHECK(loose(R"([{"shape": "box", "size": [10, 10, 2]}])") == 1);
+    CHECK(loose(R"([{"shape": "box", "size": [10, 10, 2]}, {"shape": "box", "size": [10, 10, 2], "at": [20, 0, 0]}])") == 2);
+    // On top of each other, next to each other, one inside the other, and apart.
+    CHECK(loose(R"([{"shape": "box", "size": [10, 10, 2], "part": "a"}, {"shape": "box", "size": [4, 4, 2], "at": [0, 0, 2], "part": "b"}])") == 1);
+    CHECK(loose(R"([{"shape": "box", "size": [10, 10, 2], "part": "a"}, {"shape": "box", "size": [10, 10, 2], "at": [10, 0, 0], "part": "b"}])") == 1);
+    CHECK(loose(R"([{"shape": "box", "size": [10, 10, 4], "part": "a"}, {"shape": "cylinder", "size": [4, 4, 4], "part": "b"}])") == 1);
+    CHECK(loose(R"([{"shape": "box", "size": [10, 10, 2], "part": "a"}, {"shape": "box", "size": [10, 10, 2], "at": [10.5, 0, 0], "part": "b"}])") == 2);
+    // A small foot under a large plate, and only an edge in common.
+    CHECK(loose(R"([{"shape": "cylinder", "size": [1, 1, 2], "at": [60, 60, 0], "part": "a"}, {"shape": "box", "size": [150, 150, 2], "at": [0, 0, 2], "part": "b"}])") == 1);
+    CHECK(loose(R"([{"shape": "box", "size": [10, 10, 2], "part": "a"}, {"shape": "box", "size": [10, 10, 2], "at": [10, 10, 0], "part": "b"}])") == 2);
+}
+
+// The library sometimes left out the inside of the last piece, closed and without an error.
+TEST_CASE("No piece disappears when they are joined", "[AssistantDrawing]")
+{
+    const Json rows = pieces(R"([
+        {"at": [-2, 3, 0], "shape": "box", "size": [30, 4, 5]},
+        {"at": [4, 15, 0], "round": 0.5, "shape": "cylinder", "size": [20, 0, 5], "turn": [45, 90, 90]},
+        {"at": [3, 20, 0], "corner": 2, "shape": "box", "size": [20, 30, 4], "turn": [45, 0, 30]},
+        {"at": [10, 10, 2], "hole": true, "shape": "cylinder", "size": [30, 0, 4], "taper": 100},
+        {"at": [-4, 20, 0], "points": [0, 0, 8, 0, 8, 4, 3, 6, 3, 12, 0, 12], "shape": "turned"}])");
+    for (int i = 0; i < 6; ++i) { // it depends on how the threads happen to run
+        const auto drawing = AssistantDrawing::build(rows);
+        CHECK(drawing.failed == 0);
+        CHECK(volume(drawing, 1) == Approx(5048).margin(30));
+    }
+}
+
+TEST_CASE("A result is only right with the hole in it and all of the rest", "[AssistantDrawing]")
+{
+    auto make = [](const char *text) { return TriangleMesh(AssistantDrawing::make(AssistantDrawing::Piece(pieces(text)[0])).front()); };
+    const TriangleMesh plate = make(R"([{"shape": "box", "size": [60, 60, 3]}])");
+    for (const char *height : {"5", "8", "12", "20", "30", "300"}) {
+        INFO(height);
+        const TriangleMesh drill = make((std::string(R"([{"shape": "cylinder", "at": [3, 2, -1], "size": [5, 5, )") + height + "]}]").c_str());
+        CHECK_FALSE(AssistantDrawing::is_right(plate, {&plate}, {&drill})); // not cut at all
+        const auto cut = AssistantDrawing::combine({&plate}, {&drill}, "A_NOT_B");
+        REQUIRE(cut);
+        CHECK(AssistantDrawing::is_right(*cut, {&plate}, {&drill}));
+    }
+    const TriangleMesh half = make(R"([{"shape": "box", "size": [30, 60, 3], "at": [15, 0, 0]}])");
+    CHECK_FALSE(AssistantDrawing::is_right(half, {&plate}, {})); // too much is gone
+    // Straight through a box with thin walls.
+    const auto tube = AssistantDrawing::build(pieces(R"([{"shape": "box", "size": [60, 60, 60]}, {"shape": "box", "size": [56, 56, 56], "at": [0, 0, 2], "hole": true}])"));
+    REQUIRE(tube.parts.size() == 1);
+    const TriangleMesh across = make(R"([{"shape": "cylinder", "at": [0, 0, -10], "size": [10, 10, 80], "turn": [0, 90, 0]}])");
+    CHECK_FALSE(AssistantDrawing::is_right(tube.parts[0].mesh, {&tube.parts[0].mesh}, {&across}));
+    // Everything or nothing.
+    const TriangleMesh all = make(R"([{"shape": "box", "size": [80, 80, 9], "at": [0, 0, -3]}])");
+    CHECK(AssistantDrawing::is_right(TriangleMesh(), {&plate}, {&all}));
+    CHECK_FALSE(AssistantDrawing::is_right(TriangleMesh(), {&plate}, {}));
 }

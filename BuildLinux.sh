@@ -219,13 +219,13 @@ fi
 if [ "${SLIC3R_BUILD_TYPE}" = "RelWithDebInfo" ]; then
     echo "Extracting debug symbols (RelWithDebInfo) ..."
     pushd ${ROOT}/build/src
-        if [[ -e bambu-studio ]]; then
-            objcopy --only-keep-debug bambu-studio bambu-studio.debug
-            tar -czvf ${ROOT}/build/bambu-studio.debug.tar.gz bambu-studio.debug
-            rm -f bambu-studio.debug
+        if [[ -e mosu-studio ]]; then
+            objcopy --only-keep-debug mosu-studio mosu-studio.debug
+            tar -czvf ${ROOT}/build/mosu-studio.debug.tar.gz mosu-studio.debug
+            rm -f mosu-studio.debug
             echo "done"
         else
-            echo "WARNING: build/src/bambu-studio not found, skip debug symbol extraction"
+            echo "WARNING: build/src/mosu-studio not found, skip debug symbol extraction"
         fi
     popd
 fi

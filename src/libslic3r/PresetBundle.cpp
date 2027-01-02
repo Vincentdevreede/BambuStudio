@@ -3463,6 +3463,10 @@ unsigned int PresetBundle::sync_ams_list(std::vector<std::pair<DynamicPrintConfi
         }
     }
 
+    // 同步耗材后，确保流量映射数量与最终耗材数量一致，避免切片时越界。
+    if (auto *filament_volume_map = project_config.option<ConfigOptionInts>("filament_volume_map"))
+        filament_volume_map->values.resize(this->filament_presets.size(), (int)nvtStandard);
+
     // Update ams_multi_color_filment
     update_filament_multi_color();
     update_multi_material_filament_presets();
@@ -3686,12 +3690,13 @@ Preset *PresetBundle::get_similar_printer_preset(std::string printer_model, std:
     return printer_presets.begin()->second;
 }
 
+// The AMS count and selection accessors accept an index past the printer's extruders and do nothing
+// (or return nothing) for it: the sidebar builds rows for both extruders whatever printer is selected.
 void PresetBundle::set_ams_count(int index, int ams4, int ams1)
 {
     extruder_ams_counts.resize(get_printer_extruder_count());
 
     bool valid = (0 <= index && index < extruder_ams_counts.size());
-    assert(valid && "out of bound");
     if (!valid) return;
 
     auto &counts = extruder_ams_counts[index];
@@ -3706,7 +3711,6 @@ void PresetBundle::set_ams_count(int index, int ams4, int ams1)
 std::pair<int, int> PresetBundle::get_ams_count(int index)
 {
     bool valid = (0 <= index && index < extruder_ams_counts.size());
-    assert(valid && "out of bound");
     if (!valid) return {0, 0};
 
     auto &counts = extruder_ams_counts[index];
@@ -3717,7 +3721,6 @@ ExtruderAmsSelection *PresetBundle::get_ams_selection(int index)
 {
     extruder_ams_selections.resize(get_printer_extruder_count());
     const bool valid = 0 <= index && index < static_cast<int>(extruder_ams_selections.size());
-    assert(valid && "out of bound");
     return valid ? &extruder_ams_selections[index] : nullptr;
 }
 
@@ -5146,6 +5149,9 @@ DynamicPrintConfig PresetBundle::full_fff_config(bool apply_extruder, std::optio
     if (filament_volume_maps.size() != num_filaments) {
         filament_volume_maps.resize(num_filaments, nvtStandard);
     }
+    // 将补齐后的流量映射写回配置，确保后续切片使用一致的数据。
+    if (filament_volume_map_opt)
+        filament_volume_map_opt->values = filament_volume_maps;
 
     auto* extruder_diameter = dynamic_cast<const ConfigOptionFloatsNullable*>(out.option("nozzle_diameter"));
     // Collect the "compatible_printers_condition" and "inherits" values over all presets (print, filaments, printers) into a single vector.

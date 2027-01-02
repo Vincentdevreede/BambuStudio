@@ -23902,3 +23902,21 @@ msgstr "Ce trebuie făcut cu acest logo?"
 
 #~ msgid "Reduces prime waste and prints faster. May cause slight color mixing or small surface defects."
 #~ msgstr "Reduce risipa de material brut și imprimă mai rapid. Poate cauza o ușoară amestecare a culorilor sau mici defecte de suprafață."
+
+msgid "The links in the old text go away."
+msgstr "Linkurile din textul vechi dispar."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Dacă se lucrează în pași, fiecare pas următor trimite din nou aceleași tipuri de date."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Doar culorile pictate diferă de acest filament. Asistentul nu le poate modifica."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "piesele negative se pierd, deci găurile lor se închid"
+
+msgid "painted colours stay"
+msgstr "culorile pictate rămân"
+
+msgid "%s could not be made simpler."
+msgstr "%s nu a putut fi simplificat."

@@ -142,6 +142,7 @@ protected:
     virtual std::string    executable() const   = 0; // name of the program, for example claude
     virtual Args           locations() const    = 0; // absolute paths where it can be, next to PATH
     virtual Args           environment_keys() const = 0; // extra variables this tool needs
+    virtual std::map<std::string, std::string> environment_values() const { return {}; } // and what some always are
     virtual std::string    install_hint() const = 0;
     // Short calls that must succeed before the request itself is sent, such as a login check.
     virtual size_t         checks() const = 0;
@@ -157,7 +158,7 @@ protected:
     virtual std::vector<AssistantLimit> read_limits(const std::string &out) const = 0;
 
     std::string        file(const char *leaf) const { return AssistantProcess::text(m_workspace / leaf); }
-    const std::string &instructions() const { return m_instructions; }
+    const std::string &instructions() const { return m_instructions; } // also as instructions.txt in the workspace
     const std::string &photo() const { return m_photo; } // also as photo.jpg in the workspace
 
     const AssistantOptions &options() const { return m_options; }
@@ -310,6 +311,7 @@ private:
         if (m_exe.empty())
             finish(AssistantReply::failure(assistant_text("%s CLI not found. %s", {name(), install_hint()}), AssistantProblem::NotInstalled));
         else if (!make_workspace() || !write(m_workspace / "request.txt", input) || !write(m_workspace / "schema.json", contract) ||
+                 (mode == Mode::Ask && !write(m_workspace / "instructions.txt", m_instructions)) ||
                  (mode == Mode::Ask && !m_photo.empty() && !write(m_workspace / "photo.jpg", m_photo)))
             finish(AssistantReply::failure(assistant_text("Cannot write temporary files.")));
         else if (!launch())
@@ -348,6 +350,9 @@ private:
         const auto old = fs::file_time_type::clock::now() - std::chrono::hours(24);
         for (fs::directory_iterator it(temp, error), end; !swept && !error && it != end; it.increment(error)) {
             std::error_code ignored;
+            // Most of these are of other programs, and their names do not have to be valid Unicode.
+            static const auto prefix = fs::path(workspace_prefix).native();
+            if (it->path().filename().native().compare(0, prefix.size(), prefix) != 0) continue;
             const std::string name = AssistantProcess::text(it->path().filename());
             if (!is_workspace_name(name) || !it->is_directory(ignored)) continue;
             const bool day_old = it->last_write_time(ignored) < old && !ignored;
@@ -401,7 +406,7 @@ private:
                   "NODE_EXTRA_CA_CERTS", "SSL_CERT_FILE", "SSL_CERT_DIR"};
 #endif
         for (auto &key : environment_keys()) keys.push_back(key);
-        std::map<std::string, std::string> values;
+        std::map<std::string, std::string> values = environment_values();
         for (const auto &key : keys)
             if (auto value = AssistantProcess::variable(key.c_str()); !value.empty()) values[key] = value;
 #ifdef _WIN32

@@ -68,6 +68,11 @@ static int fake_cli(const fs::path &self, const std::vector<std::string> &args)
     for (int file = 3; file < 256; ++file)
         if (fcntl(file, F_GETFD) != -1) call["files"] = call["files"].get<int>() + 1;
 #endif
+    for (size_t i = 0; i + 1 < args.size(); ++i)
+        if (args[i] == "--system-prompt-file") {
+            std::ifstream file(AssistantProcess::path(args[i + 1]), std::ios::binary);
+            call["instructions"] = std::string(std::istreambuf_iterator<char>(file), {});
+        }
     const std::string first = args.empty() ? "" : args[0];
     const std::string step  = first == "auth" || first == "login" ? "login" : first == "features" ? "features" : first == "debug" ? "models" : first == "app-server" || (args.size() > 1 && args[1] == "/usage") ? "usage" : "ask";
     if (step == "ask") call["stdin"] = std::string(std::istreambuf_iterator<char>(std::cin), {});
@@ -196,6 +201,10 @@ TEST_CASE("Descriptions made elsewhere can be read", "[info]")
     CHECK(to_text("5 &unknown; & 6 &#0;") == "5 &unknown; & 6");
     CHECK(has_picture("<p><IMG src='a'></p>"));
     CHECK(!has_picture("<p>img</p>"));
+    CHECK(has_link("<p>See <A href='https://example.com'>the manual</A></p>"));
+    CHECK(has_link("<iframe src='a'></iframe>"));
+    CHECK(!has_link("<abbr>a</abbr><article>a href</article><p>a</p>")); // other names that start the same
+    CHECK(has_link("text <a"));
     CHECK(to_text("<p>x<img src=\"data:image/png;base64,AAAA\"></p>") == "x[picture]");
 }
 
@@ -251,6 +260,13 @@ TEST_CASE("Conversations are kept and opened again", "[assistant]")
     CHECK(history.last_about(second.u8string()) == "1100000000000");
     CHECK(history.last_about((folder / "Anders.3mf").u8string()).empty());
     CHECK(history.last_about("").empty());
+    // So that a window notices that another one wrote or deleted it.
+    const auto kept = history.written("1100000000000");
+    REQUIRE(kept);
+    used("1100000000000", 3);
+    CHECK(history.written("1100000000000") != kept);
+    CHECK_FALSE(history.written("1199999999999"));
+    CHECK_FALSE(history.written("../1100000000000"));
     REQUIRE(history.remove("1100000000000"));
     REQUIRE(history.remove("1100000000001"));
 
@@ -391,7 +407,7 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     Json many = Json::parse(good_reply);
     for (int i = 0; i < 40; ++i) many["actions"].push_back(many["actions"][0]);
     CHECK_FALSE(normalize_assistant_reply(many).error.empty());
-    for (const char *key : {"type", "objects", "parts", "setting", "value", "x", "y", "z", "variant"}) {
+    for (const char *key : {"type", "objects", "parts", "setting", "value"}) {
         INFO(key);
         Json missing = Json::parse(good_reply);
         missing["actions"][0].erase(key);
@@ -434,7 +450,7 @@ TEST_CASE("Claude answers through the structured output", "[assistant]")
     CHECK(calls[1]["stdin"] == data);
     const Json args = calls[1]["args"];
     // Quoting survives: the schema and the empty tool list arrive as single arguments.
-    CHECK(contains(args, AssistantProvider::contract));
+    CHECK(contains(args, AssistantProvider::short_contract()));
     const auto tools = std::find(args.begin(), args.end(), "--tools");
     REQUIRE(tools != args.end());
     CHECK(*(tools + 1) == "");
@@ -597,6 +613,24 @@ TEST_CASE("A photo goes along with one question", "[assistant]")
         ask_with(provider, {});
         CHECK_FALSE(contains(tool.calls()[5]["args"], "--image"));
     }
+}
+
+TEST_CASE("Instructions can be longer than a command line", "[assistant]")
+{
+    std::string instructions = "First \"line\"\n\xC3\xA9 \\";
+    while (instructions.size() < 100000) instructions += " more words";
+    FakeTool          claude_tool("claude", claude_ok()), codex_tool("codex", codex({{"reply", good_reply}}));
+    ClaudeCliProvider claude_provider(AssistantProcess::text(claude_tool.exe));
+    CodexCliProvider  codex_provider(AssistantProcess::text(codex_tool.exe));
+    for (AssistantProvider *provider : std::initializer_list<AssistantProvider *>{&claude_provider, &codex_provider}) {
+        provider->start(instructions, "{}", {});
+        const AssistantReply reply = wait(*provider);
+        CHECK(reply.error == "");
+        CHECK(reply.content == good_content);
+        CHECK(workspaces() == 0);
+    }
+    CHECK((claude_tool.calls()[1]["instructions"] == instructions));
+    CHECK((codex_tool.calls()[2]["stdin"] == instructions + "\n{}"));
 }
 
 #ifdef _WIN32
@@ -1116,6 +1150,89 @@ TEST_CASE("Colours get their usual name", "[AssistantProvider]")
         INFO(code);
         CHECK(colour_name(code) == name);
     }
+}
+
+TEST_CASE("What a setting is goes apart from its value", "[AssistantProvider]")
+{
+    using Json    = nlohmann::json;
+    Json settings = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"default", "2"}, {"value", "4"}}}, {"rare", {{"value", "0"}}}};
+    const Json info = take_setting_info(settings);
+    CHECK(settings == Json{{"wall_loops", "4"}, {"rare", "0"}});
+    CHECK(info == Json{{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"default", "2"}}}, {"rare", Json::object()}});
+    // Another value leaves the fixed part as it was, or the cache of the provider would not hold. One at its default is not sent.
+    Json other = {{"wall_loops", {{"name", "Walls"}, {"min", 0}, {"per_part", true}, {"default", "2"}, {"value", "2"}}}, {"rare", {{"value", "1"}}}};
+    CHECK(take_setting_info(other) == info);
+    CHECK(other == Json{{"rare", "1"}});
+    Json none = Json::object();
+    CHECK(take_setting_info(none) == Json::object());
+}
+
+TEST_CASE("Only what is mostly empty can be left out of an answer", "[AssistantProvider]")
+{
+    using Json        = nlohmann::json;
+    const Json schema = Json::parse(AssistantProvider::short_contract()), &action = schema["properties"]["actions"]["items"];
+    CHECK(action["properties"].size() == 10);
+    CHECK(action["required"] == Json{"type", "objects", "parts", "setting", "value"});
+    CHECK(action["properties"]["pieces"]["items"]["required"] == Json{"shape", "size", "at"});
+
+    auto reply = [](const Json &action) { return normalize_assistant_reply({{"answer", "ok"}, {"direct", true}, {"actions", {action}}, {"next", ""}}); };
+    const Json shortest = {{"type", "set"}, {"objects", {1}}, {"parts", Json::array()}, {"setting", "wall_loops"}, {"value", "3"}};
+    const auto read     = reply(shortest);
+    REQUIRE(read.error.empty());
+    CHECK(read.content["actions"][0]["x"] == 0);
+    CHECK(read.content["actions"][0]["variant"] == 0);
+    for (const char *key : {"type", "objects", "parts", "setting", "value"}) {
+        Json without = shortest;
+        without.erase(key);
+        CHECK(!reply(without).error.empty());
+    }
+}
+
+TEST_CASE("The limits of a filament setting stay with its value", "[AssistantProvider]")
+{
+    using Json    = nlohmann::json;
+    Json profiles = {{{"profile", "PLA"}, {"settings", {{"temp", {{"name", "Nozzle"}, {"unit", "C"}, {"min", 190}, {"value", "220"}}}}}},
+                     {{"profile", "PETG"}, {"settings", {{"temp", {{"name", "Nozzle"}, {"unit", "C"}, {"min", 220}, {"value", "250"}}}, {"fan", {{"name", "Fan"}, {"value", "1"}}}}}}};
+    CHECK(take_filament_info(profiles) == Json{{"temp", {{"name", "Nozzle"}, {"unit", "C"}}}, {"fan", {{"name", "Fan"}}}});
+    CHECK(profiles[0]["settings"] == Json{{"temp", {{"min", 190}, {"value", "220"}}}});
+    CHECK(profiles[1]["settings"] == Json{{"temp", {{"min", 220}, {"value", "250"}}}, {"fan", {{"value", "1"}}}});
+}
+
+TEST_CASE("A copy of an object is only told by where it is", "[AssistantProvider]")
+{
+    using Json = nlohmann::json;
+    auto cube  = [](int index, const char *name, double x, bool selected) {
+        return Json{{"index", index}, {"name", name}, {"plate", 1}, {"position_mm", {x, 5}}, {"instances", 1}, {"size_mm", {10, 10, 10}},
+                    {"parts", {{{"index", 0}, {"name", "Cube"}, {"solid", true}, {"selected", selected}, {"slot", 1}, {"slots", {1}}}}}};
+    };
+    Json objects = {cube(0, "Cube", 10, false), cube(1, "Cube", 30, false), cube(2, "Other", 50, false), cube(3, "Cube", 70, true)};
+    objects.push_back(cube(4, "Cube", 90, false));
+    objects[4]["parts"][0]["slots"] = {1, 2}; // painted
+    objects[4]["instances"]         = 2;
+    shorten_objects(objects);
+    CHECK(objects[0] == Json{{"index", 0}, {"name", "Cube"}, {"plate", 1}, {"position_mm", {10, 5}}, {"size_mm", {10, 10, 10}}, {"parts", {{{"index", 0}, {"name", "Cube"}, {"slot", 1}}}}});
+    CHECK(objects[1] == Json{{"index", 1}, {"same_as", 0}, {"position_mm", {30, 5}}});
+    CHECK(objects[2] == Json{{"index", 2}, {"same_as", 0}, {"name", "Other"}, {"position_mm", {50, 5}}});
+    CHECK(objects[3]["parts"][0]["selected"] == true); // what "this" means has to stay clear
+    CHECK(!objects[4].contains("same_as"));
+    CHECK(objects[4]["parts"][0]["slots"] == Json{1, 2});
+    CHECK(objects[4]["instances"] == 2);
+
+    Json checks = {{{"object", 0}, {"overhang_mm2", 3}}, {{"object", 1}, {"overhang_mm2", 3}}, {{"object", 2}, {"overhang_mm2", 4}}};
+    shorten_checks(checks);
+    CHECK(checks == Json{{{"object", 0}, {"overhang_mm2", 3}}, {{"object", 1}, {"same_as", 0}}, {{"object", 2}, {"overhang_mm2", 4}}});
+}
+
+TEST_CASE("Of an earlier print only what is different now goes along", "[AssistantProvider]")
+{
+    using Json = nlohmann::json;
+    Json log   = {{{"note", "good"}, {"settings", {{"walls", "2"}, {"infill", "15%"}}}, {"filaments", {{{"name", "PLA"}, {"settings", {{"temp", "220"}, {"bed", "60"}}}}, {{"name", "Gone"}, {"settings", {{"temp", "220"}}}}, {{"name", "PETG"}}}}}};
+    shorten_log(log, {{"walls", "3"}, {"infill", "15%"}}, {{"PLA", {{"temp", "220"}, {"bed", "55"}}}}, {{"infill", "10%"}, {"seam", "back"}});
+    CHECK(log[0]["not_recorded"] == Json{"seam"}); // or it would seem to be the same as now
+    CHECK(log[0]["settings"] == Json{{"walls", "2"}});
+    CHECK(log[0]["filaments"][0]["settings"] == Json{{"bed", "60"}});
+    CHECK(log[0]["filaments"][1]["settings"] == Json{{"temp", "220"}});
+    CHECK(log[0]["note"] == "good");
 }
 
 TEST_CASE("Only a complete hex code is a colour", "[AssistantProvider]")

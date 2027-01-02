@@ -23879,3 +23879,21 @@ msgstr "Apa yang harus dilakukan dengan logo ini?"
 
 #~ msgid "Reduces prime waste and prints faster. May cause slight color mixing or small surface defects."
 #~ msgstr "Mengurangi limbah pembersihan dan mencetak lebih cepat. Dapat menyebabkan sedikit pencampuran warna atau cacat permukaan kecil."
+
+msgid "The links in the old text go away."
+msgstr "Tautan dalam teks lama akan hilang."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Jika bekerja secara bertahap, setiap langkah berikutnya mengirim lagi jenis data yang sama."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Hanya warna yang dicat yang berbeda dari filamen ini. Asisten tidak dapat mengubahnya."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "bagian negatif akan hilang, sehingga lubangnya tertutup"
+
+msgid "painted colours stay"
+msgstr "warna yang dicat tetap ada"
+
+msgid "%s could not be made simpler."
+msgstr "%s tidak dapat disederhanakan."

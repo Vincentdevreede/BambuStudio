@@ -23890,3 +23890,21 @@ msgstr "Cần làm gì với logo này?"
 
 #~ msgid "Reduces prime waste and prints faster. May cause slight color mixing or small surface defects."
 #~ msgstr "Giảm lãng phí vật liệu đùn mồi và in nhanh hơn. Có thể gây lẫn màu nhẹ hoặc các khuyết tật nhỏ trên bề mặt."
+
+msgid "The links in the old text go away."
+msgstr "Các liên kết trong nội dung cũ sẽ mất."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Nếu làm việc theo từng bước, mỗi bước tiếp theo sẽ gửi lại cùng loại dữ liệu."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Chỉ các màu đã tô khác với sợi nhựa này. Trợ lý không thể thay đổi các màu đó."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "các phần âm sẽ mất, nên lỗ của chúng sẽ đóng lại"
+
+msgid "painted colours stay"
+msgstr "các màu đã tô vẫn giữ nguyên"
+
+msgid "%s could not be made simpler."
+msgstr "Không thể đơn giản hóa %s."

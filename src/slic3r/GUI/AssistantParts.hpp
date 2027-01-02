@@ -35,14 +35,15 @@ inline void replace_mesh(ModelVolume &part, TriangleMesh &&mesh)
 // How many triangles stay of this many. A very small model would lose its shape.
 inline size_t simplified(size_t triangles, double percent) { return triangles < 100 ? triangles : std::max<size_t>(50, size_t(std::llround(triangles * percent / 100))); }
 
-inline void simplify(ModelVolume &part, double percent)
+// Empty if nothing changes.
+inline indexed_triangle_set simplified(const TriangleMesh &mesh, double percent, const std::function<void()> &check, const std::function<void(int)> &progress)
 {
-    const size_t wanted = simplified(part.mesh().facets_count(), percent);
-    if (wanted >= part.mesh().facets_count()) return;
-    indexed_triangle_set shape = part.mesh().its;
+    const size_t wanted = simplified(mesh.facets_count(), percent);
+    if (wanted >= mesh.facets_count()) return {};
+    indexed_triangle_set shape = mesh.its;
     float                error = std::numeric_limits<float>::max();
-    its_quadric_edge_collapse(shape, uint32_t(wanted), &error);
-    if (!shape.indices.empty()) replace_mesh(part, TriangleMesh(std::move(shape)));
+    its_quadric_edge_collapse(shape, uint32_t(wanted), &error, check, progress);
+    return shape;
 }
 
 // Every triangle becomes four, and corners become round. Returns false if the model has errors.

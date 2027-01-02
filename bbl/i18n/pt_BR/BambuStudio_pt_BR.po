@@ -28173,3 +28173,21 @@ msgstr "O que deve ser feito com este logotipo?"
 
 #~ msgid "⌥+Left mouse button"
 #~ msgstr "+Botão esquerdo do mouse"
+
+msgid "The links in the old text go away."
+msgstr "Os links do texto antigo serão perdidos."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Se o trabalho for feito em etapas, cada etapa seguinte envia novamente os mesmos tipos de dados."
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "Somente as cores pintadas diferem deste filamento. O assistente não pode alterá-las."
+
+msgid "negative parts are lost, so their holes close"
+msgstr "as peças negativas são perdidas, então seus furos se fecham"
+
+msgid "painted colours stay"
+msgstr "as cores pintadas permanecem"
+
+msgid "%s could not be made simpler."
+msgstr "Não foi possível simplificar %s."

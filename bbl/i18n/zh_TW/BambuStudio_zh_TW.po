@@ -31884,3 +31884,21 @@ msgstr "要如何處理這個標誌？"
 
 #~ msgid "Start the application"
 #~ msgstr "啟動應用程式"
+
+msgid "The links in the old text go away."
+msgstr "原文字中的連結將會消失。"
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "如果分步進行，之後的每一步都會再次傳送同類資料。"
+
+msgid "Only painted colours differ from this filament. The assistant cannot change those."
+msgstr "只有塗色部分的顏色與此線材不同。助理無法更改塗色。"
+
+msgid "negative parts are lost, so their holes close"
+msgstr "負零件將會遺失，因此其孔洞會閉合"
+
+msgid "painted colours stay"
+msgstr "塗色保持不變"
+
+msgid "%s could not be made simpler."
+msgstr "無法簡化 %s。"

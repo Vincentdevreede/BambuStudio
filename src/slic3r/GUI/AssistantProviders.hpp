@@ -188,6 +188,8 @@ public:
 protected:
     std::string  executable() const override { return "claude"; }
     Args         environment_keys() const override { return {"CLAUDE_CONFIG_DIR", "CLAUDE_CODE_GIT_BASH_PATH"}; }
+    // An answer that does not fit the contract is written again, unseen, up to five times by default.
+    std::map<std::string, std::string> environment_values() const override { return {{"MAX_STRUCTURED_OUTPUT_RETRIES", "2"}}; }
 #ifdef _WIN32
     Args         locations() const override { return {AssistantProcess::variable("USERPROFILE") + "\\.local\\bin\\claude.exe"}; }
 #else
@@ -226,8 +228,9 @@ protected:
         Args args{"-p"};
         if (photo().empty()) args.insert(args.end(), {"--output-format", "json"});
         else args.insert(args.end(), {"--verbose", "--input-format", "stream-json", "--output-format", "stream-json"});
-        args.insert(args.end(), {"--json-schema", contract, "--tools", "", "--restricted", "--safe-mode",
-                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt", instructions()});
+        // The instructions go in a file: a command line on Windows holds 32767 characters, and they alone come close to that.
+        args.insert(args.end(), {"--json-schema", short_contract(), "--tools", "", "--restricted", "--safe-mode",
+                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--system-prompt-file", file("instructions.txt")});
         if (!options().model.empty()) args.insert(args.end(), {"--model", options().model});
         if (!options().effort.empty()) args.insert(args.end(), {"--effort", options().effort});
         return args;
