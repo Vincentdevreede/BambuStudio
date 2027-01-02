@@ -7753,7 +7753,8 @@ void PlateData::parse_filament_info(GCodeProcessorResult *result)
 
             // store metadata info
             for (auto item : metadata_item_map) {
-                BOOST_LOG_TRIVIAL(info) << "bbs_3mf: save key= " << item.first << ", value = " << item.second;
+                // Only the start of a long one, such as the drawings of the assistant.
+                BOOST_LOG_TRIVIAL(info) << "bbs_3mf: save key= " << item.first << ", value = " << item.second.substr(0, 300) << (item.second.size() > 300 ? "... (" + std::to_string(item.second.size()) + ")" : "");
                 stream << " <" << METADATA_TAG << " name=\"" << item.first << "\">"
                        << xml_escape(item.second) << "</" << METADATA_TAG << ">\n";
             }
