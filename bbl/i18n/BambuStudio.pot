@@ -22430,3 +22430,9 @@ msgstr ""
 
 msgid "Bambu Studio asks you something first"
 msgstr ""
+
+msgid "The links in the old text go away."
+msgstr ""
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr ""

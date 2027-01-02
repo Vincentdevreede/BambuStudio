@@ -6,6 +6,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -122,6 +123,15 @@ public:
         for (const auto &turn : chat["conversation"])
             if (!text(turn, "from") || !text(turn, "text")) return nullptr;
         return chat;
+    }
+
+    // When it was last written, to notice that another window did that. Nothing if it is not there.
+    std::optional<std::filesystem::file_time_type> written(const std::string &id) const
+    {
+        std::error_code error;
+        if (!is_id(id)) return {};
+        const auto time = std::filesystem::last_write_time(file(id), error);
+        return error ? std::nullopt : std::make_optional(time);
     }
 
     bool remove(const std::string &id) const

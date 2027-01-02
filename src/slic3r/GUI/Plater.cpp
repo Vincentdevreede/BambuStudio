@@ -25100,6 +25100,8 @@ int Plater::load_project(wxString const &filename2,
     }
     else
         m_loading_project = true;
+    ++assistant_project_loads;
+    ScopeGuard loaded([] { --assistant_project_loads; });
 
     m_only_gcode = false;
     m_exported_file = false;

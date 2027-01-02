@@ -26199,3 +26199,9 @@ msgstr "Bambu Studio спершу щось запитує"
 
 #~ msgid "tree"
 #~ msgstr "tree"
+
+msgid "The links in the old text go away."
+msgstr "Посилання зі старого тексту зникнуть."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Якщо робота виконується кроками, кожен наступний крок знову надсилає ті самі види даних."

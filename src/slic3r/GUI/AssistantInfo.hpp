@@ -99,12 +99,16 @@ inline std::string unescaped(const std::string &text)
     return plain;
 }
 
-inline bool has_picture(const std::string &html)
+inline bool has_tag(const std::string &html, const std::string &name)
 {
     std::string lower = html;
     std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char c) { return char(std::tolower(c)); });
-    return lower.find("<img") != std::string::npos;
+    for (size_t at = lower.find("<" + name); at != std::string::npos; at = lower.find("<" + name, at + 1))
+        if (at + name.size() + 1 >= lower.size() || !std::isalnum((unsigned char) lower[at + name.size() + 1])) return true;
+    return false;
 }
+inline bool has_picture(const std::string &html) { return has_tag(html, "img") || has_tag(html, "video"); }
+inline bool has_link(const std::string &html) { return has_tag(html, "a") || has_tag(html, "iframe"); }
 
 inline std::string to_text(const std::string &html)
 {

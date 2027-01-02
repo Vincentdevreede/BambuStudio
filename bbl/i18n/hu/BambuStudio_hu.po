@@ -28082,3 +28082,9 @@ msgstr "A Bambu Studio előbb kérdez valamit"
 
 #~ msgid "⌥+Left mouse button"
 #~ msgstr "⌥+Bal egérgomb"
+
+msgid "The links in the old text go away."
+msgstr "A régi szövegben lévő hivatkozások eltűnnek."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Ha lépésekben dolgozik, minden további lépés ismét ugyanolyan típusú adatokat küld."

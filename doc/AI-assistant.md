@@ -56,7 +56,7 @@ When you open a saved project, the conversation about it that you used last come
 pencil and asked something in it, that is the one that comes back, and the older ones stay under the clock. A new conversation in
 which you asked nothing is not kept. Moving the project file is no problem, as long as it keeps its name. If you save under another
 name, the conversation goes along with the new file. The conversation itself is never in the project file, so you do not share it
-when you share the project.
+when you share the project. If you go on with the same conversation in two windows, each keeps its own version.
 
 - **Model**: for Codex the list comes from the CLI (`codex debug models`). For Claude these are fixed names that follow
   the newest version. *Default* leaves the choice to the CLI.
@@ -145,7 +145,8 @@ An empty conversation starts with a few buttons. **Design something** waits for 
 plate, little contact with the plate, overhangs without support and a filament that does not suit the plate. **Faster**,
 **Stronger** and **Nicer** slice a few variants for that goal, so you can compare them. Nothing changes until you choose one.
 
-**Filament settings** belong to the filament profile, so they count for every slot with that profile. The nozzle
+**Filament settings** belong to the filament profile, so they count for every slot with that profile, and
+a setting that has a value per nozzle gets the same value for all of them. The nozzle
 temperature stays within the range of the filament, and the bed at most 25 °C below or 15 °C above the saved profile. The
 change is not saved in the profile: you do that yourself, as after a change by hand. Bambu Studio keeps unsaved changes of
 one filament profile at a time, so save or discard those before you change another one.
@@ -262,7 +263,9 @@ Saved instructions stay on this computer. Only the one you choose and send is sh
 When an answer cannot be carried out, the same question goes to the same provider once more, with that answer, the reason and the
 photo if there was one.
 
-When the assistant works in steps, every step sends the same kinds of data again, with the project as it has become. Stop ends that.
+When the assistant works in steps, every step sends the same kinds of data again, with the project as it has become. Stop ends that,
+and so does choosing the other provider: that one only gets something after your next question. The texts of the Project tab go along with
+every step if you asked the question there, also if you look at another tab in the meantime.
 
 Pictures of the plate only go along if you switched on **Let the assistant see the plate**. They show the objects on the current plate and
 nothing else of the screen, and they are not kept.
@@ -287,6 +290,7 @@ that.
   work such as painting, and a change while another window of Bambu Studio is open.
 - The provider decides whether your question asks for a change. A text in a project could try to mislead it, so look at what was
   carried out: the panel always shows it. Nothing the assistant can do leaves the project: it cannot print or save.
+- Codex adds the names of your own skills, and the text of a global `AGENTS.md` if you have one, to what it sends itself. They cannot do anything here.
 - Claude gets no tools, MCP servers or user settings. For Codex the shell, apps, plugins, browser, subagents and web search
   are switched off, and the sandbox stays read-only.
 - The process gets a fixed list of environment variables, so no API keys or tokens of other programs. Proxy settings are

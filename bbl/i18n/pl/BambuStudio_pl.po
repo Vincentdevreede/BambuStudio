@@ -28128,3 +28128,9 @@ msgstr "Bambu Studio najpierw o coś pyta"
 
 #~ msgid "⌥+Mouse wheel"
 #~ msgstr "⌥+Kółko myszy"
+
+msgid "The links in the old text go away."
+msgstr "Linki ze starego tekstu znikną."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Jeśli praca odbywa się krokami, każdy kolejny krok ponownie wysyła te same rodzaje danych."

@@ -24473,3 +24473,9 @@ msgstr "Bambu Studio se tě nejdřív na něco ptá"
 #~ msgstr ""
 #~ "Proč se chlazení liší\n"
 #~ "Vnější stěny a mosty chladnou nejrychleji, zatímco silné vnitřní části zůstávají teplejší—geometrie, proudění vzduchu a dráha nástroje mají vliv, což simulace vizualizuje."
+
+msgid "The links in the old text go away."
+msgstr "Odkazy ve starém textu zmizí."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Pokud se pracuje v krocích, každý další krok znovu odešle stejné druhy dat."
