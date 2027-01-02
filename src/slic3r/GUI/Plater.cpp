@@ -28871,6 +28871,17 @@ int Plater::export_3mf(const boost::filesystem::path& output_path, SaveStrategy 
                                 << " kept_stored=" << (steps_meta.has_qualified && !assembly_steps_version_needs_recompute(steps_meta.version));
     }
 
+    // What the assistant drew goes along in a file of the user, so that it can still change that later, but not in what is printed.
+    const auto model_info = p->model.model_info;
+    ScopeGuard info_back([this, model_info] { p->model.model_info = model_info; });
+    const bool to_print = (strategy & SaveStrategy::SkipModel) || (strategy & SaveStrategy::SkipAuxiliary);
+    if (const auto drawings = to_print ? std::optional<std::string>("") : assistant_drawings ? assistant_drawings() : std::nullopt;
+        drawings && (model_info || !drawings->empty())) {
+        p->model.model_info = model_info ? std::make_shared<ModelInfo>(*model_info) : std::make_shared<ModelInfo>();
+        if (drawings->empty()) p->model.model_info->metadata_items.erase(assistant_drawings_key);
+        else p->model.model_info->metadata_items[assistant_drawings_key] = *drawings;
+    }
+
     bool store_result = Slic3r::store_bbs_3mf(store_params);
     // reset designed info
     if (!has_design_info)

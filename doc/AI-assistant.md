@@ -52,6 +52,12 @@ The clock next to it shows **earlier conversations**. They are kept on this comp
 folder of the app, without photos. The last 50 stay, and you can delete one or all of them. When you open one again, you can read
 it and continue with it; changes from back then can no longer be restored. It only goes to a provider with your next question.
 
+When you open a saved project, the conversation about it that you used last comes back by itself. If you started a new one with the
+pencil and asked something in it, that is the one that comes back, and the older ones stay under the clock. A new conversation in
+which you asked nothing is not kept. Moving the project file is no problem, as long as it keeps its name. If you save under another
+name, the conversation goes along with the new file. The conversation itself is never in the project file, so you do not share it
+when you share the project.
+
 - **Model**: for Codex the list comes from the CLI (`codex debug models`). For Claude these are fixed names that follow
   the newest version. *Default* leaves the choice to the CLI.
 - **Effort**: from low (fast) to maximum (slow, and counts more towards your limit).
@@ -115,10 +121,25 @@ photo. The assistant describes the model as solid and hollow pieces: blocks, cyl
 turned profiles and text. The app makes them into one object, with a closed part for everything you would name, such as the
 flower, the stem and each leaf. You can select, colour, rename or remove such a part yourself. Ask for it if you want more
 parts, such as every petal. After that you can ask for changes, such as "make the petals blue and a bit larger". Parts that
-you removed stay away, and names, filaments and settings of parts come along. This works for what was drawn since the
-project was opened; after that it is an ordinary object. It also no longer works if you moved or changed the shape of a
+you removed stay away, and names, filaments and settings of parts come along. The pieces of the drawing are saved in the project
+file, so this also works after you open the project again, on another computer too. It no longer works if you moved or changed the shape of a
 part, because drawing it again would undo that; click Restore or Ctrl+Z first. A drawing holds at most 80 pieces, so it suits simple and stylised models better than lifelike figures.
 Look at it before you print it: the assistant can be wrong about sizes.
+
+**Work in steps.** Some things are not right in one go, such as a mug that has to hold 300 ml, or a print that has to be done within
+an hour and a half. The assistant then works in steps of its own accord, but only when it has to see
+the result before it can know whether it is good. An ordinary change, a question or a simple drawing takes one step. For something of which
+several sizes or parts depend on each other it first gives a plan, with the sizes, the strength and how it prints. Then it draws, slices
+if needed, looks at the result and improves what is not good yet. It only checks the looks of a drawing when it can see the plate. Under **Next step** you read what it is going to do. It goes on by itself, until the
+goal is reached or another step no longer makes it better. Only as a brake it always stops after 20 steps. **Stop** ends it at any time; what was already done stays. **Restore** takes back the last change,
+**Restore everything** all of them since your question. After Stop you can just type what it should do, such as "go on, but keep the
+handle". Every step counts as a question for your subscription. For more thinking per step, choose a higher effort.
+
+**Let the assistant see the plate.** With this option below the input box, four pictures of the current plate go along with every question and
+every step: at an angle, from above, from the front and from the right. Then it can judge the shape of a drawing and not only its
+numbers. The option is off until you switch it on, and it is remembered. A question with a photo of your own goes without these pictures.
+
+While the assistant slices, Bambu Studio can ask something first. The panel tells you when it waits for your answer.
 
 An empty conversation starts with a few buttons. **Design something** waits for your description. **Check before printing** looks for problems such as objects outside the
 plate, little contact with the plate, overhangs without support and a filament that does not suit the plate. **Faster**,
@@ -228,7 +249,7 @@ conversation already contains.
 
 Only after Send or Enter, and only with the chosen provider: your question, the current conversation and model data (names,
 sizes, positions, selection, filaments with their name, colour, settings and price, printer and process profile, print settings, names of
-available profiles, pauses, the pieces of models that the assistant drew, a measurement of overhangs and bed contact, and slicing statistics with warnings), and
+available profiles, pauses, the pieces of models that the assistant drew, also when they come from the project file you opened, a measurement of overhangs and bed contact, and slicing statistics with warnings), and
 the matching entries of the print log if you allow that. No mesh files.
 
 The texts of the Project tab go along with a question you ask in that tab. In the other tabs only whether they are filled in goes along.
@@ -240,6 +261,11 @@ Saved instructions stay on this computer. Only the one you choose and send is sh
 
 When an answer cannot be carried out, the same question goes to the same provider once more, with that answer, the reason and the
 photo if there was one.
+
+When the assistant works in steps, every step sends the same kinds of data again, with the project as it has become. Stop ends that.
+
+Pictures of the plate only go along if you switched on **Let the assistant see the plate**. They show the objects on the current plate and
+nothing else of the screen, and they are not kept.
 
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
 into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention
@@ -344,6 +370,12 @@ In the app, with a copy of a project and a separate `--datadir`:
     fill in the page, check all four texts and click Restore. Ask the same in Prepare: the Project tab opens by itself. Click Edit
     on the page and ask for another text: it says that you have to save or cancel first. Save the project, open it again and
     check the texts.
+16. Switch on Let the assistant see the plate and ask for a mug of 300 ml with a handle: first a plan, then a drawing, then a check, without
+    a click in between. Ask for a shorter print time and press Stop after the first change: nothing more happens. Ask for two small
+    improvements one after the other and click Restore everything. Do the same with the option switched off.
+17. Draw a flower, save the project, close the app, move the file and open it: the conversation is back. Ask for larger petals.
+    Start a new conversation, ask something and open the project again: now the new one is back. Save with the panel closed, open
+    the project again and ask for another change of the flower. Start a new project: the conversation is empty.
 
 ## Limits
 

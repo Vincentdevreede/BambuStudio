@@ -23066,6 +23066,27 @@ msgstr "Gambar dalam teks lama akan hilang."
 msgid "The Project tab needs both a model name and a description."
 msgstr "Tab Proyek memerlukan nama model dan deskripsi."
 
+msgid "Let the assistant see the plate"
+msgstr "Biarkan asisten melihat pelat"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "Empat gambar pelat ikut dikirim bersama pertanyaan agar asisten dapat menilai bentuknya. Pertanyaan dengan fotomu sendiri dikirim tanpa gambar itu."
+
+msgid "Pictures of the plate go along too."
+msgstr "Gambar pelat juga ikut dikirim."
+
+msgid "Next step"
+msgstr "Langkah berikutnya"
+
+msgid "Restore everything"
+msgstr "Pulihkan semuanya"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Ini memerlukan banyak langkah, jadi asisten berhenti di sini. Tanyakan lagi jika masih ada yang perlu diubah."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio menanyakan sesuatu dulu"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

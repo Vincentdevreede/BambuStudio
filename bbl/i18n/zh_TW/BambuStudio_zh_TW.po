@@ -23011,6 +23011,27 @@ msgstr "原文字中的圖片將會消失。"
 msgid "The Project tab needs both a model name and a description."
 msgstr "「專案」頁面需要同時填寫模型名字和描述。"
 
+msgid "Let the assistant see the plate"
+msgstr "讓助手查看列印板"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "提問時會附帶四張列印板圖片，以便助手判斷形狀。附帶您自己照片的問題不會包含這些圖片。"
+
+msgid "Pictures of the plate go along too."
+msgstr "列印板的圖片也會一併傳送。"
+
+msgid "Next step"
+msgstr "下一步"
+
+msgid "Restore everything"
+msgstr "全部還原"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "步驟較多，助手已在此停止。如果還需要變更，請再次提問。"
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio 需要先詢問您"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

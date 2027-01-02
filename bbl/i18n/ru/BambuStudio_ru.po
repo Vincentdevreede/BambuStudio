@@ -23327,6 +23327,27 @@ msgstr "Изображения из старого текста исчезнут
 msgid "The Project tab needs both a model name and a description."
 msgstr "Для вкладки «Проект» нужны и название модели, и описание."
 
+msgid "Let the assistant see the plate"
+msgstr "Показать стол ассистенту"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "Вместе с вопросом отправляются четыре изображения стола, чтобы он мог оценить форму. Вопрос с вашей фотографией отправляется без них."
+
+msgid "Pictures of the plate go along too."
+msgstr "Изображения стола тоже отправляются."
+
+msgid "Next step"
+msgstr "Следующий шаг"
+
+msgid "Restore everything"
+msgstr "Отменить всё"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Потребовалось много шагов, поэтому ассистент остановился здесь. Спросите ещё раз, если нужно что-то изменить."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio сначала задаёт вопрос"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 
