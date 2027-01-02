@@ -23087,6 +23087,54 @@ msgstr "Ini memerlukan banyak langkah, jadi asisten berhenti di sini. Tanyakan l
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio menanyakan sesuatu dulu"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Tambahkan foto atau logo SVG"
+
+msgid "Logo"
+msgstr "Logo"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "logo %s mm"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Tidak ada yang tersisa dari logo. Gunakan setidaknya satu warnanya."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "sebagian lebih tipis dari 0,4 mm dan tidak akan dicetak"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s tidak punya tempat yang cukup rata di sisi itu untuk logo ini. Coba ukuran lebih kecil atau sisi lain."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Logo dikirim sebagai gambar, dengan warna dan proporsinya. File SVG tetap berada di komputer ini."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Logo memiliki %d warna: tentukan filamen untuk masing-masing."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "Logo terlalu kecil untuk dicetak pada ukuran ini. Perbesar logonya."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "Tidak ada logo dalam percakapan ini. Tambahkan dulu sebagai file SVG."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "File ini tidak dapat digunakan. Pilih JPG, PNG, atau SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "SVG ini tidak memiliki bentuk yang dapat digunakan. Ubah dulu teks dan gambar di dalamnya menjadi path."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "SVG ini terlalu rumit. Sederhanakan dulu atau pilih yang lain."
+
+msgid "What can you do with this logo?"
+msgstr "Apa yang bisa kamu lakukan dengan logo ini?"
+
+msgid "What should happen with this logo?"
+msgstr "Apa yang harus dilakukan dengan logo ini?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Kesalahan tidak diketahui"
 

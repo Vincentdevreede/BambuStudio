@@ -23108,6 +23108,54 @@ msgstr "Χρειάστηκαν πολλά βήματα, γι' αυτό ο βοη
 msgid "Bambu Studio asks you something first"
 msgstr "Το Bambu Studio σε ρωτά κάτι πρώτα"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Προσθήκη φωτογραφίας ή λογότυπου SVG"
+
+msgid "Logo"
+msgstr "Λογότυπο"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "λογότυπο %s mm"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Δεν μένει τίποτα από το λογότυπο. Χρησιμοποίησε τουλάχιστον ένα από τα χρώματά του."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "τμήματά του είναι λεπτότερα από 0,4 mm και δεν θα εκτυπωθούν"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s: σε αυτή την πλευρά δεν υπάρχει αρκετά επίπεδο σημείο για το λογότυπο. Δοκίμασε μικρότερο μέγεθος ή άλλη πλευρά."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Το λογότυπο στέλνεται ως εικόνα, με τα χρώματα και τις αναλογίες του. Το ίδιο το αρχείο SVG μένει σε αυτόν τον υπολογιστή."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Το λογότυπο έχει %d χρώματα: δώσε ένα νήμα για καθένα."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "Το λογότυπο είναι πολύ μικρό για εκτύπωση σε αυτό το μέγεθος. Μεγάλωσέ το."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "Δεν υπάρχει λογότυπο σε αυτή τη συνομιλία. Πρόσθεσέ το πρώτα ως αρχείο SVG."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Αυτό το αρχείο δεν μπορεί να χρησιμοποιηθεί. Διάλεξε JPG, PNG ή SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "Αυτό το SVG δεν έχει σχήματα που μπορούν να χρησιμοποιηθούν. Μετάτρεψε πρώτα το κείμενο και τις εικόνες του σε διαδρομές."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Αυτό το SVG είναι πολύ περίπλοκο. Απλοποίησέ το πρώτα ή διάλεξε άλλο."
+
+msgid "What can you do with this logo?"
+msgstr "Τι μπορείς να κάνεις με αυτό το λογότυπο;"
+
+msgid "What should happen with this logo?"
+msgstr "Τι να γίνει με αυτό το λογότυπο;"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

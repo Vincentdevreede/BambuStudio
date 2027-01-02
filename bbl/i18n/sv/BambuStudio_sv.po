@@ -23082,6 +23082,54 @@ msgstr "Det tog många steg, så assistenten stannade här. Fråga igen om någo
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio frågar dig något först"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Lägg till ett foto eller en SVG-logotyp"
+
+msgid "Logo"
+msgstr "Logotyp"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "logotyp på %s mm"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Inget blir kvar av logotypen. Använd minst en av dess färger."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "delar av den är tunnare än 0,4 mm och skrivs inte ut"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s har ingen plats på den sidan som är tillräckligt plan för logotypen. Prova en mindre storlek eller en annan sida."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Logotypen skickas med som en bild, med färger och proportioner. Själva SVG-filen stannar på den här datorn."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Logotypen har %d färger: ange ett filament för var och en."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "Logotypen är för liten för att skrivas ut i den här storleken. Gör den större."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "Det finns ingen logotyp i den här konversationen. Lägg först till den som SVG-fil."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Den här filen kan inte användas. Välj en JPG, PNG eller SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "Den här SVG-filen har inga former som kan användas. Omvandla först text och bilder i den till banor."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Den här SVG-filen är för komplicerad. Förenkla den först eller välj en annan."
+
+msgid "What can you do with this logo?"
+msgstr "Vad kan du göra med den här logotypen?"
+
+msgid "What should happen with this logo?"
+msgstr "Vad ska hända med den här logotypen?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Okänt fel"
 

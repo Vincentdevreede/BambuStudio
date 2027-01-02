@@ -23094,6 +23094,54 @@ msgstr "Bu çok adım sürdü, bu yüzden asistan burada durdu. Hâlâ değişme
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio önce sana bir şey soruyor"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Fotoğraf veya SVG logo ekle"
+
+msgid "Logo"
+msgstr "Logo"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "%s mm logo"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Logodan geriye bir şey kalmıyor. Renklerinden en az birini kullan."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "bazı kısımları 0,4 mm’den ince ve yazdırılmayacak"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s: bu tarafta bu logo için yeterince düz bir yer yok. Daha küçük bir boyut veya başka bir taraf dene."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Logo, renkleri ve oranlarıyla birlikte resim olarak gönderilir. SVG dosyasının kendisi bu bilgisayarda kalır."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Logoda %d renk var: her biri için bir filament belirt."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "Logo bu boyutta yazdırmak için çok küçük. Büyüt."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "Bu konuşmada logo yok. Önce SVG dosyası olarak ekle."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Bu dosya kullanılamaz. JPG, PNG veya SVG seç."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "Bu SVG’de kullanılabilecek şekil yok. Önce içindeki metni ve resimleri yollara dönüştür."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Bu SVG çok karmaşık. Önce sadeleştir veya başka birini seç."
+
+msgid "What can you do with this logo?"
+msgstr "Bu logoyla ne yapabilirsin?"
+
+msgid "What should happen with this logo?"
+msgstr "Bu logoyla ne yapılsın?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

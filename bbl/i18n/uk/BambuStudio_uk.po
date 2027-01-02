@@ -22824,6 +22824,54 @@ msgstr "Знадобилося багато кроків, тому асисте�
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio спершу щось запитує"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Додати фото або логотип SVG"
+
+msgid "Logo"
+msgstr "Логотип"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "логотип %s мм"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Від логотипа нічого не залишилося. Використайте принаймні один із його кольорів."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "його частини тонші за 0,4 мм і не будуть надруковані"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s: на цьому боці немає достатньо плоского місця для цього логотипа. Спробуйте менший розмір або інший бік."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Логотип надсилається як зображення, з його кольорами та пропорціями. Сам файл SVG залишається на цьому комп’ютері."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Кількість кольорів у логотипі: %d. Вкажіть філамент для кожного з них."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "За такого розміру логотип замалий для друку. Збільште його."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "У цій розмові немає логотипа. Спершу додайте його як файл SVG."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Цей файл не можна використати. Виберіть JPG, PNG або SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "У цьому SVG немає придатних фігур. Спершу перетворіть текст і зображення в ньому на контури."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Цей SVG надто складний. Спершу спростіть його або виберіть інший."
+
+msgid "What can you do with this logo?"
+msgstr "Що можна зробити з цим логотипом?"
+
+msgid "What should happen with this logo?"
+msgstr "Що має статися з цим логотипом?"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

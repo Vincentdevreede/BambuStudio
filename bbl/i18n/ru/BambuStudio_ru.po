@@ -23348,6 +23348,54 @@ msgstr "Потребовалось много шагов, поэтому асс�
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio сначала задаёт вопрос"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Добавить фото или логотип SVG"
+
+msgid "Logo"
+msgstr "Логотип"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "логотип %s мм"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "От логотипа ничего не осталось. Используйте хотя бы один из его цветов."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "его части тоньше 0,4 мм и не будут напечатаны"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s: на этой стороне нет достаточно плоского места для этого логотипа. Попробуйте меньший размер или другую сторону."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Логотип отправляется как изображение, с его цветами и пропорциями. Сам файл SVG остаётся на этом компьютере."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Количество цветов в логотипе: %d. Укажите филамент для каждого из них."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "При таком размере логотип слишком мал для печати. Увеличьте его."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "В этом разговоре нет логотипа. Сначала добавьте его как файл SVG."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Этот файл нельзя использовать. Выберите JPG, PNG или SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "В этом SVG нет подходящих фигур. Сначала преобразуйте текст и изображения в нём в контуры."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Этот SVG слишком сложный. Сначала упростите его или выберите другой."
+
+msgid "What can you do with this logo?"
+msgstr "Что можно сделать с этим логотипом?"
+
+msgid "What should happen with this logo?"
+msgstr "Что нужно сделать с этим логотипом?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Неизвестная ошибка"
 

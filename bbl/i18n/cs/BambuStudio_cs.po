@@ -23172,6 +23172,54 @@ msgstr "Bylo potřeba mnoho kroků, proto se zde asistent zastavil. Pokud se má
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio se tě nejdřív na něco ptá"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Přidat fotku nebo logo SVG"
+
+msgid "Logo"
+msgstr "Logo"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "logo %s mm"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Z loga nic nezbylo. Použij alespoň jednu z jeho barev."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "jeho části jsou tenčí než 0,4 mm a nevytisknou se"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s nemá na této straně místo dost ploché pro toto logo. Zkus menší velikost nebo jinou stranu."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Logo se odešle jako obrázek se svými barvami a proporcemi. Samotný soubor SVG zůstává v tomto počítači."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Počet barev loga: %d. Zadej filament pro každou z nich."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "V této velikosti je logo na tisk příliš malé. Zvětši ho."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "V této konverzaci není žádné logo. Nejdřív ho přidej jako soubor SVG."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Tento soubor nelze použít. Vyber JPG, PNG nebo SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "Toto SVG nemá žádné použitelné tvary. Nejdřív v něm převeď text a obrázky na křivky."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Toto SVG je příliš složité. Nejdřív ho zjednoduš, nebo vyber jiné."
+
+msgid "What can you do with this logo?"
+msgstr "Co můžeš s tímto logem udělat?"
+
+msgid "What should happen with this logo?"
+msgstr "Co se má s tímto logem stát?"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

@@ -224,7 +224,8 @@ private:
 struct TextPlace { double letter = 0, u = 0, v = 0; Surface::Range range{0, 0}; };
 
 // The place for a text: as close to the middle and as large as fits. A size or a place that is given stays.
-inline std::optional<TextPlace> find_text_place(const Surface &surface, const Side &side, const ExPolygons &outline_of_one_mm, double letter, const std::optional<Vec2d> &at, double material)
+// smallest and most: the limits for a size that is not given. An outline of 1 mm wide gives the width of a logo instead.
+inline std::optional<TextPlace> find_text_place(const Surface &surface, const Side &side, const ExPolygons &outline_of_one_mm, double letter, const std::optional<Vec2d> &at, double material, double smallest = 3., double most_letter = 20.)
 {
     const BoundingBox box   = get_extents(outline_of_one_mm);
     const double      width = unscale<double>(box.size().x()), height = unscale<double>(box.size().y()); // per mm of letter height
@@ -235,10 +236,10 @@ inline std::optional<TextPlace> find_text_place(const Surface &surface, const Si
             for (int k = -4; k <= 4; ++k) places.emplace_back(side.width * i / 10, side.height * k / 10);
         std::stable_sort(places.begin(), places.end(), [](const Vec2d &a, const Vec2d &b) { return a.squaredNorm() < b.squaredNorm(); });
     }
-    const double largest = letter > 0 ? letter : std::min({20., 0.85 * side.width / width, 0.7 * side.height / height});
+    const double largest = letter > 0 ? letter : std::min({most_letter, 0.85 * side.width / width, 0.7 * side.height / height});
     // Rather smaller letters on a flat place than large ones that bridge a curve.
     for (double most : {0.2, 1.2})
-        for (double size = largest; size >= (letter > 0 ? letter : 3.); size *= 0.85) {
+        for (double size = largest; size >= (letter > 0 ? letter : smallest); size *= 0.85) {
             for (const Vec2d &place : places) {
                 const double w = width * size, h = height * size;
                 if (std::abs(place.x()) + w / 2 > side.width / 2 || std::abs(place.y()) + h / 2 > side.height / 2) continue;
@@ -269,10 +270,10 @@ inline TriangleMesh make_shape(const std::string &kind, const Vec3d &size)
     return body({outline}, size.z());
 }
 
-// A plate with rounded corners below a text, with room for a hole on the left if asked for.
-inline TriangleMesh make_sign(const ExPolygons &text, double letter, double thickness, bool hole)
+// The outline of a plate with rounded corners below a text or a logo, with room for a hole on the left if asked for.
+inline ExPolygons sign_outline(const ExPolygons &text, double margin, bool hole)
 {
-    const double      margin = std::max(2., 0.45 * letter), drill = 4;
+    const double      drill  = 4;
     const BoundingBox box    = get_extents(text);
     const coord_t     left   = box.min.x() - (hole ? coord_t(scale_(drill + 2.)) : 0);
     Polygon           core;
@@ -283,8 +284,10 @@ inline TriangleMesh make_sign(const ExPolygons &text, double letter, double thic
         round.translate(Point(left - coord_t(scale_(margin)) + coord_t(scale_(2. + drill / 2)), box.center().y()));
         plate = diff_ex(plate, Polygons{round});
     }
-    return body(plate, thickness);
+    return plate;
 }
+
+inline TriangleMesh make_sign(const ExPolygons &text, double letter, double thickness, bool hole) { return body(sign_outline(text, std::max(2., 0.45 * letter), hole), thickness); }
 
 }}} // namespace Slic3r::GUI::AssistantShapes
 

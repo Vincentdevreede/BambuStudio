@@ -23091,6 +23091,54 @@ msgstr "Việc này mất nhiều bước nên trợ lý đã dừng ở đây. 
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio cần hỏi bạn trước"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Thêm ảnh hoặc logo SVG"
+
+msgid "Logo"
+msgstr "Logo"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "logo %s mm"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Không còn gì của logo. Hãy dùng ít nhất một trong các màu của nó."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "một số phần mỏng hơn 0,4 mm và sẽ không được in"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s không có chỗ nào ở mặt đó đủ phẳng cho logo này. Hãy thử kích thước nhỏ hơn hoặc mặt khác."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Logo được gửi dưới dạng hình ảnh, kèm màu sắc và tỷ lệ. Tệp SVG vẫn ở lại máy tính này."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Logo có %d màu: hãy chọn một sợi nhựa cho mỗi màu."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "Logo quá nhỏ để in ở kích thước này. Hãy phóng to nó."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "Không có logo trong cuộc trò chuyện này. Hãy thêm logo dưới dạng tệp SVG trước."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Không thể dùng tệp này. Hãy chọn JPG, PNG hoặc SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "SVG này không có hình nào dùng được. Trước tiên hãy chuyển văn bản và hình ảnh trong đó thành đường path."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "SVG này quá phức tạp. Hãy đơn giản hóa trước hoặc chọn tệp khác."
+
+msgid "What can you do with this logo?"
+msgstr "Bạn có thể làm gì với logo này?"
+
+msgid "What should happen with this logo?"
+msgstr "Cần làm gì với logo này?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

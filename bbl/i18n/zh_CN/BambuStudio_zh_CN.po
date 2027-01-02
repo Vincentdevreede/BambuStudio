@@ -23038,6 +23038,54 @@ msgstr "步骤较多，助手已在此停止。如果还需要更改，请再次
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio 需要先询问您"
 
+msgid "Add a photo or an SVG logo"
+msgstr "添加照片或 SVG 徽标"
+
+msgid "Logo"
+msgstr "徽标"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "%s mm 的徽标"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "徽标没有剩余部分。请至少使用其中一种颜色。"
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "部分细节小于 0.4 mm，将不会被打印"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s 的这一侧没有足够平整的位置放置此徽标。请尝试更小的尺寸或其他侧面。"
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "徽标会以图片形式连同其颜色和比例一起发送。SVG 文件本身保留在这台电脑上。"
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "徽标有 %d 种颜色：请为每种颜色指定一种耗材丝。"
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "徽标在此尺寸下太小，无法打印。请将其放大。"
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "此对话中没有徽标。请先以 SVG 文件的形式添加。"
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "无法使用此文件。请选择 JPG、PNG 或 SVG。"
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "此 SVG 没有可用的形状。请先将其中的文字和图片转换为路径。"
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "此 SVG 过于复杂。请先简化，或选择其他文件。"
+
+msgid "What can you do with this logo?"
+msgstr "你能用这个徽标做什么？"
+
+msgid "What should happen with this logo?"
+msgstr "要如何处理这个徽标？"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

@@ -23125,6 +23125,54 @@ msgstr "Au fost mulți pași, așa că asistentul s-a oprit aici. Întreabă din
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio te întreabă mai întâi ceva"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Adaugă o fotografie sau un logo SVG"
+
+msgid "Logo"
+msgstr "Logo"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "logo de %s mm"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Nu mai rămâne nimic din logo. Folosește cel puțin una dintre culorile lui."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "părți din el sunt mai subțiri de 0,4 mm și nu vor fi printate"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s nu are pe acea parte un loc suficient de plat pentru acest logo. Încearcă o dimensiune mai mică sau altă parte."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Logoul se trimite ca imagine, cu culorile și proporțiile lui. Fișierul SVG rămâne pe acest computer."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Numărul de culori ale logoului: %d. Indică un filament pentru fiecare."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "Logoul este prea mic pentru a fi printat la această dimensiune. Mărește-l."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "Nu există niciun logo în această conversație. Adaugă-l mai întâi ca fișier SVG."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Acest fișier nu poate fi folosit. Alege un JPG, PNG sau SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "Acest SVG nu are forme care pot fi folosite. Transformă mai întâi textul și imaginile din el în trasee."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Acest SVG este prea complicat. Simplifică-l mai întâi sau alege altul."
+
+msgid "What can you do with this logo?"
+msgstr "Ce poți face cu acest logo?"
+
+msgid "What should happen with this logo?"
+msgstr "Ce trebuie făcut cu acest logo?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Eroare necunoscută"
 

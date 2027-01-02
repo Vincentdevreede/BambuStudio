@@ -26,6 +26,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Work towards a goal**, such as a mug of 300 ml or a print within an hour and a half. The assistant makes a plan, carries it out, looks at the result and improves it, until it is good. It tells you every step, and you can stop it at any time.
 - **Look at the result**, if you allow it: pictures of the plate then go along, so the assistant can judge the shape.
 - **Add text and simple shapes:** a name on a side of an object, a name plate, a hole, or an eyelet to hang it. You can also change the text later.
+- **Put your own logo on a model:** add an SVG file, and the assistant puts it on a side of an object, raised or engraved, or makes a name plate or a coaster with it. In one filament, or one per color.
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
 - **Add a pause or a filament change** at a layer or height.

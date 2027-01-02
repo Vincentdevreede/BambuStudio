@@ -23088,6 +23088,54 @@ msgstr "ใช้หลายขั้นตอนแล้ว ผู้ช่�
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio มีคำถามถึงคุณก่อน"
 
+msgid "Add a photo or an SVG logo"
+msgstr "เพิ่มรูปถ่ายหรือโลโก้ SVG"
+
+msgid "Logo"
+msgstr "โลโก้"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "โลโก้ขนาด %s มม."
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "ไม่มีส่วนใดของโลโก้เหลืออยู่ ใช้สีของโลโก้อย่างน้อยหนึ่งสี"
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "บางส่วนบางกว่า 0.4 มม. และจะไม่ถูกพิมพ์"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s ไม่มีที่ว่างบนด้านนั้นที่เรียบพอสำหรับโลโก้นี้ ลองใช้ขนาดเล็กลงหรือด้านอื่น"
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "โลโก้จะถูกส่งเป็นรูปภาพพร้อมสีและสัดส่วน ไฟล์ SVG จะยังอยู่ในคอมพิวเตอร์เครื่องนี้"
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "โลโก้มี %d สี: ระบุเส้นพลาสติกสำหรับแต่ละสี"
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "โลโก้เล็กเกินไปที่จะพิมพ์ในขนาดนี้ ทำให้ใหญ่ขึ้น"
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "ไม่มีโลโก้ในการสนทนานี้ เพิ่มเป็นไฟล์ SVG ก่อน"
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "ไม่สามารถใช้ไฟล์นี้ได้ เลือก JPG, PNG หรือ SVG"
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "SVG นี้ไม่มีรูปทรงที่ใช้ได้ แปลงข้อความและรูปภาพในไฟล์เป็นเส้นพาธก่อน"
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "SVG นี้ซับซ้อนเกินไป ทำให้เรียบง่ายขึ้นก่อนหรือเลือกไฟล์อื่น"
+
+msgid "What can you do with this logo?"
+msgstr "คุณทำอะไรกับโลโก้นี้ได้บ้าง"
+
+msgid "What should happen with this logo?"
+msgstr "ต้องการให้ทำอะไรกับโลโก้นี้"
+
 #~ msgid "Unknown error"
 #~ msgstr "ข้อผิดพลาดที่ไม่รู้จัก"
 

@@ -23032,6 +23032,54 @@ msgstr "步驟較多，助手已在此停止。如果還需要變更，請再次
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio 需要先詢問您"
 
+msgid "Add a photo or an SVG logo"
+msgstr "新增照片或 SVG 標誌"
+
+msgid "Logo"
+msgstr "標誌"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "%s mm 的標誌"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "標誌沒有剩餘部分。請至少使用其中一種顏色。"
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "部分細節小於 0.4 mm，將不會被列印"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s 的這一側沒有足夠平整的位置放置此標誌。請嘗試較小的尺寸或其他側面。"
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "標誌會以圖片形式連同其顏色和比例一起傳送。SVG 檔案本身保留在這台電腦上。"
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "標誌有 %d 種顏色：請為每種顏色指定一種線材。"
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "標誌在此尺寸下太小，無法列印。請將其放大。"
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "此對話中沒有標誌。請先以 SVG 檔案的形式新增。"
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "無法使用此檔案。請選擇 JPG、PNG 或 SVG。"
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "此 SVG 沒有可用的形狀。請先將其中的文字和圖片轉換為路徑。"
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "此 SVG 過於複雜。請先簡化，或選擇其他檔案。"
+
+msgid "What can you do with this logo?"
+msgstr "你能用這個標誌做什麼？"
+
+msgid "What should happen with this logo?"
+msgstr "要如何處理這個標誌？"
+
 #~ msgid "Unknown error"
 #~ msgstr "未知錯誤"
 

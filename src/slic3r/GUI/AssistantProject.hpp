@@ -5,6 +5,7 @@
 #include "AssistantProcess.hpp"
 #include "AssistantProvider.hpp"
 #include "AssistantDrawing.hpp"
+#include "AssistantLogo.hpp"
 #include "WipeTowerDialog.hpp"
 #include "AssistantShapes.hpp"
 #include "AssistantParts.hpp"
@@ -1337,6 +1338,7 @@ protected:
         double           pin_radius = 0, pin_height = 0;
         std::shared_ptr<TriangleMesh> mesh, base; // to add, in the coordinates of the object; base: the plate below a new text
         int              base_slot = 0;        // the filament of that plate
+        std::vector<std::pair<std::shared_ptr<TriangleMesh>, int>> also; // more parts of a new object, each with its filament
         std::shared_ptr<AssistantDrawing::Result> drawing; // a new object, or what an earlier drawing becomes
         Json             pieces;               // what it was made from
         int              times = 1;            // how many of them
@@ -1528,7 +1530,7 @@ protected:
             int  place = 0, still = 0;
             bool there = step.fresh < 0;
             for (size_t j = 0; !there && j < all.size(); ++j) {
-                if ((all[j].type != "text" && all[j].type != "shape") || all[j].object != step.object) continue;
+                if (!adds_part(all[j].type) || all[j].object != step.object) continue;
                 if (place++ == step.fresh) {
                     if (!chosen.count(int(j))) break;
                     step.fresh = still;
@@ -1782,6 +1784,179 @@ protected:
         return names.empty() ? names : " (" + wxString::Format(_L("Objects with their own value keep it: %s"), names) + ")";
     }
 
+    // ---- The logo of the user ------------------------------------------------------------------
+    // The one that was added last. It belongs to the conversation.
+    static std::optional<AssistantLogo::Logo> &logo()
+    {
+        static std::optional<AssistantLogo::Logo> last;
+        return last;
+    }
+
+    static bool adds_part(const std::string &type) { return type == "text" || type == "shape" || type == "logo"; }
+
+    // The filament per colour of the logo: below 0 is left out, 0 is that of the object. rest: that of the plate, if given.
+    static std::optional<std::vector<int>> logo_slots(const Json &action, int *rest = nullptr)
+    {
+        if (!logo()) return {};
+        const size_t     colours = logo()->colours.size();
+        std::vector<int> slots   = action["parts"].get<std::vector<int>>();
+        const bool       alone   = action["objects"].empty();
+        if (slots.empty()) return std::vector<int>(colours, 0);
+        if (alone && slots.size() == colours + 1) {
+            if (rest) *rest = slots.back();
+            slots.pop_back();
+        } else if (slots.size() == 1)
+            slots.assign(colours, slots[0]);
+        if (slots.size() != colours) return {};
+        for (int &slot : slots)
+            if (slot == 0) slot = -1;
+        return slots;
+    }
+
+    static bool is_engraved(const Json &action)
+    {
+        std::istringstream words(action["setting"].get<std::string>());
+        for (std::string word; words >> word;)
+            if (word == "engraved") return true;
+        return false;
+    }
+
+    // How many parts a text, a shape or a logo adds to an object.
+    static size_t parts_added(const Json &action)
+    {
+        const auto slots = action["type"] == "logo" && !is_engraved(action) ? logo_slots(action) : std::nullopt;
+        if (!slots) return 1;
+        std::set<int> used(slots->begin(), slots->end());
+        used.erase(-1);
+        return std::max<size_t>(1, used.size());
+    }
+
+    // Around a logo on a plate of its own, in mm.
+    static double logo_border(const ExPolygons &outline, double by)
+    {
+        const Vec2d size = unscale(get_extents(outline).size()) * by;
+        return std::max(2., 0.15 * std::min(size.x(), size.y()));
+    }
+
+    // On a side of an object, or as an object of its own. Every filament gives a part.
+    static wxString plan_logo(const Json &action, const ModelObject *object, const std::vector<std::pair<const TriangleMesh *, bool>> &added, const std::function<Step &()> &add)
+    {
+        using namespace AssistantShapes;
+        if (!logo()) return _L("There is no logo in this conversation. Add it as an SVG file first.");
+        std::string         side_name;
+        bool                sign = false, hole = false, engraved = false;
+        std::vector<double> place;
+        std::istringstream  words(action["setting"].get<std::string>());
+        for (std::string word; words >> word;) {
+            double value   = 0;
+            bool   percent = false;
+            if (word == "sign") sign = true;
+            else if (word == "hole") hole = true;
+            else if (word == "engraved") engraved = true;
+            else if (Side::known(word) && side_name.empty()) side_name = word;
+            else if (parse_assistant_number(word, value, percent) && !percent) place.push_back(value);
+            else return _L("It is not clear what should be added.");
+        }
+        if (object ? side_name.empty() || sign || hole || (!place.empty() && place.size() != 2) : !side_name.empty() || !place.empty() || (!sign && (hole || engraved))) return _L("It is not clear where this should go.");
+        const Vec3d amount(action["x"], action["y"], action["z"]);
+        for (int i = 0; i < 3; ++i)
+            if (amount[i] != 0 && (amount[i] < 0.2 || amount[i] > 500)) return wxString::Format(_L("A size has to be between %s and %s mm."), number(0.2), number(500));
+        int        plate_slot = 0;
+        const auto slots      = logo_slots(action, &plate_slot);
+        if (!slots) return wxString::Format(_L("The logo has %d colours: give a filament for each of them."), int(logo()->colours.size()));
+        auto wanted = *slots;
+        if (engraved)
+            for (int &slot : wanted) slot = std::min(slot, 0); // takes material away, so it has no filament
+        auto parts = AssistantLogo::chosen(*logo(), wanted);
+        if (parts.empty()) return _L("Nothing is left of the logo. Use at least one of its colours.");
+        ExPolygons all;
+        for (const auto &part : parts) append(all, part.shape);
+        all = union_ex(all);
+        const double as_read = AssistantLogo::wide(parts);
+
+        const std::map<std::string, wxString> sides = {{"front", _L("on the front")}, {"back", _L("on the back")}, {"left", _L("on the left side")}, {"right", _L("on the right side")}, {"top", _L("on top")}, {"bottom", _L("on the bottom")}};
+        const wxString name      = clean(logo()->name).empty() ? wxString(_L("Logo")) : clean(logo()->name);
+        double         wide      = amount.x(), tall = amount.y() > 0 ? amount.y() : engraved ? 0.6 : 1.;
+        double         thickness = 0, from = 0, to = 0;
+        Transform3d    pose      = Transform3d::Identity();
+        if (object) {
+            Side side(side_name, object->instance_bounding_box(0));
+            for (const auto &[mesh, hollow] : added)
+                if (!hollow) side.extend(mesh->transformed_bounding_box(object->instances.front()->get_matrix()));
+            const Surface        surface(*object, side, added);
+            std::optional<Vec2d> at;
+            if (!place.empty()) at = Vec2d(place[0], place[1]);
+            // Left to the app, it does not become so small that nobody can recognise it.
+            const double smallest = std::max(10., 0.25 * std::min(side.width, side.height * as_read / std::max(1e-3, unscale<double>(get_extents(all).size().y()))));
+            const auto   found    = find_text_place(surface, side, AssistantLogo::scaled_to(all, 1 / as_read), wide, at, engraved ? tall + 0.4 : 0., smallest, 500.);
+            if (!found) {
+                // What does fit, for who wants it that small.
+                const auto room = find_text_place(surface, side, AssistantLogo::scaled_to(all, 1 / as_read), 0, at, engraved ? tall + 0.4 : 0., 3., 500.);
+                return wxString::Format(_L("%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."), clean(object->name)) +
+                       (room ? L" (\x2264 " + number(std::floor(room->letter * 10) / 10) + " mm)" : wxString());
+            }
+            wide = found->letter;
+            // As with a text: raised a bit below the surface, engraved a bit above it.
+            from = engraved ? -found->range.to - tall : -found->range.to - 0.2;
+            to   = engraved ? -found->range.from + 0.2 : -found->range.from + tall;
+            pose = object->instances.front()->get_matrix().inverse() * side.place(found->u, found->v, from);
+        } else {
+            if (wide == 0) wide = 60;
+            if (sign) { // the size is that of the whole plate, of which the border depends on the logo
+                const double whole = wide;
+                for (int i = 0; i < 8; ++i) wide *= whole / unscale<double>(get_extents(sign_outline(AssistantLogo::scaled_to(all, wide / as_read), logo_border(all, wide / as_read), hole)).size().x());
+            }
+            thickness = amount.z() > 0 ? amount.z() : 2.;
+            if (sign && engraved) tall = std::min(tall, thickness / 2);
+            if (!sign && amount.y() == 0) tall = thickness;
+            from = !sign ? 0. : engraved ? thickness - tall : thickness - 0.1;
+            to   = sign ? from + tall + 0.1 : tall;
+        }
+        all = AssistantLogo::scaled_to(all, wide / as_read);
+        const Vec2d  size  = unscale(get_extents(all).size());
+        const double thin  = AssistantLogo::too_thin(all);
+        if (thin > 0.95) return _L("The logo is too small to print at this size. Make it larger.");
+
+        std::vector<std::shared_ptr<TriangleMesh>> meshes;
+        for (const auto &part : parts) {
+            auto mesh = std::make_shared<TriangleMesh>(body(AssistantLogo::scaled_to(part.shape, wide / as_read), to - from));
+            if (mesh->empty()) return _L("It is not clear what should be added.");
+            if (object) mesh->transform(pose, true);
+            else mesh->translate(0.f, 0.f, float(from));
+            meshes.push_back(std::move(mesh));
+        }
+        const Matrix3d turned = pose.linear();
+        const bool     rigid  = object && (turned * turned.transpose()).isIdentity(1e-6) && turned.determinant() > 0;
+        for (size_t i = 0; i < (object ? parts.size() : 1); ++i) {
+            Step &step   = add();
+            step.setting = "logo";
+            step.slot    = std::max(0, parts[i].slot);
+            step.hollow  = engraved;
+            step.mesh    = meshes[i];
+            step.value   = utf(name) + (parts.size() > 1 ? " " + std::to_string(i + 1) : std::string());
+            if (rigid) step.pose = pose;
+            if (!object) {
+                step.title     = name;
+                step.base_slot = plate_slot > 0 ? plate_slot : 1;
+                if (sign) step.base = std::make_shared<TriangleMesh>(body(sign_outline(all, logo_border(all, 1), hole), thickness));
+                for (size_t k = 1; k < parts.size(); ++k) step.also.emplace_back(meshes[k], std::max(1, parts[k].slot));
+            }
+            wxString details = wxString::Format(_L("logo of %s mm"), number(size.x()) + L" \x00D7 " + number(size.y()));
+            auto     mention = [&details](const wxString &text) { details += ", " + text; };
+            if (object) mention(sides.at(side_name));
+            if (sign) mention(_L("on a plate of its own"));
+            if (hole) mention(_L("with a hole to hang it"));
+            mention(wxString::Format(engraved ? _L("%s mm deep") : _L("%s mm raised"), number(tall)));
+            if (!engraved)
+                for (size_t k = i; k < (object ? i + 1 : parts.size()); ++k)
+                    if (parts[k].slot > 0) mention(wxString::Format(_L("Filament %d"), parts[k].slot));
+            if (sign && (plate_slot > 0 || parts.front().slot > 0)) mention(_L("plate") + ": " + wxString::Format(_L("Filament %d"), step.base_slot));
+            if (thin > 0.1 && i == 0) mention(_L("parts of it are thinner than 0.4 mm and will not be printed"));
+            step.detail = details;
+        }
+        return {};
+    }
+
     // A text or a shape: on a side of an object, or as an object of its own.
     static wxString plan_shape(const Json &action, const ModelObject *object, const std::vector<std::pair<const TriangleMesh *, bool>> &added, Step &step)
     {
@@ -2016,27 +2191,30 @@ protected:
             // All there is of an object is the object itself.
             if ((moves_parts || type == "set") && type != "align" && type != "retext" && chosen.size() == 1 && objects[chosen[0]]->volumes.size() == 1 && parts == std::vector<int>{0} &&
                 // Next to a part that this proposal adds, "only the base" is something else than the whole object.
-                (type != "set" || !per_part(action["setting"]) || std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return (other["type"] == "text" || other["type"] == "shape") && about(other, chosen[0]); })))
+                (type != "set" || !per_part(action["setting"]) || std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return adds_part(other["type"]) && about(other, chosen[0]); })))
                 parts.clear();
             const bool on_parts = !parts.empty() && (moves_parts || for_parts.count(type) > 0); // for support they are overhangs
             if (on_parts) {
                 if (chosen.size() != 1) return _L("Parts have to belong to one object.");
                 // The parts that this proposal adds follow after those that are there.
-                const size_t added = type != "set" ? 0 : std::count_if(actions.begin(), actions.end(), [&](const Json &other) { return (other["type"] == "text" || other["type"] == "shape") && about(other, chosen[0]); });
+                size_t added = 0;
+                if (type == "set")
+                    for (const auto &other : actions)
+                        if (adds_part(other["type"]) && about(other, chosen[0])) added += parts_added(other);
                 for (int part : parts)
                     if (size_t(part) >= objects[chosen[0]]->volumes.size() + added) return _L("A part does not exist.");
             }
             if (on_parts && (moves_parts || type == "kind") && objects[chosen[0]]->is_cut()) return _L("Objects with cut connectors are not supported.");
             // The other actions work on whole objects, which is not what an order about one part means.
-            if (!parts.empty() && !on_parts && type != "support" && type != "text" && type != "shape")
+            if (!parts.empty() && !on_parts && type != "support" && !adds_part(type))
                 for (int index : chosen)
                     for (size_t i = 0; i < objects[index]->volumes.size(); ++i)
                         if (objects[index]->volumes[i]->is_model_part() && std::find(parts.begin(), parts.end(), int(i)) == parts.end())
                             return wxString::Format(_L("%s can only be changed as a whole, not one part of it."), object_name(index));
             if (comparing && (type != "set" || !chosen.empty() || action["variant"] == 0)) return _L("Only print settings for the whole project can be compared, and not together with other changes.");
-            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "shape", "design", "save", "export", "info"};
+            static const std::set<std::string> without_object = {"set", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "text", "logo", "shape", "design", "save", "export", "info"};
             if (chosen.empty() && !without_object.count(type)) return _L("It is not clear which object this is about.");
-            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && type != "text" && type != "shape" && type != "design" && type != "save" && type != "info" && objects.empty()) return _L("There is no object on the plate.");
+            if (type != "set" && type != "slice" && type != "profile" && type != "plate" && type != "bed" && !adds_part(type) && type != "design" && type != "save" && type != "info" && objects.empty()) return _L("There is no object on the plate.");
 
             auto add = [&](int object, int part) -> Step & {
                 Step step;
@@ -2232,12 +2410,12 @@ protected:
                 Step &step  = add(index, part);
                 step.value  = utf(text);
                 step.detail = wxString::Format(_L("new name: %s"), text);
-            } else if (type == "text" || type == "shape") {
+            } else if (adds_part(type)) {
                 if (chosen.size() > 1) return _L("Text and shapes are added to one object at a time.");
-                if (parts.size() > (type == "text" && chosen.empty() ? 2 : 1) || std::any_of(parts.begin(), parts.end(), [&](int slot) { return slot < 1 || size_t(slot) > filaments.size(); })) return _L("That filament is not in the project.");
+                if ((type != "logo" && parts.size() > (type == "text" && chosen.empty() ? 2 : 1)) || std::any_of(parts.begin(), parts.end(), [&](int slot) { return slot < (type == "logo" ? 0 : 1) || size_t(slot) > filaments.size(); })) return _L("That filament is not in the project.");
                 const int index = chosen.empty() ? -1 : chosen[0];
                 for (const auto &other : actions) {
-                    static const std::set<std::string> fits = {"set", "filament", "move", "rename", "text", "shape", "copy", "plate"};
+                    static const std::set<std::string> fits = {"set", "filament", "move", "rename", "text", "logo", "shape", "copy", "plate"};
                     const auto about = other["objects"].get<std::vector<int>>();
                     if (index >= 0 && std::find(about.begin(), about.end(), index) != about.end() && (!fits.count(other["type"]) || reshapes(other))) return _L("Add this in a separate order: another step in this proposal is about the same object.");
                 }
@@ -2245,9 +2423,10 @@ protected:
                 std::vector<std::pair<const TriangleMesh *, bool>> added; // by the steps before this one
                 for (const auto &step : steps)
                     if (index >= 0 && step.object == index && step.mesh) added.emplace_back(step.mesh.get(), step.hollow);
-                const wxString refused = plan_shape(action, index < 0 ? nullptr : objects[index], added, add(index, -1));
+                const auto     object  = index < 0 ? nullptr : objects[index];
+                const wxString refused = type == "logo" ? plan_logo(action, object, added, [&]() -> Step & { return add(index, -1); }) : plan_shape(action, object, added, add(index, -1));
                 if (!refused.empty()) return refused;
-                if (index < 0 && type == "shape") { // cylinder, cylinder 2, ...
+                if (index < 0 && type != "text") { // cylinder, cylinder 2, ...
                     const wxString first = steps.back().title;
                     auto known = [&](const wxString &name) {
                         return std::any_of(objects.begin(), objects.end(), [&name](const ModelObject *object) { return object->name == utf(name); }) ||
@@ -3190,7 +3369,7 @@ protected:
         }), steps.end());
         static const std::vector<std::string> order = {"remove", "profile", "set", "filament", "support", "rotate", "scale", "move", "mirror", "rename", "range", "pause", "swap", "bed", "cut", "split", "merge", "copy", "plate", "design", "orient", "fill", "arrange", "slice", "save", "export"};
         auto rank = [](const Step &step) {
-            if (step.type == "text" || step.type == "shape") return std::ptrdiff_t(3); // after a filament for the whole object
+            if (adds_part(step.type)) return std::ptrdiff_t(3); // after a filament for the whole object
             if (step.type == "color" || step.type == "info") return std::ptrdiff_t(1);
             static const std::set<std::string> changes = {"align", "kind", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext"};
             if (changes.count(step.type)) return std::ptrdiff_t(2);
@@ -3268,6 +3447,7 @@ protected:
     {
         BoundingBoxf3 size = step.mesh->bounding_box();
         if (step.base) size.merge(step.base->bounding_box());
+        for (const auto &[mesh, slot] : step.also) size.merge(mesh->bounding_box());
         const auto place = free_place(p, size.size().x(), size.size().y());
         if (!place) return false;
         auto       &model  = p->model();
@@ -3279,6 +3459,11 @@ protected:
         auto volume  = object->add_volume(TriangleMesh(*step.mesh), step.hollow ? ModelVolumeType::NEGATIVE_VOLUME : ModelVolumeType::MODEL_PART);
         volume->name = step.base ? step.value : object->name;
         if (step.base && step.slot && !step.hollow) volume->config.set_key_value("extruder", new ConfigOptionInt(step.slot));
+        for (size_t i = 0; i < step.also.size(); ++i) {
+            auto more  = object->add_volume(TriangleMesh(*step.also[i].first));
+            more->name = object->name + " " + std::to_string(i + 2);
+            more->config.set_key_value("extruder", new ConfigOptionInt(step.also[i].second));
+        }
         object->sort_volumes(true);
         put_down(p, object, *place);
         return true;
@@ -3431,7 +3616,7 @@ protected:
         // Returns false if something went away in an earlier round.
         bool translate(Json &actions, const ModelObjectPtrs &objects) const
         {
-            static const std::set<std::string> other_parts = {"text", "shape", "design", "support"}; // filaments or overhangs
+            static const std::set<std::string> other_parts = {"text", "logo", "shape", "design", "support"}; // filaments or overhangs
             for (auto &action : actions) {
                 const Row   *row    = nullptr;
                 ModelObject *object = nullptr;
@@ -3595,7 +3780,7 @@ protected:
                 if (!part && size_t(step->fresh) >= added.size()) return _L("A part does not exist.");
                 ModelVolume *volume = part ? part : added[step->fresh];
                 // The only part that is left goes by the settings of its object.
-                const bool   grows  = std::any_of(targets.begin(), targets.end(), [object = object](const Target &other) { return other.object == object && (other.step->type == "text" || other.step->type == "shape"); });
+                const bool   grows  = std::any_of(targets.begin(), targets.end(), [object = object](const Target &other) { return other.object == object && adds_part(other.step->type); });
                 const bool   whole  = object->volumes.size() == 1 && !grows;
                 auto        &config = whole ? object->config : volume->config;
                 if (step->drop) drop_setting(config, step->setting);

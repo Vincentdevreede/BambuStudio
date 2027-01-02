@@ -186,9 +186,9 @@ textarea::placeholder{color:var(--muted)}
     <textarea id="input" rows="2" maxlength="2000" aria-label="Your question"></textarea>
     <div class="tools">
       <button id="choice" type="button" aria-expanded="false" title="Choose provider, model and effort"><span class="cut"></span><svg width="10" height="10"><path d="M2 3.5l3 3 3-3"/></svg></button>
-      <button id="photo" class="icon" type="button" title="Add a photo" aria-label="Add a photo"><svg width="18" height="18"><path d="M2.5 5.5h3l1.2-2h4.6l1.2 2h3v9h-13z"/><circle cx="9" cy="9.7" r="2.6"/></svg></button>
+      <button id="photo" class="icon" type="button" title="Add a photo or an SVG logo" aria-label="Add a photo or an SVG logo"><svg width="18" height="18"><path d="M2.5 5.5h3l1.2-2h4.6l1.2 2h3v9h-13z"/><circle cx="9" cy="9.7" r="2.6"/></svg></button>
       <button id="saved" class="icon" type="button" aria-expanded="false" title="Saved instructions" aria-label="Saved instructions"><svg width="18" height="18"><path d="M5 2.5h8a.5.5 0 0 1 .5.5v12.5L9 12l-4.5 3.5V3a.5.5 0 0 1 .5-.5z"/></svg></button>
-      <input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <input id="file" type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml,.svg" hidden>
       <button id="stop" type="button" data-t hidden>Stop</button>
       <button id="send" class="go" type="button" title="Send (Enter)" aria-label="Send the question"><svg width="18" height="18" style="stroke-width:2"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>
     </div>
@@ -336,7 +336,7 @@ function startView() {
     button(t('Design something'), () => { wish = 'design'; placeholder(); focusInput(); }),
     button(t('My print failed'), () => { wish = 'failed'; placeholder(); focusInput(); }));
 }
-function placeholder() { $('input').placeholder = wish === 'design' ? t('Describe what you want to make, or add a photo') : photo ? t('What went wrong with this print?') : wish === 'failed' ? t('Describe what went wrong, or add a photo') : t('Ask %s', state.name); }
+function placeholder() { $('input').placeholder = photo && photo.svg ? t('What should happen with this logo?') : wish === 'design' ? t('Describe what you want to make, or add a photo') : photo ? t('What went wrong with this print?') : wish === 'failed' ? t('Describe what went wrong, or add a photo') : t('Ask %s', state.name); }
 
 function problemView(p) {
   return el('div', { className: 'problem' }, el('h2', {}, p.title), el('div', {}, p.text),
@@ -531,10 +531,11 @@ function openMenu(open) {
 function drawShared() {
   const s = state;
   $('shared').textContent = more
-    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t('The photo is made smaller first and sent without location and other details, only with this question.') : '')
-    : photo ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
+    ? t('Only when you send, %s gets: your question, this conversation (also with the other agent), names, sizes, positions, selection, filaments with their colours, settings and price, print settings, profile names, plates, pauses, a measurement of overhangs and bed contact, and slicing statistics with warnings. No mesh files.', s.name) + (photo ? ' ' + t(photo.svg ? 'The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer.' : 'The photo is made smaller first and sent without location and other details, only with this question.') : '')
+    : photo && !photo.svg ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
   if (s.log_matches > 0) $('shared').textContent += ' ' + t('Your print log for this printer and these filaments goes along too.');
   if (more && s.screen === 'project') $('shared').textContent += ' ' + t('The texts of the Project tab go along too.');
+  if (!more && photo && photo.svg) $('shared').textContent += ' ' + t('The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer.');
   if (s.look && !photo) $('shared').textContent += ' ' + t('Pictures of the plate go along too.');
   $('more').textContent = t(more ? 'Show less' : 'What exactly?');
   $('more').setAttribute('aria-expanded', more);
@@ -634,12 +635,12 @@ function focusInput() { $('input').focus(); }
 function ask(text, example = false) {
   if (!state || state.running) return false;
   if (reading) { afterReading = () => ask(text, example); return false; } // the photo is almost there
-  text = text.trim() || (!photo ? '' : wish === 'design' ? t('Design something') : t('What went wrong with this print?'));
+  text = text.trim() || (!photo ? '' : photo.svg ? t('What can you do with this logo?') : wish === 'design' ? t('Design something') : t('What went wrong with this print?'));
   if (!text) return false;
   openMenu('');
   if (!$('history').hidden) openHistory(false);
   if (photo) store('small' + photo.id, photo.small);
-  send('ask', { text, example, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id } : {}) });
+  send('ask', { text, example, ...(photo ? { photo: photo.data.split(',')[1], photo_id: photo.id, ...(photo.svg ? { svg: photo.svg, name: photo.name } : {}) } : {}) });
   keepSent(photo ? { ...photo, at: Date.now() } : null);
   wish = '';
   setPhoto(null);
@@ -658,23 +659,32 @@ function setPhoto(next) {
   $('preview').firstChild.src = photo ? photo.small[0] : '';
   if (state) { placeholder(); drawShared(); }
 }
+const isSvg = file => file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || '');
+// An SVG can be tiny or have no size of its own, so it gets one that shows its details.
+async function svgImage(text) {
+  const image = new Image();
+  image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text);
+  await image.decode();
+  const width = image.naturalWidth || 300, height = image.naturalHeight || 300, by = 1000 / Math.max(width, height);
+  return Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(width * by)), height: Math.max(1, Math.round(height * by)), source: image });
+}
 // Draws the photo again at a smaller size. That also leaves out the location and other details that a camera adds.
 async function addPhoto(file) {
   const turn = reading = Date.now() + Math.random(); // only the last one counts
   let next = null;
   try {
-    const image = await createImageBitmap(file);
+    const svg = isSvg(file) && file.size <= 1000000 ? await file.text() : '', image = isSvg(file) ? await svgImage(svg) : await createImageBitmap(file);
     const draw = size => {
       const scale = Math.min(1, size / Math.max(image.width, image.height)), canvas = el('canvas', { width: Math.max(1, Math.round(image.width * scale)), height: Math.max(1, Math.round(image.height * scale)) });
       const context = canvas.getContext('2d');
       context.fillStyle = '#fff';
       context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      context.drawImage(image.source || image, 0, 0, canvas.width, canvas.height);
       return canvas.toDataURL('image/jpeg', .85);
     };
     const shown = Math.min(1, 240 / image.width, 180 / image.height); // its size in the conversation
-    next = { id: Date.now(), data: draw(1280), small: [draw(360), Math.max(1, Math.round(image.width * shown)), Math.max(1, Math.round(image.height * shown))] };
-    image.close();
+    next = { id: Date.now(), data: draw(1280), small: [draw(360), Math.max(1, Math.round(image.width * shown)), Math.max(1, Math.round(image.height * shown))], ...(svg ? { svg, name: file.name.replace(/\.svg$/i, '') } : {}) };
+    if (image.close) image.close();
   } catch (e) { }
   if (turn !== reading) return;
   const then = afterReading;
@@ -731,7 +741,7 @@ document.addEventListener('keydown', e => {
 $('photo').onclick = () => $('file').click();
 $('file').onchange = () => { if ($('file').files[0]) addPhoto($('file').files[0]); $('file').value = ''; };
 $('preview').lastChild.onclick = () => { setPhoto(null); focusInput(); };
-const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('image/')) : null;
+const imageIn = data => data ? [...data.files].find(f => f.type.startsWith('image/') || isSvg(f)) : null;
 document.addEventListener('paste', e => {
   const f = imageIn(e.clipboardData);
   if (f && !e.clipboardData.types.includes('text/plain')) { e.preventDefault(); addPhoto(f); } // Excel adds a picture to text

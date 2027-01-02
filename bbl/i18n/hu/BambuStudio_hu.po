@@ -23093,6 +23093,54 @@ msgstr "Ez sok lépés volt, ezért az asszisztens itt megállt. Kérdezz újra,
 msgid "Bambu Studio asks you something first"
 msgstr "A Bambu Studio előbb kérdez valamit"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Fotó vagy SVG-logó hozzáadása"
+
+msgid "Logo"
+msgstr "Logó"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "%s mm-es logó"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Semmi sem marad a logóból. Használd legalább az egyik színét."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "egyes részei vékonyabbak 0,4 mm-nél, és nem lesznek kinyomtatva"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s: ezen az oldalon nincs elég sík hely ennek a logónak. Próbálj kisebb méretet vagy másik oldalt."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "A logó képként megy el, a színeivel és az arányaival. Maga az SVG-fájl ezen a számítógépen marad."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "A logó %d színű: adj meg mindegyikhez egy filamentet."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "A logó ebben a méretben túl kicsi a nyomtatáshoz. Nagyítsd meg."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "Ebben a beszélgetésben nincs logó. Előbb add hozzá SVG-fájlként."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Ez a fájl nem használható. Válassz JPG-, PNG- vagy SVG-fájlt."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "Ebben az SVG-ben nincs használható forma. Előbb alakítsd benne a szöveget és a képeket görbékké."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Ez az SVG túl bonyolult. Előbb egyszerűsítsd, vagy válassz másikat."
+
+msgid "What can you do with this logo?"
+msgstr "Mit tudsz kezdeni ezzel a logóval?"
+
+msgid "What should happen with this logo?"
+msgstr "Mi történjen ezzel a logóval?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Ismeretlen hiba"
 

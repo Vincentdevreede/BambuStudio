@@ -99,7 +99,7 @@ public:
 
     static constexpr const char *contract =
         R"({"type":"object","properties":{"answer":{"type":"string"},"direct":{"type":"boolean"},"actions":{"type":"array","items":{"type":"object","properties":{)"
-        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","shape","design","align","kind","save","export","distribute","printable","repair","simplify","smooth","units","retext","info"]},)"
+        R"("type":{"type":"string","enum":["remove","set","filament","rotate","scale","move","copy","orient","arrange","slice","profile","pause","swap","plate","bed","support","cut","mirror","rename","split","merge","range","text","logo","shape","design","align","kind","save","export","distribute","printable","repair","simplify","smooth","units","retext","info"]},)"
         R"("objects":{"type":"array","items":{"type":"integer"}},"parts":{"type":"array","items":{"type":"integer"}},)"
         R"("setting":{"type":"string"},"value":{"type":"string"},"x":{"type":"number"},"y":{"type":"number"},"z":{"type":"number"},"variant":{"type":"integer"},)"
         R"("pieces":{"type":"array","items":{"type":"object","properties":{"shape":{"type":"string","enum":["box","cylinder","sphere","ring","outline","turned","text"]},"hole":{"type":"boolean"},"slot":{"type":"integer"},)"
@@ -234,7 +234,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
     const std::string text = answer->get<std::string>();
     if (text.empty() || text.size() > 32768) return invalid;
 
-    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "shape", "design", "align", "kind", "save", "export", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext", "info"};
+    static const std::vector<std::string> types = {"remove", "set", "filament", "rotate", "scale", "move", "copy", "orient", "arrange", "slice", "profile", "pause", "swap", "plate", "bed", "support", "cut", "mirror", "rename", "split", "merge", "range", "text", "logo", "shape", "design", "align", "kind", "save", "export", "distribute", "printable", "repair", "simplify", "smooth", "units", "retext", "info"};
     Json clean = Json::array();
     int  drawn = 0;
     for (const auto &action : *actions) {
@@ -270,7 +270,7 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
                 for (int index : indices)
                     if (std::find(once.begin(), once.end(), index) == once.end()) once.push_back(index);
                 indices = once;
-            } else if (key == std::string("objects") || row["type"] != "text" || !row["objects"].empty()) { // for a name plate these are the filaments of the letters and of the plate, in that order
+            } else if (key == std::string("objects") || (row["type"] != "logo" && (row["type"] != "text" || !row["objects"].empty()))) { // for a logo and a name plate these are filaments in a fixed order
                 std::sort(indices.begin(), indices.end());
                 indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
             }

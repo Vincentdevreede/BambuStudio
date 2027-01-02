@@ -23089,6 +23089,54 @@ msgstr "Sono serviti molti passi, quindi l'assistente si è fermato qui. Chiedi 
 msgid "Bambu Studio asks you something first"
 msgstr "Bambu Studio ti chiede prima qualcosa"
 
+msgid "Add a photo or an SVG logo"
+msgstr "Aggiungi una foto o un logo SVG"
+
+msgid "Logo"
+msgstr "Logo"
+
+#, c-format
+msgid "logo of %s mm"
+msgstr "logo di %s mm"
+
+msgid "Nothing is left of the logo. Use at least one of its colours."
+msgstr "Del logo non resta nulla. Usa almeno uno dei suoi colori."
+
+msgid "parts of it are thinner than 0.4 mm and will not be printed"
+msgstr "alcune parti sono più sottili di 0,4 mm e non verranno stampate"
+
+#, c-format
+msgid "%s has no place on that side that is flat enough for this logo. Try a smaller size or another side."
+msgstr "%s non ha su quel lato un punto abbastanza piano per questo logo. Prova una dimensione più piccola o un altro lato."
+
+msgid "The logo goes along as a picture, with its colours and proportions. The SVG file itself stays on this computer."
+msgstr "Il logo viene inviato come immagine, con i suoi colori e le sue proporzioni. Il file SVG resta su questo computer."
+
+#, c-format
+msgid "The logo has %d colours: give a filament for each of them."
+msgstr "Il logo ha %d colori: indica un filamento per ognuno."
+
+msgid "The logo is too small to print at this size. Make it larger."
+msgstr "A questa dimensione il logo è troppo piccolo per essere stampato. Ingrandiscilo."
+
+msgid "There is no logo in this conversation. Add it as an SVG file first."
+msgstr "In questa conversazione non c'è nessun logo. Aggiungilo prima come file SVG."
+
+msgid "This file cannot be used. Choose a JPG, PNG or SVG."
+msgstr "Questo file non può essere usato. Scegli un JPG, PNG o SVG."
+
+msgid "This SVG has no shapes that can be used. Convert text and pictures in it to paths first."
+msgstr "Questo SVG non contiene forme utilizzabili. Converti prima in tracciati il testo e le immagini."
+
+msgid "This SVG is too complicated. Simplify it first, or choose another one."
+msgstr "Questo SVG è troppo complicato. Semplificalo prima o scegline un altro."
+
+msgid "What can you do with this logo?"
+msgstr "Cosa puoi fare con questo logo?"
+
+msgid "What should happen with this logo?"
+msgstr "Cosa bisogna fare con questo logo?"
+
 #~ msgid "Unknown error"
 #~ msgstr "Errore sconosciuto"
 

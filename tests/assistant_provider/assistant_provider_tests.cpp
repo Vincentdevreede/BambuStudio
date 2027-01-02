@@ -330,6 +330,10 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     raw.erase("direct");
     CHECK(normalize_assistant_reply(raw).content["direct"] == false);
     CHECK(normalize_assistant_reply({{"answer", "x"}, {"direct", true}, {"actions", Json::array()}}).content["direct"] == false);
+    { // one filament per colour of a logo, also on an object
+        Json logo = {{"answer", "x"}, {"direct", true}, {"actions", Json::array({{{"type", "logo"}, {"objects", {0}}, {"parts", {3, 0, 1, 3}}, {"setting", "front"}, {"value", ""}, {"x", 40}, {"y", 0}, {"z", 0}, {"variant", 0}}})}};
+        CHECK(normalize_assistant_reply(logo).content["actions"][0]["parts"] == Json({3, 0, 1, 3}));
+    }
     for (const std::vector<int> &slots : std::vector<std::vector<int>>{{3, 2}, {2, 2}}) { // the letters and the plate of a name plate
         Json sign = {{"answer", "x"}, {"direct", true}, {"actions", Json::array({{{"type", "text"}, {"objects", Json::array()}, {"parts", slots}, {"setting", "sign"}, {"value", "Emma"}, {"x", 0}, {"y", 0}, {"z", 0}, {"variant", 0}}})}};
         CHECK(normalize_assistant_reply(sign).content["actions"][0]["parts"] == Json(slots));

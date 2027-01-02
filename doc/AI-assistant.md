@@ -111,6 +111,7 @@ numbers, there is no half circle.
 | Support in one place | block or add support at an overhang, have support only there, and remove all blockers again; per object |
 | Text | raised or engraved on a side of an object, at the best place for it or one you give, or as a name plate, with or without a hole to hang it |
 | Change a text | other letters at the same place, in the same size, depth and font; for a text of the assistant and for a flat one of the text tool of Bambu Studio |
+| Logo | an SVG file of your own as a relief or engraved on a side of an object, or as a plate of its own, in one filament or one per colour |
 | Draw a model | the assistant designs a new object itself, such as a decoration, holder, box, figure or magnet, in one or more filaments and in parts with a name, and changes that drawing when you ask |
 | Simple shapes | block, cylinder, cone, ball, hexagon, ring and eyelet, as a new object or on a side of an object, or a hole in that shape |
 | Pause or filament change at a layer | at a layer number or height, and remove it again; a change is only possible if the plate otherwise uses one filament |
@@ -125,6 +126,15 @@ you removed stay away, and names, filaments and settings of parts come along. Th
 file, so this also works after you open the project again, on another computer too. It no longer works if you moved or changed the shape of a
 part, because drawing it again would undo that; click Restore or Ctrl+Z first. A drawing holds at most 80 pieces, so it suits simple and stylised models better than lifelike figures.
 Look at it before you print it: the assistant can be wrong about sizes.
+
+**Use your own logo.** Add an SVG file with the camera button or drag it into the input box, and say where it goes, such as "put this on the
+front, 40 mm wide" or "make a coaster with this logo". The app reads the shapes and up to 8 colours from the file; colours that are almost the
+same count as one. With several filaments the assistant chooses one per colour, and every filament becomes a part that you can select
+and change. With one filament it leaves out colours, such as the background, so that the logo stays visible. A size or a place that you do not give is
+chosen by the app, and the panel tells you when parts are too thin to print. The logo stays available during the conversation, until you add another one; in
+a new conversation, or after you open a conversation or a project again, add the file again. The logo on the object itself is a normal part and is saved with the project.
+Text in an SVG file is only read after it was converted to paths, which every drawing program can do. Embedded pictures are not read, and a gradient becomes one colour. A
+PNG or JPG cannot become a relief: the assistant can only draw such a picture again, simplified.
 
 **Work in steps.** Some things are not right in one go, such as a mug that has to hold 300 ml, or a print that has to be done within
 an hour and a half. The assistant then works in steps of its own accord, but only when it has to see
@@ -267,6 +277,9 @@ When the assistant works in steps, every step sends the same kinds of data again
 Pictures of the plate only go along if you switched on **Let the assistant see the plate**. They show the objects on the current plate and
 nothing else of the screen, and they are not kept.
 
+Of a logo, the provider gets a picture with your question, and with every question of that conversation its file name, colours and
+proportions. The SVG file itself stays on this computer.
+
 A photo is only sent if you add it yourself, and only with that one question. The panel makes it smaller first and turns it
 into a new JPEG, so its location and camera details are left out. Later questions, also to the other provider, only mention
 that there was a photo.
@@ -284,7 +297,7 @@ that.
 - When you ask for a change, it is carried out at once, in every language. **Restore** undoes it, including print settings,
   profiles and pauses. Comparing changes nothing.
 - You only confirm what the assistant proposes by itself, what follows from an example button or a photo, a change that loses
-  work such as painting, and a change while another window of Bambu Studio is open.
+  work such as painting, saving, exporting or another profile in a question with an SVG file, and a change while another window of Bambu Studio is open.
 - The provider decides whether your question asks for a change. A text in a project could try to mislead it, so look at what was
   carried out: the panel always shows it. Nothing the assistant can do leaves the project: it cannot print or save.
 - Claude gets no tools, MCP servers or user settings. For Codex the shell, apps, plugins, browser, subagents and web search
