@@ -196,6 +196,10 @@ TEST_CASE("Descriptions made elsewhere can be read", "[info]")
     CHECK(to_text("5 &unknown; & 6 &#0;") == "5 &unknown; & 6");
     CHECK(has_picture("<p><IMG src='a'></p>"));
     CHECK(!has_picture("<p>img</p>"));
+    CHECK(has_link("<p>See <A href='https://example.com'>the manual</A></p>"));
+    CHECK(has_link("<iframe src='a'></iframe>"));
+    CHECK(!has_link("<abbr>a</abbr><article>a href</article><p>a</p>")); // other names that start the same
+    CHECK(has_link("text <a"));
     CHECK(to_text("<p>x<img src=\"data:image/png;base64,AAAA\"></p>") == "x[picture]");
 }
 
@@ -251,6 +255,13 @@ TEST_CASE("Conversations are kept and opened again", "[assistant]")
     CHECK(history.last_about(second.u8string()) == "1100000000000");
     CHECK(history.last_about((folder / "Anders.3mf").u8string()).empty());
     CHECK(history.last_about("").empty());
+    // So that a window notices that another one wrote or deleted it.
+    const auto kept = history.written("1100000000000");
+    REQUIRE(kept);
+    used("1100000000000", 3);
+    CHECK(history.written("1100000000000") != kept);
+    CHECK_FALSE(history.written("1199999999999"));
+    CHECK_FALSE(history.written("../1100000000000"));
     REQUIRE(history.remove("1100000000000"));
     REQUIRE(history.remove("1100000000001"));
 

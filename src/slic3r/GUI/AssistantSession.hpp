@@ -8,6 +8,9 @@ namespace Slic3r { namespace GUI {
 // Counts how often the project was replaced (new, open, delete all). The assistant compares it to
 // drop a conversation, a running request or a proposal that belongs to the previous project.
 inline unsigned assistant_project_epoch = 0;
+// Above 0 while a project is being opened. Plater::is_loading_project() is not enough: emptying the plate first resets it,
+// and after that a question on the screen can still be open.
+inline int assistant_project_loads = 0;
 
 // Ends a comparison, so that settings the assistant only tries out do not end up in a file, a print or a profile.
 // Returns whether there was one. The plate is no longer sliced then.

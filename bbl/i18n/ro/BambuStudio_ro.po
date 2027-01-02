@@ -23819,3 +23819,9 @@ msgstr "Bambu Studio te întreabă mai întâi ceva"
 
 #~ msgid "Reduces prime waste and prints faster. May cause slight color mixing or small surface defects."
 #~ msgstr "Reduce risipa de material brut și imprimă mai rapid. Poate cauza o ușoară amestecare a culorilor sau mici defecte de suprafață."
+
+msgid "The links in the old text go away."
+msgstr "Linkurile din textul vechi dispar."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Dacă se lucrează în pași, fiecare pas următor trimite din nou aceleași tipuri de date."

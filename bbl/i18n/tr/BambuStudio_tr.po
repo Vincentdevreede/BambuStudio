@@ -25976,3 +25976,9 @@ msgstr "Bambu Studio önce sana bir şey soruyor"
 
 #~ msgid "Generating supports"
 #~ msgstr "Desteklerin oluşturulması"
+
+msgid "The links in the old text go away."
+msgstr "Eski metindeki bağlantılar kaybolur."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Adım adım çalışırsa, sonraki her adım aynı türden verileri yeniden gönderir."

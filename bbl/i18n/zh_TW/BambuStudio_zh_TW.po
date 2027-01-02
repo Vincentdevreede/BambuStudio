@@ -31801,3 +31801,9 @@ msgstr "Bambu Studio 需要先詢問您"
 
 #~ msgid "Start the application"
 #~ msgstr "啟動應用程式"
+
+msgid "The links in the old text go away."
+msgstr "原文字中的連結將會消失。"
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "如果分步進行，之後的每一步都會再次傳送同類資料。"

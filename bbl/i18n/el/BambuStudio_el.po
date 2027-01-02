@@ -23826,3 +23826,9 @@ msgstr "Το Bambu Studio σε ρωτά κάτι πρώτα"
 
 #~ msgid "Reduces prime waste and prints faster. May cause slight color mixing or small surface defects."
 #~ msgstr "Μειώνει τη σπατάλη πλήρωσης και εκτυπώνει πιο γρήγορα. Μπορεί να προκαλέσει ελαφρά ανάμειξη χρωμάτων ή μικρά επιφανειακά ελαττώματα."
+
+msgid "The links in the old text go away."
+msgstr "Οι σύνδεσμοι στο παλιό κείμενο θα χαθούν."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Αν η εργασία γίνεται σε βήματα, κάθε επόμενο βήμα στέλνει ξανά τα ίδια είδη δεδομένων."

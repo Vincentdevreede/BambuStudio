@@ -23807,3 +23807,9 @@ msgstr "Bambu Studio cần hỏi bạn trước"
 
 #~ msgid "Reduces prime waste and prints faster. May cause slight color mixing or small surface defects."
 #~ msgstr "Giảm lãng phí vật liệu đùn mồi và in nhanh hơn. Có thể gây lẫn màu nhẹ hoặc các khuyết tật nhỏ trên bề mặt."
+
+msgid "The links in the old text go away."
+msgstr "Các liên kết trong nội dung cũ sẽ mất."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Nếu làm việc theo từng bước, mỗi bước tiếp theo sẽ gửi lại cùng loại dữ liệu."

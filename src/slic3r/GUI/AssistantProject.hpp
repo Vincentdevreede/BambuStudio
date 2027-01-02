@@ -3,6 +3,7 @@
 // provider proposes is checked here against the live project, and carried out with the operations that
 // Bambu Studio has itself. No provider code here. Included only through AssistantPanel.hpp.
 #include "AssistantProcess.hpp"
+#include "AssistantSession.hpp"
 #include "AssistantProvider.hpp"
 #include "AssistantDrawing.hpp"
 #include "WipeTowerDialog.hpp"
@@ -63,7 +64,13 @@ protected:
                                 (code >= 0x2028 && code <= 0x202E) || (code >= 0x2060 && code <= 0x206F) || code == 0xFEFF;
             text += hidden ? wxUniChar('?') : c;
         }
-        return text.length() > limit ? text.Left(limit) + "..." : text;
+        return text.length() > limit ? start_of(text, limit) + "..." : text;
+    }
+    // Not in the middle of a character of two units, because then nothing is left of the whole text in UTF-8.
+    static wxString start_of(const wxString &text, size_t length)
+    {
+        if (sizeof(wxChar) == 2 && length > 0 && length < text.length() && text[length - 1].GetValue() >= 0xD800 && text[length - 1].GetValue() < 0xDC00) --length;
+        return text.Left(length);
     }
     static wxString parts_text(int count) { return wxString::Format(count == 1 ? _L("%d part") : _L("%d parts"), count); }
 
@@ -312,7 +319,20 @@ protected:
             const auto box = volume->mesh().transformed_bounding_box(volume->get_matrix());
             if (parts.empty()) first = box.center();
             const Vec3d size = box.size(), at = box.center() - first;
-            parts.push_back({{"kind", int(volume->type())}, {"facets", volume->mesh().facets_count()}, {"size", {size.x(), size.y(), size.z()}}, {"at", {at.x(), at.y(), at.z()}}});
+            // How the corners are spread within the box. A hole at another place gives other averages.
+            const auto &its   = volume->mesh().its;
+            const auto  place = volume->get_matrix();
+            const double half = std::max(0.001, size.maxCoeff() / 2);
+            std::array<double, 12> sums{};
+            for (const auto &corners : its.indices)
+                for (int i = 0; i < 3; ++i) {
+                    const Vec3d  c = (place * its.vertices[corners[i]].template cast<double>() - box.center()) / half;
+                    const double terms[12] = {c.x(), c.y(), c.z(), c.x() * c.x(), c.y() * c.y(), c.z() * c.z(), c.x() * c.y(), c.y() * c.z(), c.z() * c.x(), c.x() * c.x() * c.x(), c.y() * c.y() * c.y(), c.z() * c.z() * c.z()};
+                    for (size_t k = 0; k < sums.size(); ++k) sums[k] += terms[k];
+                }
+            Json spread = Json::array();
+            for (double sum : sums) spread.push_back(sum / double(std::max<size_t>(1, its.indices.size() * 3)));
+            parts.push_back({{"kind", int(volume->type())}, {"facets", volume->mesh().facets_count()}, {"size", {size.x(), size.y(), size.z()}}, {"at", {at.x(), at.y(), at.z()}}, {"spread", spread}});
         }
         return parts;
     }
@@ -327,6 +347,11 @@ protected:
                 for (size_t k = 0; k < 3; ++k)
                     if (!x[k].is_number() || !y[k].is_number() || !(std::abs(x[k].get<double>() - y[k].get<double>()) < 0.01)) return false;
             }
+            if (!a[i].contains("spread")) continue; // the first version did not write it
+            const Json &x = a[i]["spread"], &y = b[i]["spread"];
+            if (!x.is_array() || x.size() != y.size()) return false;
+            for (size_t k = 0; k < x.size(); ++k)
+                if (!x[k].is_number() || !(std::abs(x[k].get<double>() - y[k].get<double>()) < 0.0002)) return false;
         }
         return true;
     }
@@ -353,21 +378,26 @@ protected:
     // so they are checked like an answer, and they only count for an object that still has that shape.
     static void read_drawings(Plater *p)
     {
+        if (p->model().objects.empty()) return; // everything was deleted, and that can be undone
         drawings().clear();
         const auto info = p->model().model_info;
         if (!info) return;
         const auto item = info->metadata_items.find(assistant_drawings_key);
         if (item == info->metadata_items.end() || item->second.size() > 2000000) return;
-        const Json file = Json::parse(item->second, nullptr, false);
+        // Nothing in it lies deeper than this. Copying something that does would end the app.
+        const Json file = Json::parse(item->second, [](int depth, Json::parse_event_t, Json &) { return depth < 10; }, false);
         if (!file.is_object() || file.value("version", Json()) != 1 || !file.contains("drawings") || !file["drawings"].is_array()) return;
+        std::vector<Json> shapes(p->model().objects.size()); // of the objects that have no drawing yet, made when needed
+        std::set<size_t>  taken;
+        int               rows = 0;
         for (const auto &row : file["drawings"]) {
-            if (drawings().size() >= 50) break;
+            if (++rows > 100 || drawings().size() >= 50) break;
             Json pieces;
             int  total = 0;
             if (!row.is_object() || !normalize_assistant_pieces(row.value("pieces", Json()), pieces, total)) continue;
             const Json keys = row.value("keys", Json()), of = row.value("of", Json()), parts = row.value("parts", Json());
             if (!keys.is_array() || keys.empty() || keys.size() > 400 || !of.is_array() || !parts.is_array() || of.empty() || of.size() != parts.size()) continue;
-            Drawing drawing{{}, pieces};
+            Drawing drawing{{}, AssistantDrawing::compact(pieces)};
             for (const auto &key : keys)
                 if (key.is_array() && key.size() == 2 && key[0].is_string() && key[1].is_number_integer()) drawing.parts.push_back({0, {}, Transform3d::Identity(), {key[0].get<std::string>(), key[1].get<int>()}}); // gone, unless it is found below
             bool      good = drawing.parts.size() == keys.size();
@@ -377,8 +407,12 @@ protected:
                 if (good) last = index.get<long long>();
             }
             if (!good) continue;
-            for (const auto object : p->model().objects) {
-                if (object->volumes.size() != of.size() || !same_shape(parts, shape_of(*object))) continue;
+            for (size_t n = 0; n < shapes.size(); ++n) {
+                const auto object = p->model().objects[n];
+                if (taken.count(n) || object->volumes.size() != of.size()) continue;
+                if (shapes[n].is_null()) shapes[n] = shape_of(*object);
+                if (!same_shape(parts, shapes[n])) continue;
+                taken.insert(n); // the next one can be a copy, which is in the file only once
                 for (size_t i = 0; i < of.size(); ++i) {
                     const auto volume = object->volumes[i];
                     auto      &part   = drawing.parts[of[i].get<size_t>()];
@@ -386,8 +420,7 @@ protected:
                     part.mesh   = mesh_of(*volume);
                     part.place  = volume->get_matrix();
                 }
-                drawings().push_back(std::move(drawing));
-                break;
+                drawings().push_back(drawing);
             }
         }
     }
@@ -523,6 +556,26 @@ protected:
     };
     using Checks = std::map<size_t, Check>; // by object id
     struct TooSlow {};
+    // What a measurement is about. Returns the number of triangles.
+    static size_t measured_shape(const ModelObject &object, Check &check)
+    {
+        check.angle = object.config.has("support_threshold_angle") ? object.config.opt_int("support_threshold_angle") : print_config().opt_int("support_threshold_angle");
+        const Transform3d place  = place_of(object);
+        size_t            facets = 0;
+        for (const auto v : object.volumes) {
+            if (!v->is_model_part() && !v->is_negative_volume()) continue;
+            (v->is_model_part() ? check.shape : check.holes).emplace_back(v->get_mesh_shared_ptr(), place * v->get_matrix());
+            facets += v->mesh().facets_count();
+        }
+        return facets;
+    }
+    static bool same_measured(const Check &one, const Check &other)
+    {
+        const auto alike = [](const Check::Shape &a, const Check::Shape &b) {
+            return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const auto &x, const auto &y) { return x.first == y.first && x.second.matrix() == y.second.matrix(); });
+        };
+        return one.angle == other.angle && alike(one.shape, other.shape) && alike(one.holes, other.holes);
+    }
 
     // A quick measurement of what is hard to print, without looking at supports. The window waits for it, so
     // it stops after a moment; what is left is measured at the next question.
@@ -538,27 +591,16 @@ protected:
             ++index;
             if (object->instances.empty()) continue;
             Check check;
-            const int angle = object->config.has("support_threshold_angle") ? object->config.opt_int("support_threshold_angle") : print_config().opt_int("support_threshold_angle");
-            check.angle = angle;
-            const Transform3d place = place_of(*object);
-            size_t facets = 0;
-            for (const auto v : object->volumes) {
-                if (!v->is_model_part() && !v->is_negative_volume()) continue;
-                (v->is_model_part() ? check.shape : check.holes).emplace_back(v->get_mesh_shared_ptr(), place * v->get_matrix());
-                facets += v->mesh().facets_count();
-            }
+            const size_t facets = measured_shape(*object, check);
             if (check.shape.empty()) continue;
             const auto old  = known.find(object->id().id);
-            const auto alike = [](const Check::Shape &one, const Check::Shape &other) {
-                return std::equal(one.begin(), one.end(), other.begin(), other.end(), [](const auto &a, const auto &b) { return a.first == b.first && a.second.matrix() == b.second.matrix(); });
-            };
-            const bool same = old != known.end() && old->second.angle == angle && alike(check.shape, old->second.shape) && alike(check.holes, old->second.holes);
+            const bool same = old != known.end() && same_measured(check, old->second);
             if (same) check = old->second;
             else {
                 const Json skipped = {{"not_measured", true}};
                 try {
                     hurry();
-                    check.row = facets > 600000 ? skipped : measure(angle, hurry, check);
+                    check.row = facets > 600000 ? skipped : measure(check.angle, hurry, check);
                 } catch (const TooSlow &) {
                     if (first) check.row = skipped; // even alone it takes too long, so do not try again
                 }
@@ -826,9 +868,12 @@ protected:
         double height = 0;
         for (size_t i = 0; i < p->model().objects.size(); ++i) {
             const auto object = p->model().objects[i];
-            if (object->instances.empty() || p->get_partplate_list().find_instance_belongs(int(i), 0) != plate->get_index()) continue;
+            double     own    = 0; // of what is printed on this plate
+            for (size_t k = 0; object->printable && k < object->instances.size(); ++k)
+                if (object->instances[k]->printable && plate->contain_instance(int(i), int(k))) own = std::max(own, object->instance_bounding_box(k).max.z());
+            if (own <= 0) continue;
             if (object->config.has("layer_height") || object->config.has("raft_layers") || !object->layer_height_profile.empty() || !object->layer_config_ranges.empty()) return {};
-            height = std::max(height, object->instance_bounding_box(0).max.z());
+            height = std::max(height, own);
         }
         const double layer = print_config().opt_float("layer_height"), first = print_config().opt_float("initial_layer_print_height");
         if (print_config().opt_int("raft_layers") > 0 || layer < 0.01) return {};
@@ -890,7 +935,7 @@ protected:
     // open tool can have its own temporary stack, which would swallow our undo step.
     static bool can_edit(Plater *p, bool model)
     {
-        if (!p || p->is_loading_project() || p->is_background_process_slicing() || p->is_any_job_running() || p->is_assemble_undo_stack_active()) return false;
+        if (!p || loading(p) || p->is_background_process_slicing() || p->is_any_job_running() || p->is_assemble_undo_stack_active()) return false;
         if (!model) return true;
         if (!p->is_view3D_shown()) return false;
         const auto gizmo = p->get_view3D_canvas3D()->get_gizmos_manager().get_current();
@@ -1001,6 +1046,13 @@ protected:
                 for (int one : ints->values) value = std::max(value, one == ConfigOptionIntsNullable::nil_value() ? 0. : double(one));
             return value;
         };
+        auto lowest = [](const ConfigOption *option) { // of what has a value
+            double value = 0;
+            if (const auto floats = dynamic_cast<const ConfigOptionVector<double> *>(option))
+                for (double one : floats->values)
+                    if (one > 0 && (value == 0 || one < value)) value = one;
+            return value;
+        };
         if (key.rfind("nozzle_temperature", 0) == 0) {
             const double from = highest(profile.config.option("nozzle_temperature_range_low")), to = highest(profile.config.option("nozzle_temperature_range_high"));
             const double usual = highest(before.option(key));
@@ -1015,7 +1067,7 @@ protected:
             const double limit  = key.find("_plate_temp") != std::string::npos ? DevPrinterConfigUtil::get_bed_temperature_limit(bundle->printers.get_edited_preset().get_printer_type(bundle)) : 0;
             if (limit > 0) std::tie(low, high) = std::pair(std::min(low, limit), std::min(high, limit));
         } else if (key == "filament_max_volumetric_speed") // below 0.5 Bambu Studio changes it itself
-            std::tie(low, high) = std::pair(0.5, std::min(high, std::max(0.5, 1.5 * highest(before.option(key)))));
+            std::tie(low, high) = std::pair(0.5, std::min(high, std::max(0.5, 1.5 * lowest(before.option(key))))); // every nozzle gets the same value
         else if (key == "filament_flow_ratio")
             std::tie(low, high) = std::pair(0.5, 1.5);
         else if (key == "filament_shrink")
@@ -1241,13 +1293,18 @@ protected:
         return _L(def->label);
     }
 
+    static bool loading(const Plater *p) { return p->is_loading_project() || assistant_project_loads > 0; }
+
+    // With nozzles of different sizes Bambu Studio decides about some settings itself, and shows them as Auto.
+    static bool follows_nozzles(const std::string &key) { return is_multi_nozzle_auto_option(key) && multi_nozzle_diameter_mode_enabled(wxGetApp().preset_bundle->project_config); }
+
     static Json capture_settings()
     {
         Json        settings = Json::object();
         const auto &config   = print_config();
         for (const auto &key : setting_keys()) {
             const auto *def = print_config_def.get(key);
-            if (!def || !config.has(key)) continue;
+            if (!def || !config.has(key) || follows_nozzles(key)) continue;
             const bool rare = std::find(rare_setting_keys().begin(), rare_setting_keys().end(), key) != rare_setting_keys().end();
             Json       row  = {{"value", short_value(config.opt_serialize(key))}};
             if (!rare) row["name"] = utf(setting_name(key));
@@ -1269,7 +1326,7 @@ protected:
     {
         const auto         *def     = print_config_def.get(key);
         const ConfigOption *current = filament ? filament->config.option(key) : print_config().option(key);
-        if (!def || !current || (!filament && std::find(setting_keys().begin(), setting_keys().end(), key) == setting_keys().end()))
+        if (!def || !current || (!filament && (std::find(setting_keys().begin(), setting_keys().end(), key) == setting_keys().end() || follows_nozzles(key))))
             return wxString::Format(_L("The assistant cannot change the setting %s."), clean(key));
         const wxString refusal = wxString::Format(_L("%s is not a valid value for %s."), clean(text), setting_name(key));
         std::string    value;
@@ -1994,6 +2051,12 @@ protected:
         };
 
         auto about = [](const Json &action, int index) { return std::count(action["objects"].begin(), action["objects"].end(), index) > 0; };
+        // Whether this proposal changes what the object, or a part of it, would follow without a value of its own.
+        auto changes_above = [&](const Json &action, int index, bool part) {
+            return new_process || std::any_of(actions.begin(), actions.end(), [&](const Json &other) {
+                return other["type"] == "set" && other["setting"] == action["setting"] && (other["objects"].empty() || (part && other["parts"].empty() && about(other, index)));
+            });
+        };
         // Objects that become one object in this proposal may be above the plate until then.
         auto joined = [&](int index) { return std::any_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "merge" && about(other, index); }); };
         // Changes the shape of an object by what happens to its parts.
@@ -2123,14 +2186,14 @@ protected:
                     const bool        own   = volume && volume->config.has(key);
                     const std::string above = object->config.has(key) ? object->config.opt_serialize(key) : print_config().opt_serialize(key);
                     const std::string before = own ? volume->config.opt_serialize(key) : above, after = drop ? above : option->serialize();
-                    if (drop ? !own : before == after) continue; // already so
+                    if (drop ? !own : before == after && (own || !changes_above(action, chosen[0], true))) continue; // already so
                     Step &step   = add(chosen[0], fresh < 0 ? part : -1);
                     step.fresh   = std::max(-1, fresh);
                     step.setting = key;
                     step.drop    = drop;
                     step.value   = drop ? std::string() : after;
                     step.title   = setting_name(key) + " (" + (volume ? clean(volume->name) : wxString(_L("new part"))) + ")";
-                    step.detail  = shown_value(key, before) + L" \x2192 " + shown_value(key, after) + (drop ? ", " + _L("no value of its own anymore") : wxString());
+                    step.detail  = (before == after && !drop ? wxString() : shown_value(key, before) + L" \x2192 ") + shown_value(key, after) + (drop ? ", " + _L("no value of its own anymore") : wxString());
                 }
                 if (!parts.empty()) continue;
                 if (chosen.empty() && plate_has_own(plate, key)) return wxString::Format(_L("This plate has its own setting for %s. Change it in the settings of the plate."), setting_name(key));
@@ -2140,7 +2203,7 @@ protected:
                     const bool        own    = index >= 0 && objects[index]->config.has(key);
                     const std::string before = own ? objects[index]->config.opt_serialize(key) : print_config().opt_serialize(key);
                     if (drop && !own) continue;
-                    if (!drop && before == option->serialize() && !(new_process && index < 0)) continue; // already so
+                    if (!drop && before == option->serialize() && !(index < 0 ? new_process : !own && changes_above(action, index, false))) continue; // already so
                     if (comparing) {
                         Step &variant = variants[action["variant"].get<int>()];
                         Step  step;
@@ -2157,7 +2220,7 @@ protected:
                     step.drop    = drop;
                     step.title   = setting_name(key) + (index >= 0 ? " (" + object_name(index) + ")" : wxString());
                     // With another profile the old value says nothing.
-                    step.detail  = new_process && index < 0 ? shown_value(key, step.value) : shown_value(key, before) + L" \x2192 " + shown_value(key, step.value);
+                    step.detail  = (new_process && index < 0) || (before == step.value && !drop) ? shown_value(key, step.value) : shown_value(key, before) + L" \x2192 " + shown_value(key, step.value);
                     if (drop) step.detail += ", " + _L("no value of its own anymore");
                     if (index < 0) step.detail += keep_their_own(p, actions, key, step.value);
                 }
@@ -2173,10 +2236,12 @@ protected:
                         std::set<int> before;
                         for (const auto &row : state[index]["parts"])
                             if (part < 0 ? row["solid"].get<bool>() : row["index"] == part) before.insert(std::max(1, row["slot"].get<int>()));
-                        if (before == std::set<int>{slot}) continue; // already so
+                        const bool kept = before == std::set<int>{slot};
+                        // Another filament for the whole object would change this part as well.
+                        if (kept && (part < 0 || std::none_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "filament" && other["parts"].empty() && about(other, index); }))) continue; // already so
                         Step &step = add(index, part);
                         step.slot      = slot;
-                        step.detail    = before.size() == 1 ? wxString::Format(L"filament %d \x2192 %d", *before.begin(), slot) : wxString::Format(_L("everything to filament %d"), slot);
+                        step.detail    = kept ? wxString::Format(_L("Filament %d"), slot) : before.size() == 1 ? wxString::Format(L"filament %d \x2192 %d", *before.begin(), slot) : wxString::Format(_L("everything to filament %d"), slot);
                         step.filaments = Json::array({filaments[slot - 1]});
                     }
                 }
@@ -2226,7 +2291,7 @@ protected:
                 const wxString text = new_name(action);
                 if (text.empty()) return _L("This name cannot be used.");
                 // "Merge them and call it Rose" names the result.
-                if (parts.empty() && std::any_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "merge" && other["value"] == "" && std::count(other["objects"].begin(), other["objects"].end(), chosen[0]); })) continue;
+                if (parts.empty() && std::any_of(actions.begin(), actions.end(), [&](const Json &other) { return other["type"] == "merge" && other["value"] == "" && other["parts"].empty() && std::count(other["objects"].begin(), other["objects"].end(), chosen[0]); })) continue;
                 const int  index = chosen[0], part = parts.empty() || objects[index]->volumes.size() == 1 ? -1 : parts[0]; // a single part goes by the name of its object
                 if (utf(text) == (part < 0 ? objects[index]->name : objects[index]->volumes[part]->name)) continue; // already so
                 Step &step  = add(index, part);
@@ -2244,7 +2309,7 @@ protected:
                 if (index >= 0 && objects[index]->is_cut()) return _L("Objects with cut connectors are not supported.");
                 std::vector<std::pair<const TriangleMesh *, bool>> added; // by the steps before this one
                 for (const auto &step : steps)
-                    if (index >= 0 && step.object == index && step.mesh) added.emplace_back(step.mesh.get(), step.hollow);
+                    if (index >= 0 && step.object == index && step.mesh && !step.region) added.emplace_back(step.mesh.get(), step.hollow);
                 const wxString refused = plan_shape(action, index < 0 ? nullptr : objects[index], added, add(index, -1));
                 if (!refused.empty()) return refused;
                 if (index < 0 && type == "shape") { // cylinder, cylinder 2, ...
@@ -2357,7 +2422,11 @@ protected:
                         step.detail += " (" + _L("their brim ears are lost") + ")";
                     }
                     const auto own = [&](int part) { auto config = volumes[part]->config.get(); config.erase("extruder"); return config; };
-                    if (std::any_of(parts.begin(), parts.end(), [&](int part) { return own(part) != own(parts[0]); })) {
+                    const auto set_for = [&](const Json &other, int part) { return std::count(other["parts"].begin(), other["parts"].end(), part) > 0; };
+                    const bool set_apart = std::any_of(actions.begin(), actions.end(), [&](const Json &other) { // a setting that only some of them get
+                        return other["type"] == "set" && about(other, chosen[0]) && std::any_of(parts.begin(), parts.end(), [&](int part) { return set_for(other, part) != set_for(other, parts[0]); });
+                    });
+                    if (set_apart || std::any_of(parts.begin(), parts.end(), [&](int part) { return own(part) != own(parts[0]); })) {
                         step.careful = true;
                         step.detail += " (" + wxString::Format(_L("they all get the settings of %s"), clean(volumes[parts[0]]->name)) + ")";
                     }
@@ -2613,6 +2682,8 @@ protected:
                             return _L("Change the object first, and ask for support at a place after that.");
                     }
                     const auto check = checks.find(object->id().id);
+                    // An earlier step of the same order can have changed it.
+                    if (Check now; check != checks.end() && (measured_shape(*object, now), !same_measured(now, check->second))) return _L("Change the object first, and ask for support at a place after that.");
                     if (check == checks.end() || check->second.row.contains("not_measured")) return wxString::Format(_L("%s could not be measured, so its overhangs are not known."), object_name(index));
                     const auto &overhangs = check->second.overhangs;
                     if (check->second.row.contains("overhangs_not_listed")) return wxString::Format(_L("%s could not be measured, so its overhangs are not known."), object_name(index));
@@ -2724,6 +2795,10 @@ protected:
                 if (!name && AssistantInfo::has_picture(now)) {
                     step.careful = true;
                     step.detail += "\n" + _L("The pictures in the old text go away.");
+                }
+                if (!name && AssistantInfo::has_link(now)) {
+                    step.careful = true;
+                    step.detail += "\n" + _L("The links in the old text go away.");
                 }
             } else if (type == "bed") {
                 // Another plate can be opened in the same order.
@@ -2964,7 +3039,7 @@ protected:
                         if (objects[index]->instances.size() != 1) return _L("An object with several copies cannot be aligned.");
                         homes.insert(p->get_partplate_list().find_instance_belongs(index, 0));
                     }
-                    if (axis == 2) return _L("An object cannot float above the plate. Ask to make them one object as well.");
+                    if (axis == 2 && !std::all_of(chosen.begin(), chosen.end(), joined)) return _L("An object cannot float above the plate. Ask to make them one object as well.");
                     if (homes.size() > 1) return _L("These objects are on different plates. Move them to one plate first.");
                 }
                 Step &step  = add(chosen[0], -1);
@@ -3203,6 +3278,7 @@ protected:
         auto turn = [&](const Step &step) -> std::ptrdiff_t {
             if (step.type == "retext") return 2; // was made in the units that the part has now
             if (step.type == "units") return 3;
+            if (step.type == "filament" && step.part < 0) return 3; // before that of its parts
             if (step.type == "set" && step.fresh >= 0) return 7;
             if (step.type == "copypart") return 8;
             if (step.type == "splitpart") return 9;
@@ -3461,6 +3537,7 @@ protected:
     {
         auto turn = [](const Json &action) {
             const std::string type = action["type"];
+            if (type == "set" && action["setting"] == "layer_height" && !action["objects"].empty()) return -1; // a height range keeps it
             if (type == "save" || type == "export") return 4;
             if (type == "slice") return 3;
             if (type == "orient" || type == "arrange" || (type == "copy" && action["value"] == "fill")) return 2;
@@ -3469,6 +3546,20 @@ protected:
         std::vector<Json> sorted(actions.begin(), actions.end());
         std::stable_sort(sorted.begin(), sorted.end(), [&turn](const Json &a, const Json &b) { return turn(a) < turn(b); });
         return sorted;
+    }
+
+    // What plan() refuses because of two actions that would end up in different rounds, where it does not see them together.
+    static wxString not_in_turns(const Json &actions)
+    {
+        auto any = [&actions](const auto &test) { return std::any_of(actions.begin(), actions.end(), test); };
+        const bool profile = any([](const Json &a) { return a["type"] == "profile" && a["x"] == 0; });
+        const bool height  = any([](const Json &a) { return a["type"] == "set" && a["setting"] == "layer_height" && a["objects"].empty(); });
+        if ((profile || height) && any([](const Json &a) { return a["type"] == "range" && a["setting"] != "layer_height"; })) return _L("Change the layer height or the profile first, and ask for a height range after that.");
+        if (profile && any([](const Json &a) { return a["type"] == "support" && a["value"] != "remove"; })) return _L("Change the profile first, and ask for support at a place after that.");
+        if (any([](const Json &a) { return a["type"] == "plate" || (a["type"] == "copy" && a["value"] == "fill"); }) &&
+            any([](const Json &a) { Step step; step.type = a["type"]; step.value = a["value"]; return step.needs_slice(); }))
+            return _L("Export the sliced file or the G-code separately, after the objects are on their plates.");
+        return {};
     }
 
     // Takes as many actions off the start of rest as go together, and turns them into steps. Returns why that is not
@@ -3560,6 +3651,7 @@ protected:
             if (target.step->type == "kind" && target.step->value == "solid") target.part->set_type(ModelVolumeType::MODEL_PART);
         if (!items.empty()) {
             std::sort(items.begin(), items.end(), [](const ItemForDelete &a, const ItemForDelete &b) { return std::tie(a.obj_idx, a.sub_obj_idx) < std::tie(b.obj_idx, b.sub_obj_idx); });
+            items.erase(std::unique(items.begin(), items.end()), items.end()); // a support blocker can be removed by itself and with all support
             list->delete_from_model_and_list(items);
             p->update();
         }
@@ -4082,6 +4174,11 @@ protected:
             for (const char *linked : {"skin_infill_density", "skeleton_infill_density"})
                 if (const auto own = config.get().option<ConfigOptionPercent>(linked); own && own->value == value) config.erase(linked);
         }
+        if (const auto width = config.get().option<ConfigOptionFloat>("sparse_infill_line_width"); width && key == "sparse_infill_line_width") {
+            const double value = width->value;
+            for (const char *linked : {"skin_infill_line_width", "skeleton_infill_line_width"})
+                if (const auto own = config.get().option<ConfigOptionFloat>(linked); own && own->value == value) config.erase(linked);
+        }
         if (key == "enable_support" && config.has(key) && config.get().opt_bool(key) && config.has("detect_overhang_wall") && config.get().opt_bool("detect_overhang_wall")) config.erase("detect_overhang_wall");
         config.erase(key);
     }
@@ -4091,6 +4188,9 @@ protected:
         if (const auto density = settings.option<ConfigOptionPercent>("sparse_infill_density"))
             for (const char *key : {"skin_infill_density", "skeleton_infill_density"})
                 if (!asked.count(key)) settings.set_key_value(key, new ConfigOptionPercent(density->value));
+        if (const auto width = settings.option<ConfigOptionFloat>("sparse_infill_line_width"))
+            for (const char *key : {"skin_infill_line_width", "skeleton_infill_line_width"})
+                if (!asked.count(key)) settings.set_key_value(key, new ConfigOptionFloat(width->value));
         if (settings.has("enable_support") && settings.opt_bool("enable_support") && !asked.count("detect_overhang_wall")) settings.set_key_value("detect_overhang_wall", new ConfigOptionBool(true));
     }
 

@@ -28104,3 +28104,9 @@ msgstr "Bambu Studio vraagt je eerst iets"
 
 #~ msgid "⌥+Left mouse button"
 #~ msgstr "⌥+Linker muisknop"
+
+msgid "The links in the old text go away."
+msgstr "De links in de oude tekst verdwijnen."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Werkt de agent in stappen, dan stuurt elke volgende stap weer dezelfde soorten gegevens."

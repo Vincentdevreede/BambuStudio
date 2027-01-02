@@ -25261,3 +25261,9 @@ msgstr "Bambu Studio сначала задаёт вопрос"
 
 #~ msgid "Guide"
 #~ msgstr "Инстр."
+
+msgid "The links in the old text go away."
+msgstr "Ссылки из старого текста исчезнут."
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "Если работа выполняется по шагам, каждый следующий шаг снова отправляет те же виды данных."

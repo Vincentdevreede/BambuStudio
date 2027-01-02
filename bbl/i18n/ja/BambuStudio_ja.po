@@ -28110,3 +28110,9 @@ msgstr "Bambu Studio から先に確認があります"
 
 #~ msgid "⌥+Left mouse button"
 #~ msgstr "⌥+マウス左ボタン"
+
+msgid "The links in the old text go away."
+msgstr "元の文章に含まれるリンクはなくなります。"
+
+msgid "If it works in steps, every next step sends the same kinds of data again."
+msgstr "段階的に作業する場合、次の各段階でも同じ種類のデータが再び送信されます。"
