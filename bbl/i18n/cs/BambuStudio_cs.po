@@ -23116,6 +23116,27 @@ msgstr "Obrázky ve starém textu zmizí."
 msgid "The Project tab needs both a model name and a description."
 msgstr "Karta Projekt potřebuje název modelu i popis."
 
+msgid "Let the assistant see the plate"
+msgstr "Ukázat podložku asistentovi"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "S otázkou se odešlou čtyři obrázky podložky, aby mohl posoudit tvar. Otázka s vlastní fotkou se odešle bez nich."
+
+msgid "Pictures of the plate go along too."
+msgstr "Odesílají se i obrázky podložky."
+
+msgid "Next step"
+msgstr "Další krok"
+
+msgid "Restore everything"
+msgstr "Vrátit vše"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Bylo potřeba mnoho kroků, proto se zde asistent zastavil. Pokud se má ještě něco změnit, zeptej se znovu."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio se tě nejdřív na něco ptá"
+
 #~ msgid ""
 #~ "When using soluble material for the support, We recommend the following settings:\n"
 #~ "0 top z distance, 0 interface spacing, 0 support/object xy distance, interlaced rectilinear pattern, disable \n"

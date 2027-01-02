@@ -23052,6 +23052,27 @@ msgstr "Οι εικόνες στο παλιό κείμενο θα χαθούν."
 msgid "The Project tab needs both a model name and a description."
 msgstr "Η καρτέλα Έργο χρειάζεται όνομα μοντέλου και περιγραφή."
 
+msgid "Let the assistant see the plate"
+msgstr "Δείξε την πλάκα στον βοηθό"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "Τέσσερις εικόνες της πλάκας στέλνονται μαζί με την ερώτηση, ώστε να μπορεί να κρίνει το σχήμα. Μια ερώτηση με δική σου φωτογραφία στέλνεται χωρίς αυτές."
+
+msgid "Pictures of the plate go along too."
+msgstr "Στέλνονται και εικόνες της πλάκας."
+
+msgid "Next step"
+msgstr "Επόμενο βήμα"
+
+msgid "Restore everything"
+msgstr "Επαναφορά όλων"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Χρειάστηκαν πολλά βήματα, γι' αυτό ο βοηθός σταμάτησε εδώ. Ρώτησε ξανά αν πρέπει να αλλάξει κάτι ακόμη."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Το Bambu Studio σε ρωτά κάτι πρώτα"
+
 #~ msgid "Unknown error"
 #~ msgstr "Άγνωστο σφάλμα"
 

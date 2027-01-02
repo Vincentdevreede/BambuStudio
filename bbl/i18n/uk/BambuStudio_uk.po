@@ -22768,6 +22768,27 @@ msgstr "Зображення зі старого тексту зникнуть."
 msgid "The Project tab needs both a model name and a description."
 msgstr "Для вкладки «Проєкт» потрібні і назва моделі, і опис."
 
+msgid "Let the assistant see the plate"
+msgstr "Показати стіл асистенту"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "Разом із запитанням надсилаються чотири зображення стола, щоб він міг оцінити форму. Запитання з вашим фото надсилається без них."
+
+msgid "Pictures of the plate go along too."
+msgstr "Зображення стола теж надсилаються."
+
+msgid "Next step"
+msgstr "Наступний крок"
+
+msgid "Restore everything"
+msgstr "Скасувати все"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Знадобилося багато кроків, тому асистент зупинився тут. Запитайте ще раз, якщо треба щось змінити."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio спершу щось запитує"
+
 #~ msgid ""
 #~ "Change these settings automatically? \n"
 #~ "Yes - Change these settings automatically\n"

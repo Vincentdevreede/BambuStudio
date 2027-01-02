@@ -22374,3 +22374,24 @@ msgstr ""
 
 msgid "The Project tab needs both a model name and a description."
 msgstr ""
+
+msgid "Let the assistant see the plate"
+msgstr ""
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr ""
+
+msgid "Pictures of the plate go along too."
+msgstr ""
+
+msgid "Next step"
+msgstr ""
+
+msgid "Restore everything"
+msgstr ""
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr ""
+
+msgid "Bambu Studio asks you something first"
+msgstr ""

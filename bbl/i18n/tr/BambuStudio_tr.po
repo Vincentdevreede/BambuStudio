@@ -23038,6 +23038,27 @@ msgstr "Eski metindeki resimler kaybolur."
 msgid "The Project tab needs both a model name and a description."
 msgstr "Proje sekmesi için hem model adı hem de açıklama gerekir."
 
+msgid "Let the assistant see the plate"
+msgstr "Plakayı asistana göster"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "Biçimi değerlendirebilmesi için soruyla birlikte plakanın dört resmi gönderilir. Kendi fotoğrafını eklediğin soru bunlar olmadan gönderilir."
+
+msgid "Pictures of the plate go along too."
+msgstr "Plakanın resimleri de gönderilir."
+
+msgid "Next step"
+msgstr "Sonraki adım"
+
+msgid "Restore everything"
+msgstr "Tümünü geri al"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Bu çok adım sürdü, bu yüzden asistan burada durdu. Hâlâ değişmesi gereken bir şey varsa yeniden sor."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio önce sana bir şey soruyor"
+
 #~ msgid "Unknown error"
 #~ msgstr "Bilinmeyen hata"
 

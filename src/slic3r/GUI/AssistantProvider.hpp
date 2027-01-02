@@ -106,8 +106,8 @@ public:
         R"("size":{"type":"array","items":{"type":"number"}},"at":{"type":"array","items":{"type":"number"}},"turn":{"type":"array","items":{"type":"number"}},)"
         R"("taper":{"type":"number"},"corner":{"type":"number"},"round":{"type":"number"},"count":{"type":"integer"},"points":{"type":"array","items":{"type":"number"}},"smooth":{"type":"boolean"},"text":{"type":"string"},"part":{"type":"string"}},)"
         R"("required":["shape","hole","slot","size","at","turn","taper","corner","round","count","points","smooth","text","part"],"additionalProperties":false}}},)"
-        R"("required":["type","objects","parts","setting","value","x","y","z","variant","pieces"],"additionalProperties":false}}},)"
-        R"("required":["answer","direct","actions"],"additionalProperties":false})";
+        R"("required":["type","objects","parts","setting","value","x","y","z","variant","pieces"],"additionalProperties":false}},)"
+        R"("next":{"type":"string"}},"required":["answer","direct","actions","next"],"additionalProperties":false})";
 };
 
 inline std::string assistant_base64(const std::string &bytes)
@@ -220,8 +220,9 @@ inline bool normalize_assistant_pieces(const nlohmann::json &raw, nlohmann::json
     return total <= 400;
 }
 
-// Reduces whatever a provider returned to {"answer":string,"direct":bool,"actions":[...]}, in which every
-// action has exactly the fields of the contract. "direct" means that the provider had no doubt about it.
+// Reduces whatever a provider returned to {"answer":string,"direct":bool,"actions":[...],"next":string}, in which every
+// action has exactly the fields of the contract. "direct" means that the provider had no doubt about it, "next" is what it
+// wants to do in another round, or empty.
 // Every provider goes through here. Whether an action makes sense for the project is checked by the app.
 inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
 {
@@ -279,7 +280,9 @@ inline AssistantReply normalize_assistant_reply(const nlohmann::json &raw)
         clean.push_back(row);
     }
     AssistantReply reply;
-    reply.content = {{"answer", text}, {"direct", !clean.empty() && raw.value("direct", Json()) == true}, {"actions", clean}};
+    const Json next = raw.value("next", Json());
+    const bool more = next.is_string() && next.get_ref<const std::string &>().size() <= 2000 && next.get_ref<const std::string &>().find_first_not_of(" \t\r\n") != std::string::npos;
+    reply.content = {{"answer", text}, {"direct", !clean.empty() && raw.value("direct", Json()) == true}, {"actions", clean}, {"next", more ? next : Json("")}};
     return reply;
 }
 

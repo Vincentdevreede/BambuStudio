@@ -23035,6 +23035,27 @@ msgstr "Hình ảnh trong nội dung cũ sẽ mất."
 msgid "The Project tab needs both a model name and a description."
 msgstr "Thẻ Dự án cần cả tên mô hình và mô tả."
 
+msgid "Let the assistant see the plate"
+msgstr "Cho trợ lý xem tấm in"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "Bốn hình ảnh của tấm in được gửi kèm câu hỏi để trợ lý đánh giá hình dạng. Câu hỏi có ảnh của riêng bạn được gửi mà không kèm chúng."
+
+msgid "Pictures of the plate go along too."
+msgstr "Hình ảnh của tấm in cũng được gửi kèm."
+
+msgid "Next step"
+msgstr "Bước tiếp theo"
+
+msgid "Restore everything"
+msgstr "Khôi phục tất cả"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Việc này mất nhiều bước nên trợ lý đã dừng ở đây. Hãy hỏi lại nếu vẫn cần thay đổi."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio cần hỏi bạn trước"
+
 #~ msgid "Unknown error"
 #~ msgstr "Lỗi không xác định"
 

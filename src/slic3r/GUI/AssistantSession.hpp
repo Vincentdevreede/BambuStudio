@@ -1,6 +1,8 @@
 #pragma once
 
 #include <functional>
+#include <optional>
+#include <string>
 
 namespace Slic3r { namespace GUI {
 // Counts how often the project was replaced (new, open, delete all). The assistant compares it to
@@ -12,6 +14,14 @@ inline unsigned assistant_project_epoch = 0;
 inline std::function<bool()> assistant_ends_trial;
 // Whether such settings are active now, so that a backup has to wait.
 inline std::function<bool()> assistant_holds_backup;
+
+// The drawings of the assistant as they go into the project file, under this name. Nothing if the assistant was not open in
+// this project: what the file had then stays.
+inline constexpr const char                       *assistant_drawings_key = "MosuDrawings";
+inline std::function<std::optional<std::string>()> assistant_drawings;
+
+// The assistant clicks on Slice. With automatic grouping of the filaments Linux then goes on without asking, as the other systems always do.
+inline bool assistant_slices = false;
 
 // For the button at the right edge of the 3D view.
 inline std::function<void()> assistant_toggle;

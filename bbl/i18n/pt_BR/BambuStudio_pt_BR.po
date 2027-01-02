@@ -23058,6 +23058,27 @@ msgstr "As imagens do texto antigo serão perdidas."
 msgid "The Project tab needs both a model name and a description."
 msgstr "A aba Projeto precisa de um nome do modelo e de uma descrição."
 
+msgid "Let the assistant see the plate"
+msgstr "Mostrar a placa ao assistente"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "Quatro imagens da placa acompanham a pergunta, para que ele possa avaliar a forma. Uma pergunta com sua própria foto vai sem elas."
+
+msgid "Pictures of the plate go along too."
+msgstr "Imagens da placa também são enviadas."
+
+msgid "Next step"
+msgstr "Próximo passo"
+
+msgid "Restore everything"
+msgstr "Restaurar tudo"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "Foram muitos passos, então o assistente parou aqui. Pergunte de novo se algo ainda precisa mudar."
+
+msgid "Bambu Studio asks you something first"
+msgstr "O Bambu Studio pergunta algo primeiro"
+
 #~ msgid "Unknown error"
 #~ msgstr "Erro desconhecido"
 

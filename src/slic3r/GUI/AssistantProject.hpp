@@ -189,8 +189,7 @@ protected:
     }
 
     // Everything a change followed by an undo has to bring back.
-    // The drawings of this project since it was opened, by the shape they became, so also for a copy and after an undo.
-    // They are not in the project file.
+    // The drawings of this project, by the shape they became, so also for a copy and after an undo.
     struct DrawnPart { size_t facets; std::string mesh; Transform3d place; AssistantDrawing::Key key; };
     struct Drawing { std::vector<DrawnPart> parts; Json pieces; };
     static std::vector<Drawing> &drawings()
@@ -302,6 +301,95 @@ protected:
             pieces.push_back(std::move(piece));
         }
         return pieces;
+    }
+
+    // The parts of an object, so that it can be recognised in the file: reading it can give a mesh another origin.
+    static Json shape_of(const ModelObject &object)
+    {
+        Json  parts = Json::array();
+        Vec3d first = Vec3d::Zero();
+        for (const auto volume : object.volumes) {
+            const auto box = volume->mesh().transformed_bounding_box(volume->get_matrix());
+            if (parts.empty()) first = box.center();
+            const Vec3d size = box.size(), at = box.center() - first;
+            parts.push_back({{"kind", int(volume->type())}, {"facets", volume->mesh().facets_count()}, {"size", {size.x(), size.y(), size.z()}}, {"at", {at.x(), at.y(), at.z()}}});
+        }
+        return parts;
+    }
+    static bool same_shape(const Json &a, const Json &b)
+    {
+        if (!a.is_array() || !b.is_array() || a.size() != b.size()) return false;
+        for (size_t i = 0; i < a.size(); ++i) {
+            if (!a[i].is_object() || a[i].value("kind", Json()) != b[i].value("kind", Json()) || a[i].value("facets", Json()) != b[i].value("facets", Json())) return false;
+            for (const char *key : {"size", "at"}) {
+                const Json x = a[i].value(key, Json()), y = b[i].value(key, Json());
+                if (!x.is_array() || !y.is_array() || x.size() != 3 || y.size() != 3) return false;
+                for (size_t k = 0; k < 3; ++k)
+                    if (!x[k].is_number() || !y[k].is_number() || !(std::abs(x[k].get<double>() - y[k].get<double>()) < 0.01)) return false;
+            }
+        }
+        return true;
+    }
+    // The drawings that objects still are, for the project file. "of" tells which part of the drawing each part is.
+    static std::string drawings_for_file(Plater *p)
+    {
+        Json   rows = Json::array();
+        size_t size = 0;
+        for (const auto object : p->model().objects) {
+            std::vector<size_t> found;
+            const Drawing      *drawing = drawn(*object, found);
+            if (!drawing) continue;
+            Json keys = Json::array();
+            for (const auto &part : drawing->parts) keys.push_back({part.key.first, part.key.second});
+            Json row = {{"pieces", drawing->pieces}, {"keys", keys}, {"of", found}, {"parts", shape_of(*object)}};
+            if (std::find(rows.begin(), rows.end(), row) != rows.end()) continue; // a copy
+            size += row.dump(-1, ' ', true, Json::error_handler_t::replace).size();
+            if (size > 500000) break;
+            rows.push_back(std::move(row));
+        }
+        return rows.empty() ? std::string() : Json({{"version", 1}, {"drawings", rows}}).dump(-1, ' ', true, Json::error_handler_t::replace);
+    }
+    // Remembers the drawings in the project file again. The file can come from someone else or be changed by another program,
+    // so they are checked like an answer, and they only count for an object that still has that shape.
+    static void read_drawings(Plater *p)
+    {
+        drawings().clear();
+        const auto info = p->model().model_info;
+        if (!info) return;
+        const auto item = info->metadata_items.find(assistant_drawings_key);
+        if (item == info->metadata_items.end() || item->second.size() > 2000000) return;
+        const Json file = Json::parse(item->second, nullptr, false);
+        if (!file.is_object() || file.value("version", Json()) != 1 || !file.contains("drawings") || !file["drawings"].is_array()) return;
+        for (const auto &row : file["drawings"]) {
+            if (drawings().size() >= 50) break;
+            Json pieces;
+            int  total = 0;
+            if (!row.is_object() || !normalize_assistant_pieces(row.value("pieces", Json()), pieces, total)) continue;
+            const Json keys = row.value("keys", Json()), of = row.value("of", Json()), parts = row.value("parts", Json());
+            if (!keys.is_array() || keys.empty() || keys.size() > 400 || !of.is_array() || !parts.is_array() || of.empty() || of.size() != parts.size()) continue;
+            Drawing drawing{{}, pieces};
+            for (const auto &key : keys)
+                if (key.is_array() && key.size() == 2 && key[0].is_string() && key[1].is_number_integer()) drawing.parts.push_back({0, {}, Transform3d::Identity(), {key[0].get<std::string>(), key[1].get<int>()}}); // gone, unless it is found below
+            bool      good = drawing.parts.size() == keys.size();
+            long long last = -1; // the parts stay in the order of the drawing
+            for (const auto &index : of) {
+                good = good && index.is_number_integer() && index.get<long long>() > last && index.get<long long>() < (long long) keys.size();
+                if (good) last = index.get<long long>();
+            }
+            if (!good) continue;
+            for (const auto object : p->model().objects) {
+                if (object->volumes.size() != of.size() || !same_shape(parts, shape_of(*object))) continue;
+                for (size_t i = 0; i < of.size(); ++i) {
+                    const auto volume = object->volumes[i];
+                    auto      &part   = drawing.parts[of[i].get<size_t>()];
+                    part.facets = volume->mesh().facets_count();
+                    part.mesh   = mesh_of(*volume);
+                    part.place  = volume->get_matrix();
+                }
+                drawings().push_back(std::move(drawing));
+                break;
+            }
+        }
     }
 
     static Json capture_objects(Plater *p)
