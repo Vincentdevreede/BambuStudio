@@ -100,9 +100,10 @@ input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--go)}
 .try .result b{color:var(--accent)}
 .try button,.try .gap{flex:none;width:76px;height:32px;padding:0;font-size:13px}
 .try .gone{visibility:hidden}
-.done{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:10px;background:var(--tint)}
+.done{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:10px;background:var(--tint)}
 .done.odd{background:none;border:1px solid var(--warn)}
 .done div{flex:1;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
+.done .all{flex-basis:100%}
 .done b{display:block;line-height:1.3}
 .done.undone{opacity:.55}
 .also{margin-top:8px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -114,6 +115,9 @@ input[type=checkbox]{width:16px;height:16px;margin:0;accent-color:var(--go)}
 .log textarea{max-height:none;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;user-select:text}
 .log textarea:focus{border-color:var(--accent)}
 .log .now{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.look{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.look input{margin:0;flex:none}
+.next{padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--accent)}
 .log .share{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
 .log .share input{margin-top:2px;flex:none}
 .entry{padding:10px 8px 10px 12px;border-radius:10px;background:var(--field);display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
@@ -189,6 +193,7 @@ textarea::placeholder{color:var(--muted)}
       <button id="send" class="go" type="button" title="Send (Enter)" aria-label="Send the question"><svg width="18" height="18" style="stroke-width:2"><path d="M9 15V3.5M4 8.5l5-5 5 5"/></svg></button>
     </div>
   </div>
+  <label class="look" title="Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."><input id="look" type="checkbox"><span data-t>Let the assistant see the plate</span></label>
   <div class="small"><span id="shared"></span> <button class="link small" id="more" type="button" aria-expanded="false"></button></div>
 </footer>
 <script>
@@ -252,14 +257,15 @@ function message(m, i, all) {
     const [src, width, height] = m.photo ? recall('small' + m.photo) : [];
     return el('div', { className: 'user' }, src ? el('img', { src, width, height, alt: t('Photo') }) : m.photo ? el('div', { className: 'small' }, t('Photo')) : null, m.text);
   }
-  if (m.kind === 'answer') return el('div', { className: 'answer', title: m.meta }, ...rich(m.text));
+  if (m.kind === 'answer') return el('div', { className: 'answer', title: m.meta }, ...rich(m.text), m.next ? el('div', { className: 'next' }, el('b', {}, t('Next step')), ...rich(m.next)) : null);
   if (m.kind === 'switch') return el('div', { className: 'switch' }, t('Continuing with %s', m.by));
   if (m.kind === 'done') {
     const icon = el('span');
     icon.innerHTML = m.ok ? '<svg width="20" height="20" style="display:block;stroke:#fff;stroke-width:2"><circle cx="10" cy="10" r="10" fill="#1b8844" stroke="none"/><path d="M5.5 10.5l3 3 6-6.5"/></svg>' : '';
     return el('div', { className: 'done' + (m.ok ? '' : ' odd') + (m.undone ? ' undone' : '') }, m.ok ? icon : null,
       el('div', {}, el('b', {}, m.title), el('span', { className: 'small' }, ...swatches(m.detail))),
-      m.id && m.id === state.undo ? button(t('Restore'), () => send('undo', { id: m.id })) : null);
+      m.id && m.id === state.undo ? button(t('Restore'), () => send('undo', { id: m.id })) : null,
+      m.id && m.id === state.undo && state.undo_rounds > 1 ? button(t('Restore everything'), () => send('undo-all'), 'all') : null);
   }
   if (m.kind === 'compare') return el('div', { className: 'card' }, el('h2', {}, t('Comparison')), el('div', {}, ...m.rows.map(r =>
     el('div', { className: 'try' }, el('div', { className: 'what' }, el('b', {}, r.title), el('span', { className: 'small' }, r.detail)),
@@ -529,6 +535,7 @@ function drawShared() {
     : photo ? t('Sending shares your question, this photo, this conversation and model data with %s.', s.name) : t('Sending shares your question, this conversation and model data with %s.', s.name);
   if (s.log_matches > 0) $('shared').textContent += ' ' + t('Your print log for this printer and these filaments goes along too.');
   if (more && s.screen === 'project') $('shared').textContent += ' ' + t('The texts of the Project tab go along too.');
+  if (s.look && !photo) $('shared').textContent += ' ' + t('Pictures of the plate go along too.');
   $('more').textContent = t(more ? 'Show less' : 'What exactly?');
   $('more').setAttribute('aria-expanded', more);
 }
@@ -556,8 +563,9 @@ function show(next) {
   // While the log is shown, an answer that arrives does not draw it again.
   // Opening or closing it always draws: the conversation can be the same as before the log was opened.
   const toggled = (next.log !== null) !== ($('chat').dataset.log === '1');
-  if (changed(next.log !== null ? ['log', 'log_now', 'log_note', 'log_shared', 'log_added'] : ['messages', 'proposal', 'problem', 'running', 'undo', 'compare', 'log', ...(next.messages.length ? [] : ['screen'])]) || toggled) drawChat();
-  if (changed(['log_shared', 'log_matches', 'screen'])) drawShared();
+  if (changed(next.log !== null ? ['log', 'log_now', 'log_note', 'log_shared', 'log_added'] : ['messages', 'proposal', 'problem', 'running', 'undo', 'undo_rounds', 'compare', 'log', ...(next.messages.length ? [] : ['screen'])]) || toggled) drawChat();
+  if (changed(['log_shared', 'log_matches', 'screen', 'look'])) drawShared();
+  $('look').checked = next.look;
   if (changed(['object', 'selection'])) $('context').replaceChildren(...(next.object ? [el('b', {}, next.object), ', '] : []), next.selection);
   if (changed(['choice'])) $('choice').firstChild.textContent = next.choice;
   if (changed(['name'])) { placeholder(); drawShared(); }
@@ -700,6 +708,7 @@ setInterval(drawUsage, 60000); // a limit can start again in the meantime
 $('choice').onclick = () => openMenu(menu === 'choice' ? '' : 'choice');
 $('saved').onclick = () => openMenu(menu === 'saved' ? '' : 'saved');
 $('log').onclick = () => { dropping = null; clearing = false; openMenu(''); if (!$('history').hidden) openHistory(false); send(state && state.log !== null ? 'log-close' : 'log-open'); };
+$('look').onchange = e => send('look', { on: e.target.checked });
 $('more').onclick = () => { more = !more; drawShared(); };
 document.addEventListener('pointerdown', e => { if (menu && !$('menu').contains(e.target) && !$('choice').contains(e.target) && !$('saved').contains(e.target) && !$('usage').contains(e.target) && !$('usage-box').contains(e.target)) openMenu(''); });
 // On macOS the menu of the app has shortcuts for the 3D view, so editing the question goes through here.

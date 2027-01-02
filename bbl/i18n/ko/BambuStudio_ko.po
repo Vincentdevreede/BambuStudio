@@ -23070,6 +23070,27 @@ msgstr "이전 텍스트의 이미지는 사라집니다."
 msgid "The Project tab needs both a model name and a description."
 msgstr "프로젝트 탭에는 모델명과 설명이 모두 필요합니다."
 
+msgid "Let the assistant see the plate"
+msgstr "어시스턴트에게 플레이트 보여주기"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "형태를 판단할 수 있도록 질문과 함께 플레이트 이미지 4장이 전송됩니다. 직접 추가한 사진이 있는 질문에는 포함되지 않습니다."
+
+msgid "Pictures of the plate go along too."
+msgstr "플레이트 이미지도 함께 전송됩니다."
+
+msgid "Next step"
+msgstr "다음 단계"
+
+msgid "Restore everything"
+msgstr "모두 되돌리기"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "단계가 많아져 어시스턴트가 여기서 멈췄습니다. 더 바꿀 것이 있으면 다시 질문하세요."
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio가 먼저 질문합니다"
+
 #~ msgid "Unknown error"
 #~ msgstr "알 수 없는 오류"
 

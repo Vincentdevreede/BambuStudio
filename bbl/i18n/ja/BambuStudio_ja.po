@@ -23027,6 +23027,27 @@ msgstr "元の文章に含まれる画像はなくなります。"
 msgid "The Project tab needs both a model name and a description."
 msgstr "「プロジェクト」タブにはモデル名と説明の両方が必要です。"
 
+msgid "Let the assistant see the plate"
+msgstr "アシスタントにプレートを見せる"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "形状を判断できるように、質問と一緒にプレートの画像が4枚送信されます。自分の写真を付けた質問では送信されません。"
+
+msgid "Pictures of the plate go along too."
+msgstr "プレートの画像も送信されます。"
+
+msgid "Next step"
+msgstr "次のステップ"
+
+msgid "Restore everything"
+msgstr "すべて元に戻す"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "手順が多くなったため、アシスタントはここで停止しました。まだ変更が必要な場合は、もう一度質問してください。"
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio から先に確認があります"
+
 #~ msgid "Unknown error"
 #~ msgstr "不明なエラー"
 

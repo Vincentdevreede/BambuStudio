@@ -57,6 +57,25 @@ public:
         return rows;
     }
 
+    // The last conversation about this project file, or nothing. One about a file with the same name counts if that file is
+    // gone, because then it was moved here.
+    std::string last_about(const std::string &project_file) const
+    {
+        if (project_file.empty()) return {};
+        const auto  path = std::filesystem::u8path(project_file);
+        std::string moved;
+        for (const auto &id : ids()) {
+            const Json chat = load(id);
+            if (!chat.is_object() || !chat.contains("file") || !chat["file"].is_string()) continue;
+            const std::string &about = chat["file"].get_ref<const std::string &>();
+            if (about == project_file) return id;
+            std::error_code error;
+            const auto      then = std::filesystem::u8path(about);
+            if (moved.empty() && then.filename() == path.filename() && !std::filesystem::exists(then, error) && !error) moved = id;
+        }
+        return moved;
+    }
+
     bool save(const std::string &id, const Json &chat) const
     {
         if (!is_id(id)) return false;

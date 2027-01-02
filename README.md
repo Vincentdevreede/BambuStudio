@@ -23,6 +23,8 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Cut** an object into pieces, with or without connectors, **split** it into its loose parts, or **merge** objects.
 - **Repair a model**, simplify it, make it smoother, or give a model in inches its right size. Repairing only works on Windows.
 - **Draw a model:** describe what you want, such as a flower with a hole for a magnet, a phone stand or a key ring. The assistant draws it in one or more filaments, and changes it when you ask. A drawing has separate parts with a name, such as the stem and each leaf, so you can select, color or remove them yourself.
+- **Work towards a goal**, such as a mug of 300 ml or a print within an hour and a half. The assistant makes a plan, carries it out, looks at the result and improves it, until it is good. It tells you every step, and you can stop it at any time.
+- **Look at the result**, if you allow it: pictures of the plate then go along, so the assistant can judge the shape.
 - **Add text and simple shapes:** a name on a side of an object, a name plate, a hole, or an eyelet to hang it. You can also change the text later.
 - **Place support** only where you want it, or block it there.
 - **Help with a failed print**, from a description or a photo.
@@ -33,7 +35,7 @@ Mosu Studio AI is a modified version of [Bambu Studio](https://github.com/bambul
 - **Describe your project:** write the name, the description and the text about the print profile in the **Project** tab, for people who want to print it.
 - **Save or export** the project, as STL, 3MF, sliced file or G-code. You always choose where in the usual window.
 
-The panel and the conversation go along between **Prepare**, **Preview** and **Project**, and the assistant knows which of them is open.
+The panel and the conversation go along between **Prepare**, **Preview** and **Project**, and the assistant knows which of them is open. When you open a saved project again, its last conversation comes back, and you can still change what the assistant drew.
 
 A clear instruction is carried out at once, and you can undo it with **Restore**. In case of doubt the assistant shows a proposal first. The panel is available in all languages of Bambu Studio.
 
@@ -81,7 +83,7 @@ Questions count towards the limits of your subscription. The assistant does not 
 
 ## Privacy
 
-Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. If you ask it in the **Project** tab, the texts of that tab go along too. Saved instructions stay on your computer. The print log stays on your computer; only its entries for the printer and filaments of the project go along, and you can switch that off. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
+Nothing about your project is sent until you send a question. The provider you chose then gets your question, the conversation and details of the project, such as names, sizes, settings and slicing results, but no mesh files. If you ask it in the **Project** tab, the texts of that tab go along too. Saved instructions stay on your computer. The print log stays on your computer; only its entries for the printer and filaments of the project go along, and you can switch that off. Pictures of the plate only go along if you switch that on. When the assistant works in steps, every step sends the project as it is then. A photo is only sent when you add it yourself. It is made smaller first, and its location and camera details are removed.
 
 The full list is in the [documentation of the assistant](doc/AI-assistant.md).
 

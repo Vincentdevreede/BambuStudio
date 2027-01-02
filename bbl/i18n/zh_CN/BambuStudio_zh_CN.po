@@ -23017,6 +23017,27 @@ msgstr "原文字中的图片将会消失。"
 msgid "The Project tab needs both a model name and a description."
 msgstr "“项目”页面需要同时填写模型名字和描述。"
 
+msgid "Let the assistant see the plate"
+msgstr "让助手查看打印板"
+
+msgid "Four pictures of the plate go along with a question, so that it can judge the shape. A question with your own photo goes without them."
+msgstr "提问时会附带四张打印板图片，以便助手判断形状。附带您自己照片的问题不会包含这些图片。"
+
+msgid "Pictures of the plate go along too."
+msgstr "打印板的图片也会一并发送。"
+
+msgid "Next step"
+msgstr "下一步"
+
+msgid "Restore everything"
+msgstr "全部恢复"
+
+msgid "This took many steps, so the assistant stopped here. Ask again if something still has to change."
+msgstr "步骤较多，助手已在此停止。如果还需要更改，请再次提问。"
+
+msgid "Bambu Studio asks you something first"
+msgstr "Bambu Studio 需要先询问您"
+
 #~ msgid "Color preview toolpaths by object. Disabled by default. This does not calculate center of gravity."
 #~ msgstr "按对象为预览走线着色。默认关闭。不会计算重心。"
 

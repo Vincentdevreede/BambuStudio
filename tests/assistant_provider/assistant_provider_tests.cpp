@@ -160,7 +160,7 @@ template<class Provider> static AssistantReply ask(const FakeTool &tool, const s
 }
 
 static const std::string good_reply = R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[2,1],"setting":"","value":"","x":0,"y":0,"z":0,"variant":0}]})";
-static const Json        good_content = Json::parse(R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[1,2],"setting":"","value":"","x":0.0,"y":0.0,"z":0.0,"variant":0}]})");
+static const Json        good_content = Json::parse(R"({"answer":"Prima","direct":true,"actions":[{"type":"remove","objects":[0],"parts":[1,2],"setting":"","value":"","x":0.0,"y":0.0,"z":0.0,"variant":0}],"next":""})");
 static const Json        claude_login = {{"out", R"({"loggedIn":true,"authMethod":"claude.ai","apiProvider":"firstParty"})"}};
 static const Json        codex_login  = {{"err", "Logged in using ChatGPT\n"}};
 static const Json        codex_features = {{"out", "apps                 stable             true\nshell_tool           stable             true\nnew_thing            stable             true\n"}};
@@ -231,6 +231,29 @@ TEST_CASE("Conversations are kept and opened again", "[assistant]")
     REQUIRE(history.list().size() == 1);
     CHECK(history.list()[0] == Json({{"id", id}, {"title", "Lijn alles uit"}, {"project", "Bloem \xC3\xA9"}, {"time", 1798000000}}));
 
+    // The last conversation about a project file, also after that file was moved.
+    const fs::path first = folder / "first" / "Bloem.3mf", second = folder / "second" / "Bloem.3mf";
+    fs::create_directories(first.parent_path());
+    fs::create_directories(second.parent_path());
+    { std::ofstream(first) << "x"; }
+    { std::ofstream(second) << "x"; }
+    auto about = [&](const std::string &title, const fs::path &file) { Json row = chat(title); row["file"] = file.u8string(); return row; };
+    auto used  = [&](const std::string &name, int hours) { fs::last_write_time(folder / (name + ".json"), fs::file_time_type::clock::now() + std::chrono::hours(hours)); };
+    REQUIRE(history.save("1100000000000", about("oud", first)));
+    REQUIRE(history.save("1100000000001", about("nieuw", first)));
+    used("1100000000000", -2);
+    used("1100000000001", -1);
+    CHECK(history.last_about(first.u8string()) == "1100000000001");
+    used("1100000000000", 1); // went on with the older one
+    CHECK(history.last_about(first.u8string()) == "1100000000000");
+    CHECK(history.last_about(second.u8string()).empty()); // the other file with that name is still there
+    fs::remove(first);
+    CHECK(history.last_about(second.u8string()) == "1100000000000");
+    CHECK(history.last_about((folder / "Anders.3mf").u8string()).empty());
+    CHECK(history.last_about("").empty());
+    REQUIRE(history.remove("1100000000000"));
+    REQUIRE(history.remove("1100000000001"));
+
     // Only its own names, never another path.
     for (const char *bad : {"", "..", "../0000000000000", "1", "000000000000a", "C:\\00000000000"}) {
         INFO(bad);
@@ -300,6 +323,10 @@ TEST_CASE("Replies are normalized or refused", "[assistant]")
     // Only a real true counts, and only together with an action.
     raw["direct"] = "true";
     CHECK(normalize_assistant_reply(raw).content["direct"] == false);
+    for (const Json &next : {Json("Ik kijk of het oor vastzit."), Json(""), Json("  \n"), Json(5), Json(std::string(2001, 'x')), Json()}) { // what it wants to do after this
+        raw["next"] = next;
+        CHECK(normalize_assistant_reply(raw).content["next"] == (next == "Ik kijk of het oor vastzit." ? next : Json("")));
+    }
     raw.erase("direct");
     CHECK(normalize_assistant_reply(raw).content["direct"] == false);
     CHECK(normalize_assistant_reply({{"answer", "x"}, {"direct", true}, {"actions", Json::array()}}).content["direct"] == false);
