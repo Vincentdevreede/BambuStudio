@@ -523,32 +523,125 @@ inline std::deque<TriangleMesh> prepared(std::vector<MeshBoolean::BooleanOperand
     return all;
 }
 
-// Whether nothing is left inside what was taken away. The library can give back the piece as it was, closed and without
-// an error. Tested just under the surface of what is taken away, at places spread over it.
-inline bool is_gone(const TriangleMesh &rest, const std::vector<const TriangleMesh *> &away)
+inline const Vec3d &no_axis() // a direction along no axis
 {
-    if (rest.empty()) return true;
-    const AABBMesh      tree(rest.its);
-    const BoundingBoxf3 box = rest.bounding_box();
-    const Vec3d         way = Vec3d(0.313, 0.471, 0.825).normalized(); // along no axis
-    for (const auto mesh : away) {
-        if (!box.intersects(mesh->bounding_box())) continue;
-        const AABBMesh own(mesh->its);
-        const auto    &its   = mesh->its;
-        const size_t   step  = std::max<size_t>(1, its.indices.size() / 64);
-        int            tried = 0, left = 0;
-        for (size_t i = 0; i < its.indices.size(); i += step) {
-            const Vec3d a = its.vertices[its.indices[i][0]].cast<double>(), b = its.vertices[its.indices[i][1]].cast<double>(), c = its.vertices[its.indices[i][2]].cast<double>();
-            const Vec3d normal = (b - a).cross(c - a);
-            if (normal.norm() < 1e-6) continue;
-            const Vec3d point = (a + b + c) / 3 - 0.03 * normal.normalized();
-            if (!box.contains(point) || own.query_ray_hits(point, way).size() % 2 == 0) continue; // too thin there to tell
+    static const Vec3d way = Vec3d(0.313, 0.471, 0.825).normalized();
+    return way;
+}
+
+// A mesh with what is needed to ask whether a point is in its material.
+struct Solid
+{
+    explicit Solid(const TriangleMesh &mesh) : its(mesh.its), box(mesh.bounding_box()), tree(mesh.its) {}
+    bool has(const Vec3d &point) const { return box.contains(point) && tree.query_ray_hits(point, no_axis()).size() % 2 == 1; }
+
+    const indexed_triangle_set &its;
+    BoundingBoxf3               box;
+    AABBMesh                    tree;
+};
+
+// Places spread over the surface, as far as they are in the area, each that deep under it. A few corners of large
+// triangles say nothing about what happened in between.
+inline std::vector<Vec3d> under_surface(const indexed_triangle_set &its, const BoundingBoxf3 &area, double depth, size_t most)
+{
+    double surface = 0;
+    auto   corner  = [&its](const Vec3i32 &face, int i) -> Vec3d { return its.vertices[face[i % 3]].cast<double>(); };
+    for (const auto &face : its.indices) surface += (corner(face, 1) - corner(face, 0)).cross(corner(face, 2) - corner(face, 0)).norm() / 2;
+    const double       apart = std::max(0.2, std::sqrt(surface / 20000));
+    std::vector<Vec3d> all;
+    for (const auto &face : its.indices) {
+        int longest = 0;
+        for (int i = 1; i < 3; ++i)
+            if ((corner(face, i + 1) - corner(face, i)).norm() > (corner(face, longest + 1) - corner(face, longest)).norm()) longest = i;
+        const Vec3d  from = corner(face, longest), to = corner(face, longest + 1), top = corner(face, longest + 2), normal = (to - from).cross(top - from);
+        const double length = (to - from).norm();
+        if (normal.norm() < 1e-6) continue;
+        const int    along = std::clamp(int(length / apart), 1, 1000), up = std::clamp(int(normal.norm() / length / apart), 1, 1000);
+        const Vec3d  in    = depth * normal.normalized();
+        for (int j = 0; j < up; ++j)
+            for (int i = 0; i < along; ++i) {
+                const double high  = up == 1 ? 1. / 3 : (j + 0.5) / up;
+                const Vec3d  place = (from + (to - from) * ((i + 0.5) / along)) * (1 - high) + top * high - in;
+                if (area.contains(place)) all.push_back(place);
+            }
+    }
+    if (all.size() <= most) return all;
+    std::vector<Vec3d> some;
+    // Not at equal steps: they are in rows, and then it can be the same place in every row.
+    for (size_t i = 0; i < most; ++i) some.push_back(all[size_t((i + std::fmod(i * 0.6180339887, 1.)) * all.size() / most)]);
+    return some;
+}
+
+// Whether the result is what was asked: nothing is left inside what was taken away, and nothing else is missing. The
+// library can give back the piece as it was, or without a whole part of it, closed and without an error.
+inline bool is_right(const TriangleMesh &result, const std::vector<const TriangleMesh *> &solids, const std::vector<const TriangleMesh *> &away)
+{
+    std::deque<Solid>   from, holes;
+    std::optional<Solid> made;
+    if (!result.empty()) made.emplace(result);
+    for (const auto mesh : solids) from.emplace_back(*mesh);
+    for (const auto mesh : away) holes.emplace_back(*mesh);
+    const size_t most  = std::clamp<size_t>(20000 / std::max<size_t>(1, from.size() + holes.size()), 24, 400);
+    auto         in    = [](const std::deque<Solid> &all, const Vec3d &point) { return std::any_of(all.begin(), all.end(), [&point](const Solid &one) { return one.has(point); }); };
+    auto         wrong = [](int bad, int tried) { return bad > std::max(1, tried / 8); };
+    BoundingBoxf3 reach;
+    for (const auto &solid : from) reach.merge(solid.box);
+    for (const auto &hole : holes) {
+        int tried = 0, left = 0;
+        for (const Vec3d &point : under_surface(hole.its, reach, 0.03, most)) {
+            if (!hole.has(point) || !in(from, point)) continue; // too thin there to tell, or there was nothing
             ++tried;
-            if (tree.query_ray_hits(point, way).size() % 2) ++left;
+            if (made && made->has(point)) ++left;
         }
-        if (left > std::max(1, tried / 8)) return false;
+        if (wrong(left, tried)) return false;
+    }
+    for (const auto &solid : from) {
+        int tried = 0, gone = 0;
+        for (const Vec3d &point : under_surface(solid.its, solid.box, 0.03, most)) {
+            if (!solid.has(point) || in(holes, point)) continue;
+            ++tried;
+            if (!made || !made->has(point)) ++gone;
+        }
+        if (wrong(gone, tried)) return false;
     }
     return true;
+}
+
+// How many separate bodies there are if the parts do not matter. Joining them for that is not needed, and the library
+// can keep calculating forever on parts that were cut out of each other. Parts belong together where material of one
+// lies right against that of the other. Nothing if there is doubt about it.
+inline int loose_bodies(const std::vector<const TriangleMesh *> &parts)
+{
+    struct Body { TriangleMesh mesh; size_t part; };
+    std::deque<Body>  bodies;
+    std::deque<Solid> whole, solids; // whole: a part with its closed holes
+    for (size_t i = 0; i < parts.size(); ++i) {
+        const auto clean = without_errors(*parts[i]);
+        if (!clean) return 0;
+        whole.emplace_back(*parts[i]);
+        // A closed hole has a negative volume. What only touches in a point or an edge breaks off, so that is loose.
+        for (auto &piece : its_split(with_own_corners(clean->its)))
+            if (its_volume(piece) > 0.01) bodies.push_back({TriangleMesh(std::move(piece)), i});
+    }
+    if (bodies.size() > 400) return 0;
+    for (const auto &body : bodies) solids.emplace_back(body.mesh);
+    std::vector<size_t> group(bodies.size());
+    for (size_t i = 0; i < group.size(); ++i) group[i] = i;
+    auto top = [&group](size_t i) { while (group[i] != i) i = group[i]; return i; };
+    for (size_t a = 0; a < bodies.size(); ++a)
+        for (size_t b = a + 1; b < bodies.size(); ++b) {
+            if (bodies[a].part == bodies[b].part || top(a) == top(b)) continue;
+            BoundingBoxf3 shared(solids[a].box.min.cwiseMax(solids[b].box.min) - Vec3d::Constant(0.05), solids[a].box.max.cwiseMin(solids[b].box.max) + Vec3d::Constant(0.05));
+            if ((shared.max - shared.min).minCoeff() <= 0) continue;
+            auto against = [&](size_t one, size_t other) {
+                const auto points = under_surface(solids[one].its, shared, -0.02, 1500);
+                return std::any_of(points.begin(), points.end(), [&](const Vec3d &point) { return solids[other].has(point) && whole[bodies[other].part].has(point); });
+            };
+            if (against(a, b) || against(b, a)) group[top(a)] = top(b);
+        }
+    int count = 0;
+    for (size_t i = 0; i < group.size(); ++i) count += top(i) == i;
+    return count;
 }
 
 // The result is checked, because surfaces or edges that only just touch can silently give an open or incomplete one.
@@ -581,16 +674,20 @@ inline std::optional<TriangleMesh> combine(const std::vector<const TriangleMesh 
     for (const auto &meshes : operands)
         for (const auto mesh : meshes) before.merge(mesh->bounding_box());
     // The result if it is closed and complete.
-    auto checked = [&before, &others, how](const std::vector<TriangleMesh> &made) -> std::optional<TriangleMesh> {
+    auto checked = [&before, &first, &others, how](const std::vector<TriangleMesh> &made) -> std::optional<TriangleMesh> {
         TriangleMesh all;
         for (const auto &mesh : made) all.merge(mesh);
         if (its_num_open_edges(all.its) > 0) return {};
-        if (how == std::string("A_NOT_B") && !is_gone(all, others)) return {};
         if (how == std::string("UNION")) {
             const BoundingBoxf3 after = all.bounding_box();
             if (!after.defined || (after.min - before.min).norm() > 0.02 || (after.max - before.max).norm() > 0.02) return {};
         }
-        return with_closed_holes(all);
+        all = with_closed_holes(all);
+        const bool minus = how == std::string("A_NOT_B");
+        std::vector<const TriangleMesh *> solids = first;
+        if (!minus) solids.insert(solids.end(), others.begin(), others.end());
+        if (!is_right(all, solids, minus ? others : std::vector<const TriangleMesh *>())) return {};
+        return all;
     };
     try {
         const MemoryGuard guard;
@@ -776,6 +873,7 @@ inline Result build(const Json &rows)
     std::vector<Hole> holes;
     Result            result;
     const Until       until     = std::chrono::steady_clock::now() + std::chrono::seconds(4);
+    const Until       latest    = until + std::chrono::seconds(20); // after that it stops trying, so that the app does not hang
     int               number    = 0;
     size_t            triangles = 0;
 
@@ -846,6 +944,7 @@ inline Result build(const Json &rows)
         std::optional<TriangleMesh> body, rough; // rough: right, but with an error in the mesh
         if (later.empty()) body = join(run.meshes, joined, until);
         for (int attempt = 0; !body && attempt < 5; ++attempt) {
+            if (attempt > 1 && std::chrono::steady_clock::now() > latest) break;
             std::vector<const TriangleMesh *> away;
             for (auto &hole : later) {
                 if (attempt > 1) hole.mesh.translate(0.0017f, 0.0013f, -0.0011f); // a few thousandths of a mm avoids surfaces that coincide
@@ -860,27 +959,21 @@ inline Result build(const Json &rows)
         }
         if (!body) body = rough;
         if (!body) {
-            const auto culprit = std::find_if(later.begin(), later.end(), [&run](const Hole &hole) { return !combine(pointers(run.meshes), {&hole.mesh}, "A_NOT_B"); });
+            const auto culprit = std::find_if(later.begin(), later.end(), [&run, &latest](const Hole &hole) { return std::chrono::steady_clock::now() < latest && !combine(pointers(run.meshes), {&hole.mesh}, "A_NOT_B"); });
             result.failed      = culprit == later.end() ? later.back().number : culprit->number;
             return result;
         }
         if (!body->empty() && body->volume() >= 0.01) bodies[last[run.key]].push_back(std::move(*body));
     }
 
-    std::vector<TriangleMesh> all;
     for (const auto &[order, meshes] : bodies) {
         result.parts.push_back({runs[order].key, join(meshes, joined, until)});
         result.box.merge(result.parts.back().mesh.bounding_box());
-        all.push_back(result.parts.back().mesh);
         if (auto better = without_errors(result.parts.back().mesh)) result.parts.back().mesh = std::move(*better);
     }
-    if (all.empty()) return result;
-    // How many bodies there are if the filaments do not matter. A closed hole inside has a negative volume.
-    // Only counted if there is no doubt about it. What only touches in a point or an edge breaks off, so that is loose.
-    const auto whole = combine(pointers(all), {}, "UNION");
-    if (const auto clean = joined && whole ? without_errors(*whole) : std::nullopt)
-        for (const auto &piece : its_split(with_own_corners(clean->its)))
-            if (its_volume(piece) > 0.01) ++result.loose;
+    std::vector<const TriangleMesh *> all;
+    for (const auto &part : result.parts) all.push_back(&part.mesh);
+    if (joined) result.loose = loose_bodies(all);
     return result;
 }
 
