@@ -115,7 +115,7 @@ public:
             // Room for all of it, so that writing does not wait for the tool.
             if (!CreatePipe(&fed, &m_feed, &inherit, DWORD(command.feed.size() + 1)))
                 fed = INVALID_HANDLE_VALUE, m_feed = nullptr;
-            else
+            else if (SetHandleInformation(m_feed, HANDLE_FLAG_INHERIT, 0)) // our end stays with us
                 WriteFile(m_feed, command.feed.data(), DWORD(command.feed.size()), &written, nullptr);
         }
         // Only these three handles are inherited, never unrelated handles owned by the slicer.
