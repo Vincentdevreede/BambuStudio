@@ -127,9 +127,10 @@ part, because drawing it again would undo that; click Restore or Ctrl+Z first. A
 Look at it before you print it: the assistant can be wrong about sizes.
 
 **Work in steps.** Some things are not right in one go, such as a mug that has to hold 300 ml, or a print that has to be done within
-an hour and a half. The assistant then works in steps of its own accord. For something that has to work or fit it first thinks it
-through and gives a plan, with the sizes, the strength and how it prints. Then it draws, slices if needed, looks at the result and
-improves what is not good yet. Under **Next step** you read what it is going to do. It goes on by itself, until the
+an hour and a half. The assistant then works in steps of its own accord, but only when it has to see
+the result before it can know whether it is good. An ordinary change, a question or a simple drawing takes one step. For something of which
+several sizes or parts depend on each other it first gives a plan, with the sizes, the strength and how it prints. Then it draws, slices
+if needed, looks at the result and improves what is not good yet. It only checks the looks of a drawing when it can see the plate. Under **Next step** you read what it is going to do. It goes on by itself, until the
 goal is reached or another step no longer makes it better. Only as a brake it always stops after 20 steps. **Stop** ends it at any time; what was already done stays. **Restore** takes back the last change,
 **Restore everything** all of them since your question. After Stop you can just type what it should do, such as "go on, but keep the
 handle". Every step counts as a question for your subscription. For more thinking per step, choose a higher effort.
